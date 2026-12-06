@@ -94,7 +94,7 @@
   function featuredHTML(p) {
     return (
       '<section class="featured">' +
-        '<div class="f-shot"><img src="' + safeUrl(shotSrc(p)) + '" alt="' + esc(p.name) + '"></div>' +
+        '<div class="f-shot"><img loading="lazy" src="' + safeUrl(shotSrc(p)) + '" alt="' + esc(p.name) + '"></div>' +
         '<div class="f-body">' +
           '<span class="f-badge">⭐ المشروع المميز</span>' +
           "<h2>" + esc(p.name) + "</h2>" +

@@ -1,7 +1,7 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0359 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
-// المشروع: mohamedelsayed16399-bit.github.io | الكاش: mohamedelsayed16399-bit-github-io-v2 | CORE من لقطة المصدر الحقيقي (sources/mohamedelsayed16399-bit.github.io/) فقط
-const CACHE = 'mohamedelsayed16399-bit-github-io-v2';
-const CORE = ['./', './index.html', './README.md', './app.js', './data.js', './shots1.js', './shots2.js', './styles.css'];
+// المشروع: mohamedelsayed16399-bit.github.io | الكاش: mohamedelsayed16399-bit-github-io-v3 | CORE من لقطة المصدر الحقيقي (sources/mohamedelsayed16399-bit.github.io/) فقط
+const CACHE = 'mohamedelsayed16399-bit-github-io-v3';
+const CORE = ['./', './index.html', './README.md', './app.js', './data.js', './shots1.js', './shots2.js', './styles.css', './manifest.json', './icon.svg', './install.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => { e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).catch(() => caches.match('./index.html')))); });
