@@ -23,6 +23,13 @@
     return "#";
   }
 
+  /* صور المشاريع متخزّنة كـ data URI (base64). نسمح بصور raster فقط، وأي مخطط تاني يرجع لـ safeUrl. */
+  function safeImg(u) {
+    var s = String(u == null ? "" : u).trim();
+    if (/^data:image\/(png|jpe?g|gif|webp|avif);base64,[a-z0-9+\/=]+$/i.test(s)) return esc(s);
+    return safeUrl(s);
+  }
+
   function catCount(key) {
     return PROJECTS.filter(function (p) { return p.cat === key; }).length;
   }
@@ -79,7 +86,7 @@
     return (
       '<article class="card">' +
         '<div class="card-shot">' +
-          '<img loading="lazy" src="' + safeUrl(shotSrc(p)) + '" alt="' + esc(p.name) + '">' +
+          '<img loading="lazy" src="' + safeImg(shotSrc(p)) + '" alt="' + esc(p.name) + '">' +
           '<span class="card-cat">' + esc(c.icon) + " " + esc(c.label) + "</span>" +
           (p.isNew ? '<span class="card-new">🆕 جديد</span>' : "") +
         "</div>" +
@@ -95,7 +102,7 @@
   function featuredHTML(p) {
     return (
       '<section class="featured">' +
-        '<div class="f-shot"><img loading="lazy" src="' + safeUrl(shotSrc(p)) + '" alt="' + esc(p.name) + '"></div>' +
+        '<div class="f-shot"><img loading="lazy" src="' + safeImg(shotSrc(p)) + '" alt="' + esc(p.name) + '"></div>' +
         '<div class="f-body">' +
           '<span class="f-badge">⭐ المشروع المميز</span>' +
           (p.isNew ? '<span class="f-badge f-badge-new">🆕 جديد</span>' : "") +
