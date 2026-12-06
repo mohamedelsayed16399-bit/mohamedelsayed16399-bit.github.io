@@ -81,6 +81,7 @@
         '<div class="card-shot">' +
           '<img loading="lazy" src="' + safeUrl(shotSrc(p)) + '" alt="' + esc(p.name) + '">' +
           '<span class="card-cat">' + esc(c.icon) + " " + esc(c.label) + "</span>" +
+          (p.isNew ? '<span class="card-new">🆕 جديد</span>' : "") +
         "</div>" +
         '<div class="card-body">' +
           '<h3 class="card-name">' + esc(p.name) + "</h3>" +
@@ -97,6 +98,7 @@
         '<div class="f-shot"><img loading="lazy" src="' + safeUrl(shotSrc(p)) + '" alt="' + esc(p.name) + '"></div>' +
         '<div class="f-body">' +
           '<span class="f-badge">⭐ المشروع المميز</span>' +
+          (p.isNew ? '<span class="f-badge f-badge-new">🆕 جديد</span>' : "") +
           "<h2>" + esc(p.name) + "</h2>" +
           "<p>" + esc(p.desc) + "</p>" +
           '<a class="card-open" href="' + safeUrl(p.url) + '" target="_blank" rel="noopener">افتح دلوقتي ▶</a>' +
