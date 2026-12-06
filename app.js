@@ -13,6 +13,16 @@
 
   var state = { cat: "all", q: "" };
 
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(u) {
+    var s = String(u == null ? "" : u).trim();
+    if (/^https?:\/\//i.test(s) || s.charAt(0) === "/" || s.charAt(0) === "." || s.indexOf(":") === -1) return esc(s);
+    return "#";
+  }
+
   function catCount(key) {
     return PROJECTS.filter(function (p) { return p.cat === key; }).length;
   }
@@ -27,7 +37,7 @@
     Object.keys(CATEGORIES).forEach(function (key) {
       var s = document.createElement("span");
       s.className = "stat-pill";
-      s.innerHTML = CATEGORIES[key].icon + " <b>" + catCount(key) + "</b>";
+      s.innerHTML = esc(CATEGORIES[key].icon) + " <b>" + catCount(key) + "</b>";
       box.appendChild(s);
     });
   }
@@ -42,7 +52,7 @@
     Object.keys(CATEGORIES).forEach(function (key) {
       var b = document.createElement("button");
       b.className = "chip" + (state.cat === key ? " active" : "");
-      b.innerHTML = CATEGORIES[key].icon + " " + CATEGORIES[key].label +
+      b.innerHTML = esc(CATEGORIES[key].icon) + " " + esc(CATEGORIES[key].label) +
         " <span class='count'>" + catCount(key) + "</span>";
       b.onclick = function () { setCat(key); };
       chipsBox.appendChild(b);
@@ -65,17 +75,17 @@
   function shotSrc(p) { return (typeof SHOTS !== "undefined" && SHOTS[p.shot]) ? SHOTS[p.shot] : p.shot; }
 
   function cardHTML(p) {
-    var c = CATEGORIES[p.cat];
+    var c = CATEGORIES[p.cat] || { icon: "", label: "" };
     return (
       '<article class="card">' +
         '<div class="card-shot">' +
-          '<img loading="lazy" src="' + shotSrc(p) + '" alt="' + p.name + '">' +
-          '<span class="card-cat">' + c.icon + " " + c.label + "</span>" +
+          '<img loading="lazy" src="' + safeUrl(shotSrc(p)) + '" alt="' + esc(p.name) + '">' +
+          '<span class="card-cat">' + esc(c.icon) + " " + esc(c.label) + "</span>" +
         "</div>" +
         '<div class="card-body">' +
-          '<h3 class="card-name">' + p.name + "</h3>" +
-          '<p class="card-desc">' + p.desc + "</p>" +
-          '<a class="card-open" href="' + p.url + '" target="_blank" rel="noopener">افتح دلوقتي ▶</a>' +
+          '<h3 class="card-name">' + esc(p.name) + "</h3>" +
+          '<p class="card-desc">' + esc(p.desc) + "</p>" +
+          '<a class="card-open" href="' + safeUrl(p.url) + '" target="_blank" rel="noopener">افتح دلوقتي ▶</a>' +
         "</div>" +
       "</article>"
     );
@@ -84,12 +94,12 @@
   function featuredHTML(p) {
     return (
       '<section class="featured">' +
-        '<div class="f-shot"><img src="' + shotSrc(p) + '" alt="' + p.name + '"></div>' +
+        '<div class="f-shot"><img src="' + safeUrl(shotSrc(p)) + '" alt="' + esc(p.name) + '"></div>' +
         '<div class="f-body">' +
           '<span class="f-badge">⭐ المشروع المميز</span>' +
-          "<h2>" + p.name + "</h2>" +
-          "<p>" + p.desc + "</p>" +
-          '<a class="card-open" href="' + p.url + '" target="_blank" rel="noopener">افتح دلوقتي ▶</a>' +
+          "<h2>" + esc(p.name) + "</h2>" +
+          "<p>" + esc(p.desc) + "</p>" +
+          '<a class="card-open" href="' + safeUrl(p.url) + '" target="_blank" rel="noopener">افتح دلوقتي ▶</a>' +
         "</div>" +
       "</section>"
     );
