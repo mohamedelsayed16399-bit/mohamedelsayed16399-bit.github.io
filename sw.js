@@ -1,6 +1,6 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0359 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
 // المشروع: mohamedelsayed16399-bit.github.io | الكاش: mohamedelsayed16399-bit-github-io-v4 | CORE من لقطة المصدر الحقيقي (sources/mohamedelsayed16399-bit.github.io/) فقط
-const CACHE = 'mohamedelsayed16399-bit.github.io-v6';
+const CACHE = 'mohamedelsayed16399-bit.github.io-v7';
 const PREFIX = 'mohamedelsayed16399-bit.github.io-';
 const LEGACY = ['mohamedelsayed16399-bit-github-io-v5'];
 function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }
