@@ -196,7 +196,12 @@ const Pure={
  policeReverseTime(){return .7},
  roofReinforceWarn(boss){return boss?1.2:.8},
  foeCornerEscapeHits(){return 4},
- foeCornerEdge(w){return Math.min(96,(w||390)*.24)}
+ foeCornerEdge(w){return Math.min(96,(w||390)*.24)},
+ policeSpawnMin(){return 460},
+ policeSpawnMax(){return 880},
+ policeSpawnOk(d){return d>=Pure.policeSpawnMin()&&d<=Pure.policeSpawnMax()},
+ bulletHitsBuilding(bx,by,x,w,topY){return bx>x+2&&bx<x+w-2&&by>topY+2},
+ foeSeparation(){return 52}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -344,9 +349,17 @@ function carSpawnCoin(){let t=carRoadPoint();
  for(let i=0;i<26;i++){const c=carRoadPoint();
    if(CAR.p&&Pure.dist2(c.x,c.y,CAR.p.x,CAR.p.y)<820*820){t=c;break}}
  CAR.coins.push({x:t.x+rr(-34,34),y:t.y+rr(-34,34),ph:rnd()*TAU})}
-function carSpawnPolice(){const p=CAR.p,a=rnd()*TAU,d=rr(520,760);
- let x=clamp(p.x+Math.cos(a)*d,60,CAR.world-60),y=clamp(p.y+Math.sin(a)*d,60,CAR.world-60);
- if(!carOnRoad(x,y)){const t=carRoadPoint();x=t.x;y=t.y}
+function carSpawnPolice(){const p=CAR.p;let best=null,bd=1e18;
+ // ظهور عادل: على شارع في نطاق 460–880م — لا فوق اللاعب ولا عبر الخريطة
+ for(let i=0;i<160;i++){const t=carRoadPoint(),d=Math.sqrt(Pure.dist2(t.x,t.y,p.x,p.y));
+  if(!Pure.policeSpawnOk(d))continue;
+  const score=Math.abs(d-660);if(score<bd){bd=score;best=t}}
+ if(!best){ // أقرب تقاطع في النطاق (يشمل كباري النيل الأفقية)
+  for(let gx=0;gx<=CAR.world;gx+=CAR.cell)for(let gy=0;gy<=CAR.world;gy+=CAR.cell){
+   const d=Math.hypot(gx-p.x,gy-p.y);if(!Pure.policeSpawnOk(d))continue;
+   const score=Math.abs(d-660);if(score<bd){bd=score;best={x:gx,y:gy}}}}
+ if(!best)best={x:clamp(p.x+660,60,CAR.world-60),y:Math.round(p.y/CAR.cell)*CAR.cell};
+ let x=best.x,y=best.y;
  const van=p.level>=4&&CAR.police.length>=2&&!CAR.police.some(c=>c.van);
  if(van)toast('🚐 عربة شرطة مصفحة وصلت! صدمها أصعب');
  CAR.police.push({x,y,vx:0,vy:0,v:0,a:Math.atan2(p.y-y,p.x-x),hp:van?Pure.vanHp(p.level):60,van,hitCd:0,stuck:0,flash:rnd()*TAU})}
@@ -985,6 +998,10 @@ function roofSlamLand(x,y){const p=ROOF.p;p.slams=(p.slams||0)+1;
      if(e.hp<=0)roofKillEnemy(e,50,'⬇ ')}}
  // برميل قريب ينفجر من الصدمة
  for(const b of ROOF.buildings)if(b.barrel&&!b.barrel.dead&&Math.abs(b.x+b.barrel.dx-x)<Pure.slamRadius()&&Math.abs(roofTopY(b)-y)<96)roofExplodeBarrel(b)}
+function roofLineBlocked(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),steps=Math.max(1,Math.ceil(d/26));
+ for(let i=1;i<steps;i++){const x=x1+(x2-x1)*i/steps,y=y1+(y2-y1)*i/steps;
+  for(const b of ROOF.buildings)if(Pure.bulletHitsBuilding(x,y,b.x,b.w,roofTopY(b)))return true}
+ return false}
 function roofUpdate(dt){
  const p=ROOF.p,gy=roofGroundY();
  p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,p.hurtT-dt);p.fireCd-=dt;p.meleeT=Math.max(0,(p.meleeT||0)-dt);p.anim+=dt*(Math.abs(p.vx)>20?1:.35);
@@ -1096,7 +1113,7 @@ function roofUpdate(dt){
      if(ROOF.weapon==='shotgun'){SFX.shotgun();G.shake=Math.max(G.shake,6);p.vx-=p.face*95}else{SFX.shot();G.shake=Math.max(G.shake,2.2)}
      let tgt=null,bd=1e18;
      for(const e of ROOF.enemies){if(e.dead)continue;const d=Pure.dist2(p.x,p.y-52,e.x,e.y-50);
-       if(d<bd&&Math.sign(e.x-p.x||p.face)===p.face){bd=d;tgt=e}}
+       if(d<bd&&Math.sign(e.x-p.x||p.face)===p.face&&!roofLineBlocked(p.x,p.y-54,e.x,e.y-52)){bd=d;tgt=e}}
      let a=p.face>0?0:Math.PI;
      if(tgt)a=Math.atan2((tgt.y-52)-(p.y-54),tgt.x-p.x);
      for(let pi=0;pi<wst.pellets;pi++){const pa=a+rr(-wst.spread,wst.spread),sp=ROOF.weapon==='shotgun'?900:980;
@@ -1120,6 +1137,8 @@ function roofUpdate(dt){
    else{p.fireCd=.3;tone(900,.05,'square',.06);if(ROOF.reserve<=0)toast('🔀 بدّل السلاح — لسه فيه ذخيرة')}}
  for(let i=ROOF.bullets.length-1;i>=0;i--){const b=ROOF.bullets[i];b.t+=dt;
    b.x+=b.vx*dt;b.y+=b.vy*dt;let gone=b.t>(b.life||1.1);
+   if(!gone)for(const bb of ROOF.buildings){if(Pure.bulletHitsBuilding(b.x,b.y,bb.x,bb.w,roofTopY(bb))){
+     gone=true;burst(b.x,b.y,7,['#e8dcc3','#ffd166','#fff'],120,.35,3.4,300);break}}
    if(!gone)for(const bb of ROOF.buildings){if(bb.barrel&&!bb.barrel.dead&&
      Math.abs(b.x-(bb.x+bb.barrel.dx))<20&&b.y>roofTopY(bb)-50&&b.y<roofTopY(bb)){
      bb.barrel.hp-=Math.round(Pure.bulletDamage(false)*(b.mul||1));gone=true;
@@ -1192,7 +1211,7 @@ function roofUpdate(dt){
      e.vy=lerp(e.vy||0,clamp((wantY-e.y)*2,-190,190),1-Math.exp(-2.6*dt));
      e.x+=e.vx*dt;e.y+=e.vy*dt;
      e.shootT-=dt;const wasAim=e.aimT||0;e.aimT=Math.max(0,wasAim-dt);
-     const inRange=adx<Pure.roofShootRange(W)+70;
+     const inRange=adx<Pure.roofShootRange(W)+70&&!roofLineBlocked(e.x,e.y-50,p.x,p.y-52);
      if(e.burst>0){e.burstT-=dt;
        if(e.burstT<=0){e.burst--;e.burstT=.15;
          const a=Math.atan2((p.y-52)-(e.y-50),p.x-e.x)+rr(-.05,.05);
@@ -1239,7 +1258,7 @@ function roofUpdate(dt){
    }else{
      if(sameRoof&&adx<190){e.x-=e.face*62*dt} // يتراجع ليحافظ على مسافة
      e.shootT-=dt;const wasAim=e.aimT||0;e.aimT=Math.max(0,wasAim-dt);
-     const inRange=adx<Pure.roofShootRange(W)&&Math.abs(e.y-p.y)<230;
+     const inRange=adx<Pure.roofShootRange(W)&&Math.abs(e.y-p.y)<230&&!roofLineBlocked(e.x,e.y-54,p.x,p.y-52);
      if(wasAim>0&&e.aimT<=0&&inRange){
        e.shootT=rr(1.25,2.1)-Math.min(.55,ROOF.wave*.06);
        const lead=clamp(adx/620,0,1)*p.vx*.55;
@@ -1277,6 +1296,8 @@ function roofUpdate(dt){
            ftext(e.x-ROOF.camX,e.y-140,'💣 +300','#2ee66b',21);SFX.ko()}}}}}
  for(let i=ROOF.ebullets.length-1;i>=0;i--){const b=ROOF.ebullets[i];b.t+=dt;
    b.x+=b.vx*dt;b.y+=b.vy*dt;let gone=b.t>1.6;
+   if(!gone)for(const bb of ROOF.buildings){if(Pure.bulletHitsBuilding(b.x,b.y,bb.x,bb.w,roofTopY(bb))){
+     gone=true;burst(b.x,b.y,7,['#e8dcc3','#ff8fa3','#fff'],120,.35,3.4,300);break}}
    if(!gone)for(const bb of ROOF.buildings){if(bb.barrel&&!bb.barrel.dead&&
      Math.abs(b.x-(bb.x+bb.barrel.dx))<20&&b.y>roofTopY(bb)-50&&b.y<roofTopY(bb)){
      gone=true;roofExplodeBarrel(bb);break}}
@@ -1791,6 +1812,12 @@ function fightUpdate(dt){
    if(Math.abs(f.x-p.x)<46&&Math.abs(f.y-p.y)<70){const push=(46-Math.abs(f.x-p.x))/2*Math.sign(f.x-p.x||1);
      f.x+=push;p.x-=push}
  }
+ // فصل الخصوم عن بعضهم: لا تكدّس خصمين في نفس النقطة
+ for(let i=0;i<FIGHT.foes.length;i++)for(let j=i+1;j<FIGHT.foes.length;j++){
+   const a=FIGHT.foes[i],b=FIGHT.foes[j];if(a.dead||b.dead)continue;
+   const sep=Pure.foeSeparation(),dx=b.x-a.x;
+   if(Math.abs(dx)<sep&&Math.abs(a.y-b.y)<70){const push=(sep-Math.abs(dx))/2*(dx>=0?1:-1);
+     a.x=clamp(a.x-push,44,W-44);b.x=clamp(b.x+push,44,W-44)}}
  if(FIGHT.foes.length===0){
    FIGHT.round++;FIGHT.score+=500;p.hp=Math.min(p.maxhp,p.hp+34);
    p.energy=clamp(p.energy+30,0,100);fightSpawnRound()}
