@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🥊</div><h2>خناقة الحارة</h2>
-      <p>قتال شوارع: لكمات وركلة هوائية 🦵 وانت طاير ورجل كاسحة وصد مضاد في اللحظة الصح ورمية قريبة بالخاصة قبل ما تشحن واكسر صد الخصم قبل ما يغضب 😡 — بس خلي بالك: الخصم بينط يضربك وانت طاير ⬆️، والتفادي بيعدّيك من خلاله. صحتك قليلة؟ قلب الحارة 🔥 يزوّد ضررك وسرعتك! اعمل كومبو واشحن طاقتك للآخر لسوبر الحارة 🌟 وخلّص على خصوم أقوى!</p>
+      <p>قتال شوارع: لكمات وركلة هوائية 🦵 وانت طاير ورجل كاسحة وصد مضاد في اللحظة الصح ورمية قريبة بالخاصة قبل ما تشحن واكسر صد الخصم قبل ما يغضب 😡 — بس خلي بالك: الخصم بينط يضربك وانت طاير ⬆️، والتفادي بيعدّيك من خلاله ومكافأته مرة واحدة. الضرب في الصد ما بيبنيش كومبو ولا طاقة — اكسر الصد أو ارمِ، وحصانة الخصم بتلغي ضربتك. صحتك قليلة؟ قلب الحارة 🔥 يزوّد ضررك وسرعتك! اعمل كومبو واشحن طاقتك للآخر لسوبر الحارة 🌟 وخلّص على خصوم أقوى!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -203,7 +203,11 @@ const Pure={
  hitInvTime(){return .22},
  antiAirWindup(){return .34},
  antiAirDamage(combo){return 13+Math.min(6,Math.floor((combo||0)/3))},
- antiAirCd(round){return Math.max(1.6,2.6-(round||1)*.12)}
+ antiAirCd(round){return Math.max(1.6,2.6-(round||1)*.12)},
+ blockedEnergyGain(){return 1},
+ blockedScore(real){return Math.max(0,real||0)*2},
+ dodgeRewardEnergy(){return 10},
+ dodgeRewardScore(){return 40}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -351,7 +355,7 @@ const FIGHTERS=[
  {name:'بطل الحارة',shirt:'#ffbe0b',shirt2:'#c78f00',pants:'#26324a',skin:'#c98a5a',hair:'#1c1410',glove:'#e63946'}];
 function fightInit(){
  seed=13579;
- FIGHT.p={x:W*.3,y:0,vx:0,vy:0,hp:120,maxhp:120,energy:30,face:1,anim:0,atk:0,atkKind:'',atkCd:0,hitDone:false,inv:0,stun:0,block:false,onGround:true,blockStart:-9,counterT:0,guard:100,guardBroken:0,dodgeT:0,dodgeCd:0,dodgeHeld:false,dodges:0,airDodged:false,airBounced:false};FIGHT.time=0;
+ FIGHT.p={x:W*.3,y:0,vx:0,vy:0,hp:120,maxhp:120,energy:30,face:1,anim:0,atk:0,atkKind:'',atkCd:0,hitDone:false,inv:0,stun:0,block:false,onGround:true,blockStart:-9,counterT:0,counterPending:false,dodgeRewarded:false,guard:100,guardBroken:0,dodgeT:0,dodgeCd:0,dodgeHeld:false,dodges:0,airDodged:false,airBounced:false};FIGHT.time=0;
  FIGHT.foes=[];FIGHT.round=1;FIGHT.score=0;FIGHT.combo=0;FIGHT.comboT=0;FIGHT.bestCombo=0;FIGHT.kos=0;
  FIGHT.banner=0;FIGHT.bannerText='';FIGHT.superFlash=0;
  fightSpawnRound();
@@ -368,23 +372,30 @@ function fightSpawnRound(){
  toast(FIGHT.bannerText);SFX.level();
 }
 function fightHit(att,def,kind,isPlayer){
- // تفادي خلفي: حصانة قصيرة تلغي الضربة وتكافئ التوقيت
+ if(def.dead||att.dead)return'negated'; // لا ضرب في جثة ولا مكافأة عليها
+ // تفادي خلفي: حصانة قصيرة تلغي الضربة، والمكافأة مرة واحدة لكل تفادٍ
  if(!isPlayer&&def===FIGHT.p&&def.dodgeT>0){
-   def.energy=clamp(def.energy+10,0,100);FIGHT.score+=40;SFX.parry();
+   const reward=!def.dodgeRewarded;def.dodgeRewarded=true;
+   if(reward){def.energy=clamp(def.energy+Pure.dodgeRewardEnergy(),0,100);FIGHT.score+=Pure.dodgeRewardScore()}
+   SFX.parry();
    burst(def.x,def.y-78,18,['#7df9ff','#fff','#ffd166'],250,.55,4.6,220);
-   ftext(def.x,def.y-152,'💨 تفاديت! +40','#7df9ff',22);return}
+   ftext(def.x,def.y-152,reward?'💨 تفاديت! +40':'💨 تفاديت!','#7df9ff',22);return'negated'}
+ // حصانة الخصم (هروب ركن/إصابة): ضربتك تتلاشى بلا ضرر ولا كومبو ولا طاقة
+ if(isPlayer&&def.inv>0){
+   burst(def.x,def.y-84,12,['#fff','#7df9ff'],180,.35,4,180);
+   ftext(def.x,def.y-150,'✨ الخصم محصّن!','#7df9ff',19);return'negated'}
  // حصانة إصابة قصيرة: ضربة تانية في نفس اللحظة (خصمان متزامنان) لا تُحسب كاملة
  if(!isPlayer&&def===FIGHT.p&&def.inv>0&&kind!=='throw'){
    burst(def.x,def.y-84,10,['#fff','#7df9ff'],170,.35,4,180);
-   ftext(def.x,def.y-150,'✨ حصانة!','#7df9ff',19);return}
+   ftext(def.x,def.y-150,'✨ حصانة!','#7df9ff',19);return'negated'}
  // صد مضاد: صد في أول 0.22ث يلغي الضرر ويفتح ضربة مضادة
  if(!isPlayer&&def===FIGHT.p&&def.block&&def.onGround&&FIGHT.time-def.blockStart<.22){
    att.stun=Math.max(att.stun,.95);att.vx=-att.face*300;att.atk=0;att.windup=0;
    def.counterT=1.3;def.energy=clamp(def.energy+18,0,100);G.hitStop=.07;SFX.parry();
    burst(def.x+def.face*30,def.y-76,26,['#4cc9f0','#fff','#ffd166'],300,.65,5,240);
-   ftext(def.x,def.y-150,'🛡️ صد مضاد! اضرب دلوقتي','#4cc9f0',23);toast('🛡️ صد مضاد!');return}
+   ftext(def.x,def.y-150,'🛡️ صد مضاد! اضرب دلوقتي','#4cc9f0',23);toast('🛡️ صد مضاد!');return'negated'}
  let effKind=kind;
- if(isPlayer&&FIGHT.p.counterT>0&&(kind==='light'||kind==='heavy')){effKind='counter';FIGHT.p.counterT=0;G.hitStop=.06}
+ if(isPlayer&&(FIGHT.p.counterT>0||FIGHT.p.counterPending)&&(kind==='light'||kind==='heavy')){effKind='counter';FIGHT.p.counterT=0;FIGHT.p.counterPending=false;G.hitStop=.06}
  let dmg=Pure.fightDamage(effKind,isPlayer?FIGHT.combo:0);
  if(isPlayer)dmg=Math.ceil(dmg*Pure.playerRageMul(FIGHT.p.hp,FIGHT.p.maxhp));
  if(!isPlayer)dmg=Math.ceil(dmg*Pure.rageMul(att.hp,att.maxhp||att.hp));
@@ -411,11 +422,15 @@ function fightHit(att,def,kind,isPlayer){
  ftext(def.x,def.y-138,(blocked?'🛡️ ':effKind==='super'?'🌟 سوبر ':effKind==='counter'?'⚡ مضادة ':effKind==='throw'?(isPlayer?'🤼 رمية ':'🤼 رماك! -'):'')+real,blocked?'#4cc9f0':'#ffd166',effKind==='light'?19:26);
  if(isPlayer&&!blocked&&(def.x<Pure.foeCornerEdge(W)||def.x>W-Pure.foeCornerEdge(W)))
    def.cornerHits=(def.cornerHits||0)+1; // ضربات متتالية في الركن تستدعي هروب الخصم
- if(isPlayer){if(effKind==='light')def.spam=(def.spam||0)+1;FIGHT.combo++;FIGHT.comboT=2.4;FIGHT.bestCombo=Math.max(FIGHT.bestCombo,FIGHT.combo);
+ if(isPlayer&&blocked){ // الضرب في الصد يكسر العداد بس، ما بيبنيش كومبو ولا طاقة ولا نقاط كومبو
+   FIGHT.p.energy=clamp(FIGHT.p.energy+Pure.blockedEnergyGain(),0,100);
+   FIGHT.score+=Pure.blockedScore(real)}
+ else if(isPlayer){if(effKind==='light')def.spam=(def.spam||0)+1;FIGHT.combo++;FIGHT.comboT=2.4;FIGHT.bestCombo=Math.max(FIGHT.bestCombo,FIGHT.combo);
    FIGHT.p.energy=clamp(FIGHT.p.energy+(effKind==='heavy'||effKind==='sweep'?9:6)*(Pure.playerRageMul(FIGHT.p.hp,FIGHT.p.maxhp)>1?1.5:1),0,100);
    FIGHT.score+=real*6+Pure.comboBonus(FIGHT.combo);
    if(FIGHT.combo>=3)ftext(W/2,H*.26,'🔥 كومبو ×'+FIGHT.combo,'#ff9f1c',27)}
- else{FIGHT.combo=0;G.shake=Math.max(G.shake,kind==='light'?5:10)}
+ else{if(!blocked)FIGHT.combo=0;G.shake=Math.max(G.shake,blocked?3:kind==='light'?5:10)}
+ return blocked?'blocked':'hit'
 }
 function fightUpdate(dt){
  const p=FIGHT.p,gy=fightGroundY();FIGHT.time+=dt;p.counterT=Math.max(0,p.counterT-dt);
@@ -431,7 +446,7 @@ function fightUpdate(dt){
  const move=(IN.left?-1:0)+(IN.right?1:0);
  if(IN.dash&&!p.dodgeHeld&&p.dodgeCd<=0&&p.stun<=0&&p.atk<=0&&(p.onGround||!p.airDodged)){
    const dir=move||-p.face,air=!p.onGround;
-   p.dodgeT=Pure.dodgeIframes();p.dodgeCd=1.05;p.dodges++;
+   p.dodgeT=Pure.dodgeIframes();p.dodgeCd=1.05;p.dodges++;p.dodgeRewarded=false;
    if(air){p.airDodged=true;p.vy=Math.min(p.vy,-60)} // تفادي هوائي مرة واحدة لكل قفزة
    p.vx=dir*(air?Pure.airDodgeSpeed():Pure.dodgeSpeed());p.face=dir;p.block=false;p.inv=Math.max(p.inv,Pure.dodgeIframes());
    SFX.jump();burst(p.x,p.y-44,18,['#7df9ff','#fff','#ffd166'],220,.5,4.6,160);
@@ -453,7 +468,7 @@ function fightUpdate(dt){
        toast(want==='super'?'🌟 السوبر محفوظ — قرّب من الخصم الأول':'⚡ الخاصة محفوظة — قرّب من الخصم الأول');
        ftext(p.x,p.y-152,'⚡ قرّب الأول!','#ff9f1c',20)}
      want=''}
-   if(want&&p.atkCd<=0){p.atk=want==='airkick'?.34:want==='light'?.26:want==='heavy'?.46:want==='sweep'?.5:want==='throw'?.42:want==='super'?.72:.6;p.atkKind=want;
+   if(want&&p.atkCd<=0){if((want==='light'||want==='heavy')&&p.counterT>0){p.counterPending=true;p.counterT=0} p.atk=want==='airkick'?.34:want==='light'?.26:want==='heavy'?.46:want==='sweep'?.5:want==='throw'?.42:want==='super'?.72:.6;p.atkKind=want;
      p.atkCd=want==='airkick'?.5:want==='light'?.34:want==='heavy'?.62:want==='sweep'?.72:want==='throw'?.85:want==='super'?1.05:.8;p.hitDone=false;
      if(want==='sweep'){p.vx=p.face*210;burst(p.x+p.face*34,p.y-8,12,['#e8dcc3','#ffd166'],190,.5,4.4,300)}
      if(want==='throw'){tone(140,.16,'sawtooth',.11,-60);
@@ -467,12 +482,12 @@ function fightUpdate(dt){
      else if(want==='airkick'){p.vx=p.face*430;p.vy=Math.max(p.vy,240);tone(340,.14,'sawtooth',.1,-180);ftext(p.x,p.y-152,'🦵 ركلة هوائية!','#7df9ff',21)}
      else tone(want==='heavy'?180:260,.09,'sawtooth',.07,-90)}
  }else if(p.atk<=0)p.vx-=p.vx*Math.min(1,7*dt);
- if(p.atk>0){p.atk-=dt;
+ if(p.atk>0){p.atk-=dt;if(p.atk<=0&&p.counterPending&&!p.hitDone){p.counterPending=false;ftext(p.x,p.y-152,'⚡ المضادة ضاعت في الهوا!','#ff9f1c',18)}
    const reach=p.atkKind==='airkick'?102:p.atkKind==='super'?152:p.atkKind==='special'?118:p.atkKind==='sweep'?106:p.atkKind==='heavy'?92:p.atkKind==='throw'?82:80;
    if(!p.hitDone&&p.atk<(p.atkKind==='light'?.17:.3)){
      for(const f of FIGHT.foes){if(f.dead)continue;
        if(Math.sign(f.x-p.x)===p.face&&Math.abs(f.x-p.x)<reach&&(p.atkKind==='airkick'?(f.y-p.y>-30&&f.y-p.y<165):Math.abs(f.y-p.y)<86)){
-         p.hitDone=true;fightHit(p,f,p.atkKind,true);if(p.atkKind==='airkick'&&!p.airBounced){p.airBounced=true;p.vy=-540;p.vx=p.face*250;burst(f.x,f.y-70,18,['#7df9ff','#fff','#ffd166'],260,.55,5,240)}
+         p.hitDone=true;const _res=fightHit(p,f,p.atkKind,true);if(p.atkKind==='airkick'&&_res!=='negated'&&!p.airBounced){p.airBounced=true;p.vy=-540;p.vx=p.face*250;burst(f.x,f.y-70,18,['#7df9ff','#fff','#ffd166'],260,.55,5,240)}
          if(f.hp<=0&&!f.dead){f.dead=1.15;FIGHT.kos++;FIGHT.score+=600+FIGHT.round*120;
            SFX.ko();toast('💥 قاضية! +'+(600+FIGHT.round*120));
            FIGHT.banner=1.4;FIGHT.bannerText='💥 قاضية! 💥';
