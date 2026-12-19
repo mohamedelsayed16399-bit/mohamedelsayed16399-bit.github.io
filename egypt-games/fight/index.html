@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🥊</div><h2>خناقة الحارة</h2>
-      <p>قتال شوارع: لكمات وركلة هوائية 🦵 وانت طاير ورجل كاسحة وصد مضاد في اللحظة الصح ورمية قريبة بالخاصة قبل ما تشحن واكسر صد الخصم قبل ما يغضب 😡 — بس خلي بالك: الخصم بينط يضربك وانت طاير ⬆️، والتفادي بيعدّيك من خلاله ومكافأته مرة واحدة. الضرب في الصد ما بيبنيش كومبو ولا طاقة — اكسر الصد أو ارمِ، وحصانة الخصم بتلغي ضربتك. صحتك قليلة؟ قلب الحارة 🔥 يزوّد ضررك وسرعتك! اعمل كومبو واشحن طاقتك للآخر لسوبر الحارة 🌟 وخلّص على خصوم أقوى!</p>
+      <p>قتال شوارع: لكمات وركلة هوائية 🦵 وانت طاير ورجل كاسحة وصد مضاد في اللحظة الصح ورمية قريبة بالخاصة قبل ما تشحن واكسر صد الخصم قبل ما يغضب 😡 — بس خلي بالك: الخصم بينط يضربك وانت طاير ⬆️، والتفادي بيعدّيك من خلاله ومكافأته مرة واحدة. الضرب في الصد ما بيبنيش كومبو ولا طاقة — اكسر الصد أو ارمِ، وحصانة الخصم بتلغي ضربتك. اتجاه ضربة الخصم مقفول من التحذير وقوسه الأحمر بيوريك رايحة فين — اعدّي وراه تنجو، واضربه وهو بيضرب تقطع ضربته (إلا الخاصة المدرعة). صحتك قليلة؟ قلب الحارة 🔥 يزوّد ضررك وسرعتك! اعمل كومبو واشحن طاقتك للآخر لسوبر الحارة 🌟 وخلّص على خصوم أقوى!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -207,14 +207,25 @@ const Pure={
  blockedEnergyGain(){return 1},
  blockedScore(real){return Math.max(0,real||0)*2},
  dodgeRewardEnergy(){return 10},
- dodgeRewardScore(){return 40}
+ dodgeRewardScore(){return 40},
+ foeFaceLocked(windup,atk){return windup>0||atk>0},
+ attackInterruptible(kind){return kind!=='special'&&kind!=='super'},
+ rotateScaleX(x,oldW,newW){return oldW>0?x*newW/oldW:x},
+ clampArena(x,w){return Pure.clamp(x,44,Math.max(44,(w||390)-44))}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
 const cv=$('cv');let ctx=cv.getContext('2d');
 let W=390,H=844,DPR=1,QUALITY=1;
-function resize(){DPR=Math.min(window.devicePixelRatio||1,1.75)*QUALITY;W=window.innerWidth;H=window.innerHeight;
- cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+function resize(){const oldW=W,oldH=H;let oldGy=0;try{oldGy=FIGHT.p?fightGroundY():0}catch(e){}
+ DPR=Math.min(window.devicePixelRatio||1,1.75)*QUALITY;W=window.innerWidth;H=window.innerHeight;
+ cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
+ // تدوير آمن 📱: المواضع تتدرج مع العرض وتتزاح مع خط الأرض بدل القفز للحواف
+ let _hasFight=false;try{_hasFight=!!FIGHT.p}catch(e){}
+ if(_hasFight&&(W!==oldW||H!==oldH)){
+  const dy=fightGroundY()-oldGy,move=o=>{if(!o)return;o.x=Pure.clampArena(Pure.rotateScaleX(o.x,oldW,W),W);o.y+=dy};
+  move(FIGHT.p);for(const f of FIGHT.foes)move(f);
+  for(const q of parts)move(q);for(const q of texts)move(q);_hudT=-9}}
 window.addEventListener('resize',resize);resize();
 const clamp=Pure.clamp,lerp=Pure.lerp,TAU=Math.PI*2;
 let seed=1234567;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
@@ -412,6 +423,11 @@ function fightHit(att,def,kind,isPlayer){
    burst(def.x,def.y-86,30,['#4cc9f0','#fff','#ff5964'],320,.8,5,300);
    ftext(def.x,def.y-158,'💔 انكسر صدّك!','#ff5964',25);toast('💔 انكسر الصد — ابعد واشحنه')}}
  def.hp-=real;def.inv=Pure.hitInvTime();if(isPlayer&&def.windup>0){def.windup=0;ftext(def.x,def.y-160,'✋ قطعت ضربته!','#2ee66b',19)}
+ // قطع الضربة: إصابة نظيفة تلغي هجوم المدافع الجاري (الخاصة/السوبر مدرعة لأن طاقتها اتدفعت)
+ if(!blocked&&def.atk>0){
+   if(Pure.attackInterruptible(def.atkKind)){def.atk=0;if(def===FIGHT.p)def.counterPending=false;
+     ftext(def.x,def.y-168,'✋ اتقطعت ضربته!','#ff9f1c',18)}
+   else ftext(def.x,def.y-168,'🛡️ درع الخاصة!','#ffd166',18)}
  def.vx=att.face*(effKind==='super'?620:effKind==='heavy'?330:effKind==='special'?460:effKind==='counter'?430:effKind==='throw'?520:effKind==='sweep'?360:190)*(blocked?(def.onGround?.35:.62):1);
  if(blocked&&!def.onGround)def.vy=Math.min(def.vy,-170); // صد هوائي: ارتداد لأعلى بدل سقوط حر
  if(effKind!=='light'&&!blocked){def.vy=effKind==='throw'?-520:effKind==='sweep'?-350:-260;def.onGround=false}
@@ -506,7 +522,8 @@ function fightUpdate(dt){
    if(f.dead){f.dead-=dt;f.vy+=2150*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
      if(f.y>=gy){f.y=gy;f.vy=0}
      if(f.dead<=0)FIGHT.foes.splice(i,1);continue}
-   const dx=p.x-f.x,adx=Math.abs(dx);f.face=dx>0?1:-1;
+   const dx=p.x-f.x,adx=Math.abs(dx);
+   if(!Pure.foeFaceLocked(f.windup,f.atk))f.face=dx>0?1:-1; // اتجاه الضربة مقفول من التحذير: اعدّي وراه تنجو
    f.escapeCd=Math.max(0,(f.escapeCd||0)-dt);
    if(!(f.x<Pure.foeCornerEdge(W)||f.x>W-Pure.foeCornerEdge(W)))
      f.cornerHits=Math.max(0,(f.cornerHits||0)-dt*1.4);
@@ -561,7 +578,7 @@ function fightUpdate(dt){
    f.x=clamp(f.x,44,W-44);
    // فصل الأجسام
    if(p.dodgeT<=0&&Math.abs(f.x-p.x)<46&&Math.abs(f.y-p.y)<70){const push=(46-Math.abs(f.x-p.x))/2*Math.sign(f.x-p.x||1);
-     f.x+=push;p.x-=push}
+     f.x=Pure.clampArena(f.x+push,W);p.x=Pure.clampArena(p.x-push,W)}
  }
  // فصل الخصوم عن بعضهم: لا تكدّس خصمين في نفس النقطة
  for(let i=0;i<FIGHT.foes.length;i++)for(let j=i+1;j<FIGHT.foes.length;j++){
@@ -647,7 +664,14 @@ function fightDraw(dt){
    drawPerson(f.x,f.y,f.face,f.anim,{...f.look,scale:W<H?1.32:1.14,run:clamp(Math.abs(f.vx)/240,0,1),
      air:!f.onGround,punch:f.atk>0&&f.atkKind!=='sweep'?1-f.atk/(f.atkKind==='light'?.28:f.atkKind==='heavy'?.48:f.atkKind==='antiair'?.44:.62):0,kick:f.atk>0&&f.atkKind==='sweep'?1-f.atk/.5:0,
      flash:f.inv>0?.09:0,dead:f.dead?1.15-f.dead:0});
-   if(f.windup>0&&!f.dead){ctx.strokeStyle='rgba(255,36,56,'+(.5+.45*Math.sin(G.time*20))+')';ctx.lineWidth=4.5;
+   if(f.windup>0&&!f.dead){ // قوس اتجاه مقفول: الضربة رايحة للجهة دي بس، اعدّي وراه
+     const reach=f.atkKind==='special'?118:f.atkKind==='sweep'?106:f.atkKind==='heavy'?94:f.atkKind==='throw'?84:f.atkKind==='antiair'?98:82;
+     ctx.fillStyle='rgba(255,36,56,'+(.13+.08*Math.sin(G.time*20))+')';
+     ctx.beginPath();ctx.moveTo(f.x,f.y-72);
+     ctx.arc(f.x,f.y-72,reach,f.face>0?-.62:Math.PI-.62,f.face>0?.62:Math.PI+.62);ctx.closePath();ctx.fill();
+     ctx.fillStyle='#ff5964';ctx.font='1000 22px system-ui';ctx.textAlign='center';
+     ctx.fillText(f.face>0?'▶':'◀',f.x+f.face*(reach*.72),f.y-64);
+     ctx.strokeStyle='rgba(255,36,56,'+(.5+.45*Math.sin(G.time*20))+')';ctx.lineWidth=4.5;
      ctx.beginPath();ctx.arc(f.x,f.y-74,56+Math.sin(G.time*20)*4,0,TAU);ctx.stroke();
      ctx.fillStyle='#ff2438';ctx.font='1000 30px system-ui';ctx.textAlign='center';
      ctx.fillText(f.atkKind==='throw'?'🤼':f.atkKind==='antiair'?'⬆️':'!',f.x,f.y-146)}
