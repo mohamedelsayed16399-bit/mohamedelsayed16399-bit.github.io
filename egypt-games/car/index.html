@@ -21,7 +21,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #topBtns button,.ctl button{pointer-events:auto;border:2px solid rgba(255,255,255,.35);background:rgba(16,10,44,.78);color:#fff;font-family:inherit;font-weight:900;border-radius:16px;cursor:pointer}
 #topBtns button{width:46px;height:46px;font-size:20px}
 #topBtns button:active,.ctl button.on{background:#ffd166;color:#241047;border-color:#fff}
-.ctl{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;z-index:6;flex-wrap:wrap;max-width:47vw}
+.ctl{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;z-index:6;flex-wrap:wrap;max-width:47vw;direction:ltr}
 .ctl.l{justify-content:flex-start}.ctl.r{justify-content:flex-end}
 .ctl.r{right:calc(10px + env(safe-area-inset-right))}
 .ctl.l{left:calc(10px + env(safe-area-inset-left))}
@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🚓</div><h2>مطاردة القاهرة</h2>
-      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور ماشي في حارته ويفزع ويزوغ ويرجع لها فلا قيادة عبر المباني، ولمس الشرطة البطيء بلا خصم والخبطة على قد سرعة الاقتراب، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع، والأهداف والعملات والزيت على الأرض بس فالطيران فوقها لا يجمعها، والتصليح يستناك لو صحتك كاملة، والمرور لا يخترق عربيتك، وعدد الشرطة له سقف حقيقي حتى مع التعزيزات المنتظرة!</p>
+      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور ماشي في حارته ويفزع ويزوغ ويرجع لها فلا قيادة عبر المباني، ولمس الشرطة البطيء بلا خصم والخبطة على قد سرعة الاقتراب، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع، والأهداف والعملات والزيت على الأرض بس فالطيران فوقها لا يجمعها، والتصليح يستناك لو صحتك كاملة، والمرور لا يخترق عربيتك، وعدد الشرطة له سقف حقيقي حتى مع التعزيزات المنتظرة، وزيتك يزحلق المرور ويزحلقك انت بعد ثانية فلا ترجع فوقه بسرعة، وسهم الحافة يدلّك على نقطة التفتيش ثم المخبأ ثم التصليح بالمسافة، والإيقاف يصفّر الإدخال فلا عربية تتحرك لوحدها، ورقمك القياسي يتحفظ أثناء اللعب فلا يضيع لو خرجت!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -211,7 +211,13 @@ const Pure={
  policeSlotsFree(cap,alive,queued){return Math.max(0,(cap||0)-(alive||0)-(queued||0))},
  groundObjective(z){return (z||0)<30},
  repairUsable(hp){return hp<100},
- playerTrafficSeparation(){return 54}
+ playerTrafficSeparation(){return 54},
+ // جولة 38: زيت يزحلق الكل بعد مهلة صاحبته، وسهم هدف بالأولوية
+ oilGraceTime(){return 1},
+ oilAffectsPlayer(grace){return !(grace>0)},
+ oilSlideTime(){return .85},
+ trafficOilSpinTime(){return 1.6},
+ objectiveArrowKind(cp,hideout,repair){return cp?'cp':hideout?'hideout':repair?'repair':'coin'}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -264,18 +270,19 @@ window.addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(k){IN[k]=1;if(e.
 window.addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)IN[k]=0;
  if(e.code==='ArrowUp'||e.code==='KeyW')IN.gas=0;if(e.code==='ArrowDown'||e.code==='KeyS')IN.brake=0;
  if(e.code==='Space')IN.light=0});
+let ctlBtns=[];
+function clearInput(){for(const k in IN)IN[k]=0;for(const b of ctlBtns)b.classList.remove('on')}
 function buildControls(defs){
- const L=$('ctlL'),R=$('ctlR');L.innerHTML='';R.innerHTML='';
+ const L=$('ctlL'),R=$('ctlR');L.innerHTML='';R.innerHTML='';ctlBtns=[];
  for(const d of defs){const b=document.createElement('button');b.innerHTML=d[1]+(d[2]?'<small>'+d[2]+'</small>':'');
   if(d[3])b.className=d[3];b.setAttribute('aria-label',d[2]||d[0]);
   const on=e=>{e.preventDefault();audio();IN[d[0]]=1;b.classList.add('on')};
   const off=e=>{e.preventDefault();IN[d[0]]=0;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
   b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
-  (d[4]==='l'?L:R).appendChild(b);}
+  ctlBtns.push(b);(d[4]==='l'?L:R).appendChild(b);}
  L.style.display=R.style.display='flex';}
-function hideControls(){$('ctlL').style.display=$('ctlR').style.display='none';
- for(const k in IN)IN[k]=0}
+function hideControls(){$('ctlL').style.display=$('ctlR').style.display='none';clearInput()}
 // ---------- حالة عامة ----------
 const G={mode:'menu',paused:false,shake:0,time:0,toastT:0,hitStop:0};
 let parts=[],texts=[];
@@ -306,7 +313,7 @@ const CAR={};
 function carInit(){
  seed=987654;const S=2800,cell=400,road=124;
  CAR.world=S;CAR.cell=cell;CAR.road=road;
- CAR.p={x:cell,y:S-cell/2,vx:0,vy:0,v:0,a:-Math.PI/2,hp:100,nitro:60,coins:0,score:0,level:1,time:0,lvlT:0,inv:0,driftScore:0,driftCharge:0,boostT:0,wasDrift:false,tireT:0,oil:2,oilCd:0,oilHeld:false,z:0,vz:0,airT:0,roofGrace:0};
+ CAR.p={x:cell,y:S-cell/2,vx:0,vy:0,v:0,a:-Math.PI/2,hp:100,nitro:60,coins:0,score:0,level:1,time:0,lvlT:0,inv:0,driftScore:0,driftCharge:0,boostT:0,wasDrift:false,tireT:0,oil:2,oilCd:0,oilHeld:false,z:0,vz:0,airT:0,roofGrace:0,slideT:0,slideDir:1,oilImmuneT:0};
  CAR.police=[];CAR.oils=[];CAR.oilHits=0;CAR.ramps=[];CAR.jumps=0;CAR.traffic=[];CAR.coins=[];CAR.pickups=[];CAR.skids=[];CAR.buildings=[];CAR.palms=[];CAR.lamps=[];
  // مبانٍ داخل البلوكات (بعيد عن النيل x 1230..1570)
  for(let bx=0;bx<S/cell;bx++)for(let by=0;by<S/cell;by++){
@@ -491,7 +498,9 @@ function carUpdate(dt){
  if(nitroOn){p.nitro=Math.max(0,p.nitro-34*dt);
    burst(p.x-Math.cos(p.a)*30,p.y-Math.sin(p.a)*30,2,['#19c2ff','#7df9ff','#ffd166'],60,.35,6,0)}
  else p.nitro=Math.min(100,p.nitro+5.5*dt);
- const steer=(IN.left?-1:0)+(IN.right?1:0);
+ p.slideT=Math.max(0,(p.slideT||0)-dt);p.oilImmuneT=Math.max(0,(p.oilImmuneT||0)-dt);
+ const steerRaw=(IN.left?-1:0)+(IN.right?1:0);
+ const steer=p.slideT>0?steerRaw*.25:steerRaw; // زحلقة الزيت: التوجيه شبه ضائع لحظات
  const driftIn=!!(IN.drift&&Math.abs(p.v)>130&&steer!==0&&p.z<=0); // لا شحن انجراف في الهوا
  if(driftIn)p.driftCharge=Math.min(100,p.driftCharge+dt*46);
  else if(p.wasDrift){const bt=Pure.driftBoost(p.driftCharge);
@@ -500,7 +509,9 @@ function carUpdate(dt){
      burst(p.x,p.y,22,['#7df9ff','#19c2ff','#fff'],220,.6,5,0)}
    p.driftCharge=0}
  p.wasDrift=driftIn;p.boostT=Math.max(0,p.boostT-dt);
- Pure.carStep(p,{gas:IN.gas,brake:IN.brake,steer,nitro:nitroOn||p.boostT>0,drift:IN.drift&&Math.abs(p.v)>120},dt);
+ Pure.carStep(p,{gas:IN.gas,brake:IN.brake,steer,nitro:nitroOn||p.boostT>0,drift:(IN.drift||p.slideT>0)&&Math.abs(p.v)>120},dt);
+ if(p.slideT>0){p.a+=dt*2.1*(p.slideDir||1);p.v-=p.v*1.1*dt;
+   if(rnd()<dt*18)burst(p.x,p.y+10,2,['#2b1055','#c77dff','#e8e8e8'],150,.55,4.5,120)}
  if(p.boostT>0&&IN.gas&&!(p.tireT>0))p.v=Math.min(600,p.v+210*dt);
  // منحدرات قفز: سرعة + اتجاه صح = طيران فوق الكمائن والمسامير والشرطة
  for(const rp of CAR.ramps){rp.cd=Math.max(0,rp.cd-dt);
@@ -537,12 +548,18 @@ function carUpdate(dt){
  p.oilCd=Math.max(0,p.oilCd-dt);
  if(IN.oil&&!p.oilHeld&&p.oil>0&&p.oilCd<=0&&!Pure.groundObjective(p.z)){tone(700,.07,'square',.07);toast('🛢️ الزيت على الأرض بس — اهبط الأول')}
  else if(IN.oil&&!p.oilHeld&&p.oil>0&&p.oilCd<=0){p.oil--;p.oilCd=.85;
-   CAR.oils.push({x:p.x-Math.cos(p.a)*44,y:p.y-Math.sin(p.a)*44,t:9,ph:rnd()*TAU});
+   CAR.oils.push({x:p.x-Math.cos(p.a)*44,y:p.y-Math.sin(p.a)*44,t:9,ph:rnd()*TAU,grace:Pure.oilGraceTime()});
    SFX.pickup();ftext(W/2,H*.3,'🛢️ بقعة زيت! فاضل '+p.oil,'#c77dff',20);
    burst(p.x-Math.cos(p.a)*44,p.y-Math.sin(p.a)*44,14,['#2b1055','#7b2d8b','#4cc9f0'],130,.6,5,80)}
  else if(IN.oil&&!p.oilHeld&&p.oil<=0){tone(700,.07,'square',.07);toast('🛢️ مفيش زيت — نقطة تفتيش أو مخبأ يزودك')}
  p.oilHeld=!!IN.oil;
- for(let i=CAR.oils.length-1;i>=0;i--){CAR.oils[i].t-=dt;if(CAR.oils[i].t<=0)CAR.oils.splice(i,1)}
+ for(let i=CAR.oils.length-1;i>=0;i--){const o=CAR.oils[i];o.t-=dt;o.grace=Math.max(0,(o.grace||0)-dt);
+   if(o.t<=0){CAR.oils.splice(i,1);continue}
+   // زيتك يزحلقك انت كمان بعد مهلة ثانية — لا ترجع فوقه بسرعة
+   if(Pure.oilAffectsPlayer(o.grace)&&Pure.groundObjective(p.z)&&Math.abs(p.v)>90&&p.slideT<=0&&p.oilImmuneT<=0&&Pure.dist2(p.x,p.y,o.x,o.y)<46*46){
+     p.slideT=Pure.oilSlideTime();p.oilImmuneT=2.2;p.slideDir=steerRaw||(Math.sin(p.a)>=0?1:-1);G.shake=Math.max(G.shake,8);SFX.hit();
+     ftext(W/2,H*.32,'🛢️ اتزحلقت في زيتك!','#c77dff',22);toast('🛢️ زيتك زحلقك — سيّب البنزين وعدّل');
+     burst(p.x,p.y,20,['#2b1055','#c77dff','#fff'],210,.65,5,200)}}
  if(CAR.cp){const cp=CAR.cp;cp.timer-=dt;cp.dist=Math.sqrt(Pure.dist2(p.x,p.y,cp.x,cp.y));
   if(cp.dist<62&&Pure.groundObjective(p.z)){const reward=Pure.checkpointReward(cp.n,cp.timer);
    p.score+=reward;CAR.cpDone++;p.nitro=Math.min(100,p.nitro+28);p.hp=Math.min(100,p.hp+6);p.oil=Math.min(Pure.oilMax(),p.oil+1);
@@ -625,6 +642,21 @@ function carUpdate(dt){
      burst(c.x,c.y,22,['#2ee66b','#b6ff5e','#fff'],180,.75,5.4,0)}}
  // مرور
  for(const t of CAR.traffic){
+   // مرور يعبر بقعة زيت يلفّ وينعطل لحظات ثم يعدّل اتجاهه لحارته
+   if(!(t.spinT>0))for(const o of CAR.oils){
+     if(Math.abs(t.v)>60&&Pure.dist2(t.x,t.y,o.x,o.y)<48*48){t.spinT=Pure.trafficOilSpinTime();t.spinDir=rnd()<.5?-1:1;t.baseV=t.baseV||t.v;
+       burst(t.x,t.y,16,['#2b1055','#c77dff','#fff'],190,.6,4.5,160);
+       ftext(t.x-CAR.cam.x+W/2,t.y-CAR.cam.y+H/2-52,'🛢️ مرور اتزحلق!','#c77dff',18);break}}
+   if(t.spinT>0){t.spinT-=dt;t.a+=dt*5.2*(t.spinDir||1);t.v=Math.max(26,t.v-150*dt);
+     t.x+=Math.cos(t.a)*t.v*dt;t.y+=Math.sin(t.a)*t.v*dt;
+     t.vx=Math.cos(t.a)*t.v;t.vy=Math.sin(t.a)*t.v;
+     t.x=clamp(t.x,40,CAR.world-40);t.y=clamp(t.y,40,CAR.world-40);
+     carCollideBuildings(t,24,false);
+     if(t.spinT<=0){t.a=Math.round(t.a/(Math.PI/2))*(Math.PI/2); // عدّل لأقرب اتجاه شارع
+       const horizS=Math.abs(Math.cos(t.a))>.5,off=Pure.trafficLaneOffset();
+       t.lane=horizS?(Math.cos(t.a)>0?off:-off):(Math.sin(t.a)>0?-off:off);
+       t.homeX=t.homeY=null;t.evadeT=0}
+     t.near=Math.max(0,t.near-dt);continue}
    // مرور يفزع ويزوغ داخل حدود الشارع ثم يرجع لحارته — لا قيادة عبر البلوكات
    const horizT=Math.abs(Math.cos(t.a))>.5;
    if(t.evadeT>0){t.evadeT-=dt;const px=-Math.sin(t.a),py=Math.cos(t.a);
@@ -746,7 +778,7 @@ function carUpdate(dt){
    '<br>وقت الهروب: '+Math.floor(p.time)+' ثانية • نقاط تفتيش: '+CAR.cpDone+' 🏁<br>درجة: '+Pure.scoreGrade(p.score),p.score)}
  hudCar();
 }
-function hudCar(){if(!hudDue())return;const p=CAR.p,w=Pure.wantedFor(p.level,p.coins);
+function hudCar(){saveBest();if(!hudDue())return;const p=CAR.p,w=Pure.wantedFor(p.level,p.coins);
  $('hudR').innerHTML='⭐'.repeat(w)+'☆'.repeat(5-w)+''+(CAR.cp?'<small>🏁 نقطة '+CAR.cp.n+' • '+Math.max(0,Math.ceil(CAR.cp.timer))+'ث • '+Math.round(CAR.cp.dist)+'م</small>':'<small>مستوى '+p.level+'</small>')+
   '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>';
  $('hudL').innerHTML=Math.floor(p.score)+' نقطة<small>🪙 '+p.coins+' • '+Math.abs(Math.round(p.v*.36))+' كم/س</small>'+
@@ -950,13 +982,20 @@ function carDraw(dt){
   ctx.restore();
   ctx.font='26px system-ui';ctx.textAlign='center';ctx.fillText('🚁',hz.x,hz.y-58)}
  drawParticles(dt);
- // سهم أقرب عملة
- let bc=CAR.cp,bd=CAR.cp?Pure.dist2(p.x,p.y,CAR.cp.x,CAR.cp.y):1e18;
+ // سهم الهدف بالأولوية: نقطة تفتيش ثم مخبأ ثم تصليح ثم أقرب عملة
+ const arrowKind=Pure.objectiveArrowKind(!!CAR.cp,!!CAR.hideout,CAR.pickups.length>0);
+ let bc=arrowKind==='cp'?CAR.cp:arrowKind==='hideout'?CAR.hideout:arrowKind==='repair'?CAR.pickups[0]:null;
+ let bd=bc?Pure.dist2(p.x,p.y,bc.x,bc.y):1e18;
  if(!bc){for(const c of CAR.coins){const d=Pure.dist2(p.x,p.y,c.x,c.y);if(d<bd){bd=d;bc=c}}}
  ctx.restore();
  if(bc&&bd>420*420){const a=Math.atan2(bc.y-p.y,bc.x-p.x);
-   ctx.save();ctx.translate(W/2+Math.cos(a)*Math.min(W,H)*.36,H/2+Math.sin(a)*Math.min(W,H)*.36);ctx.rotate(a);
-   ctx.fillStyle=CAR.cp&&bc===CAR.cp?'rgba(46,230,107,.95)':'rgba(255,209,102,.92)';ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-11,-11);ctx.lineTo(-5,0);ctx.lineTo(-11,11);ctx.closePath();ctx.fill();ctx.restore()}
+   const ax=W/2+Math.cos(a)*Math.min(W,H)*.36,ay=H/2+Math.sin(a)*Math.min(W,H)*.36;
+   ctx.save();ctx.translate(ax,ay);ctx.rotate(a);
+   ctx.fillStyle=arrowKind==='hideout'?'rgba(199,125,255,.95)':arrowKind==='coin'?'rgba(255,209,102,.92)':'rgba(46,230,107,.95)';
+   ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-11,-11);ctx.lineTo(-5,0);ctx.lineTo(-11,11);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();ctx.restore();
+   if(arrowKind!=='coin'){ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
+     ctx.fillText((arrowKind==='cp'?'🏁':arrowKind==='hideout'?'🏠':'🔧')+' '+Math.round(Math.sqrt(bd))+'م',ax,ay-20)}}
  // أسهم تحذير شرطة خارج الشاشة: لا خبطة من العدم رأسيًا
  {const near=CAR.police.filter(c=>c.hp>0).map(c=>({c,d:Math.hypot(c.x-p.x,c.y-p.y)})).filter(o=>o.d<Pure.policeWarnRange()).sort((a,b)=>a.d-b.d).slice(0,4);
   for(const o of near){const sx=W/2+(o.c.x-cam.x-lx)*zoom,sy=H/2+(o.c.y-cam.y-ly)*zoom;
@@ -1002,15 +1041,18 @@ function demoDrive(t){IN.gas=1;IN.nitro=t%5<1.6?1:0;IN.left=Math.sin(t*.8)>.5?1:
 const MODE='car';
 const GAMES={ car:{init:carInit,update:carUpdate,draw:carDraw,best:'bestCar',ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],['brake','🛑','فرامل','','l'],['gas','⬆','بنزين','big','l'],['nitro','🔥','نيترو','gold','l'],['drift','💨','انجراف','','l'],['oil','🛢️','زيت','','l']]} };
 function refreshBest(){$('best').textContent='🏆 أفضل نتيجة: '+Math.floor(store.get('bestCar',0))}
-function startGame(mode){audio();engineSound(false,0);G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;
+function saveBest(){if(G.mode===MODE&&CAR.p&&CAR.p.score>store.get('bestCar',0))store.set('bestCar',Math.floor(CAR.p.score))}
+function startGame(mode){audio();engineSound(false,0);clearInput();G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;
  $('menu').style.display='none';$('over').style.display='none';
  $('hud').style.display='flex';$('topBtns').style.display='flex';$('btnPause').textContent='⏸';
  GAMES[MODE].init();buildControls(GAMES[MODE].ctl);}
-function toMenu(){engineSound(false,0);G.mode='menu';G.paused=false;hideControls();
+function toMenu(){saveBest();engineSound(false,0);G.mode='menu';G.paused=false;hideControls();
  $('hud').style.display='none';$('topBtns').style.display='none';
  $('over').style.display='none';$('menu').style.display='flex';refreshBest()}
 function togglePause(){if(G.mode==='menu'||G.mode==='over')return;G.paused=!G.paused;
- $('btnPause').textContent=G.paused?'▶':'⏸';if(G.paused)toast('⏸ إيقاف مؤقت')}
+ clearInput(); // لا إدخال عالق عبر الإيقاف: دوسة جديدة بعد الاستئناف
+ if(G.paused){saveBest();engineSound(false,0);toast('⏸ إيقاف مؤقت')}
+ $('btnPause').textContent=G.paused?'▶':'⏸'}
 function gameOver(title,stats,score){engineSound(false,0);
  const key=GAMES[MODE].best,prev=store.get(key,0),isBest=score>prev;
  if(isBest)store.set(key,Math.floor(score));
@@ -1026,7 +1068,8 @@ $('btnPause').addEventListener('click',togglePause);
 $('btnMute').addEventListener('click',()=>{muted=!muted;store.set('mute',muted);
  $('btnMute').textContent=muted?'🔇':'🔊';if(!muted)SFX.pickup()});
 $('btnMute').textContent=muted?'🔇':'🔊';
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode===MODE&&!G.paused)togglePause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveBest();if(G.mode===MODE&&!G.paused)togglePause()}});
+window.addEventListener('pagehide',saveBest);
 refreshBest();
 function menuDraw(dt){
  const sky=linGrad('menusky'+H,0,0,0,H,[[0,'#2b1055'],[.6,'#7b2d8b'],[1,'#e65c41']]);
