@@ -106,11 +106,15 @@ function buildChips() {
   }));
 }
 
+// العربي: ٣–١٠ جمع (ألعاب)، ١١+ مفرد (لعبة)
+const w = (n, one, few) => (n >= 3 && n <= 10) ? few : one;
+
 function stats() {
   const g = ALL.filter(p => p.group === 'games').length;
   const a = ALL.filter(p => p.group === 'apps').length;
   const t = ALL.filter(p => p.group === 'tools').length;
-  el.stats.textContent = ALL.length + ' مشروع · ' + g + ' لعبة · ' + a + ' تطبيق · ' + t + ' أداة';
+  el.stats.textContent = ALL.length + ' مشروع · ' + g + ' ' + w(g, 'لعبة', 'ألعاب') + ' · ' +
+    a + ' ' + w(a, 'تطبيق', 'تطبيقات') + ' · ' + t + ' ' + w(t, 'أداة', 'أدوات');
   el.footer.textContent = 'منصّة محمد — ' + ALL.length + ' مشروع، كلهم شغالين من المتصفح.';
 }
 
