@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🏺</div><h2>كنز الفرعون</h2>
-      <p>مغامرة منصات جوه مقبرة فرعونية على ضوء المشاعل: اقفز بين المنصات الحجرية (قفزة مزدوجة!) وازوغ من فخاخ الشوك والعقارب 🦂 وسهام الحائط 🏹، اجمع الجواهر 💎 وهات المفتاح 🗝️ وافتح باب المقبرة لمرحلة أصعب — دوس على العقرب من فوق، والمومياء 🧟 محتاجة دوستين! السهم بيتحذّر قبل ما يطلع ⚠️، والعنخ 💛 بيعالجك ومبيضيعش وانت كامل الصحة، وفيه جعران ذهبي 🪲 فوق المنصات العالية +250 ومكافأة سرعة ⚡ لو خلصت المرحلة بسرعة، ووقعتك بترجعك لآخر أرض أمان — وتدوير الموبايل أثناء اللعب آمن.</p>
+      <p>مغامرة منصات جوه مقبرة فرعونية على ضوء المشاعل: اقفز بين المنصات الحجرية (قفزة مزدوجة وبافر قفز!) وازوغ من فخاخ الشوك والعقارب 🦂 وسهام الحائط 🏹، وخد بالك من المنصات المتهالكة 🧱 من المرحلة التانية — بتتشقق وتقع لو وقفت عليها! اجمع الجواهر 💎 وهات المفتاح 🗝️ وافتح باب المقبرة لمرحلة أصعب — دوس على العقرب من فوق، والمومياء 🧟 محتاجة دوستين! السهم بيتحذّر قبل ما يطلع ⚠️، وسهم على حافة الشاشة يدلك على المفتاح والباب، والعنخ 💛 بيعالجك ومبيضيعش وانت كامل الصحة، وفيه جعران ذهبي 🪲 فوق المنصات العالية +250 ومكافأة سرعة ⚡ لو خلصت المرحلة بسرعة، ووقعتك بترجعك لآخر أرض أمان — وتدوير الموبايل أثناء اللعب آمن والكاميرا بتطلع وراك أفقيًا.</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -208,7 +208,14 @@ const Pure={
  ankhUsable(hp){return hp<100},
  scarabScore(){return 250},
  tombParTime(worldW,level){return Math.round((worldW||1800)/95+(level||1)*2)},
- tombSpeedBonus(levelTime,par){return Math.max(0,Math.min(600,Math.round((par-levelTime)*12)))}
+ tombSpeedBonus(levelTime,par){return Math.max(0,Math.min(600,Math.round((par-levelTime)*12)))},
+ scorpSpeed(level,base){return Math.min(215,(base||48)+(level||1)*5)},
+ mummySpeed(level,base){return Math.min(150,(base||32)+(level||1)*3)},
+ jumpBufferTime(){return .13},
+ crumbleTime(){return .85},
+ crumbleRespawn(){return 3.2},
+ offscreenDir(x,cam,w){return x<cam+30?-1:x>cam+w-30?1:0},
+ tombCamYTarget(py,h,portrait){return portrait?0:Math.max(-260,Math.min(0,py-h*.55))}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -302,8 +309,8 @@ function makeSprite(w,h,scale,draw){try{const c=document.createElement('canvas')
 const TOMB={};
 function tombInit(){
  seed=1357911;
- TOMB.p={x:70,y:0,vx:0,vy:0,hp:100,face:1,onGround:false,coyote:0,jumps:0,inv:0,anim:0};
- TOMB.level=1;TOMB.score=0;TOMB.gems=0;TOMB.keys=0;TOMB.scarabs=0;TOMB.time=0;TOMB.camX=0;
+ TOMB.p={x:70,y:0,vx:0,vy:0,hp:100,face:1,onGround:false,coyote:0,jumps:0,inv:0,anim:0,jumpBuf:0,hurtT:0,support:null};
+ TOMB.level=1;TOMB.score=0;TOMB.gems=0;TOMB.keys=0;TOMB.scarabs=0;TOMB.time=0;TOMB.camX=0;TOMB.camY=0;
  tombBuildLevel();
  toast('🏺 كنز الفرعون — هات المفتاح وافتح باب المقبرة!');SFX.level();
 }
@@ -326,6 +333,7 @@ function tombResize(){
  if(TOMB.scarab)TOMB.scarab.y+=dy;
  if(TOMB.safe)TOMB.safe.y+=dy;
  if(TOMB.p)TOMB.p.y+=dy;
+ TOMB.camY=clamp((TOMB.camY||0)+dy,-260,0);
 }
 window.addEventListener('resize',tombResize);
 // حدود دورية العدو: لا يمشي فوق شوك على منصته
@@ -355,9 +363,9 @@ function tombBuildLevel(){
    if(i>0&&w>168&&rnd()<.42+lv*.03)
      TOMB.spikes.push({x:x+rr(Pure.spikeSafeInset(),w-100),y:y,w:44});
    if(i>1&&rnd()<.4+lv*.04){const bd=tombPatrolBounds(x+w/2,{x,y,w});
-     if(bd)TOMB.scorps.push({x:clamp(x+w/2,bd[0],bd[1]),y:y,plat:{x,y,w},lo:bd[0],hi:bd[1],dir:rnd()<.5?-1:1,v:rr(38,58)+lv*5,ph:rnd()*TAU,dead:false});}
+     if(bd)TOMB.scorps.push({x:clamp(x+w/2,bd[0],bd[1]),y:y,plat:{x,y,w},lo:bd[0],hi:bd[1],dir:rnd()<.5?-1:1,v:Pure.scorpSpeed(lv,rr(38,58)),ph:rnd()*TAU,dead:false});}
    if(lv>=2&&i>2&&w>=150&&rnd()<.3){const bd=tombPatrolBounds(x+w/2,{x,y,w});
-     if(bd)TOMB.mummies.push({x:clamp(x+w/2,bd[0],bd[1]),y:y,plat:{x,y,w},lo:bd[0],hi:bd[1],dir:rnd()<.5?-1:1,v:rr(26,38)+lv*3,ph:rnd()*TAU,hp:Pure.mummyStomps(lv),stun:0,dead:false});}
+     if(bd)TOMB.mummies.push({x:clamp(x+w/2,bd[0],bd[1]),y:y,plat:{x,y,w},lo:bd[0],hi:bd[1],dir:rnd()<.5?-1:1,v:Pure.mummySpeed(lv,rr(26,38)),ph:rnd()*TAU,hp:Pure.mummyStomps(lv),stun:0,dead:false});}
    if(i===Math.floor(n/2))
      TOMB.ankhs.push({x:x+w/2,y:y-46,got:false});
    x+=w;
@@ -365,6 +373,18 @@ function tombBuildLevel(){
  // جعران ذهبي اختياري فوق منصة عالية — قفزة مزدوجة توصّلك له
  {const sp=TOMB.plats[Math.min(TOMB.plats.length-1,1+Math.floor(n*.65))];
   if(sp)TOMB.scarab={x:sp.x+sp.w/2,y:sp.y-150,got:false};}
+ // منصات متهالكة من المرحلة التانية: بتتشقق وتقع لو وقفت عليها، وترجع بعد ثوانٍ
+ if(lv>=2){
+   const busy=pl=>pl.ground||
+     TOMB.spikes.some(s=>Math.abs(s.y-pl.y)<2&&s.x>pl.x-10&&s.x<pl.x+pl.w)||
+     TOMB.scorps.some(s=>Math.abs(s.plat.y-pl.y)<2&&Math.abs(s.plat.x-pl.x)<2)||
+     TOMB.mummies.some(m=>Math.abs(m.plat.y-pl.y)<2&&Math.abs(m.plat.x-pl.x)<2)||
+     TOMB.ankhs.some(a=>a.x>pl.x&&a.x<pl.x+pl.w&&Math.abs(a.y-(pl.y-46))<4)||
+     (TOMB.scarab&&Math.abs(TOMB.scarab.x-(pl.x+pl.w/2))<4);
+   const elig=TOMB.plats.filter(pl=>!busy(pl));
+   let marked=0;
+   for(let i=0;i<elig.length&&marked<3;i+=2){elig[i].crumble=true;elig[i].crT=0;elig[i].fallen=false;elig[i].respT=0;marked++}
+ }
  // منصة المفتاح ثم منصة الباب
  x+=70;const ky=gy-rr(60,150);
  TOMB.plats.push({x,y:ky,w:150,h:26});
@@ -372,52 +392,82 @@ function tombBuildLevel(){
  x+=150+80;
  TOMB.plats.push({x,y:gy,w:340,h:80,ground:true});
  TOMB.door={x:x+190,y:gy};
- if(lv>=3)TOMB.mummies.push({x:x+90,y:gy,plat:{x,y:gy,w:340},lo:x+36,hi:x+304,dir:1,v:34+lv*3,ph:0,hp:Pure.mummyStomps(lv),stun:0,dead:false});
+ if(lv>=3)TOMB.mummies.push({x:x+90,y:gy,plat:{x,y:gy,w:340},lo:x+36,hi:x+304,dir:1,v:Pure.mummySpeed(lv,34),ph:0,hp:Pure.mummyStomps(lv),stun:0,dead:false});
  TOMB.worldW=x+340;
  TOMB.safe={x:70,y:gy};
  TOMB.p.x=70;TOMB.p.y=gy-60;TOMB.p.vx=0;TOMB.p.vy=0;TOMB.camX=0;
  TOMB.dartT=2.4;
 }
-function tombHurt(dmg,why){
- const p=TOMB.p;if(p.inv>0)return;
+function tombHurt(dmg,why,force){
+ const p=TOMB.p;if(p.inv>0&&!force)return false;
  p.hp-=dmg;p.inv=1.1;G.shake=9;SFX.hurt();SFX.hit();
  burst(p.x-TOMB.camX,p.y-40,18,['#ff5964','#ffd166','#fff'],220,.5,3.6,320);
  ftext(p.x-TOMB.camX,p.y-96,why+' -'+dmg,'#ff5964',21);
+ return true;
 }
 function tombUpdate(dt){
  const p=TOMB.p;TOMB.time+=dt;TOMB.levelTime=(TOMB.levelTime||0)+dt;const gy=tombGroundY();
+ p.hurtT=Math.max(0,(p.hurtT||0)-dt);
  const move=(IN.right?1:0)-(IN.left?1:0);
- if(move){p.vx=move*300;p.face=move;p.anim+=dt*11}else p.vx-=p.vx*Math.min(1,12*dt);
+ if(p.hurtT>0&&p.onGround){/* دفع الإصابة يقفل التحكم لحظة على الأرض */}
+ else if(move&&p.hurtT>0){p.vx+=(move*300-p.vx)*Math.min(1,3.2*dt);p.face=move} // في الهوا تقدر تصلح مسارك بالتدريج
+ else if(move){p.vx=move*300;p.face=move;p.anim+=dt*11}
+ else if(p.hurtT<=0)p.vx-=p.vx*Math.min(1,12*dt);
  p.coyote=p.onGround?.12:Math.max(0,p.coyote-dt);
- if(IN.jump&&!p.jumpHeld&&(p.onGround||p.coyote>0||p.jumps<1)){
+ p.jumpBuf=Math.max(0,(p.jumpBuf||0)-dt);
+ const freshJump=IN.jump&&!p.jumpHeld;
+ if(freshJump&&(p.onGround||p.coyote>0||p.jumps<1)){
    p.vy=p.onGround||p.coyote>0?-760:-640;
    if(!(p.onGround||p.coyote>0))p.jumps++;
-   p.onGround=false;p.coyote=0;SFX.jump();
+   p.onGround=false;p.coyote=0;p.jumpBuf=0;SFX.jump();
    burst(p.x-TOMB.camX,p.y,10,['#e0b878','#fff'],130,.4,3,160);
- }
+ }else if(freshJump)p.jumpBuf=Pure.jumpBufferTime();
  p.jumpHeld=!!IN.jump;
  if(!IN.jump&&p.vy<-300)p.vy+=1900*dt; // قفزة متغيرة
  p.vy+=1750*dt;p.vy=Math.min(p.vy,980);
  const prevY=p.y;
  p.x=clamp(p.x+p.vx*dt,24,TOMB.worldW-24);
  p.y+=p.vy*dt;
- p.onGround=false;
+ p.onGround=false;p.support=null;
  for(const pl of TOMB.plats){
+   if(pl.fallen)continue;
    if(p.x>pl.x-14&&p.x<pl.x+pl.w+14&&prevY<=pl.y+14&&p.y>=pl.y&&p.vy>=0){
-     p.y=pl.y;p.vy=0;p.onGround=true;p.jumps=0;
+     p.y=pl.y;p.vy=0;p.onGround=true;p.jumps=0;p.support=pl;
    }
  }
- if(p.onGround&&!TOMB.spikes.some(s=>p.x>s.x-8&&p.x<s.x+s.w+8)&&
-    TOMB.plats.some(pl=>Math.abs(pl.y-p.y)<2&&p.x>pl.x+26&&p.x<pl.x+pl.w-26))
+ // بافر قفز: دوسة قبل الهبوط بلحظة تنفذ أول ما تلمس الأرض
+ if(p.onGround&&p.jumpBuf>0){
+   p.jumpBuf=0;p.vy=-760;p.onGround=false;p.support=null;p.coyote=0;SFX.jump();
+   burst(p.x-TOMB.camX,p.y,10,['#e0b878','#fff'],130,.4,3,160);
+ }
+ // منصات متهالكة: وقوفك عليها يشققها ثم تقع، وترجع بعد ثوانٍ
+ for(const pl of TOMB.plats){if(!pl.crumble)continue;
+   if(pl.fallen){pl.respT-=dt;if(pl.respT<=0){pl.fallen=false;pl.crT=0;
+     burst(pl.x+pl.w/2-TOMB.camX,pl.y,14,['#e0b878','#ffd166'],170,.45,3.4,180)}}
+   else if(p.support===pl){pl.crT=(pl.crT||0)+dt;
+     if(pl.crT>Pure.crumbleTime()*.55&&rnd()<dt*14)
+       burst(p.x-TOMB.camX,pl.y+4,3,['#c98d4b','#e0b878'],90,.4,3,240);
+     if(pl.crT>=Pure.crumbleTime()){pl.fallen=true;pl.respT=Pure.crumbleRespawn();pl.crT=0;
+       p.onGround=false;p.support=null;G.shake=Math.max(G.shake,5);SFX.hit();
+       burst(pl.x+pl.w/2-TOMB.camX,pl.y+8,24,['#8a5a2b','#c98d4b','#e0b878'],220,.6,4,340);
+       ftext(pl.x+pl.w/2-TOMB.camX,pl.y-24,'🧱 وقعت المنصة!','#ffb347',19)}}
+   else pl.crT=Math.max(0,(pl.crT||0)-dt*1.6);
+ }
+ if(p.onGround&&p.support&&!p.support.crumble&&!TOMB.spikes.some(s=>p.x>s.x-8&&p.x<s.x+s.w+8)&&
+    p.x>p.support.x+26&&p.x<p.support.x+p.support.w-26)
    TOMB.safe={x:p.x,y:p.y};
- if(p.y>gy+130){tombHurt(Pure.tombFallDamage(),'🕳️ وقعت');
-   p.x=TOMB.safe.x;p.y=TOMB.safe.y-70;p.vy=0;p.vx=0;p.inv=Math.max(p.inv,1.2);
+ if(p.y>gy+130){tombHurt(Pure.tombFallDamage(),'🕳️ وقعت',true);
+   p.x=TOMB.safe.x;p.y=TOMB.safe.y;p.vy=0;p.vx=0;p.hurtT=0;p.jumps=0;p.jumpBuf=0;p.inv=Math.max(p.inv,1.2);
    ftext(p.x-TOMB.camX,p.y-70,'🕯️ رجعت لآخر أمان','#ffd166',18)}
  p.inv=Math.max(0,p.inv-dt);
  TOMB.camX=clamp(lerp(TOMB.camX,p.x-W*.42,1-Math.exp(-6*dt)),0,Math.max(0,TOMB.worldW-W));
- // فخاخ
+ TOMB.camY=lerp(TOMB.camY||0,Pure.tombCamYTarget(p.y,H,W<H),1-Math.exp(-5*dt));
+ // فخاخ: إصابة ونطة لبره، ومفيش مشي فوق الشوك حتى وانت محمي
  for(const s of TOMB.spikes)
-   if(p.x>s.x&&p.x<s.x+s.w&&Math.abs(p.y-s.y)<16&&p.onGround)tombHurt(13,'🔱 فخ');
+   if(p.x>s.x&&p.x<s.x+s.w&&Math.abs(p.y-s.y)<16&&p.onGround){
+     tombHurt(13,'🔱 فخ');
+     p.vy=-430;p.vx=(p.x<s.x+s.w/2?-1:1)*190;p.hurtT=.28;p.onGround=false;p.support=null;
+   }
  // عقارب
  for(const s of TOMB.scorps){if(s.dead)continue;
    s.x+=s.dir*s.v*dt;
@@ -427,7 +477,10 @@ function tombUpdate(dt){
      s.dead=true;p.vy=-560;TOMB.score+=180;SFX.punch(true);
      burst(s.x-TOMB.camX,s.y-14,20,['#7a4a21','#ffd166','#fff'],230,.55,3.8,300);
      ftext(s.x-TOMB.camX,s.y-64,'🦂 دست عليه! +180','#ffd166',20);
-   }else if(Math.abs(s.x-p.x)<30&&Math.abs(p.y-s.y)<34)tombHurt(12,'🦂 عقرب');
+   }else if(Math.abs(s.x-p.x)<30&&Math.abs(p.y-s.y)<34){
+     if(tombHurt(12,'🦂 عقرب')){p.vx=(p.x<s.x?-1:1)*230;p.vy=-240;p.hurtT=.28}
+     else p.x=s.x+(p.x<s.x?-30:30); // جسم العقرب يسد الطريق حتى وانت محمي
+   }
  }
  // مومياوات: دوسة تصدمها ودوسة تانية تقضي عليها
  for(const m of TOMB.mummies){if(m.dead)continue;
@@ -443,7 +496,8 @@ function tombUpdate(dt){
      else{m.stun=1.5;TOMB.score+=90;
        ftext(m.x-TOMB.camX,m.y-110,'🧟 اتصدمت! دوسة كمان +90','#fff3b0',19)}
    }else if(m.stun<=0&&Math.abs(m.x-p.x)<34&&Math.abs(p.y-m.y)<44){
-     tombHurt(15,'🧟 مومياء');p.vx=(p.x<m.x?-1:1)*240;p.vy=-260;
+     if(tombHurt(15,'🧟 مومياء')){p.vx=(p.x<m.x?-1:1)*250;p.vy=-270;p.hurtT=.3}
+     else p.x=m.x+(p.x<m.x?-34:34); // جسم المومياء يسد الطريق حتى وانت محمي
    }
  }
  // عنخ علاج
@@ -492,7 +546,7 @@ function tombUpdate(dt){
      const bonus=500+TOMB.level*150+speedBonus;TOMB.score+=bonus;
      toast('🚪 فتحت المقبرة! +'+bonus+(speedBonus?' (⚡ سرعة +'+speedBonus+')':''));SFX.level();
      burst(TOMB.door.x-TOMB.camX,TOMB.door.y-80,42,['#ffd166','#19c2ff','#fff'],320,.8,4.4,260);
-     TOMB.level++;p.hp=Math.min(100,p.hp+26);
+     TOMB.level++;p.hp=Math.min(100,p.hp+26);saveBest();
      tombBuildLevel();
    }else if(!TOMB.doorWarn||TOMB.time-TOMB.doorWarn>2.4){
      TOMB.doorWarn=TOMB.time;toast('🔒 الباب مقفول — هات المفتاح 🗝️ أولًا');SFX.horn();
@@ -532,13 +586,28 @@ function tombDraw(dt){
    ctx.fillStyle='#7a4a21';ctx.fillRect(tx-3,ty,6,34);
    ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(tx,ty-8,7*fl,13*fl,0,0,TAU);ctx.fill();
    ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.ellipse(tx,ty-5,3.4,7*fl,0,0,TAU);ctx.fill()}
+ // عالم اللعب يتحرك رأسيًا مع الكاميرا الأفقية، والخلفية والمشاعل ثابتة
+ ctx.save();ctx.translate(0,-(TOMB.camY||0));
  // منصات
- for(const pl of TOMB.plats){const x=pl.x-cam;if(x+pl.w<-40||x>W+40)continue;
-   ctx.fillStyle='#8a5a2b';ctx.fillRect(x,pl.y,pl.w,pl.h);
-   ctx.fillStyle='#c98d4b';ctx.fillRect(x,pl.y,pl.w,9);
-   ctx.fillStyle='rgba(255,209,102,.75)';ctx.fillRect(x,pl.y,pl.w,3);
+ for(const pl of TOMB.plats){let x=pl.x-cam;if(x+pl.w<-40||x>W+40)continue;
+   if(pl.fallen){ // شبح المنصة المتهالكة لحد ما ترجع
+     ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#ffb347';ctx.lineWidth=2;ctx.setLineDash([7,7]);
+     ctx.strokeRect(x,pl.y,pl.w,pl.h);ctx.setLineDash([]);
+     ctx.fillStyle='#ffb347';ctx.font='900 15px system-ui';ctx.textAlign='center';
+     ctx.fillText('🧱 '+Math.ceil(pl.respT||0),x+pl.w/2,pl.y-8);ctx.restore();continue}
+   if(pl.crumble&&(pl.crT||0)>Pure.crumbleTime()*.4)
+     x+=Math.sin(TOMB.time*46+pl.x)*2.4; // اهتزاز قبل الوقوع
+   ctx.fillStyle=pl.crumble?'#7a4a21':'#8a5a2b';ctx.fillRect(x,pl.y,pl.w,pl.h);
+   ctx.fillStyle=pl.crumble?'#b5773a':'#c98d4b';ctx.fillRect(x,pl.y,pl.w,9);
+   ctx.fillStyle=pl.crumble?'rgba(255,150,60,.9)':'rgba(255,209,102,.75)';ctx.fillRect(x,pl.y,pl.w,3);
    ctx.strokeStyle='rgba(60,35,12,.65)';ctx.lineWidth=2;
    for(let bx=x+34;bx<x+pl.w-8;bx+=46){ctx.beginPath();ctx.moveTo(bx,pl.y+9);ctx.lineTo(bx,pl.y+pl.h);ctx.stroke()}
+   if(pl.crumble){ctx.strokeStyle='rgba(30,16,6,.9)';ctx.lineWidth=2.2;
+     const cr=Math.min(1,(pl.crT||0)/Pure.crumbleTime());
+     for(let i=0;i<4;i++){const cx=x+18+i*(pl.w-36)/3;
+       ctx.beginPath();ctx.moveTo(cx,pl.y+2);
+       ctx.lineTo(cx+7,pl.y+8+cr*7);ctx.lineTo(cx-4,pl.y+14+cr*9);ctx.stroke()}
+     ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('🧱',x+pl.w/2,pl.y-7)}
    ctx.fillStyle='rgba(255,209,102,.4)';ctx.font='17px system-ui';ctx.textAlign='center';
    for(let bx=x+22;bx<x+pl.w-10;bx+=62)ctx.fillText('𓋹',bx,pl.y+pl.h-4);
  }
@@ -686,6 +755,18 @@ function tombDraw(dt){
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-50,190,0,TAU);ctx.fill();
  }
  drawParts(dt);
+ ctx.restore();
+ // سهم هدف على حافة الشاشة: المفتاح قبل ما تجيبه، والباب بعده
+ {const target=TOMB.key.got?{x:TOMB.door.x,icon:'🚪'}:{x:TOMB.key.x,icon:'🗝️'};
+  const dir=Pure.offscreenDir(target.x,cam,W);
+  if(dir){const ax=dir>0?W-40:40,ay=H*.42+Math.sin(TOMB.time*5)*5;
+    ctx.save();ctx.globalAlpha=.8+Math.sin(TOMB.time*7)*.2;
+    ctx.fillStyle='rgba(10,6,32,.82)';rr2(ax-30,ay-30,60,60,16);ctx.fill();
+    ctx.strokeStyle='#ffd166';ctx.lineWidth=2.4;rr2(ax-30,ay-30,60,60,16);ctx.stroke();
+    ctx.font='24px system-ui';ctx.textAlign='center';ctx.fillText(target.icon,ax,ay-2);
+    ctx.fillStyle='#ffd166';ctx.font='900 15px system-ui';
+    ctx.fillText((dir>0?'▶ ':'◀ ')+Math.round(Math.abs(target.x-p.x)/10)+'م',ax,ay+20);
+    ctx.restore()}}
 }
 function demoDrive(t){
  const p=TOMB.p,target=TOMB.key.got?TOMB.door.x:TOMB.key.x;
@@ -706,20 +787,24 @@ function demoDrive(t){
 
 // ================= إدارة اللعب (لعبة مستقلة) =================
 const MODE='tomb';
-const GAMES={ tomb:{init:tombInit,update:tombUpdate,draw:tombDraw,best:'bestTomb',ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],['jump','⬆','اقفز','big','l']]} };
+const GAMES={ tomb:{init:tombInit,update:tombUpdate,draw:tombDraw,best:'bestTomb',ctl:[['right','▶','يمين','','r'],['left','◀','شمال','','r'],['jump','⬆','اقفز','big','l']]} };
 function refreshBest(){$('best').textContent='🏆 أفضل نتيجة: '+Math.floor(store.get('bestTomb',0))}
+function saveBest(){const key=GAMES[MODE].best,prev=store.get(key,0),score=TOMB.score||0;
+ const isBest=score>prev;if(isBest)store.set(key,Math.floor(score));return[prev,isBest]}
 function startGame(mode){audio();engineSound(false,0);G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;
+ for(const k in IN)IN[k]=0;
  $('menu').style.display='none';$('over').style.display='none';
  $('hud').style.display='flex';$('topBtns').style.display='flex';$('btnPause').textContent='⏸';
  GAMES[MODE].init();buildControls(GAMES[MODE].ctl);}
-function toMenu(){engineSound(false,0);G.mode='menu';G.paused=false;hideControls();
+function toMenu(){engineSound(false,0);if(G.mode===MODE)saveBest();
+ G.mode='menu';G.paused=false;hideControls();
  $('hud').style.display='none';$('topBtns').style.display='none';
  $('over').style.display='none';$('menu').style.display='flex';refreshBest()}
 function togglePause(){if(G.mode==='menu'||G.mode==='over')return;G.paused=!G.paused;
+ if(G.paused)for(const k in IN)IN[k]=0;
  $('btnPause').textContent=G.paused?'▶':'⏸';if(G.paused)toast('⏸ إيقاف مؤقت')}
 function gameOver(title,stats,score){engineSound(false,0);
- const key=GAMES[MODE].best,prev=store.get(key,0),isBest=score>prev;
- if(isBest)store.set(key,Math.floor(score));
+ const[prev,isBest]=saveBest();
  G.mode='over';hideControls();$('hud').style.display='none';$('topBtns').style.display='none';
  $('overTitle').textContent=title;
  $('overStats').innerHTML=stats+(isBest?'<br>🏆 رقم قياسي جديد!':'<br>🏆 الأفضل: '+Math.floor(Math.max(prev,score)));
@@ -774,7 +859,7 @@ requestAnimationFrame(frame);
 try{const q=new URLSearchParams(location.search);
  if(q.get('game')===MODE||q.has('play'))startGame();
  if(q.get('demo')){startGame();setInterval(()=>{const t=G.time;(typeof demoDrive==='function'&&demoDrive(t))},90)}}catch(e){}
-window.__EG={G,GAMES,startGame,toMenu,togglePause,IN,TOMB,Pure,get fps(){return fps},get quality(){return QUALITY},
+window.__EG={G,GAMES,startGame,toMenu,togglePause,IN,TOMB,Pure,store,get fps(){return fps},get quality(){return QUALITY},
  step(dt){const g=GAMES[G.mode];if(g){g.update(dt);if(GAMES[G.mode]===g)g.draw(dt)}}};
 
 </script>
