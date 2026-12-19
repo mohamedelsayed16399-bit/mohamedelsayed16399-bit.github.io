@@ -125,7 +125,7 @@ const Pure={
  checkpointTime(dist){return Math.round(16+dist/55)},
  // أسطح: موجات وضرر
  waveSize(w){return 4+w*2},
- enemyHp(w,kind){return (kind==='brute'?150:kind==='runner'?55:kind==='grenadier'?95:85)+w*12},
+ enemyHp(w,kind){return (kind==='brute'?150:kind==='runner'?55:kind==='grenadier'?95:kind==='drone'?Pure.droneHp(w)-w*12:85)+w*12},
  bulletDamage(head){return head?70:34},
  weaponStats(kind){return kind==='shotgun'?{mag:6,cd:.62,pellets:6,mul:.62,spread:.115,life:.42,name:'شوتجن',icon:'💥'}:{mag:18,cd:.16,pellets:1,mul:1,spread:.022,life:1.1,name:'مسدس',icon:'🔫'}},
  reload(mag,reserve,size){const need=size-mag,take=Math.min(need,reserve);return[mag+take,reserve-take]},
@@ -142,7 +142,7 @@ const Pure={
  driftBoost(charge){return charge>=80?1.6:charge>=55?1.1:charge>=35?.65:0},
  ramDamage(speed){return speed<300?0:Math.min(46,Math.round((speed-240)/7))},
  roofShootRange(w){return Math.max(430,Math.min(780,w*.95))},
- foeWindup(kind){return kind==='special'?.46:kind==='heavy'||kind==='sweep'?.38:0},
+ foeWindup(kind){return kind==='throw'?.5:kind==='special'?.46:kind==='heavy'||kind==='sweep'?.38:0},
  meleeDamage(){return 46},
  hideoutReward(level){return 400+level*80},
  hideoutCooldown(level){return Math.max(18,34-level*2)},
@@ -158,7 +158,11 @@ const Pure={
  vanHp(level){return 150+Math.min(90,level*10)},
  vanRamDamage(speed){return speed<200?0:Math.min(20,Math.round(8+(speed-160)/28))},
  grenadeDamage(dist,airborne){return dist>118?0:Math.max(6,Math.round((airborne?13:24)*(1-dist/140)))},
- throwDamage(combo){return 18+Math.min(6,Math.floor(combo/3))}
+ throwDamage(combo){return 18+Math.min(6,Math.floor(combo/3))},
+ spikeCd(level){return Math.max(15,30-level*2)},
+ spikeDamage(speed){return speed<140?0:7},
+ droneHp(wave){return 78+wave*10},
+ foeGrabWindup(){return .5}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -251,7 +255,7 @@ const CAR={};
 function carInit(){
  seed=987654;const S=2800,cell=400,road=124;
  CAR.world=S;CAR.cell=cell;CAR.road=road;
- CAR.p={x:cell,y:S-cell/2,vx:0,vy:0,v:0,a:-Math.PI/2,hp:100,nitro:60,coins:0,score:0,level:1,time:0,lvlT:0,inv:0,driftScore:0,driftCharge:0,boostT:0,wasDrift:false};
+ CAR.p={x:cell,y:S-cell/2,vx:0,vy:0,v:0,a:-Math.PI/2,hp:100,nitro:60,coins:0,score:0,level:1,time:0,lvlT:0,inv:0,driftScore:0,driftCharge:0,boostT:0,wasDrift:false,tireT:0};
  CAR.police=[];CAR.traffic=[];CAR.coins=[];CAR.pickups=[];CAR.skids=[];CAR.buildings=[];CAR.palms=[];CAR.lamps=[];
  // مبانٍ داخل البلوكات (بعيد عن النيل x 1230..1570)
  for(let bx=0;bx<S/cell;bx++)for(let by=0;by<S/cell;by++){
@@ -290,7 +294,7 @@ function carInit(){
    for(let i=0;i<7;i++){const a=i/7*TAU;ctx.beginPath();ctx.moveTo(0,0);
      ctx.quadraticCurveTo(Math.cos(a)*17,Math.sin(a)*17-4,Math.cos(a)*27,Math.sin(a)*27+6);ctx.stroke()}
    ctx.fillStyle='#7a4a21';ctx.beginPath();ctx.arc(0,0,4.5,0,TAU);ctx.fill()});
- CAR.cam={x:CAR.p.x,y:CAR.p.y};CAR.chain=0;CAR.chainT=0;CAR.zoom=.84;CAR.sirenT=0;CAR.respawn=[];CAR.cp=null;CAR.cpDone=0;CAR.hideout=null;CAR.hideCd=14;CAR.escapes=0;CAR.roadblock=null;CAR.rbCd=20;CAR.rbPassed=0;CAR.heli=null;CAR.heliCd=0;CAR.exposure=0;carSpawnCheckpoint();
+ CAR.cam={x:CAR.p.x,y:CAR.p.y};CAR.chain=0;CAR.chainT=0;CAR.zoom=.84;CAR.sirenT=0;CAR.respawn=[];CAR.cp=null;CAR.cpDone=0;CAR.hideout=null;CAR.hideCd=14;CAR.escapes=0;CAR.roadblock=null;CAR.rbCd=20;CAR.rbPassed=0;CAR.heli=null;CAR.heliCd=0;CAR.exposure=0;CAR.spikes=null;CAR.spikeCd=16;CAR.spikeHits=0;carSpawnCheckpoint();
 }
 function carOnBridge(x,y){const m=((y%CAR.cell)+CAR.cell)%CAR.cell;return m<CAR.road/2+16||m>CAR.cell-CAR.road/2-16}
 function carOnRoad(x,y){const mx=((x%CAR.cell)+CAR.cell)%CAR.cell,my=((y%CAR.cell)+CAR.cell)%CAR.cell;
@@ -327,6 +331,14 @@ function carSpawnRoadblock(){const p=CAR.p;let best=null,bd=1e18;
  const horiz=Math.abs(Math.cos(best.a))>.5;
  CAR.roadblock={x:best.x,y:best.y,horiz,dist:best.d,flash:rnd()*TAU,hitCd:0};
  toast('🚧 كمين شرطة قدامك! عدّي من الفتحة أو لفّ')}
+function carSpawnSpikes(){const p=CAR.p;let best=null,bd=1e18;
+ for(let i=0;i<90;i++){const t=carRoadPoint(),d=Math.sqrt(Pure.dist2(t.x,t.y,p.x,p.y));
+  const ahead=(t.x-p.x)*Math.cos(p.a)+(t.y-p.y)*Math.sin(p.a);
+  const score=Math.abs(d-560);if(d>400&&ahead>160&&score<bd){bd=score;best={x:t.x,y:t.y,d,a:t.a}}}
+ if(!best)return;
+ const horiz=Math.abs(Math.cos(best.a))>.5;
+ CAR.spikes={x:best.x,y:best.y,horiz,dist:best.d,t:26,flash:rnd()*TAU};
+ toast('🛞 شريط مسامير قدامك! لفّ من الفتحة أو عدّي ببطء')}
 function carCollideBuildings(o,rad,isPlayer){
  for(const b of CAR.buildings){
   if(o.x<b.x-rad||o.x>b.x+b.w+rad||o.y<b.y-rad||o.y>b.y+b.h+rad)continue;
@@ -349,7 +361,7 @@ function carUpdate(dt){
  if(p.lvlT>42){p.lvlT=0;p.level++;SFX.level();toast('⭐ المستوى '+p.level+' — الشرطة زادت!');
    while(CAR.police.length<Pure.policeCount(p.level))carSpawnPolice();
    CAR.pickups.push({x:p.x+rr(-300,300),y:p.y+rr(-300,300),kind:'repair',ph:0})}
- const nitroOn=IN.nitro&&p.nitro>0&&IN.gas;
+ const nitroOn=IN.nitro&&p.nitro>0&&IN.gas&&!(p.tireT>0);
  if(nitroOn){p.nitro=Math.max(0,p.nitro-34*dt);
    burst(p.x-Math.cos(p.a)*30,p.y-Math.sin(p.a)*30,2,['#19c2ff','#7df9ff','#ffd166'],60,.35,6,0)}
  else p.nitro=Math.min(100,p.nitro+5.5*dt);
@@ -363,7 +375,10 @@ function carUpdate(dt){
    p.driftCharge=0}
  p.wasDrift=driftIn;p.boostT=Math.max(0,p.boostT-dt);
  Pure.carStep(p,{gas:IN.gas,brake:IN.brake,steer,nitro:nitroOn||p.boostT>0,drift:IN.drift&&Math.abs(p.v)>120},dt);
- if(p.boostT>0&&IN.gas)p.v=Math.min(600,p.v+210*dt);
+ if(p.boostT>0&&IN.gas&&!(p.tireT>0))p.v=Math.min(600,p.v+210*dt);
+ if(p.tireT>0){p.tireT-=dt;if(p.v>215)p.v=215;
+   if(rnd()<dt*16)burst(p.x-Math.cos(p.a)*24,p.y-Math.sin(p.a)*24,2,['#cfd8dc','#888','#ffd166'],120,.55,4.4,160);
+   if(p.tireT<=0)ftext(W/2,H*.3,'🛞 الكاوتش اتصلح!','#2ee66b',20)}
  if(!carOnRoad(p.x,p.y)&&!(p.x>1230&&p.x<1570)){p.v-=p.v*1.4*dt;if(Math.abs(p.v)>60&&rnd()<.4)
    burst(p.x,p.y+14,1,['#c9a86a','#a98a54'],50,.5,4,120)}
  if(p.x>1230&&p.x<1570&&!carOnBridge(p.x,p.y)){ // وقع في النيل
@@ -390,7 +405,7 @@ function carUpdate(dt){
  if(!CAR.hideout&&CAR.hideCd<=0)carSpawnHideout();
  if(CAR.hideout){const hz=CAR.hideout;hz.dist=Math.sqrt(Pure.dist2(p.x,p.y,hz.x,hz.y));
   if(hz.dist<66){const reward=Pure.hideoutReward(p.level);p.score+=reward;CAR.escapes++;
-   CAR.police=[];CAR.respawn=[3.2,4.2];CAR.heli=null;CAR.heliCd=16;CAR.exposure=0;p.hp=Math.min(100,p.hp+14);p.nitro=Math.min(100,p.nitro+30);
+   CAR.police=[];CAR.respawn=[3.2,4.2];CAR.heli=null;CAR.heliCd=16;CAR.spikes=null;CAR.spikeCd=Math.max(CAR.spikeCd,10);p.tireT=0;CAR.exposure=0;p.hp=Math.min(100,p.hp+14);p.nitro=Math.min(100,p.nitro+30);
    p.inv=Math.max(p.inv,2);CAR.hideout=null;CAR.hideCd=Pure.hideoutCooldown(p.level);
    SFX.checkpoint();toast('🏠 فلتّ من الشرطة! +'+reward);ftext(W/2,H*.27,'🏠 هروب ناجح +'+reward,'#c77dff',26);
    burst(p.x,p.y,36,['#c77dff','#fff','#2ee66b'],280,.9,6,240)}}
@@ -411,6 +426,21 @@ function carUpdate(dt){
     toast('🚧 عدّيت الكمين من الفتحة! +300');ftext(W/2,H*.27,'🚧 +300','#2ee66b',25);
     CAR.roadblock=null;CAR.rbCd=Pure.roadblockCd(p.level)}}
   if(CAR.roadblock&&rb.dist>1500){CAR.roadblock=null;CAR.rbCd=6}}
+ // شريط مسامير من المستوى 5: يخرم الكاوتش ويحد السرعة — الفتحة الجانبية أو البطء ينجيك
+ CAR.spikeCd-=dt;
+ if(!CAR.spikes&&p.level>=5&&CAR.spikeCd<=0)carSpawnSpikes();
+ if(CAR.spikes){const sp=CAR.spikes;sp.flash+=dt*9;sp.t-=dt;
+  sp.dist=Math.sqrt(Pure.dist2(p.x,p.y,sp.x,sp.y));
+  // قطعة الشريط تسد أغلب الشارع وتترك فتحة عند طرف
+  const ax=sp.x+(sp.horiz?0:-46),ay=sp.y+(sp.horiz?-46:0),bx=sp.x+(sp.horiz?0:18),by=sp.y+(sp.horiz?18:0);
+  const abx=bx-ax,aby=by-ay,tt=clamp(((p.x-ax)*abx+(p.y-ay)*aby)/(abx*abx+aby*aby||1),0,1);
+  const segD=Math.hypot(p.x-(ax+abx*tt),p.y-(ay+aby*tt));
+  const dmg=Pure.spikeDamage(Math.abs(p.v));
+  if(segD<34&&dmg>0&&p.inv<=0){p.hp-=dmg;p.tireT=2.6;p.v*=.45;p.inv=.9;G.shake=11;SFX.boom();
+    CAR.spikeHits++;burst(p.x,p.y,26,['#cfd8dc','#ffd166','#ff7a18'],260,.75,5,340);
+    ftext(W/2,H*.32,'🛞 الكاوتش اتخرم! -'+dmg+' سرعة محدودة','#ff5964',22);
+    toast('🛞 مسامير! الكاوتش مخروم ثواني');CAR.spikes=null;CAR.spikeCd=Pure.spikeCd(p.level)}
+  else if(sp.dist>1500||sp.t<=0){CAR.spikes=null;CAR.spikeCd=7}}
  // مروحية شرطة من المستوى 3: كشاف يطاردك، والبقاء تحته يستدعي تعزيزات
  CAR.heliCd-=dt;
  if(!CAR.heli&&p.level>=3&&CAR.heliCd<=0){CAR.heli={x:p.x-420,y:p.y-420,vx:0,vy:0,rot:0};
@@ -489,7 +519,7 @@ function hudCar(){if(!hudDue())return;const p=CAR.p,w=Pure.wantedFor(p.level,p.c
  $('hudR').innerHTML='⭐'.repeat(w)+'☆'.repeat(5-w)+''+(CAR.cp?'<small>🏁 نقطة '+CAR.cp.n+' • '+Math.max(0,Math.ceil(CAR.cp.timer))+'ث • '+Math.round(CAR.cp.dist)+'م</small>':'<small>مستوى '+p.level+'</small>')+
   '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>';
  $('hudL').innerHTML=Math.floor(p.score)+' نقطة<small>🪙 '+p.coins+' • '+Math.abs(Math.round(p.v*.36))+' كم/س</small>'+
-   '<div class="bar blue"><i style="width:'+p.nitro+'%"></i></div>'+(CAR.hideout?'<small>🏠 مخبأ '+Math.round(CAR.hideout.dist)+'م</small>':'')+(CAR.roadblock?'<small>🚧 كمين '+Math.round(CAR.roadblock.dist)+'م</small>':'')+(CAR.heli?'<small>🚁 كشاف المروحية '+Math.floor(CAR.exposure)+'% — انجراف/سرعة يقللوه</small>':'')+(p.driftCharge>4?'<small>💨 شحن انجراف '+Math.floor(p.driftCharge)+'% — سيّب للدفعة</small>':p.boostT>0?'<small>🚀 دفعة انجراف!</small>':'')+(CAR.chain>1?'<small>🔥 سلسلة ×'+Pure.chainMul(CAR.chain)+' ('+CAR.chain+')</small>':'')}
+   '<div class="bar blue"><i style="width:'+p.nitro+'%"></i></div>'+(CAR.hideout?'<small>🏠 مخبأ '+Math.round(CAR.hideout.dist)+'م</small>':'')+(CAR.roadblock?'<small>🚧 كمين '+Math.round(CAR.roadblock.dist)+'م</small>':'')+(CAR.spikes?'<small>🛞 مسامير '+Math.round(CAR.spikes.dist)+'م — لفّ من الفتحة</small>':'')+(p.tireT>0?'<small>🛞 كاوتش مخروم '+p.tireT.toFixed(1)+'ث</small>':'')+(CAR.heli?'<small>🚁 كشاف المروحية '+Math.floor(CAR.exposure)+'% — انجراف/سرعة يقللوه</small>':'')+(p.driftCharge>4?'<small>💨 شحن انجراف '+Math.floor(p.driftCharge)+'% — سيّب للدفعة</small>':p.boostT>0?'<small>🚀 دفعة انجراف!</small>':'')+(CAR.chain>1?'<small>🔥 سلسلة ×'+Pure.chainMul(CAR.chain)+' ('+CAR.chain+')</small>':'')}
 function drawCarBodyRaw(x,y,a,c,police,flash,scale){
  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale||1,scale||1);
  shadow(3,6,34,19,.35);
@@ -616,6 +646,18 @@ function carDraw(dt){
    ctx.fillStyle='#ff7a18';ctx.beginPath();ctx.moveTo(cx,cy-13);ctx.lineTo(cx+9,cy+9);ctx.lineTo(cx-9,cy+9);ctx.closePath();ctx.fill();
    ctx.fillStyle='#fff';ctx.fillRect(cx-5,cy+1,10,4)}
   ctx.font='30px system-ui';ctx.textAlign='center';ctx.fillText('🚧',rb.x,rb.y-58-Math.sin(G.time*5)*4)}
+ if(CAR.spikes){const sp=CAR.spikes;
+  ctx.fillStyle='rgba(255,159,28,.18)';ctx.beginPath();ctx.arc(sp.x,sp.y,78+Math.sin(G.time*6)*7,0,TAU);ctx.fill();
+  ctx.save();ctx.translate(sp.x,sp.y);ctx.rotate(sp.horiz?Math.PI/2:0);
+  ctx.fillStyle='#22262e';rr2(-52,-11,70,22,6);ctx.fill();
+  ctx.strokeStyle='#ff9f1c';ctx.lineWidth=3;rr2(-52,-11,70,22,6);ctx.stroke();
+  ctx.fillStyle='#e8f6ff';
+  for(let i=0;i<7;i++){const x=-44+i*10;ctx.beginPath();ctx.moveTo(x,-16);ctx.lineTo(x+5,-30);ctx.lineTo(x+10,-16);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.moveTo(x,16);ctx.lineTo(x+5,30);ctx.lineTo(x+10,16);ctx.closePath();ctx.fill()}
+  ctx.restore();
+  ctx.font='30px system-ui';ctx.textAlign='center';ctx.fillText('🛞',sp.x,sp.y-52-Math.sin(G.time*5)*4);
+  ctx.fillStyle='#2ee66b';ctx.font='900 15px system-ui';
+  ctx.fillText('فتحة',sp.x+(sp.horiz?0:44),sp.y+(sp.horiz?44:-30))}
  if(CAR.heli){const hz=CAR.heli;
   ctx.fillStyle='rgba(255,240,170,.20)';ctx.beginPath();ctx.arc(hz.x,hz.y,150,0,TAU);ctx.fill();
   ctx.strokeStyle='rgba(255,209,102,'+(.45+.35*Math.sin(G.time*7))+')';ctx.lineWidth=3;
@@ -671,6 +713,7 @@ function carDraw(dt){
    ctx.arc(mx+c.x/CAR.world*ms,my+c.y/CAR.world*ms,c.van?5:3,0,TAU);ctx.fill()}
  if(CAR.cp&&Math.sin(G.time*6)>-0.4){ctx.save();ctx.translate(mx+CAR.cp.x/CAR.world*ms,my+CAR.cp.y/CAR.world*ms);ctx.rotate(Math.PI/4);ctx.fillStyle='#2ee66b';ctx.fillRect(-4.4,-4.4,8.8,8.8);ctx.restore()}
  if(CAR.hideout){ctx.fillStyle='#c77dff';ctx.beginPath();ctx.arc(mx+CAR.hideout.x/CAR.world*ms,my+CAR.hideout.y/CAR.world*ms,5,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke()}
+ if(CAR.spikes){ctx.fillStyle='#ff9f1c';ctx.beginPath();ctx.arc(mx+CAR.spikes.x/CAR.world*ms,my+CAR.spikes.y/CAR.world*ms,4.4,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke()}
  if(CAR.heli){ctx.fillStyle='#4cc9f0';ctx.beginPath();ctx.arc(mx+CAR.heli.x/CAR.world*ms,my+CAR.heli.y/CAR.world*ms,5,0,TAU);ctx.fill();
   ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.stroke()}
  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(mx+p.x/CAR.world*ms,my+p.y/CAR.world*ms,4.4,0,TAU);ctx.fill();
@@ -699,11 +742,11 @@ function roofSpawnWave(){
  const n=Pure.waveSize(ROOF.wave);
  for(let i=0;i<n;i++){
    const b=ROOF.buildings[ri(2,ROOF.buildings.length-1)];
-   const r=rnd(),kind=ROOF.wave>=4&&r<.18?'grenadier':ROOF.wave>=3&&r<.38?'brute':r<.62?'runner':'gunner';
-   ROOF.enemies.push({x:b.x+rr(50,b.w-50),y:roofTopY(b),vx:0,vy:0,kind,
+   const r=rnd(),kind=ROOF.wave>=5&&r<.16?'drone':ROOF.wave>=4&&r<.32?'grenadier':ROOF.wave>=3&&r<.5?'brute':r<.72?'runner':'gunner';
+   ROOF.enemies.push({x:b.x+rr(50,b.w-50),y:kind==='drone'?roofTopY(b)-185:roofTopY(b),vx:0,vy:0,kind,burst:0,burstT:0,rot:rnd()*TAU,
      hp:Pure.enemyHp(ROOF.wave,kind),maxhp:Pure.enemyHp(ROOF.wave,kind),
      face:-1,shootT:rr(.8,2),anim:rnd()*9,flash:0,home:b,dead:0,slamCd:rr(.4,1),slamT:0,grenT:rr(1.2,2.4),grenAim:0})}
- toast('🏘️ الموجة '+ROOF.wave+' — اقضي على '+n);
+ toast('🏘️ الموجة '+ROOF.wave+' — اقضي على '+n+(ROOF.enemies.some(e=>e.kind==='drone')?' • 🛸 درون!':''));
 }
 function roofExplodeBarrel(b){
  if(!b.barrel||b.barrel.dead)return;b.barrel.dead=true;
@@ -715,7 +758,7 @@ function roofExplodeBarrel(b){
    const d=Math.hypot(e.x-bx,(e.y-50)-by),dmg=Pure.barrelDamage(d);
    if(dmg>0){e.hp-=dmg;e.flash=.14;
      if(e.hp<=0&&!e.dead){e.dead=.9;ROOF.kills++;ROOF.toKill--;
-       const pts=(e.kind==='brute'?350:e.kind==='grenadier'?300:e.kind==='runner'?180:220)+60;ROOF.score+=pts;
+       const pts=(e.kind==='brute'?350:e.kind==='drone'?320:e.kind==='grenadier'?300:e.kind==='runner'?180:220)+60;ROOF.score+=pts;
        ftext(e.x-ROOF.camX,e.y-140,'💥 +'+pts,'#2ee66b',21);SFX.ko();
        if(rnd()<.42)ROOF.pickups.push({x:e.x,y:e.y-8,kind:rnd()<.55?'ammo':'med',vy:0,ph:rnd()*9})}}}
  const pd=Math.hypot(p.x-bx,(p.y-50)-by);
@@ -786,12 +829,12 @@ function roofUpdate(dt){
      burst(p.x+p.face*52,p.y-58,10,['#e8f6ff','#ffd166'],190,.3,3.6,120);
      let hitAny=false;
      for(const e of ROOF.enemies){if(e.dead)continue;
-       if(Math.sign(e.x-p.x||p.face)===p.face&&Math.abs(e.x-p.x)<86&&Math.abs(e.y-p.y)<92){
+       if(Math.sign(e.x-p.x||p.face)===p.face&&Math.abs(e.x-p.x)<86&&Math.abs(e.y-p.y)<(e.kind==='drone'?205:92)){
          hitAny=true;const dmg=Pure.meleeDamage();e.hp-=dmg;e.flash=.14;e.x+=p.face*26;
          ftext(e.x-ROOF.camX,e.y-118,'🔪 '+dmg,'#e8f6ff',22);
          burst(e.x,e.y-58,14,['#ff5964','#ffd166','#fff'],220,.5,4.4,420);
          if(e.hp<=0&&!e.dead){e.dead=.9;ROOF.kills++;ROOF.toKill--;
-           const pts=(e.kind==='brute'?350:e.kind==='grenadier'?300:e.kind==='runner'?180:220)+40;ROOF.score+=pts;
+           const pts=(e.kind==='brute'?350:e.kind==='drone'?320:e.kind==='grenadier'?300:e.kind==='runner'?180:220)+40;ROOF.score+=pts;
            ftext(e.x-ROOF.camX,e.y-144,'🔪 +'+pts,'#2ee66b',21);SFX.ko();
            if(rnd()<.65)ROOF.pickups.push({x:e.x,y:e.y-8,kind:'ammo',vy:0,ph:rnd()*9})}
          break}}
@@ -804,13 +847,13 @@ function roofUpdate(dt){
      bb.barrel.hp-=Math.round(Pure.bulletDamage(false)*(b.mul||1));gone=true;
      if(bb.barrel.hp<=0)roofExplodeBarrel(bb);break}}
    if(!gone)for(const e of ROOF.enemies){if(e.dead)continue;
-     if(Math.abs(b.x-e.x)<24&&b.y>e.y-96&&b.y<e.y){
-       const head=b.y<e.y-74,dmg=Math.round(Pure.bulletDamage(head)*(b.mul||1));
+     if(Math.abs(b.x-e.x)<(e.kind==='drone'?34:24)&&(e.kind==='drone'?Math.abs(b.y-(e.y-50))<32:(b.y>e.y-96&&b.y<e.y))){
+       const head=e.kind==='drone'?b.y<e.y-64:b.y<e.y-74,dmg=Math.round(Pure.bulletDamage(head)*(b.mul||1));
        e.hp-=dmg;e.flash=.12;gone=true;SFX.hit();
        burst(b.x,b.y,head?16:9,['#ffd166','#ff5964','#fff'],180,.5,4,420);
        ftext(e.x-ROOF.camX,e.y-112,(head?'🎯 ':'')+dmg,head?'#ffd166':'#fff',head?23:17);
        if(e.hp<=0&&!e.dead){e.dead=.9;ROOF.kills++;ROOF.toKill--;
-         const pts=e.kind==='brute'?350:e.kind==='grenadier'?300:e.kind==='runner'?180:220;ROOF.score+=pts;
+         const pts=e.kind==='brute'?350:e.kind==='drone'?320:e.kind==='grenadier'?300:e.kind==='runner'?180:220;ROOF.score+=pts;
          ftext(e.x-ROOF.camX,e.y-140,'+'+pts,'#2ee66b',21);SFX.ko();
          burst(e.x,e.y-50,24,['#ffd166','#ff7a18','#cfd8dc'],240,.8,5,420);
          if(rnd()<.42)ROOF.pickups.push({x:e.x,y:e.y-8,kind:rnd()<.55?'ammo':'med',vy:0,ph:rnd()*9})}
@@ -822,7 +865,26 @@ function roofUpdate(dt){
    if(e.dead){e.dead-=dt;if(e.dead<=0)ROOF.enemies.splice(i,1);continue}
    const dx=p.x-e.x,adx=Math.abs(dx);e.face=dx>0?1:-1;
    const sameRoof=Math.abs(e.y-p.y)<46;
-   if(e.kind==='runner'){
+   if(e.kind==='drone'){
+     // درون طائر: يحوم بعيدًا ويطلق رشقة بعد ليزر تحذير
+     e.rot=(e.rot||0)+dt*46;
+     const wantX=p.x+(e.x>=p.x?1:-1)*265,wantY=p.y-185+Math.sin(G.time*2.4+e.anim)*16;
+     e.vx=lerp(e.vx||0,clamp((wantX-e.x)*1.6,-255,255),1-Math.exp(-2.2*dt));
+     e.vy=lerp(e.vy||0,clamp((wantY-e.y)*2,-190,190),1-Math.exp(-2.6*dt));
+     e.x+=e.vx*dt;e.y+=e.vy*dt;
+     e.shootT-=dt;const wasAim=e.aimT||0;e.aimT=Math.max(0,wasAim-dt);
+     const inRange=adx<Pure.roofShootRange(W)+70;
+     if(e.burst>0){e.burstT-=dt;
+       if(e.burstT<=0){e.burst--;e.burstT=.15;
+         const a=Math.atan2((p.y-52)-(e.y-50),p.x-e.x)+rr(-.05,.05);
+         ROOF.ebullets.push({x:e.x+e.face*26,y:e.y-50,vx:Math.cos(a)*545,vy:Math.sin(a)*545,t:0});
+         SFX.eshot();burst(e.x+e.face*34,e.y-50,4,['#ff8fa3','#ffd166'],90,.14,3.6,0)}}
+     else if(wasAim>0&&e.aimT<=0&&inRange){e.burst=3;e.burstT=0;
+       e.shootT=rr(1.9,2.7)-Math.min(.6,ROOF.wave*.06)}
+     else if(e.shootT<=0&&inRange&&e.aimT<=0){e.aimT=.5;tone(880,.16,'triangle',.08,420);
+       ftext(e.x-ROOF.camX,e.y-118,'🛸 الدرون بيصوّب!','#ff8fa3',18)}
+     else if(e.shootT<=0)e.shootT=.2;
+   }else if(e.kind==='runner'){
      if(sameRoof&&adx>44){e.vx=e.face*(150+ROOF.wave*9);e.x+=e.vx*dt}
      else if(sameRoof&&adx<=52&&p.inv<=0){p.hp-=11;p.inv=.8;G.shake=8;SFX.hurt();
        p.vx=e.face*260;burst(p.x,p.y-50,12,['#ff5964','#ffd166'],170,.5,4,380);
@@ -869,11 +931,11 @@ function roofUpdate(dt){
      else if(e.shootT<=0)e.shootT=.18;
    }
    // يفضل على سطحه
-   if(e.home&&ROOF.buildings.includes(e.home)){
+   if(e.kind!=='drone'&&e.home&&ROOF.buildings.includes(e.home)){
      e.x=clamp(e.x,e.home.x+26,e.home.x+e.home.w-26);e.y=roofTopY(e.home)}
    if(e.x<ROOF.camX-320){ // لحق باللاعب من سطح قدام
      const b=ROOF.buildings[ROOF.buildings.length-1];
-     e.x=b.x+rr(60,b.w-60);e.home=b;e.y=roofTopY(b)}
+     e.x=b.x+rr(60,b.w-60);e.home=b;e.y=e.kind==='drone'?roofTopY(b)-185:roofTopY(b)}
  }
  for(let i=ROOF.grenades.length-1;i>=0;i--){const g=ROOF.grenades[i];g.t+=dt;
    g.vy+=1500*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;
@@ -1077,6 +1139,26 @@ function roofDraw(dt){
      ctx.fillStyle='#ffd166';for(let i=0;i<3;i++)ctx.fillRect(x-11+i*9,c.y-25+bob,5.4,16)}}
  // أعداء
  for(const e of ROOF.enemies){const x=e.x-cam;if(x<-90||x>W+90)continue;
+   if(e.kind==='drone'){const y=e.y-50,tilt=clamp((e.vx||0)/900,-.3,.3);
+     shadow(x,roofGroundY()+6,30,7,.25);
+     ctx.save();ctx.translate(x,y);ctx.rotate(tilt+(e.dead?Math.min(1,(0.9-e.dead))*1.2*e.face:0));
+     ctx.strokeStyle='rgba(232,246,255,.85)';ctx.lineWidth=3.4;ctx.lineCap='round';
+     for(const ox of[-34,34]){const rw=20+Math.sin(e.rot||0)*7;
+       ctx.beginPath();ctx.moveTo(ox-rw,-22);ctx.lineTo(ox+rw,-22);ctx.stroke();
+       ctx.strokeStyle='#39415a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ox*.45,-6);ctx.lineTo(ox,-20);ctx.stroke();
+       ctx.strokeStyle='rgba(232,246,255,.85)';ctx.lineWidth=3.4}
+     const dg=linGrad('drone',0,-16,0,18,[[0,'#4a5578'],[1,'#171c2e']]);
+     ctx.fillStyle=dg;rr2(-34,-15,68,32,13);ctx.fill();
+     ctx.strokeStyle='#ff8fa3';ctx.lineWidth=2.4;rr2(-34,-15,68,32,13);ctx.stroke();
+     ctx.fillStyle='#ff2438';ctx.beginPath();ctx.arc(e.face*16,1,8.5,0,TAU);ctx.fill();
+     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.face*18,-1,3,0,TAU);ctx.fill();
+     ctx.fillStyle='#22262e';rr2(e.face*24-4,8,22,8,3);ctx.fill();
+     ctx.font='19px system-ui';ctx.textAlign='center';ctx.fillText('🛸',0,-30);
+     if(e.flash>0){ctx.globalAlpha=e.flash*4;ctx.fillStyle='#fff';rr2(-36,-24,72,46,14);ctx.fill();ctx.globalAlpha=1}
+     ctx.restore();
+     if(!e.dead){ctx.fillStyle='rgba(0,0,0,.55)';rr2(x-26,y-58,52,8,4);ctx.fill();
+       ctx.fillStyle='#ff8fa3';rr2(x-24.5,y-56.5,49*clamp(e.hp/e.maxhp,0,1),5,3);ctx.fill()}
+     continue}
    const look=e.kind==='brute'?{shirt:'#3d405b',shirt2:'#23263c',pants:'#1c1c24',scale:1.22,cap:'#111'}
      :e.kind==='grenadier'?{shirt:'#2d6a4f',shirt2:'#1b4332',pants:'#222',scale:1.02,cap:'#ff9f1c'}
      :e.kind==='runner'?{shirt:'#ff9f1c',shirt2:'#c46a00',pants:'#333',scale:.96}
@@ -1159,7 +1241,7 @@ function fightSpawnRound(){
    const look=FIGHTERS[(FIGHT.round-1+i)%FIGHTERS.length];
    FIGHT.foes.push({x:W*(.72+i*.16),y:0,vx:0,vy:0,hp:Pure.opponentHp(FIGHT.round),
      maxhp:Pure.opponentHp(FIGHT.round),face:-1,anim:rnd()*9,atk:0,atkKind:'',atkCd:rr(.7,1.4),
-     hitDone:false,inv:0,stun:0,block:false,onGround:true,look,dead:0,think:rr(.2,.6),plan:'approach',guard:100,guardBroken:0})}
+     hitDone:false,inv:0,stun:0,block:false,onGround:true,look,dead:0,think:rr(.2,.6),plan:'approach',guard:100,guardBroken:0,grabCd:rr(1.5,3)})}
  FIGHT.banner=2;FIGHT.bannerText='🥊 الجولة '+FIGHT.round+' — '+FIGHT.foes[0].look.name;
  toast(FIGHT.bannerText);SFX.level();
 }
@@ -1193,7 +1275,7 @@ function fightHit(att,def,kind,isPlayer){
  if(def.guardBroken>0)def.stun=Math.max(def.stun,def.guardBroken);
  SFX.punch(effKind!=='light');
  burst(def.x,def.y-(effKind==='sweep'?26:78),effKind==='light'?10:22,['#ffd166','#ff5964','#fff'],effKind==='light'?170:300,.55,4.6,420);
- ftext(def.x,def.y-138,(blocked?'🛡️ ':effKind==='counter'?'⚡ مضادة ':effKind==='throw'?'🤼 رمية ':'')+real,blocked?'#4cc9f0':'#ffd166',effKind==='light'?19:26);
+ ftext(def.x,def.y-138,(blocked?'🛡️ ':effKind==='counter'?'⚡ مضادة ':effKind==='throw'?(isPlayer?'🤼 رمية ':'🤼 رماك! -'):'')+real,blocked?'#4cc9f0':'#ffd166',effKind==='light'?19:26);
  if(isPlayer){if(effKind==='light')def.spam=(def.spam||0)+1;FIGHT.combo++;FIGHT.comboT=2.4;FIGHT.bestCombo=Math.max(FIGHT.bestCombo,FIGHT.combo);
    FIGHT.p.energy=clamp(FIGHT.p.energy+(effKind==='heavy'||effKind==='sweep'?9:6),0,100);
    FIGHT.score+=real*6+Pure.comboBonus(FIGHT.combo);
@@ -1243,7 +1325,7 @@ function fightUpdate(dt){
  p.x=clamp(p.x,44,W-44);
  // خصوم AI
  for(let i=FIGHT.foes.length-1;i>=0;i--){const f=FIGHT.foes[i];
-   f.anim+=dt*(Math.abs(f.vx)>24?1.1:.4);f.atkCd-=dt;f.inv=Math.max(0,f.inv-dt);f.stun-=dt;
+   f.anim+=dt*(Math.abs(f.vx)>24?1.1:.4);f.atkCd-=dt;f.grabCd=Math.max(0,(f.grabCd||0)-dt);f.inv=Math.max(0,f.inv-dt);f.stun-=dt;
    f.guardBroken=Math.max(0,(f.guardBroken||0)-dt);
    if(!f.block)f.guard=Math.min(100,(f.guard==null?100:f.guard)+dt*(f.guardBroken>0?10:24));
    const rage=Pure.rageMul(f.hp,f.maxhp);
@@ -1262,9 +1344,14 @@ function fightUpdate(dt){
      if(f.plan==='approach'&&adx>76)f.vx=f.face*sp;
      else if(f.plan==='retreat'&&adx<190)f.vx=-f.face*sp*.72;
      else f.vx-=f.vx*Math.min(1,9*dt);
-     if(f.windup>0){f.windup-=dt;f.vx-=f.vx*Math.min(1,12*dt);
+     if(!(f.windup>0)&&FIGHT.round>=2&&p.block&&p.onGround&&adx<74&&f.atkCd<=0&&f.grabCd<=0){
+       // رمية خصم تخترق الصد: تحذير واضح، اضربه أو ابعد أو اقفز
+       f.atkKind='throw';f.windup=Pure.foeGrabWindup();f.grabCd=3.6;f.hitDone=false;
+       f.atkCd=1.15;tone(300,.18,'sawtooth',.11,240);
+       ftext(f.x,f.y-166,'🤼 هيحاول يرميك — اضرب أو ابعد!','#ff9f1c',20)}
+     else if(f.windup>0){f.windup-=dt;f.vx-=f.vx*Math.min(1,12*dt);
        if(f.windup<=0){const mv=f.atkKind;
-         f.atk=mv==='heavy'?.48:mv==='sweep'?.5:.62;
+         f.atk=mv==='heavy'?.48:mv==='sweep'?.5:mv==='throw'?.42:.62;
          if(mv==='sweep')f.vx=f.face*200;
          if(mv==='special'){SFX.boom();burst(f.x+f.face*40,f.y-76,20,['#ffd166','#ff7a18','#8338ec'],300,.7,6,200)}}}
      else if(f.plan==='attack'&&adx<112&&f.atkCd<=0){
@@ -1277,7 +1364,7 @@ function fightUpdate(dt){
    }else if(f.atk<=0)f.vx-=f.vx*Math.min(1,7*dt);
    if(f.atk>0){f.atk-=dt;
      if(!f.hitDone&&f.atk<(f.atkKind==='light'?.18:.32)){
-       if(Math.sign(p.x-f.x)===f.face&&Math.abs(p.x-f.x)<(f.atkKind==='special'?118:f.atkKind==='sweep'?106:f.atkKind==='heavy'?94:82)&&Math.abs(p.y-f.y)<86){
+       if(Math.sign(p.x-f.x)===f.face&&Math.abs(p.x-f.x)<(f.atkKind==='special'?118:f.atkKind==='sweep'?106:f.atkKind==='heavy'?94:f.atkKind==='throw'?84:82)&&Math.abs(p.y-f.y)<86){
          f.hitDone=true;fightHit(f,p,f.atkKind,false)}}}
    f.vy+=2150*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
    if(f.y>=gy){f.y=gy;f.vy=0;f.onGround=true}
@@ -1298,7 +1385,7 @@ function hudFight(){if(!hudDue())return;const p=FIGHT.p;
  $('hudR').innerHTML='❤️ '+Math.ceil(p.hp)+'<small>جولة '+FIGHT.round+' • خصوم '+FIGHT.foes.filter(f=>!f.dead).length+'</small>'+
   '<div class="bar"><i style="width:'+(p.hp/p.maxhp*100)+'%"></i></div>';
  $('hudL').innerHTML=Math.floor(FIGHT.score)+' نقطة<small>'+(FIGHT.combo>=2?'🔥 كومبو ×'+FIGHT.combo:'قاضيات '+FIGHT.kos)+'</small>'+
-  '<div class="bar orange"><i style="width:'+p.energy+'%"></i></div><small>'+(p.energy>=50?'⚡ خاصة جاهزة':p.guardBroken>0?'💔 الصد مكسور!':'🤼 خاصة قريب = رمية • 🛡️ صد '+Math.ceil(p.guard)+'%')+'</small><div class="bar blue"><i style="width:'+p.guard+'%"></i></div>'}
+  '<div class="bar orange"><i style="width:'+p.energy+'%"></i></div><small>'+(p.energy>=50?'⚡ خاصة جاهزة':p.guardBroken>0?'💔 الصد مكسور!':'🤼 خاصة قريب = رمية • صد طويل قريب = الخصم يرميك • 🛡️ صد '+Math.ceil(p.guard)+'%')+'</small><div class="bar blue"><i style="width:'+p.guard+'%"></i></div>'}
 let _fightBG=null,_fightBGKey='';
 function fightBG(){
  const gy=fightGroundY();
@@ -1367,7 +1454,7 @@ function fightDraw(dt){
    if(f.windup>0&&!f.dead){ctx.strokeStyle='rgba(255,36,56,'+(.5+.45*Math.sin(G.time*20))+')';ctx.lineWidth=4.5;
      ctx.beginPath();ctx.arc(f.x,f.y-74,56+Math.sin(G.time*20)*4,0,TAU);ctx.stroke();
      ctx.fillStyle='#ff2438';ctx.font='1000 30px system-ui';ctx.textAlign='center';
-     ctx.fillText('!',f.x,f.y-146)}
+     ctx.fillText(f.atkKind==='throw'?'🤼':'!',f.x,f.y-146)}
    if(f.block){ctx.strokeStyle='rgba(76,201,240,.95)';ctx.lineWidth=5;
      ctx.beginPath();ctx.arc(f.x+f.face*22,f.y-72,40,-1.15,1.15,f.face<0);ctx.stroke()}
    if(!f.dead){const nx=clamp(f.x,58,W-58);ctx.fillStyle='rgba(0,0,0,.6)';rr2(nx-42,f.y-152,84,11,6);ctx.fill();
