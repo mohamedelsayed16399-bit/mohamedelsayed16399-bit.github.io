@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🏘️</div><h2>أسطح الحارة</h2>
-      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل، والتعزيزات بتنزل بمظلة 🪂 من قدام بتحذير، والأعداء بيقفزوا وراك بين الأسطح 🦘 وهبوط الضخم والزعيم بيوجع فابعد أو اقفز، والتعزيزات محمية بدرع نزول 🛡️ لحد ما توصل، فالسطح المجاور مش أمان!</p>
+      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل، والتعزيزات بتنزل بمظلة 🪂 من قدام بتحذير، والأعداء بيقفزوا وراك بين الأسطح 🦘 وهبوط الضخم والزعيم بيوجع فابعد أو اقفز، والتعزيزات محمية بدرع نزول 🛡️ لحد ما توصل وتصويبك بيعدّيها للعدو الحقيقي، والعلاج والدرع ما بيضيعوش وانت مليان، ودوّر موبايلك في أي وقت 📱 اللعب بيكمل في مكانه، فالسطح المجاور مش أمان!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -211,14 +211,19 @@ const Pure={
  roofLeapLandDamage(kind,dist,airborne){if(airborne||(kind!=='brute'&&kind!=='boss'))return 0;
    const d=Pure.bruteSlamDamage(dist,false);return kind==='boss'?Math.round(d*1.35):d},
  roofGrenadeExplode(t,y,ty,vy){return t>=.95||(t>.25&&vy>0&&y>=ty)},
- roofSpawnShielded(spawnT){return (spawnT||0)>0}
+ roofSpawnShielded(spawnT){return (spawnT||0)>0},
+ roofGroundYFor(w,h){return h*(w<h?.64:.72)},
+ roofResizeDelta(ow,oh,nw,nh){return Pure.roofGroundYFor(nw,nh)-Pure.roofGroundYFor(ow,oh)},
+ roofPickupUseful(kind,hp,shield){return kind==='med'?hp<100:kind==='shield'?(shield||0)<60:true},
+ roofAimOk(spawnT){return !(spawnT>0)}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
 const cv=$('cv');let ctx=cv.getContext('2d');
-let W=390,H=844,DPR=1,QUALITY=1;
-function resize(){DPR=Math.min(window.devicePixelRatio||1,1.75)*QUALITY;W=window.innerWidth;H=window.innerHeight;
- cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+let W=390,H=844,DPR=1,QUALITY=1,onResizeShift=null;
+function resize(){const ow=W,oh=H;DPR=Math.min(window.devicePixelRatio||1,1.75)*QUALITY;W=window.innerWidth;H=window.innerHeight;
+ cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
+ const dy=Pure.roofResizeDelta(ow,oh,W,H);if(dy&&onResizeShift)onResizeShift(dy);}
 window.addEventListener('resize',resize);resize();
 const clamp=Pure.clamp,lerp=Pure.lerp,TAU=Math.PI*2;
 let seed=1234567;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
@@ -321,6 +326,16 @@ function roofBuilding(x,first){
   tank:rnd()<.75,ac:ri(1,3),laundry:rnd()<.6,seed:rnd()*99,windows:ri(3,6),barrel:first?null:(rnd()<.6?{dx:rr(60,w-60),hp:30,dead:false}:null)}}
 function roofGroundY(){return H*(W<H?.64:.72)}
 function roofTopY(b){return roofGroundY()+b.top}
+// تدوير آمن: العالم كله يتزاح بفرق خط الأرض فاللعب يكمل في مكانه بلا سقوط عقابي
+onResizeShift=dy=>{if(G.mode!=='roof'||!ROOF.p)return;ROOF.p.y+=dy;
+ for(const e of ROOF.enemies){e.y+=dy;if(e.leapLandY!==undefined)e.leapLandY+=dy}
+ for(const b of ROOF.bullets)b.y+=dy;
+ for(const b of ROOF.ebullets)b.y+=dy;
+ for(const g of ROOF.grenades){g.y+=dy;g.ty+=dy}
+ for(const c of ROOF.pickups)c.y+=dy;
+ for(const sh of ROOF.shocks)sh.y+=dy;
+ for(const g of ROOF.pigeons)g.y+=dy;
+ for(const pt of parts)pt.y+=dy};
 function roofSpawnWave(){
  const boss=Pure.bossWave(ROOF.wave);
  const n=boss?Math.max(3,Pure.waveSize(ROOF.wave)-3):Pure.waveSize(ROOF.wave);
@@ -510,7 +525,7 @@ function roofUpdate(dt){
  if(IN.weapon&&!ROOF.weaponHeld){const cur={mag:ROOF.mag,reserve:ROOF.reserve};
    ROOF.mag=ROOF.stash.mag;ROOF.reserve=ROOF.stash.reserve;ROOF.stash=cur;
    ROOF.weapon=ROOF.weapon==='pistol'?'shotgun':'pistol';ROOF.reloadT=0;p.fireCd=Math.max(p.fireCd,.28);
-   const ws=Pure.weaponStats(ROOF.weapon);if(p.shield>0)$('hudR').innerHTML+='<small>🛡️ درع '+Math.ceil(p.shield)+'</small><div class="bar blue"><i style="width:'+clamp(p.shield/60*100,0,100)+'%"> </i></div>';SFX.pickup();toast(ws.icon+' '+ws.name);
+   const ws=Pure.weaponStats(ROOF.weapon);SFX.pickup();toast(ws.icon+' '+ws.name);
    ftext(W/2,H*.3,ws.icon+' '+ws.name,'#ffd166',24)}
  ROOF.weaponHeld=!!IN.weapon;
  const wst=Pure.weaponStats(ROOF.weapon);
@@ -523,7 +538,7 @@ function roofUpdate(dt){
    // حارس مدى الشوتجن: لا إهدار رشقة على هدف أبعد من مدى الرش
    let farOnly=false;
    if(ROOF.weapon==='shotgun'&&ROOF.mag>0){let anyFace=false,anyRange=false;
-     for(const e of ROOF.enemies){if(e.dead)continue;
+     for(const e of ROOF.enemies){if(e.dead||!Pure.roofAimOk(e.spawnT))continue;
        if(Math.sign(e.x-p.x||p.face)===p.face){anyFace=true;
          if(Math.hypot(e.x-p.x,(e.y-50)-(p.y-54))<=Pure.weaponRange('shotgun'))anyRange=true}}
      farOnly=anyFace&&!anyRange}
@@ -534,7 +549,7 @@ function roofUpdate(dt){
    else if(ROOF.mag>0){ROOF.mag--;p.fireCd=wst.cd;
      if(ROOF.weapon==='shotgun'){SFX.shotgun();G.shake=Math.max(G.shake,6);p.vx-=p.face*95}else{SFX.shot();G.shake=Math.max(G.shake,2.2)}
      let tgt=null,bd=1e18;
-     for(const e of ROOF.enemies){if(e.dead)continue;const d=Pure.dist2(p.x,p.y-52,e.x,e.y-50);
+     for(const e of ROOF.enemies){if(e.dead||!Pure.roofAimOk(e.spawnT))continue;const d=Pure.dist2(p.x,p.y-52,e.x,e.y-50);
        if(d<bd&&Math.sign(e.x-p.x||p.face)===p.face&&!roofLineBlocked(p.x,p.y-54,e.x,e.y-52)){bd=d;tgt=e}}
      let a=p.face>0?0:Math.PI;
      if(tgt)a=Math.atan2((tgt.y-52)-(p.y-54),tgt.x-p.x);
@@ -545,7 +560,7 @@ function roofUpdate(dt){
      p.fireCd=.38;p.meleeT=.24;SFX.punch(true);
      burst(p.x+p.face*52,p.y-58,10,['#e8f6ff','#ffd166'],190,.3,3.6,120);
      let hitAny=false;
-     for(const e of ROOF.enemies){if(e.dead)continue;
+     for(const e of ROOF.enemies){if(e.dead||!Pure.roofAimOk(e.spawnT))continue;
        if(Math.sign(e.x-p.x||p.face)===p.face&&Math.abs(e.x-p.x)<86&&Math.abs(e.y-p.y)<(e.kind==='drone'?205:e.kind==='boss'?150:92)){
          hitAny=true;const dmg=Pure.meleeDamage();if(roofHurtEnemy(e,dmg)<=0){break}e.flash=.14;e.x+=p.face*26;
          ftext(e.x-ROOF.camX,e.y-118,'🔪 '+dmg,'#e8f6ff',22);
@@ -565,7 +580,7 @@ function roofUpdate(dt){
      Math.abs(b.x-(bb.x+bb.barrel.dx))<20&&b.y>roofTopY(bb)-50&&b.y<roofTopY(bb)){
      bb.barrel.hp-=Math.round(Pure.bulletDamage(false)*(b.mul||1));gone=true;
      if(bb.barrel.hp<=0)roofExplodeBarrel(bb);break}}
-   if(!gone)for(const e of ROOF.enemies){if(e.dead)continue;
+   if(!gone)for(const e of ROOF.enemies){if(e.dead||!Pure.roofAimOk(e.spawnT))continue;
      if(Math.abs(b.x-e.x)<(e.kind==='drone'?34:e.kind==='boss'?38:24)&&(e.kind==='drone'?Math.abs(b.y-(e.y-50))<32:(b.y>e.y-(e.kind==='boss'?152:96)&&b.y<e.y))){
        const head=e.kind==='drone'?b.y<e.y-64:b.y<e.y-(e.kind==='boss'?118:74),dmg=Math.round(Pure.bulletDamage(head)*(b.mul||1));
        const applied=roofHurtEnemy(e,dmg);gone=true;if(applied<=0){burst(b.x,b.y,8,['#4cc9f0','#fff'],130,.35,3.6,80);break}e.flash=.12;SFX.hit();
@@ -765,11 +780,12 @@ function roofUpdate(dt){
  for(let i=ROOF.shocks.length-1;i>=0;i--){ROOF.shocks[i].t+=dt;if(ROOF.shocks[i].t>.55)ROOF.shocks.splice(i,1)}
  for(let i=ROOF.pickups.length-1;i>=0;i--){const c=ROOF.pickups[i];c.ph+=dt;
    if(c.x<ROOF.camX-220){ROOF.pickups.splice(i,1);continue} // لا تراكم خلف الكاميرا للأبد
-   // مغناطيس غنائم: القريبة تتشد ليك حتى لو سقطت فوق فجوة
+   // مغناطيس غنائم: القريبة تتشد ليك حتى لو سقطت فوق فجوة — والعلاج/الدرع ما يضيعوش وانت مليان
+   const useful=Pure.roofPickupUseful(c.kind,p.hp,p.shield);c.full=!useful;
    {const dx=p.x-c.x,dy=(p.y-30)-c.y,d=Math.hypot(dx,dy),mr=Pure.pickupMagnetRadius();
-    if(d<mr&&d>1){const pull=(210+520*(1-d/mr))*dt;c.x+=dx/d*pull;c.y+=dy/d*pull;c.mag=1;
+    if(useful&&d<mr&&d>1){const pull=(210+520*(1-d/mr))*dt;c.x+=dx/d*pull;c.y+=dy/d*pull;c.mag=1;
       if(rnd()<dt*18)burst(c.x,c.y-16,1,['#7df9ff','#ffd166'],60,.3,3,0)}}
-   if(Math.abs(c.x-p.x)<42&&Math.abs(c.y-p.y)<64){
+   if(useful&&Math.abs(c.x-p.x)<42&&Math.abs(c.y-p.y)<64){
      ROOF.pickups.splice(i,1);SFX.pickup();
      if(c.kind==='shield'){p.shield=Math.min(60,(p.shield||0)+40);toast('🛡️ درع +40 — بيصد الضرر قبل صحتك')}else if(c.kind==='ammo'){if(ROOF.weapon==='pistol'){ROOF.reserve+=54;ROOF.stash.reserve+=8}else{ROOF.reserve+=8;ROOF.stash.reserve+=54}toast('🔫 ذخيرة مسدس +54 وشوتجن +8')}else{p.hp=Math.min(100,p.hp+36);toast('❤️ علاج +36')}
      burst(c.x,c.y-16,14,['#2ee66b','#ffd166'],140,.6,4,0)}}
@@ -788,7 +804,8 @@ function roofUpdate(dt){
 }
 function hudRoof(){if(!hudDue())return;const p=ROOF.p;
  $('hudR').innerHTML='❤️ '+Math.ceil(p.hp)+'<small>موجة '+ROOF.wave+' • باقي '+Math.max(0,ROOF.toKill)+(ROOF.enemies.some(e=>e.kind==='boss'&&!e.dead)?' • 👑 زعيم مرحلة '+Pure.bossPhase((ROOF.enemies.find(e=>e.kind==='boss')||{}).hp||1,(ROOF.enemies.find(e=>e.kind==='boss')||{}).maxhp||1):'')+'</small>'+
-  '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>';
+  '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>'+
+  (p.shield>0?'<small>🛡️ درع '+Math.ceil(p.shield)+'</small><div class="bar blue"><i style="width:'+clamp(p.shield/60*100,0,100)+'%"></i></div>':'');
  const ws=Pure.weaponStats(ROOF.weapon);const dashTxt=p.slam?'⬇ خبطة نازلة!':p.zip?'🪢 منزلق — قفز للانفصال':!p.onGround?'⬇ اخبط الأرض (زر تحت)':p.dashCd<=0?'💨 اندفاع جاهز':'💨 '+p.dashCd.toFixed(1)+'ث';
  $('hudL').innerHTML=Math.floor(ROOF.score)+' نقطة<small>'+ws.icon+' '+ws.name+' '+(ROOF.reloadT>0?'بيعّبّي…':ROOF.mag+' / '+ROOF.reserve)+
   ' • قتلات '+ROOF.kills+' • '+dashTxt+(ROOF.mag+ROOF.reserve+ROOF.stash.mag+ROOF.stash.reserve<=0?' - 🔪 سكين بس':'')+'</small><div class="bar orange"><i style="width:'+(ROOF.mag/ws.mag*100)+'%"></i></div>'}
@@ -948,14 +965,17 @@ function roofDraw(dt){
    ctx.quadraticCurveTo(x+9,g.y+3,x+17,g.y-fl);ctx.stroke()}
  // التقاطات
  for(const c of ROOF.pickups){const x=c.x-cam,bob=Math.sin(G.time*4+c.ph)*4;
-   shadow(x,c.y+4,17,5,.3);
+   shadow(x,c.y+4,17,5,.3);if(c.full)ctx.globalAlpha=.45;
    if(c.kind==='shield'){ctx.fillStyle='rgba(76,201,240,.25)';ctx.beginPath();ctx.arc(x,c.y-17+bob,21,0,TAU);ctx.fill();
      ctx.strokeStyle='#4cc9f0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,c.y-34+bob);ctx.quadraticCurveTo(x+15,c.y-30+bob,x+13,c.y-14+bob);ctx.quadraticCurveTo(x+8,c.y-2+bob,x,c.y+2+bob);ctx.quadraticCurveTo(x-8,c.y-2+bob,x-13,c.y-14+bob);ctx.quadraticCurveTo(x-15,c.y-30+bob,x,c.y-34+bob);ctx.stroke();
      ctx.fillStyle='#fff';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillText('🛡️',x,c.y-11+bob)}
    else if(c.kind==='med'){ctx.fillStyle='#fff';rr2(x-16,c.y-32+bob,32,30,7);ctx.fill();
      ctx.fillStyle='#e63946';ctx.fillRect(x-3.6,c.y-27+bob,7.2,20);ctx.fillRect(x-10,c.y-20.6+bob,20,7.2)}
    else{ctx.fillStyle='#2d4a22';rr2(x-18,c.y-30+bob,36,28,6);ctx.fill();
-     ctx.fillStyle='#ffd166';for(let i=0;i<3;i++)ctx.fillRect(x-11+i*9,c.y-25+bob,5.4,16)}}
+     ctx.fillStyle='#ffd166';for(let i=0;i<3;i++)ctx.fillRect(x-11+i*9,c.y-25+bob,5.4,16)}
+   ctx.globalAlpha=1;
+   if(c.full){ctx.fillStyle='#bde0fe';ctx.font='900 12px system-ui';ctx.textAlign='center';
+     ctx.fillText(c.kind==='med'?'صحتك كاملة':'درعك كامل',x,c.y-44+bob)}}
  // أعداء
  for(const e of ROOF.enemies){const x=e.x-cam;
    if(e.spawnT>0&&!e.dead){const mx=clamp(x,34,W-34),my=e.y-190+Math.sin(G.time*6)*5;
