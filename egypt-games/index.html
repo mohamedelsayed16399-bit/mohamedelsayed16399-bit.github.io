@@ -77,10 +77,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <p class="sub">ثلاث ألعاب مصرية كاملة — من غير تحميل، من غير نت، على موبايلك على طول</p>
   <div class="cards">
     <button class="card" id="cCar"><div class="ic">🚓</div><h2>مطاردة القاهرة</h2>
-      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا!</p>
+      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور يفزع ويزوغ ويرجع لحارته!</p>
       <div class="best" id="bestCar"></div><div class="play">▶ العب</div></button>
     <button class="card" id="cRoof"><div class="ic">🏘️</div><h2>أسطح الحارة</h2>
-      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل!</p>
+      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل!</p>
       <div class="best" id="bestRoof"></div><div class="play">▶ العب</div></button>
     <button class="card" id="cFight"><div class="ic">🥊</div><h2>خناقة الحارة</h2>
       <p>قتال شوارع: لكمات وركلة هوائية 🦵 وانت طاير ورجل كاسحة وصد مضاد في اللحظة الصح ورمية قريبة بالخاصة قبل ما تشحن واكسر صد الخصم قبل ما يغضب 😡. صحتك قليلة؟ قلب الحارة 🔥 يزوّد ضررك وسرعتك! اعمل كومبو واشحن طاقتك للآخر لسوبر الحارة 🌟 وخلّص على خصوم أقوى!</p>
@@ -187,7 +187,11 @@ const Pure={
  airBlockMul(){return .32},
  weaponRange(kind){return kind==='shotgun'?390:1080},
  trafficEvadeSpeed(){return 105},
- airDodgeSpeed(){return 640}
+ airDodgeSpeed(){return 640},
+ trafficLaneReturnSpeed(){return 68},
+ pickupMagnetRadius(){return 128},
+ specialReach(kind){return kind==='super'?152:kind==='special'?118:82},
+ specialGuardRange(kind){return Pure.specialReach(kind)+36}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -532,21 +536,31 @@ function carUpdate(dt){
      burst(c.x,c.y,22,['#2ee66b','#b6ff5e','#fff'],180,.75,5.4,0)}}
  // مرور
  for(const t of CAR.traffic){
-   // مرور يفزع ويزوغ: كلاكس وانحراف جانبي وفرملة عند المرور الخطر
+   // مرور يفزع ويزوغ داخل حدود الشارع ثم يرجع لحارته — لا قيادة عبر البلوكات
+   const horizT=Math.abs(Math.cos(t.a))>.5;
    if(t.evadeT>0){t.evadeT-=dt;const px=-Math.sin(t.a),py=Math.cos(t.a);
      t.x+=px*(t.evadeDir||1)*Pure.trafficEvadeSpeed()*dt;t.y+=py*(t.evadeDir||1)*Pure.trafficEvadeSpeed()*dt;
+     if(horizT){const cen=Math.round((t.homeY==null?t.y:t.homeY)/CAR.cell)*CAR.cell;
+       t.y=clamp(t.y,cen-44,cen+44)}
+     else{const cen=Math.round((t.homeX==null?t.x:t.homeX)/CAR.cell)*CAR.cell;
+       t.x=clamp(t.x,cen-44,cen+44)}
      t.v=Math.max(42,t.v-170*dt)}
-   else if(t.baseV&&t.v<t.baseV)t.v=Math.min(t.baseV,t.v+90*dt);
+   else{if(t.baseV&&t.v<t.baseV)t.v=Math.min(t.baseV,t.v+90*dt);
+     const rs=Pure.trafficLaneReturnSpeed()*dt;
+     if(horizT&&t.homeY!=null){const dy=t.homeY-t.y;
+       if(Math.abs(dy)<=rs){t.y=t.homeY;t.homeY=null}else t.y+=Math.sign(dy)*rs}
+     if(!horizT&&t.homeX!=null){const dx=t.homeX-t.x;
+       if(Math.abs(dx)<=rs){t.x=t.homeX;t.homeX=null}else t.x+=Math.sign(dx)*rs}}
    t.x+=Math.cos(t.a)*t.v*dt;t.y+=Math.sin(t.a)*t.v*dt;
    if(t.x<40||t.x>CAR.world-40||t.y<40||t.y>CAR.world-40||(t.x>1210&&t.x<1590&&!carOnBridge(t.x,t.y))){
-     const np=carRoadPoint();t.x=np.x;t.y=np.y;t.a=np.a}
+     const np=carRoadPoint();t.x=np.x;t.y=np.y;t.a=np.a;t.homeX=t.homeY=null;t.evadeT=0}
    const d2=Pure.dist2(p.x,p.y,t.x,t.y);
    if(p.z<26&&d2<54*54&&p.inv<=0){const rel=Math.abs(p.v)+t.v*.4,dmg=Pure.crashDamage(rel);
      p.hp-=Math.max(4,dmg);p.v*=.4;p.inv=.8;G.shake=10;SFX.hit();
      burst(p.x,p.y,18,['#ffd166','#ff5964','#cfd8dc'],210,.6,4,300);ftext(W/2,H*.32,'💥 حادثة!','#ff5964',23)}
    else if(d2<105*105&&Math.abs(p.v)>250&&t.near<=0){t.near=4;CAR.chain++;CAR.chainT=4;
      const pts=120*Pure.chainMul(CAR.chain);p.score+=pts;p.nitro=Math.min(100,p.nitro+6);SFX.horn();
-     t.baseV=t.baseV||t.v;t.evadeT=.7;
+     t.baseV=t.baseV||t.v;t.evadeT=.7;t.homeX=t.x;t.homeY=t.y;
      t.evadeDir=((-Math.sin(t.a))*(t.x-p.x)+Math.cos(t.a)*(t.y-p.y))>=0?1:-1;
      burst(t.x,t.y-20,8,['#ffd166','#fff'],110,.4,4,0);
      ftext(W/2,H*.3,'😱 عدّيت جنبه! +'+pts+(CAR.chain>1?' 🔥×'+Pure.chainMul(CAR.chain):''),'#7df9ff',20);
@@ -1226,6 +1240,11 @@ function roofUpdate(dt){
    if(gone)ROOF.ebullets.splice(i,1)}
  for(let i=ROOF.shocks.length-1;i>=0;i--){ROOF.shocks[i].t+=dt;if(ROOF.shocks[i].t>.55)ROOF.shocks.splice(i,1)}
  for(let i=ROOF.pickups.length-1;i>=0;i--){const c=ROOF.pickups[i];c.ph+=dt;
+   if(c.x<ROOF.camX-220){ROOF.pickups.splice(i,1);continue} // لا تراكم خلف الكاميرا للأبد
+   // مغناطيس غنائم: القريبة تتشد ليك حتى لو سقطت فوق فجوة
+   {const dx=p.x-c.x,dy=(p.y-30)-c.y,d=Math.hypot(dx,dy),mr=Pure.pickupMagnetRadius();
+    if(d<mr&&d>1){const pull=(210+520*(1-d/mr))*dt;c.x+=dx/d*pull;c.y+=dy/d*pull;c.mag=1;
+      if(rnd()<dt*18)burst(c.x,c.y-16,1,['#7df9ff','#ffd166'],60,.3,3,0)}}
    if(Math.abs(c.x-p.x)<42&&Math.abs(c.y-p.y)<64){
      ROOF.pickups.splice(i,1);SFX.pickup();
      if(c.kind==='shield'){p.shield=Math.min(60,(p.shield||0)+40);toast('🛡️ درع +40 — بيصد الضرر قبل صحتك')}else if(c.kind==='ammo'){if(ROOF.weapon==='pistol'){ROOF.reserve+=54;ROOF.stash.reserve+=8}else{ROOF.reserve+=8;ROOF.stash.reserve+=54}toast('🔫 ذخيرة مسدس +54 وشوتجن +8')}else{p.hp=Math.min(100,p.hp+36);toast('❤️ علاج +36')}
@@ -1619,7 +1638,16 @@ function fightUpdate(dt){
    if(IN.jump&&p.onGround){p.vy=-780;p.onGround=false;SFX.jump();
      burst(p.x,p.y,7,['#e8dcc3'],80,.4,3.6,200)}
    const nearFoe=FIGHT.foes.find(f=>!f.dead&&Math.sign(f.x-p.x||p.face)===p.face&&Math.abs(f.x-p.x)<78&&Math.abs(f.y-p.y)<80);
-   const want=!p.onGround&&(IN.light||IN.heavy)?'airkick':IN.special&&p.energy>=100?'super':IN.special&&p.energy>=50?'special':IN.special&&nearFoe?'throw':IN.sweep?'sweep':IN.heavy?'heavy':IN.light?'light':'';
+   let want=!p.onGround&&(IN.light||IN.heavy)?'airkick':IN.special&&p.energy>=100?'super':IN.special&&p.energy>=50?'special':IN.special&&nearFoe?'throw':IN.sweep?'sweep':IN.heavy?'heavy':IN.light?'light':'';
+   // حارس طاقة: الخاصة/السوبر لا تُهدر بعيدًا عن أي خصم في اتجاهك
+   if((want==='super'||want==='special')&&p.atkCd<=0&&
+     !FIGHT.foes.some(f=>!f.dead&&Math.sign(f.x-p.x||p.face)===p.face&&
+       Math.abs(f.x-p.x)<=Pure.specialGuardRange(want)&&Math.abs(f.y-p.y)<110)){
+     p.atkCd=Math.max(p.atkCd,.28);tone(700,.07,'square',.07);
+     if(!FIGHT.energyHintT||G.time-FIGHT.energyHintT>2.4){FIGHT.energyHintT=G.time;
+       toast(want==='super'?'🌟 السوبر محفوظ — قرّب من الخصم الأول':'⚡ الخاصة محفوظة — قرّب من الخصم الأول');
+       ftext(p.x,p.y-152,'⚡ قرّب الأول!','#ff9f1c',20)}
+     want=''}
    if(want&&p.atkCd<=0){p.atk=want==='airkick'?.34:want==='light'?.26:want==='heavy'?.46:want==='sweep'?.5:want==='throw'?.42:want==='super'?.72:.6;p.atkKind=want;
      p.atkCd=want==='airkick'?.5:want==='light'?.34:want==='heavy'?.62:want==='sweep'?.72:want==='throw'?.85:want==='super'?1.05:.8;p.hitDone=false;
      if(want==='sweep'){p.vx=p.face*210;burst(p.x+p.face*34,p.y-8,12,['#e8dcc3','#ffd166'],190,.5,4.4,300)}
