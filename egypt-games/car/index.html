@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🚓</div><h2>مطاردة القاهرة</h2>
-      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور يفزع ويزوغ ويرجع لحارته، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى!</p>
+      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور يفزع ويزوغ ويرجع لحارته، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -199,7 +199,10 @@ const Pure={
  policeSpawnMax(){return 880},
  policeSpawnOk(d){return d>=Pure.policeSpawnMin()&&d<=Pure.policeSpawnMax()},
  bulletHitsBuilding(bx,by,x,w,topY){return bx>x+2&&bx<x+w-2&&by>topY+2},
- foeSeparation(){return 52}
+ foeSeparation(){return 52},
+ carSeparation(vanA,vanB){return (vanA?66:52)+(vanB?14:0)},
+ separationPush(dist,min){return dist>=min?0:(min-Math.max(dist,0))/2},
+ roofGraceTime(){return 1.25}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -294,7 +297,7 @@ const CAR={};
 function carInit(){
  seed=987654;const S=2800,cell=400,road=124;
  CAR.world=S;CAR.cell=cell;CAR.road=road;
- CAR.p={x:cell,y:S-cell/2,vx:0,vy:0,v:0,a:-Math.PI/2,hp:100,nitro:60,coins:0,score:0,level:1,time:0,lvlT:0,inv:0,driftScore:0,driftCharge:0,boostT:0,wasDrift:false,tireT:0,oil:2,oilCd:0,oilHeld:false,z:0,vz:0,airT:0};
+ CAR.p={x:cell,y:S-cell/2,vx:0,vy:0,v:0,a:-Math.PI/2,hp:100,nitro:60,coins:0,score:0,level:1,time:0,lvlT:0,inv:0,driftScore:0,driftCharge:0,boostT:0,wasDrift:false,tireT:0,oil:2,oilCd:0,oilHeld:false,z:0,vz:0,airT:0,roofGrace:0};
  CAR.police=[];CAR.oils=[];CAR.oilHits=0;CAR.ramps=[];CAR.jumps=0;CAR.traffic=[];CAR.coins=[];CAR.pickups=[];CAR.skids=[];CAR.buildings=[];CAR.palms=[];CAR.lamps=[];
  // مبانٍ داخل البلوكات (بعيد عن النيل x 1230..1570)
  for(let bx=0;bx<S/cell;bx++)for(let by=0;by<S/cell;by++){
@@ -409,7 +412,7 @@ function carCollideBuildings(o,rad,isPlayer){
   const rel=Math.abs(o.vx*nx+o.vy*ny);
   o.vx-=1.6*(o.vx*nx+o.vy*ny)*nx;o.vy-=1.6*(o.vx*nx+o.vy*ny)*ny;
   o.v*=0.45;
-  if(isPlayer&&rel>90){const dmg=Pure.crashDamage(rel);CAR.p.hp-=dmg;G.shake=Math.min(14,rel/28);
+  if(isPlayer&&rel>90&&!(CAR.p.roofGrace>0)){const dmg=Pure.crashDamage(rel);CAR.p.hp-=dmg;G.shake=Math.min(14,rel/28);
     burst(o.x,o.y,16,['#ffd166','#ff7a18','#cfd8dc'],190,.6,4,300);SFX.hit();
     if(dmg>0)ftext(W/2,H*.32,'💥 -'+dmg,'#ff5964',24)}
   return true}
@@ -438,8 +441,25 @@ function carPoliceWaypoint(c){
  for(let i=1;i<path.length;i++){const wx=path[i][0]*cell,wy=path[i][1]*cell;
   if(Math.hypot(wx-c.x,wy-c.y)>74)return{x:wx,y:wy}}
  return{x:CAR.p.x,y:CAR.p.y}}
+function carSeparate(a,b,min,wa,wb){
+ const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+ if(d>=min)return false;
+ let nx,ny;
+ if(d<.01){const ang=(a.a||0)+Math.PI/2;nx=Math.cos(ang);ny=Math.sin(ang)}
+ else{nx=dx/d;ny=dy/d}
+ const push=Pure.separationPush(d,min),tot=(wa||1)+(wb||1);
+ a.x-=nx*push*2*(wb||1)/tot;a.y-=ny*push*2*(wb||1)/tot;
+ b.x+=nx*push*2*(wa||1)/tot;b.y+=ny*push*2*(wa||1)/tot;
+ a.x=clamp(a.x,34,CAR.world-34);a.y=clamp(a.y,34,CAR.world-34);
+ b.x=clamp(b.x,34,CAR.world-34);b.y=clamp(b.y,34,CAR.world-34);
+ // تبادل خفيف لمركبة السرعة على محور الفصل حتى لا يلتصقا في الفريم التالي
+ const rvx=(b.vx||0)-(a.vx||0),rvy=(b.vy||0)-(a.vy||0),along=rvx*nx+rvy*ny;
+ if(along<0){const imp=-along*.42;
+  a.vx=(a.vx||0)-nx*imp*(wb||1)/tot*2;a.vy=(a.vy||0)-ny*imp*(wb||1)/tot*2;
+  b.vx=(b.vx||0)+nx*imp*(wa||1)/tot*2;b.vy=(b.vy||0)+ny*imp*(wa||1)/tot*2}
+ return true}
 function carUpdate(dt){
- const p=CAR.p;p.time+=dt;p.lvlT+=dt;p.inv=Math.max(0,p.inv-dt);CAR.chainT-=dt;if(CAR.chainT<=0)CAR.chain=0;
+ const p=CAR.p;p.time+=dt;p.lvlT+=dt;p.inv=Math.max(0,p.inv-dt);p.roofGrace=Math.max(0,(p.roofGrace||0)-dt);CAR.chainT-=dt;if(CAR.chainT<=0)CAR.chain=0;
  if(p.lvlT>42){p.lvlT=0;p.level++;SFX.level();toast('⭐ المستوى '+p.level+' — الشرطة زادت!');
    while(CAR.police.length<Pure.policeCount(p.level))carSpawnPolice();
    carSpawnRepair()}
@@ -466,6 +486,9 @@ function carUpdate(dt){
      ftext(W/2,H*.27,'🪽 قفزة منحدر!','#7df9ff',26);toast('🪽 طاير فوق الزحمة! اهبط بأمان')}}
  if(p.z>0||p.vz>0){p.airT+=dt;p.vz-=1520*dt;p.z+=p.vz*dt;
    if(p.z<=0){p.z=0;p.vz=0;const bonus=Pure.rampLandingBonus(p.airT);
+     if(CAR.buildings.some(b=>p.x>b.x-10&&p.x<b.x+b.w+10&&p.y>b.y-10&&p.y<b.y+b.h+10)){
+       p.roofGrace=Pure.roofGraceTime();p.inv=Math.max(p.inv,.8);
+       ftext(W/2,H*.34,'🏠 هبوط على السطح! انزل للشارع بأمان','#7df9ff',20);SFX.pickup()}
      if(bonus>0){p.score+=bonus;p.nitro=Math.min(100,p.nitro+14);
        ftext(W/2,H*.29,'🛬 هبوط ناجح +'+bonus,'#2ee66b',23);SFX.checkpoint()}
      burst(p.x,p.y+16,20,['#e8dcc3','#ffd166','#fff'],220,.6,5,320);G.shake=Math.max(G.shake,6);p.airT=0}}
@@ -478,7 +501,7 @@ function carUpdate(dt){
    p.hp-=22;SFX.boom();toast('🌊 وقعت في النيل! -22');G.shake=12;
    p.x=1150;p.y=Math.round(p.y/CAR.cell)*CAR.cell;p.v=p.vx=p.vy=0;p.inv=1.5}
  p.x=clamp(p.x,34,CAR.world-34);p.y=clamp(p.y,34,CAR.world-34);
- if(p.z<26)carCollideBuildings(p,26,true);
+ if(p.z<8)carCollideBuildings(p,26,true);
  const drifting=IN.drift&&Math.abs(p.v)>130&&steer!==0;
  if(drifting){p.driftScore+=dt*26;p.score+=dt*26;
    CAR.skids.push({x:p.x-Math.cos(p.a)*16,y:p.y-Math.sin(p.a)*16,a:p.a,t:0});
@@ -607,6 +630,9 @@ function carUpdate(dt){
      ftext(W/2,H*.3,'😱 عدّيت جنبه! +'+pts+(CAR.chain>1?' 🔥×'+Pure.chainMul(CAR.chain):''),'#7df9ff',20);
      ftext(t.x,t.y-44,'📣','#ffd166',24)}
    t.near=Math.max(0,t.near-dt)}
+ // فصل فيزيائي: المرور لا يتداخل فوق بعضه
+ for(let i=0;i<CAR.traffic.length;i++)for(let j=i+1;j<CAR.traffic.length;j++)
+   carSeparate(CAR.traffic[i],CAR.traffic[j],Pure.carSeparation(false,false),1,1);
  // شرطة AI
  CAR.sirenT-=dt;if(CAR.sirenT<=0&&CAR.police.length){CAR.sirenT=1.4;SFX.siren()}
  for(let i=CAR.police.length-1;i>=0;i--){const c=CAR.police[i];c.flash+=dt*9;c.hitCd-=dt;
@@ -648,16 +674,21 @@ function carUpdate(dt){
    if(p.z<30&&d2<(c.van?68:56)*(c.van?68:56)&&c.hitCd<=0&&p.inv<=0){c.hitCd=1.1;G.shake=c.van?13:9;SFX.hit();
      const ram=Pure.ramDamage(Math.abs(p.v));
      if(ram>0){const rd=c.van?Math.ceil(ram*.45):ram;c.hp-=rd;c.vx+=Math.cos(p.a)*(c.van?150:340);c.vy+=Math.sin(p.a)*(c.van?150:340);c.v=Math.max(c.v,c.van?220:300);
-       p.hp-=c.van?8:3;p.inv=.5;p.v*=c.van?.62:.82;
+       p.hp-=c.van?8:3;p.inv=.7;p.v*=c.van?.62:.82;
        burst(c.x,c.y,24,['#ffd166','#ff7a18','#cfd8dc'],280,.7,5,320);
        ftext(W/2,H*.32,(c.van?'🚐 صدمت المصفحة -':'💥 صدمت الشرطة -')+rd,'#ffd166',22);
        if(c.hp<=0){burst(c.x,c.y,34,['#ff7a18','#ffd166','#555'],300,.95,6,320);SFX.boom();
          p.score+=c.van?650:350;ftext(W/2,H*.27,(c.van?'🚐 المصفحة اتعطلت +650':'🚓 عربية شرطة اتعطلت +350'),'#ffd166',21);
          CAR.police.splice(i,1);CAR.respawn.push(2.6);continue}}
      else{const vd=c.van?Math.max(13,Pure.vanRamDamage(Math.abs(c.v))):9;
-       p.hp-=vd;p.inv=.45;p.vx+=Math.cos(c.a)*(c.van?330:150);p.vy+=Math.sin(c.a)*(c.van?330:150);
+       p.hp-=vd;p.inv=.9;p.vx+=Math.cos(c.a)*(c.van?330:150);p.vy+=Math.sin(c.a)*(c.van?330:150);
        burst(p.x,p.y,14,['#ff5964','#ffd166'],190,.55,4,260);ftext(W/2,H*.32,(c.van?'🚐 المصفحة خبطتك -':'🚓 الشرطة خبطتك -')+vd,'#ff5964',21)}}
    if(d2>1250*1250){CAR.police.splice(i,1);carSpawnPolice()}}
+ // فصل فيزيائي: شرطة لا تتكدس في نقطة واحدة، ولا تخترق المرور
+ for(let i=0;i<CAR.police.length;i++)for(let j=i+1;j<CAR.police.length;j++)
+   carSeparate(CAR.police[i],CAR.police[j],Pure.carSeparation(CAR.police[i].van,CAR.police[j].van),CAR.police[i].van?2.2:1,CAR.police[j].van?2.2:1);
+ for(const c of CAR.police)for(const t of CAR.traffic)
+   carSeparate(c,t,Pure.carSeparation(c.van,false),c.van?2.2:1.25,.8);
  for(let i=CAR.respawn.length-1;i>=0;i--){CAR.respawn[i]-=dt;if(CAR.respawn[i]<=0){CAR.respawn.splice(i,1);carSpawnPolice()}}
  CAR.cam.x=lerp(CAR.cam.x,p.x,1-Math.exp(-4.5*dt));
  CAR.cam.y=lerp(CAR.cam.y,p.y,1-Math.exp(-4.5*dt));
