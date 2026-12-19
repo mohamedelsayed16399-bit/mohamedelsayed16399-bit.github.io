@@ -158,7 +158,7 @@ const Pure={
  guardDrain(kind){return kind==='super'?64:kind==='special'?46:kind==='heavy'||kind==='sweep'||kind==='airkick'?34:kind==='counter'?30:16},
  heliSpeed(level){return Math.min(430+level*18,545)},
  heliExposureRate(speed,drifting){return (Math.abs(speed)>480?13:24)*(drifting?.5:1)},
- bruteChargeSpeed(wave){return Math.min(185+wave*11,285)},
+ bruteChargeSpeed(wave){return Math.min(165+wave*12,285)},
  bruteSlamDamage(dist,airborne){return airborne||dist>128?0:Math.max(7,Math.round(19*(1-dist/150)))},
  rageMul(hp,maxhp){return hp>0&&hp<maxhp*.32?1.38:1},
  qualityForFps(f){return f<36?.62:f<49?.82:1},
@@ -237,14 +237,26 @@ const Pure={
  roofGain(cur,add,cap,per){const room=Math.max(0,cap-(cur||0)),used=Math.min(room,add);
    return[(cur||0)+used,Math.round((add-used)*(per||0))]}, // الفائض الجزئي نقاط بدل ما يتبخر
  roofSurplusPer(kind){return kind==='shotgun'?12:kind==='pistol'?2:4},
- roofActiveCap(wave,portrait){return portrait?10:12}, // موجة عالية لا تنزل كلها دفعة واحدة
+ roofActiveCap(wave,portrait){return portrait?Math.min(10,3+(wave||1)):Math.min(12,4+(wave||1))}, // نشطين قليلين في الأول ويزيدوا مع الموجات لحد السقف القديم
  roofPrecisionCd(){return .55},
  roofPrecisionReady(cd){return (cd||0)<=0},
  roofAimOffset(kind,precision){return precision?(kind==='boss'?-132:kind==='drone'?-78:-86):-52},
  roofZipReward(done){return done?0:80}, // نفس الحبل مرة واحدة بس، لا زراعة رايح جاي
- roofAimRange(w){return Math.max(520,Math.min(900,(w||390)*1.35))}, // تصويب تلقائي في مدى الشاشة بس، لا قتل أعمى خارجها
+ roofAimRange(w){return Math.max(440,Math.min(760,(w||390)*1.13))}, // تصويب داخل اللي شايفه قدامك فعلًا في الرقعة الواسعة، لا نار من بره الشاشة
+ roofViewW(w,h){return Math.max(w||390,(w||390)<(h||844)?720:1200)}, // رقعة أوسع: رأسي تشوف 720px عالم بدل 390، أفقي 1200 بدل 844
+ roofViewH(w,h){return Pure.roofViewW(w,h)*(h||844)/(w||390)},
+ roofZoom(w,h){return (w||390)/Pure.roofViewW(w,h)},
+ roofHpMul(wave){return wave<=1?.78:wave===2?.85:wave===3?.92:wave===4?.97:1}, // بداية أرحم، من الموجة 5 الصحة كاملة كما كانت
+ roofBossHpMul(wave){return wave<=5?.8:wave<=10?.92:1}, // زعيم أول مرة قابل للكسر، زعماء بعدين بكامل قوتهم تقريبًا
+ roofShootCd(wave,r){const mul=wave<=2?1.28:wave===3?1.16:wave===4?1.08:1;return Math.max(.85,(1.55+(r||0)*.95)*mul-Math.min(.55,(wave||1)*.06))}, // نار المسلح أهدى في الأول
+ roofAimTime(wave){return wave<=2?.62:wave===3?.55:wave===4?.5:.45}, // ليزر تحذير أطول في الموجات الأولى عشان تلحق تزوغ
+ roofSpreadMul(wave){return wave<=2?1.9:wave===3?1.5:wave===4?1.25:1},
+ roofEBulletSpeed(wave){return wave<=2?500:wave===3?525:wave===4?545:560},
+ roofWaveHeal(wave){return wave<=4?34:22},
+ roofDropChance(wave){return wave<=3?.55:wave<=5?.48:.42},
+ roofHurtInv(wave){return wave<=3?.55:.35},
  roofBulletLife(kind,w){return kind==='shotgun'?.42:Pure.roofAimRange(w)/980},
- roofRunnerSpeed(wave){return Math.min(150+(wave||1)*9,285)}, // عدّاء لا يسبق اللاعب للأبد في الموجات العالية
+ roofRunnerSpeed(wave){return Math.min(138+(wave||1)*8,285)}, // عدّاء أهدى في الأول ولا يسبق اللاعب للأبد في الموجات العالية
  roofCamAnchor(face){return face<0?.64:.36}, // الكاميرا توريك اتجاه وشك أكتر
  roofCamAnchorSpeed(face,vx){const f=face<0?-1:1; // وانت مندفع الكاميرا تبص قدامك على قد سرعتك، لا 126px بس قدامك عند 730
    return Pure.roofCamAnchor(f)-f*Pure.clamp((vx||0)*f,0,730)/730*.16},
@@ -266,7 +278,7 @@ const Pure={
  roofSlamMoveSpeed(){return 120},
  roofPrecisionConsume(hasTarget){return !!hasTarget}, // طلقة في السما ما تضيّعش التصويب الدقيق
  roofSaveDue(last,now,force,first){return !!force||!!first||(now-(last===undefined?-99:last))>=1}, // حفظ رقم مرة/ثانية، وفوري عند الإيقاف/الخروج
- roofSpawnMinDist(w){return Math.max(900,Pure.roofAimRange(w)+40)}, // أبعد من مدى تصويبك ونارهم وشاشتك، لا ينط على الشاشة ولا في مرماك
+ roofSpawnMinDist(w){return Pure.roofAimRange(w)+170}, // بره اللي شايفه قدامك وبره مدى النار، بس مش على بعد حيّين
  roofFallDamage(){return 18},
  roofFallDamageOk(inv){return !(inv>0)}, // حصانة ما بعد الإصابة تصد الوقعة، لا خصمين لغلطة واحدة عند الحافة
  roofEBulletLife(){return 1.95}, // رصاصتهم تعيش لحد ما توصل آخر مدى الرد، لا تموت قبلها بأمتار
@@ -383,8 +395,8 @@ function drawParticles(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p
  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.c;
  ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.fill()}ctx.globalAlpha=1}
 function drawTexts(dt){for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.t+=dt;if(t.t>1.1){texts.splice(i,1);continue}
-  ctx.globalAlpha=1-t.t/1.1;ctx.font='900 '+t.size+'px system-ui';ctx.textAlign='center';
-  ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.strokeText(t.str,t.x,t.y-t.t*46);
+  ctx.globalAlpha=1-t.t/1.1;ctx.font='900 '+Math.round(t.size/VIEW_Z)+'px system-ui';ctx.textAlign='center';
+  ctx.lineWidth=4/VIEW_Z;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.strokeText(t.str,t.x,t.y-t.t*46);
   ctx.fillStyle=t.c;ctx.fillText(t.str,t.x,t.y-t.t*46)}ctx.globalAlpha=1}
 function drawParts(dt){drawParticles(dt);drawTexts(dt)}
 function rr2(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
@@ -398,6 +410,13 @@ function makeSprite(w,h,scale,draw){try{const c=document.createElement('canvas')
 
 // ================= 2) أسطح الحارة =================
 const ROOF={};
+let VIEW_Z=1; // زوم الرقعة الواسعة الحالي لرسم النصوص بحجم مقروء
+function viewW(){return Pure.roofViewW(W,H)}
+function viewH(){return Pure.roofViewH(W,H)}
+function zoomZ(){return Pure.roofZoom(W,H)}
+function viewTopY(){return roofGroundY()-viewH()*(W<H?.64:.72)} // خط الأرض في نفس نسبة الشاشة، والعالم أوسع حواليه
+function applyViewTransform(){const z=zoomZ();VIEW_Z=z;ctx.setTransform(DPR*z,0,0,DPR*z,0,-viewTopY()*DPR*z)}
+function resetViewTransform(){VIEW_Z=1;ctx.setTransform(DPR,0,0,DPR,0,0)}
 function roofInit(){
  seed=445566;
  ROOF.p={x:120,y:200,vx:0,vy:0,hp:100,face:1,onGround:false,coyote:0,jumps:0,inv:0,anim:0,fireCd:0,hurtDir:0,hurtT:0,meleeT:0,dashCd:0,dashT:0,dashHeld:false,jumpBuf:0,shield:0,slam:false,downHeld:false,slams:0,slamRec:0,slamY:0,bufFire:0,bufDash:0,fireHeld:false,zip:null,zipT:0,zipDir:1,zipCd:0};
@@ -411,15 +430,15 @@ function roofInit(){
  roofSpawnWave();
 }
 function roofBuilding(x,first){
- const w=first?430:rr(250,460),top=first?0:rr(-70,95);
- return{x,w,top,gap:rr(74,132),c:pick(['#c97b4a','#d9a05b','#b8573f','#e0b878','#a9714b','#cf8663']),
+ const w=first?560:rr(340,560),top=first?0:rr(-60,80); // أسطح أطول للمناورة بدل رقعة ضيقة
+ return{x,w,top,gap:rr(64,112),c:pick(['#c97b4a','#d9a05b','#b8573f','#e0b878','#a9714b','#cf8663']),
   tank:rnd()<.75,ac:ri(1,3),laundry:rnd()<.6,seed:rnd()*99,windows:ri(3,6),barrel:first?null:(rnd()<.6?{dx:rr(60,w-60),hp:30,dead:false}:null)}}
 function roofGroundY(){return H*(W<H?.64:.72)}
 function roofTopY(b){return roofGroundY()+b.top}
 // تدوير آمن: العالم كله يتزاح بفرق خط الأرض فاللعب يكمل في مكانه بلا سقوط عقابي
 onResizeShift=dy=>{if(G.mode!=='roof'||!ROOF.p)return;ROOF.p.y+=dy;
  if(ROOF.p.slamY)ROOF.p.slamY+=dy; // خبطة جارية: وقعتها تتحسب من أرضها الجديدة لا القديمة
- ROOF.camX=Pure.roofCamXOnResize(ROOF.camX,ROOF.p.x,ROOF.p.face,W); // تدوير ما يرميكش بره الشاشة ولا يخنق قدامك، حتى وانت موقّف
+ ROOF.camX=Pure.roofCamXOnResize(ROOF.camX,ROOF.p.x,ROOF.p.face,viewW()); // تدوير ما يرميكش بره الشاشة ولا يخنق قدامك، حتى وانت موقّف
  for(const e of ROOF.enemies){e.y+=dy;if(e.leapLandY!==undefined)e.leapLandY+=dy}
  for(const b of ROOF.bullets)b.y+=dy;
  for(const b of ROOF.ebullets)b.y+=dy;
@@ -430,16 +449,16 @@ onResizeShift=dy=>{if(G.mode!=='roof'||!ROOF.p)return;ROOF.p.y+=dy;
  for(const pt of parts)pt.y+=dy;
  for(const t of texts)t.y+=dy};
 function roofSpawnEnemy(kind,parachute){
- const ahead=parachute?ROOF.buildings.filter(b=>b.x>ROOF.camX+W+120):[];
+ const ahead=parachute?ROOF.buildings.filter(b=>b.x>ROOF.camX+viewW()+120):[];
  const minX=ROOF.p.x+Pure.roofSpawnMinDist(W); // بداية الموجة قدامك بعيدًا، لا ظهور مفاجئ على الشاشة أفقيًا
  const fair=parachute?[]:ROOF.buildings.filter(b=>b.x+b.w-50>=minX);
  const b=parachute?(ahead[0]||ROOF.buildings[ROOF.buildings.length-1])
    :(fair.length?fair[ri(0,fair.length-1)]:ROOF.buildings[ROOF.buildings.length-1]);
  const spawnX=parachute?b.x+rr(50,b.w-50):clamp(b.x+rr(50,b.w-50),Math.min(minX,b.x+b.w-50),b.x+b.w-50);
  const e={x:spawnX,y:kind==='drone'?roofTopY(b)-185:roofTopY(b),vx:0,vy:0,kind,burst:0,burstT:0,rot:rnd()*TAU,
-   hp:kind==='boss'?Pure.bossHp(ROOF.wave):Pure.enemyHp(ROOF.wave,kind),
-   maxhp:kind==='boss'?Pure.bossHp(ROOF.wave):Pure.enemyHp(ROOF.wave,kind),
-   face:-1,shootT:kind==='boss'?1.4:rr(.8,2),aimT:0,anim:rnd()*9,flash:0,home:b,dead:0,
+   hp:Math.round((kind==='boss'?Pure.bossHp(ROOF.wave)*Pure.roofBossHpMul(ROOF.wave):Pure.enemyHp(ROOF.wave,kind)*Pure.roofHpMul(ROOF.wave))),
+   maxhp:Math.round((kind==='boss'?Pure.bossHp(ROOF.wave)*Pure.roofBossHpMul(ROOF.wave):Pure.enemyHp(ROOF.wave,kind)*Pure.roofHpMul(ROOF.wave))),
+   face:-1,shootT:kind==='boss'?1.4:rr(.8,2)+(ROOF.wave<=3?.5:0),aimT:0,anim:rnd()*9,flash:0,home:b,dead:0,
    slamCd:kind==='boss'?.8:rr(.4,1),slamT:0,grenT:kind==='boss'?1.6:rr(1.2,2.4),grenAim:0,phase:1};
  if(parachute)e.spawnT=Pure.roofReinforceWarn(kind==='boss');
  ROOF.enemies.push(e);return e}
@@ -468,7 +487,7 @@ function roofExplodeBarrel(b){
    if(dmg>0&&roofHurtEnemy(e,dmg)>0){e.flash=.14;
      if(e.hp<=0&&!e.dead)roofKillEnemy(e,60,'💥 ')}}
  const pd=Math.hypot(p.x-bx,(p.y-50)-by);
- if(pd<105&&p.inv<=0&&!roofLineBlocked(bx,by,p.x,p.y)){roofDamage(18);p.inv=.8;ftext(W/2,H*.3,'💥 انفجار قريب -18','#ff5964',21)}
+ if(pd<105&&p.inv<=0&&!roofLineBlocked(bx,by,p.x,p.y)){roofDamage(18);p.inv=.8;ftext(viewW()/2,viewTopY()+viewH()*.3,'💥 انفجار قريب -18','#ff5964',21)}
  for(const ob of ROOF.buildings)if(ob!==b&&ob.barrel&&!ob.barrel.dead&&
    Math.hypot(ob.x+ob.barrel.dx-bx,roofTopY(ob)-24-by)<150&&
    !roofLineBlocked(bx,by,ob.x+ob.barrel.dx,roofTopY(ob)))roofExplodeBarrel(ob);
@@ -497,7 +516,7 @@ function roofKillEnemy(e,bonus,label){if(e.dead)return;e.dead=.9;ROOF.kills++;RO
  if(e.kind==='boss'){roofDropPickup(e.x-30,e.y-8,'med',e);roofDropPickup(e.x+30,e.y-8,'ammo',e);
    toast('👑 سقط زعيم الأسطح! +1500');
    for(let ci=0;ci<5;ci++)burst(e.x+rr(-80,80),e.y-170,16,['#ffd166','#ff5964','#4cc9f0','#2ee66b'],250,1.1,5,520)}
- else if(rnd()<.42)roofDropPickup(e.x,e.y-8,roofDropKind(),e)}
+ else if(rnd()<Pure.roofDropChance(ROOF.wave))roofDropPickup(e.x,e.y-8,roofDropKind(),e)}
 function roofSlamLand(x,y,mul){const p=ROOF.p;p.slams=(p.slams||0)+1;mul=mul===undefined?1:mul;
  ROOF.shocks.push({x,y,t:0});G.shake=Math.max(G.shake,12);SFX.boom();
  burst(x,y-8,40,['#e8dcc3','#ff9f1c','#ffd166','#8a6a44'],380,.85,7,560);
@@ -543,7 +562,7 @@ function roofLandLeap(e){e.leaping=false;e.home=e.leapHome;e.x=e.leapLandX;e.y=e
    const p=ROOF.p,dmg=Pure.roofLeapLandDamage(e.kind,Math.abs(p.x-e.x),p.y<e.y-46||p.dashT>0||!!p.zip,p.y-e.y);
    if(dmg>0&&p.inv<=0){roofDamage(dmg);p.inv=.8;p.hurtDir=p.x>e.x?1:-1;p.hurtT=.8;
      p.vx=(p.x>e.x?1:-1)*340;
-     ftext(W/2,H*.3,(e.kind==='boss'?'👑 هبوط الزعيم -':'💥 هبوط الضخم -')+dmg+' — ابعد أو اقفز!','#ff5964',21)}
+     ftext(viewW()/2,viewTopY()+viewH()*.3,(e.kind==='boss'?'👑 هبوط الزعيم -':'💥 هبوط الضخم -')+dmg+' — ابعد أو اقفز!','#ff5964',21)}
    else if(Math.abs(p.x-e.x)<170)ftext(p.x-ROOF.camX,p.y-128,'💨 نجوت من الهبوط!','#2ee66b',19);
    roofShockBarrels(e.x,e.y,128)}
  burst(e.x,e.y-6,heavy?30:16,['#e8dcc3','#c9b896','#ffd166'],heavy?300:190,.7,5,480)}
@@ -642,9 +661,9 @@ function roofStep(dt){
    p.x=b.x+b.w/2;p.y=roofTopY(b)-4;p.vx=p.vy=0;p.slam=false;p.jumps=0}}
  p.x=Math.max(26,p.x);
  p.crouch=!!IN.down&&p.onGround&&!p.zip&&!p.slam;
- ROOF.camX=lerp(ROOF.camX,Math.max(0,p.x-W*Pure.roofCamAnchorSpeed(p.face,p.vx)),1-Math.exp(-Pure.roofCamRate(p.vx)*dt));
+ ROOF.camX=lerp(ROOF.camX,Math.max(0,p.x-viewW()*Pure.roofCamAnchorSpeed(p.face,p.vx)),1-Math.exp(-Pure.roofCamRate(p.vx)*dt));
  // توليد مبانٍ جديدة وحذف القديمة
- while(ROOF.nextX<ROOF.camX+W+700){const prev=ROOF.buildings[ROOF.buildings.length-1];
+ while(ROOF.nextX<ROOF.camX+viewW()+700){const prev=ROOF.buildings[ROOF.buildings.length-1];
    const b=roofBuilding(ROOF.nextX,false);
    ROOF.buildings.push(b);ROOF.nextX=b.x+b.w+b.gap;
    if(prev&&(ROOF.buildings.length%2===0||rnd()<.4))ROOF.ziplines.push({a:prev,b})}
@@ -655,7 +674,7 @@ function roofStep(dt){
    ROOF.mag=ROOF.stash.mag;ROOF.reserve=ROOF.stash.reserve;ROOF.stash=cur;
    ROOF.weapon=ROOF.weapon==='pistol'?'shotgun':'pistol';ROOF.reloadT=0;p.fireCd=Math.max(p.fireCd,.28);
    const ws=Pure.weaponStats(ROOF.weapon);SFX.pickup();toast(ws.icon+' '+ws.name);
-   ftext(W/2,H*.3,ws.icon+' '+ws.name,'#ffd166',24)}
+   ftext(viewW()/2,viewTopY()+viewH()*.3,ws.icon+' '+ws.name,'#ffd166',24)}
  ROOF.weaponHeld=!!IN.weapon;
  const wst=Pure.weaponStats(ROOF.weapon);
  if((IN.reload||ROOF.mag===0)&&ROOF.reloadT<=0&&ROOF.reserve>0&&ROOF.mag<wst.mag){
@@ -675,7 +694,7 @@ function roofStep(dt){
    if(farOnly){p.fireCd=.32;tone(700,.07,'square',.07);
      if(!ROOF.rangeToastT||G.time-ROOF.rangeToastT>2.4){ROOF.rangeToastT=G.time;
        toast('💥 الشوتجن قصير المدى — قرّب أو بدّل للمسدس 🔀');
-       ftext(W/2,H*.3,'💥 بعيد على الشوتجن!','#ff9f1c',20)}}
+       ftext(viewW()/2,viewTopY()+viewH()*.3,'💥 بعيد على الشوتجن!','#ff9f1c',20)}}
    else if(ROOF.mag>0){ROOF.mag--;p.fireCd=wst.cd;
      if(ROOF.weapon==='shotgun'){SFX.shotgun();G.shake=Math.max(G.shake,6);p.vx-=p.face*95}else{SFX.shot();G.shake=Math.max(G.shake,2.2)}
      let tgt=null,bd=1e18;
@@ -702,7 +721,7 @@ function roofStep(dt){
          if(e.hp<=0&&!e.dead){roofKillEnemy(e,40,'🔪 ');
            if(e.kind!=='boss'&&rnd()<.65)roofDropPickup(e.x,e.y-8,'ammo',e)}
          break}}
-     if(!hitAny)ftext(W/2,H*.3,'🔪 سكين الطوارئ — قرّب واضرب','#e8f6ff',19)}
+     if(!hitAny)ftext(viewW()/2,viewTopY()+viewH()*.3,'🔪 سكين الطوارئ — قرّب واضرب','#e8f6ff',19)}
    else{p.fireCd=.3;tone(900,.05,'square',.06);if(ROOF.reserve<=0)toast('🔀 بدّل السلاح — لسه فيه ذخيرة')}}
  p.fireHeld=!!IN.fire;
  for(let i=ROOF.bullets.length-1;i>=0;i--){const b=ROOF.bullets[i];b.t+=dt;
@@ -739,7 +758,7 @@ function roofStep(dt){
      continue}
    const dx=p.x-e.x,adx=Math.abs(dx);e.face=dx>0?1:-1;
    // قفز بين الأسطح: العدو القريب لا يبقى عالقًا على سطحه وانت بتضربه من المجاور بأمان
-   if(e.leapCd<=0&&e.x>ROOF.camX-160&&e.x<ROOF.camX+W+160&&e.kind!=='drone'&&!(e.slamT>0)&&!(e.aimT>0)&&!(e.burst>0)&&!(e.grenAim>0)&&e.home){
+   if(e.leapCd<=0&&e.x>ROOF.camX-160&&e.x<ROOF.camX+viewW()+160&&e.kind!=='drone'&&!(e.slamT>0)&&!(e.aimT>0)&&!(e.burst>0)&&!(e.grenAim>0)&&e.home){
      const pb=roofPlayerBuilding(),dir=dx>=0?1:-1;
      const edgeX=dir>0?e.home.x+e.home.w-26:e.home.x+26;
      const atEdge=Math.abs(e.x-edgeX)<82;
@@ -759,16 +778,16 @@ function roofStep(dt){
      const wasAimB=e.aimT||0;e.aimT=Math.max(0,wasAimB-dt);
      const wasGB=e.grenAim||0;e.grenAim=Math.max(0,wasGB-dt);
      if(e.slamT>0){e.slamT-=dt;e.vx=0;
-       if(e.slamT<=0){e.slamCd=ph===3?1.05:1.45;G.shake=Math.max(G.shake,13);SFX.boom();
+       if(e.slamT<=0){e.slamCd=(ph===3?1.05:1.45)*(ROOF.wave<=5?1.18:1); // زعيم أول مرة إيقاعه أهدىG.shake=Math.max(G.shake,13);SFX.boom();
          ROOF.shocks.push({x:e.x,y:e.y,t:0});
          burst(e.x,e.y-6,42,['#e8dcc3','#ff9f1c','#ffd166','#8a6a44'],380,.85,7,560);
          const dmg=Pure.roofSlamVerticalOk(p.y-e.y)?Pure.bruteSlamDamage(Math.abs(p.x-e.x),p.y<e.y-46||p.dashT>0):0;
          const bdmg=dmg?Math.round(dmg*1.35):0;
          if(bdmg>0&&p.inv<=0){roofDamage(bdmg);p.inv=.8;p.vx=(p.x>e.x?1:-1)*370;
-           ftext(W/2,H*.3,'👑 خبطة الزعيم -'+bdmg+' — اقفز أو اندفع!','#ff5964',22)}
+           ftext(viewW()/2,viewTopY()+viewH()*.3,'👑 خبطة الزعيم -'+bdmg+' — اقفز أو اندفع!','#ff5964',22)}
          else if(Math.abs(p.x-e.x)<170)ftext(p.x-ROOF.camX,p.y-128,'💨 نجوت من خبطة الزعيم!','#2ee66b',19);
          roofShockBarrels(e.x,e.y,128)}}
-     else if(ph>=2&&wasGB>0&&e.grenAim<=0&&adx>140){e.grenT=ph===3?2.4:2.9;
+     else if(ph>=2&&wasGB>0&&e.grenAim<=0&&adx>140){e.grenT=(ph===3?2.4:2.9)*(ROOF.wave<=5?1.15:1);
        const tx=p.x+p.vx*.72,flight=.95;
        ROOF.grenades.push({x:e.x+e.face*34,y:e.y-118,vx:(tx-e.x)/flight,vy:(p.y-(e.y-118))/flight-0.5*1500*flight,t:0,tx,ty:p.y});
        SFX.eshot();ftext(e.x-ROOF.camX,e.y-196,'💣 قنبلة الزعيم!','#ff9f1c',21)}
@@ -778,12 +797,12 @@ function roofStep(dt){
          const a=Math.atan2((p.y+(e.aimLockY??Pure.roofTargetY()))-(e.y-96),p.x-e.x)+rr(-.04,.04);
          ROOF.ebullets.push({x:e.x+e.face*38,y:e.y-96,vx:Math.cos(a)*590,vy:Math.sin(a)*590,t:0});
          SFX.eshot();burst(e.x+e.face*46,e.y-96,5,['#ff8fa3','#ffd166'],100,.14,4,0)}}
-     else if(ph===3&&wasAimB>0&&e.aimT<=0&&adx<Pure.roofShootRange(W)+60){e.burst=4;e.burstT=0;e.shootT=2.5}
+     else if(ph===3&&wasAimB>0&&e.aimT<=0&&adx<Pure.roofShootRange(W)+60){e.burst=4;e.burstT=0;e.shootT=ROOF.wave<=5?2.9:2.5}
      else if(ph===3&&e.shootT<=0&&adx>190&&adx<Pure.roofShootRange(W)+60&&e.aimT<=0){e.aimT=.5;e.aimLockY=Pure.roofAimLockY(p.crouch);
        tone(880,.16,'triangle',.09,420);ftext(e.x-ROOF.camX,e.y-196,p.crouch?'👑 الزعيم بيصوّب واطي — اقفز!':'👑 الزعيم بيصوّب رشقة!','#ff8fa3',19)}
      else if(sameRoof&&adx<=92&&e.slamCd<=0){e.slamT=.45;tone(160,.24,'sawtooth',.13,240);
        ftext(e.x-ROOF.camX,e.y-196,'⚠️ الزعيم هيخبط!','#ff5964',21)}
-     else if(adx>70&&(sameRoof||adx<Pure.roofAimRange(W))){e.vx=e.face*(ph===3?305:ph===2?215:245);e.x+=e.vx*dt;
+     else if(adx>70&&(sameRoof||adx<Pure.roofAimRange(W))){e.vx=e.face*(ph===3?292:ph===2?215:228);e.x+=e.vx*dt;
        if(rnd()<dt*9)burst(e.x,e.y-4,2,['#e8dcc3','#c9b896'],90,.4,4.5,220)}
      else e.vx=0;
      if(e.shootT<=0&&ph<3)e.shootT=.3;
@@ -811,7 +830,7 @@ function roofStep(dt){
      if(adx>44&&(sameRoof||adx<Pure.roofAimRange(W))){e.vx=e.face*Pure.roofRunnerSpeed(ROOF.wave);e.x+=e.vx*dt} // عدّاء على سطح تاني يقرّب للحافة ويقفز، لا هدف ثابت
      else if(sameRoof&&adx<=52&&p.inv<=0){const rd=Pure.roofFoeDamage('runner',ROOF.wave);roofDamage(rd);p.inv=.8;G.shake=8;SFX.hurt();
        p.vx=e.face*260;burst(p.x,p.y-50,12,['#ff5964','#ffd166'],170,.5,4,380);
-       ftext(W/2,H*.3,'👊 اتضربت -'+rd,'#ff5964',21)}
+       ftext(viewW()/2,viewTopY()+viewH()*.3,'👊 اتضربت -'+rd,'#ff5964',21)}
    }else if(e.kind==='brute'){
      // الضخم لا يطلق نارًا: يندفع ويخبط الأرض بموجة صدمة
      e.slamCd=Math.max(0,(e.slamCd||0)-dt);
@@ -822,7 +841,7 @@ function roofStep(dt){
          const dmg=Pure.roofSlamVerticalOk(p.y-e.y)?Pure.bruteSlamDamage(Math.abs(p.x-e.x),p.y<e.y-46||p.dashT>0):0;
          if(dmg>0&&p.inv<=0){roofDamage(dmg);p.inv=.8;p.hurtDir=p.x>e.x?1:-1;p.hurtT=.8;
            p.vx=(p.x>e.x?1:-1)*330;
-           ftext(W/2,H*.3,'💥 خبطة الضخم -'+dmg+' — اقفز أو اندفع!','#ff5964',21)}
+           ftext(viewW()/2,viewTopY()+viewH()*.3,'💥 خبطة الضخم -'+dmg+' — اقفز أو اندفع!','#ff5964',21)}
          else if(Math.abs(p.x-e.x)<150)ftext(p.x-ROOF.camX,p.y-128,'💨 نجوت من الخبطة!','#2ee66b',19);
          roofShockBarrels(e.x,e.y,128)}}
      else if(sameRoof&&adx<=72&&e.slamCd<=0){e.slamT=.45;tone(180,.22,'sawtooth',.12,220);
@@ -854,11 +873,12 @@ function roofStep(dt){
      e.shootT-=dt;const wasAim=e.aimT||0;e.aimT=Math.max(0,wasAim-dt);
      const inRange=adx<Pure.roofShootRange(W)&&Math.abs(e.y-p.y)<230&&!roofLineBlocked(e.x,e.y-54,p.x,p.y+Pure.roofTargetY());
      if(wasAim>0&&e.aimT<=0&&inRange){
-       e.shootT=rr(1.25,2.1)-Math.min(.55,ROOF.wave*.06);
-       const a=Math.atan2((p.y+(e.aimLockY??Pure.roofTargetY()))-(e.y-54),Pure.roofLeadX(p.x,p.vx,adx)-e.x)+rr(-.038,.038);
-       ROOF.ebullets.push({x:e.x+e.face*24,y:e.y-54,vx:Math.cos(a)*560,vy:Math.sin(a)*560,t:0});
+       e.shootT=Pure.roofShootCd(ROOF.wave,rnd());
+       const a=Math.atan2((p.y+(e.aimLockY??Pure.roofTargetY()))-(e.y-54),Pure.roofLeadX(p.x,p.vx,adx)-e.x)+rr(-.038,.038)*Pure.roofSpreadMul(ROOF.wave);
+       const ebs=Pure.roofEBulletSpeed(ROOF.wave);
+       ROOF.ebullets.push({x:e.x+e.face*24,y:e.y-54,vx:Math.cos(a)*ebs,vy:Math.sin(a)*ebs,t:0});
        SFX.eshot();burst(e.x+e.face*32,e.y-54,3,['#ffd166','#ff7a18'],70,.12,3.5,0)}
-     else if(e.shootT<=0&&inRange&&e.aimT<=0){e.aimT=.45;e.aimLockY=Pure.roofAimLockY(p.crouch);
+     else if(e.shootT<=0&&inRange&&e.aimT<=0){e.aimT=Pure.roofAimTime(ROOF.wave);e.aimLockY=Pure.roofAimLockY(p.crouch);
        if(p.crouch)ftext(e.x-ROOF.camX,e.y-150,'🎯 بيصوّب واطي — اقفز أو اتحرك!','#ff9f1c',19)} // ليزر تحذير قبل الطلقة، وقفل ارتفاعه على وضعك لحظتها
      else if(e.shootT<=0)e.shootT=.18;
    }
@@ -866,7 +886,7 @@ function roofStep(dt){
    if(e.kind!=='drone'&&e.home&&ROOF.buildings.includes(e.home)){
      e.x=clamp(e.x,e.home.x+26,e.home.x+e.home.w-26);e.y=roofTopY(e.home)}
    if(e.x<ROOF.camX-320&&!(e.spawnT>0)){ // تعزيزات من قدام: نزول بمظلة وتحذير، لا ظهور مفاجئ على الشاشة
-     const ahead=ROOF.buildings.filter(b=>b.x>ROOF.camX+W+120);
+     const ahead=ROOF.buildings.filter(b=>b.x>ROOF.camX+viewW()+120);
      const b=ahead[0]||ROOF.buildings[ROOF.buildings.length-1];
      e.x=b.x+rr(60,b.w-60);e.home=b;e.y=e.kind==='drone'?roofTopY(b)-185:roofTopY(b);
      e.spawnT=Pure.roofReinforceWarn(e.kind==='boss');e.aimT=0;e.aimLockY=undefined;e.burst=0;e.slamT=0;e.grenAim=0;e.grenClose=false;
@@ -896,7 +916,7 @@ function roofStep(dt){
      const gd=Math.hypot(p.x-g.x,(p.y-40)-(g.ty-10));
      const dmg=roofLineBlocked(g.x,g.ty-10,p.x,p.y)?0:Pure.grenadeDamage(gd,!p.onGround||p.dashT>0);
      if(dmg>0&&p.inv<=0){roofDamage(dmg);p.inv=.7;p.hurtDir=p.x>g.x?1:-1;p.hurtT=.8;p.vx=(p.x>g.x?1:-1)*300;
-       ftext(W/2,H*.3,'💣 قنبلة الرامي -'+dmg+' — اتحرك من الدايرة!','#ff5964',21)}
+       ftext(viewW()/2,viewTopY()+viewH()*.3,'💣 قنبلة الرامي -'+dmg+' — اتحرك من الدايرة!','#ff5964',21)}
      else if(gd<170)ftext(p.x-ROOF.camX,p.y-128,'💨 نجوت من القنبلة!','#2ee66b',19);
      for(const e of ROOF.enemies){if(e.dead)continue;
        const ed=Math.hypot(e.x-g.x,(e.y-50)-(g.ty-10));
@@ -916,9 +936,9 @@ function roofStep(dt){
      else ftext(bb.x+bb.barrel.dx-ROOF.camX,roofTopY(bb)-66,'🛢️ البرميل بيولّع!','#ff9f1c',17);
      break}}
    if(!gone&&Math.abs(b.x-p.x)<21&&b.y>p.y-Pure.roofCrouchTop(p.crouch)&&b.y<p.y){
-     gone=true;if(p.inv<=0){const bd=Pure.roofFoeDamage('bullet',ROOF.wave);roofDamage(bd);p.inv=.35;p.hurtDir=b.vx>0?-1:1;p.hurtT=.8;G.shake=6;SFX.hurt();
+     gone=true;if(p.inv<=0){const bd=Pure.roofFoeDamage('bullet',ROOF.wave);roofDamage(bd);p.inv=Pure.roofHurtInv(ROOF.wave);p.hurtDir=b.vx>0?-1:1;p.hurtT=.8;G.shake=6;SFX.hurt();
        burst(p.x,p.y-52,10,['#ff5964','#ffd166'],160,.5,4,380);
-       ftext(W/2,H*.3,'🔫 اتصبت -'+bd,'#ff5964',20)}}
+       ftext(viewW()/2,viewTopY()+viewH()*.3,'🔫 اتصبت -'+bd,'#ff5964',20)}}
    }if(gone)ROOF.ebullets.splice(i,1)}
  for(let i=ROOF.shocks.length-1;i>=0;i--){ROOF.shocks[i].t+=dt;if(ROOF.shocks[i].t>.55)ROOF.shocks.splice(i,1)}
  for(let i=ROOF.pickups.length-1;i>=0;i--){const c=ROOF.pickups[i];c.ph+=dt;
@@ -955,20 +975,20 @@ function roofStep(dt){
        toast('❤️ علاج +'+(36-Math.round(pts/4))+(pts?' وفائض علاج +'+pts+' نقطة':''))}
      burst(c.x,c.y-16,14,['#2ee66b','#ffd166'],140,.6,4,0)}}
  if(rnd()<dt*.25&&ROOF.pigeons.length<9)
-   ROOF.pigeons.push({x:ROOF.camX+W+40,y:rr(50,H*.3),vx:-rr(90,160),ph:rnd()*TAU});
+   ROOF.pigeons.push({x:ROOF.camX+viewW()+40,y:viewTopY()+rr(60,viewH()*.3),vx:-rr(90,160),ph:rnd()*TAU});
  for(let i=ROOF.pigeons.length-1;i>=0;i--){const g=ROOF.pigeons[i];g.x+=g.vx*dt;g.ph+=dt*14;
    if(g.x<ROOF.camX-80)ROOF.pigeons.splice(i,1)}
  // تعزيزات الموجة: مكان فضي = نزول مظلة بتحذير ودرع، لا ظهور مفاجئ
  while(ROOF.pending&&ROOF.pending.length&&ROOF.enemies.filter(e=>!e.dead).length<Pure.roofActiveCap(ROOF.wave,W<H)){
    const e=roofSpawnEnemy(ROOF.pending.shift(),true);
    ROOF.reinforcements=(ROOF.reinforcements||0)+1;
-   ftext(clamp(e.x-ROOF.camX,60,W-60),120,'🪂 تعزيزات!','#ffd166',19)}
+   ftext(clamp(e.x-ROOF.camX,60,viewW()-60),viewTopY()+120/zoomZ(),'🪂 تعزيزات!','#ffd166',19)}
  if(Pure.roofAliveOk(p.hp)&&ROOF.toKill<=0&&!(ROOF.pending&&ROOF.pending.length)&&ROOF.enemies.every(e=>e.dead)){
    ROOF.wave++;ROOF.toKill=Pure.waveSize(ROOF.wave);SFX.level();
-   const[hv,hpts]=Pure.roofGain(p.hp,22,100,Pure.roofSurplusPer('med'));p.hp=hv;
+   const[hv,hpts]=Pure.roofGain(p.hp,Pure.roofWaveHeal(ROOF.wave),100,Pure.roofSurplusPer('med'));p.hp=hv;
    const clean=Pure.roofCleanWaveBonus(ROOF.waveHurt);ROOF.score+=400+hpts+clean;
-   if(clean)ftext(W/2,H*.3,'✨ موجة نظيفة بلا إصابة +'+clean,'#2ee66b',21);
-   else if(hpts)ftext(W/2,H*.3,'💛 فائض علاج الموجة +'+hpts+' نقطة','#2ee66b',19);
+   if(clean)ftext(viewW()/2,viewTopY()+viewH()*.3,'✨ موجة نظيفة بلا إصابة +'+clean,'#2ee66b',21);
+   else if(hpts)ftext(viewW()/2,viewTopY()+viewH()*.3,'💛 فائض علاج الموجة +'+hpts+' نقطة','#2ee66b',19);
    roofSpawnWave()}
  if(p.hp<=0){p.hp=0;gameOver('🏘️ وقعت من على السطح!',
    'النقاط: '+Math.floor(ROOF.score)+'<br>قتلات: '+ROOF.kills+' • موجة: '+ROOF.wave+
@@ -1033,49 +1053,50 @@ function drawPerson(x,y,face,anim,opts){
 }
 function roofDraw2D(dt){
  const gy=roofGroundY(),cam=ROOF.camX;
- const sky=linGrad('roofsky'+H,0,0,0,H,[[0,'#2b1055'],[.45,'#7b2d8b'],[.72,'#e65c41'],[1,'#f7a541']]);
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ const VW=viewW(),VH=viewH(),VT=viewTopY();
+ const sky=linGrad('roofsky'+Math.round(VH),0,VT,0,VT+VH,[[0,'#2b1055'],[.45,'#7b2d8b'],[.72,'#e65c41'],[1,'#f7a541']]);
+ ctx.fillStyle=sky;ctx.fillRect(0,VT,VW,VH);
  // شمس وقمر ونجوم
- ctx.fillStyle='rgba(255,214,120,.95)';ctx.beginPath();ctx.arc(W*.78,H*.2,42,0,TAU);ctx.fill();
- ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(W*.78,H*.2,64,0,TAU);ctx.fill();ctx.globalAlpha=1;
+ ctx.fillStyle='rgba(255,214,120,.95)';ctx.beginPath();ctx.arc(VW*.78,VT+VH*.2,42,0,TAU);ctx.fill();
+ ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(VW*.78,VT+VH*.2,64,0,TAU);ctx.fill();ctx.globalAlpha=1;
  ctx.fillStyle='rgba(255,255,255,.8)';
- for(let i=0;i<36;i++){const sx=((i*173-cam*.05)%(W+40)+W+40)%(W+40),sy=(i*67)%Math.max(60,H*.34);
+ for(let i=0;i<36;i++){const sx=((i*173-cam*.05)%(VW+40)+VW+40)%(VW+40),sy=VT+(i*67)%Math.max(60,VH*.34);
    ctx.globalAlpha=.35+.5*Math.abs(Math.sin(G.time*2+i));ctx.fillRect(sx,sy,2.4,2.4)}
  ctx.globalAlpha=1;
  // أفق بعيد: مبانٍ ومئذنة وقبة (بارالاكس)
  ctx.fillStyle='rgba(43,16,85,.72)';
- const off=-(cam*.22%(W+320));
- for(let k=-1;k<3;k++){const bx=off+k*(W+320);
+ const off=-(cam*.22%(VW+320));
+ for(let k=-1;k<3;k++){const bx=off+k*(VW+320);
    for(let i=0;i<9;i++){const bw=52+((i*37)%46),bh=90+((i*83)%150);
-     ctx.fillRect(bx+i*(W+320)/9,gy-bh+40,bw,bh)}
+     ctx.fillRect(bx+i*(VW+320)/9,gy-bh+40,bw,bh)}
    // مئذنة
-   const mx=bx+(W+320)*.66;ctx.fillRect(mx,gy-300,20,300);
+   const mx=bx+(VW+320)*.66;ctx.fillRect(mx,gy-300,20,300);
    ctx.beginPath();ctx.moveTo(mx-7,gy-300);ctx.lineTo(mx+10,gy-352);ctx.lineTo(mx+27,gy-300);ctx.closePath();ctx.fill();
    ctx.fillRect(mx-9,gy-238,38,11);
    // قبة
-   const dx=bx+(W+320)*.3;ctx.beginPath();ctx.arc(dx,gy-96,58,Math.PI,0);ctx.fill();
+   const dx=bx+(VW+320)*.3;ctx.beginPath();ctx.arc(dx,gy-96,58,Math.PI,0);ctx.fill();
    ctx.fillRect(dx-72,gy-96,144,96);ctx.fillRect(dx-3,gy-176,6,26)}
  ctx.fillStyle='rgba(255,190,170,.5)';
- for(let i=0;i<7;i++){const cx=((i*263-cam*.12)%(W+260)+(W+260))%(W+260)-130,cy=H*.1+(i%3)*H*.09;
+ for(let i=0;i<7;i++){const cx=((i*263-cam*.12)%(VW+260)+(VW+260))%(VW+260)-130,cy=VT+VH*.1+(i%3)*VH*.09;
    ctx.beginPath();ctx.ellipse(cx,cy,58,15,0,0,TAU);ctx.ellipse(cx+34,cy+5,42,12,0,0,TAU);ctx.ellipse(cx-36,cy+6,40,11,0,0,TAU);ctx.fill()}
  ctx.fillStyle='rgba(66,32,72,.55)';
- const px=((W*.6-cam*.08)%(W+420)+(W+420))%(W+420)-210;
+ const px=((VW*.6-cam*.08)%(VW+420)+(VW+420))%(VW+420)-210;
  ctx.beginPath();ctx.moveTo(px-150,gy+42);ctx.lineTo(px,gy-128);ctx.lineTo(px+150,gy+42);ctx.closePath();ctx.fill();
  ctx.beginPath();ctx.moveTo(px+70,gy+42);ctx.lineTo(px+168,gy-72);ctx.lineTo(px+266,gy+42);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(24,8,52,.9)';ctx.fillRect(0,gy+118,W,H-gy);
+ ctx.fillStyle='rgba(24,8,52,.9)';ctx.fillRect(0,gy+118,VW,VT+VH-gy);
  // مباني الأسطح
  for(const b of ROOF.buildings){const x=b.x-cam,ty=roofTopY(b);
-   if(x+b.w<-60||x>W+60)continue;
+   if(x+b.w<-60||x>VW+60)continue;
    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x+12,ty+14,b.w,H-ty);
    const g=linGrad('rb'+b.c,0,0,0,230,[[0,b.c],[1,'#5d3320']]);ctx.save();ctx.translate(0,ty);
-   ctx.fillStyle=g;ctx.fillRect(x,0,b.w,H-ty+80);ctx.restore();
+   ctx.fillStyle=g;ctx.fillRect(x,0,b.w,VT+VH-ty+80);ctx.restore();
    // سور السطح
    ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,ty,b.w,9);
    ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,ty,b.w,3);
    // شبابيك مضيئة
    for(let rI=0;rI<3;rI++)for(let cI=0;cI<b.windows;cI++){
      const wx=x+22+cI*(b.w-44)/Math.max(1,b.windows-1),wy=ty+36+rI*58;
-     if(wy>H-16)continue;
+     if(wy>VT+VH-16)continue;
      const lit=((cI*11+rI*7+b.seed*13)|0)%3!==0;
      ctx.fillStyle=lit?'rgba(255,222,130,.95)':'rgba(24,26,44,.9)';
      ctx.fillRect(wx-13,wy-17,26,34);
@@ -1113,7 +1134,7 @@ function roofDraw2D(dt){
        ctx.lineTo(px+10+sway,py+27);ctx.lineTo(px-10+sway,py+27);ctx.closePath();ctx.fill()}}
  }
  for(const z of ROOF.ziplines){const e=roofZipEnds(z),x1=e.x1-cam,x2=e.x2-cam;
-   if(x2<-60||x1>W+60)continue;
+   if(x2<-60||x1>VW+60)continue;
    ctx.strokeStyle='rgba(10,10,20,.85)';ctx.lineWidth=5;ctx.lineCap='round';
    ctx.beginPath();ctx.moveTo(x1,e.y1);ctx.quadraticCurveTo((x1+x2)/2,Math.max(e.y1,e.y2)+42,x2,e.y2);ctx.stroke();
    ctx.strokeStyle='#7df9ff';ctx.lineWidth=2.2;
@@ -1124,7 +1145,7 @@ function roofDraw2D(dt){
    ctx.font='21px system-ui';ctx.textAlign='center';
    ctx.fillText('🪢',(x1+x2)/2,Math.max(e.y1,e.y2)+24-Math.sin(G.time*4)*3)}
  for(const b of ROOF.buildings){if(!b.barrel||b.barrel.dead)continue;const x=b.x+b.barrel.dx-cam,ty=roofTopY(b);
-   if(x<-50||x>W+50)continue;shadow(x,ty+3,19,5,.35);
+   if(x<-50||x>VW+50)continue;shadow(x,ty+3,19,5,.35);
    const bg2=linGrad('barrel',-17,0,17,0,[[0,'#8f1d22'],[.45,'#e63946'],[1,'#7a141c']]);
    ctx.save();ctx.translate(x,ty);ctx.fillStyle=bg2;rr2(-17,-48,34,48,7);ctx.fill();
    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-17,-36,34,5);ctx.fillRect(-17,-16,34,5);
@@ -1151,15 +1172,15 @@ function roofDraw2D(dt){
      ctx.fillText(c.kind==='med'?'صحتك كاملة':c.kind==='shield'?'درعك كامل':'ذخيرتك كاملة',x,c.y-44+bob)}}
  // أعداء
  for(const e of ROOF.enemies){const x=e.x-cam;
-   if(e.spawnT>0&&!e.dead){const mx=clamp(x,34,W-34),my=e.y-190+Math.sin(G.time*6)*5;
+   if(e.spawnT>0&&!e.dead){const mx=clamp(x,34,VW-34),my=e.y-190+Math.sin(G.time*6)*5;
      ctx.font='30px system-ui';ctx.textAlign='center';ctx.fillText('🪂',mx,my);
      ctx.fillStyle='#ffd166';ctx.font='900 14px system-ui';
      ctx.fillText(e.kind==='boss'?'الزعيم جاي!':'تعزيزات!',mx,my+22);
-     if(x<-90||x>W+90)continue;
+     if(x<-90||x>viewW()+90)continue;
      ctx.fillStyle='rgba(76,201,240,.16)';ctx.beginPath();ctx.arc(x,e.y-58,58+Math.sin(G.time*7)*4,0,TAU);ctx.fill();
      ctx.strokeStyle='rgba(76,201,240,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,e.y-58,58+Math.sin(G.time*7)*4,0,TAU);ctx.stroke();
      ctx.fillStyle='#bde0fe';ctx.font='900 13px system-ui';ctx.fillText('🛡️ درع النزول',x,e.y-128)}
-   if(x<-90||x>W+90)continue;
+   if(x<-90||x>viewW()+90)continue;
    if(e.kind==='drone'){const y=e.y-50,tilt=clamp((e.vx||0)/900,-.3,.3);
      shadow(x,roofGroundY()+6,30,7,.25);
      ctx.save();ctx.translate(x,y);ctx.rotate(tilt+(e.dead?Math.min(1,(0.9-e.dead))*1.2*e.face:0));
@@ -1214,11 +1235,11 @@ function roofDraw2D(dt){
    ctx.strokeStyle='rgba(255,255,255,'+(.7-sh.t)+')';ctx.lineWidth=3;
    ctx.beginPath();ctx.ellipse(x,sh.y+2,r*.72,r*.13,0,0,TAU);ctx.stroke()}
  {const boss=ROOF.enemies.find(e=>e.kind==='boss'&&!e.dead);
-  if(boss){const bw=Math.min(W*.82,520),bx=(W-bw)/2,by=W>H?64:78;
+  if(boss){const bw=Math.min(viewW()*.8,900),bx=(viewW()-bw)/2,by=viewTopY()+(W>H?64:78)/zoomZ();
    ctx.fillStyle='rgba(10,6,32,.78)';rr2(bx-8,by-26,bw+16,44,12);ctx.fill();
    ctx.strokeStyle='#ffd166';ctx.lineWidth=2.2;rr2(bx-8,by-26,bw+16,44,12);ctx.stroke();
-   ctx.fillStyle='#ffd166';ctx.font='900 15px system-ui';ctx.textAlign='center';
-   ctx.fillText('👑 زعيم الأسطح — مرحلة '+Pure.bossPhase(boss.hp,boss.maxhp)+'/3',W/2,by-8);
+   ctx.fillStyle='#ffd166';ctx.font='900 '+Math.round(15/zoomZ())+'px system-ui';ctx.textAlign='center';
+   ctx.fillText('👑 زعيم الأسطح — مرحلة '+Pure.bossPhase(boss.hp,boss.maxhp)+'/3',viewW()/2,by-8/zoomZ());
    ctx.fillStyle='rgba(255,255,255,.18)';rr2(bx,by,bw,12,6);ctx.fill();
    ctx.fillStyle=boss.hp/boss.maxhp>.33?'#ff5964':'#ff2438';rr2(bx,by,bw*clamp(boss.hp/boss.maxhp,0,1),12,6);ctx.fill();
    ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.6;
@@ -1278,7 +1299,7 @@ function roofDraw2D(dt){
    ctx.lineTo((e.kind==='gunner'?Pure.roofLeadX(p.x,p.vx,Math.abs(p.x-e.x)):p.x)-cam,p.y+(e.aimLockY??Pure.roofTargetY()));ctx.stroke();ctx.setLineDash([]);
    ctx.fillStyle='#ff2438';ctx.font='1000 20px system-ui';ctx.textAlign='center';
    ctx.fillText((e.aimLockY??-68)>-50?'⬇!':'!',e.x-cam,e.y-146)}
- if(p.hurtT>0){ctx.save();ctx.translate(p.hurtDir>0?W-30:30,H*.42);
+ if(p.hurtT>0){ctx.save();ctx.translate(p.hurtDir>0?viewW()-30/zoomZ():30/zoomZ(),viewTopY()+viewH()*.42);ctx.scale(1/zoomZ(),1/zoomZ());
    ctx.rotate(p.hurtDir>0?0:Math.PI);ctx.globalAlpha=clamp(p.hurtT,0,1);
    ctx.fillStyle='#ff2438';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-12,-14);ctx.lineTo(-5,0);ctx.lineTo(-12,14);ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=1}
  // رصاص
@@ -1339,6 +1360,10 @@ function makePerson3D(look){
  r3sph(armF,.11,skin,0,-.64,0);r3sph(armB,.11,skin,0,-.64,0);
  const legF=limb(.05,.02,.16,pants,.86,.14),legB=limb(-.05,.02,-.16,pants,.86,.14);
  r3box(legF,.34,.1,.18,shoe,.08,-.9,0);r3box(legB,.34,.1,.18,shoe,.08,-.9,0);
+ r3box(hips,.52,.34,.42,r3mat(look.vest||0x22223b,.8),0,.38,0); // صديري
+ if(look.pack)r3box(hips,.3,.62,.44,r3mat(look.pack,.85),-.34,.42,0); // شنطة ضهر ورا (-X)
+ if(look.band)r3cyl(hips,.29,.13,r3mat(look.band,.75),.02,1.16,0); // عصابة راس
+ if(look.pads){r3sph(hips,.2,r3mat(0x23263c,.6,.3),.02,.78,.34,.8);r3sph(hips,.2,r3mat(0x23263c,.6,.3),.02,.78,-.34,.8)}
  const gun=new THREE.Group();gun.position.set(.1,-.62,0);armF.add(gun);
  r3box(gun,.62,.11,.09,dark,.3,0,0);r3box(gun,.12,.3,.08,dark,.08,-.16,0);
  if(look.crown){const gold=r3mat(0xffd166,.3,.85);r3cyl(hips,.24,.16,gold,.02,1.42,0);
@@ -1356,6 +1381,21 @@ function makeDrone3D(){
   r3cyl(g,.09,.14,body,ox,.14,oz)}
  r3box(g,.4,.1,.1,r3mat(0x171c2e,.5,.4),.5,-.2,0);
  g.userData={rotors};return g}
+function r3Shared(){if(R3.shared)return R3.shared;
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#a67c5c';g.fillRect(0,0,256,256);
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'rgba(255,230,200,.10)':'rgba(60,30,15,.12)';
+   g.fillRect(i*32,j*32,32,32)}
+ g.strokeStyle='rgba(70,42,24,.55)';g.lineWidth=2;
+ for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32,256);g.stroke();
+   g.beginPath();g.moveTo(0,i*32);g.lineTo(256,i*32);g.stroke()}
+ const tile=new THREE.CanvasTexture(c);tile.colorSpace=THREE.SRGBColorSpace;
+ tile.wrapS=tile.wrapT=THREE.RepeatWrapping;tile.repeat.set(3,2);
+ R3.shared={tile:new THREE.MeshStandardMaterial({map:tile,roughness:.98}),
+  cap:r3mat(0xd9b48a,.9),trim:r3mat(0x5d3a26,.9),leaf:r3mat(0x2e8b3a,.9),
+  pot:r3mat(0xb8573f,.85),metal:r3mat(0x39415a,.55,.5),
+  bulbs:[0xffd166,0xff5964,0x4cc9f0,0x2ee66b].map(col=>new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.5}))};
+ return R3.shared}
 function makeBuilding3D(b){
  const g=new THREE.Group();const w=b.w*R3S,topY=-b.top*R3S,depth=3.4,Ht=topY+8;
  const facade=new THREE.MeshStandardMaterial({map:facadeTex(b.c,b.seed),roughness:.92});
@@ -1364,19 +1404,41 @@ function makeBuilding3D(b){
  const body=new THREE.Mesh(R3.geoBox,[side,side,roofM,side,facade,side]);
  body.scale.set(w,Ht,depth);body.position.set(0,topY-Ht/2,-depth/2+.55);body.receiveShadow=true;body.castShadow=true;g.add(body);
  // سطح: بلاط وخامة
- const slab=r3box(g,w+.14,.16,depth+.5,r3mat(0xa67c5c,.98),0,topY+.02,-depth/2+.55);
+ const SH=r3Shared();
+ const slab=r3box(g,w+.14,.16,depth+.5,SH.tile,0,topY+.02,-depth/2+.55);
  slab.receiveShadow=true;
  r3box(g,w+.14,.34,.16,r3mat(0x6e4a34,.95),0,topY+.2,.78); // سور أمامي
+ r3box(g,w+.2,.09,.24,SH.cap,0,topY+.41,.78); // حافة سور فاتحة تقرأ حدود السطح
  r3box(g,w+.14,.3,.14,r3mat(0x6e4a34,.95),0,topY+.18,-depth+.42);
+ r3box(g,.16,.5,depth+.4,SH.trim,-w/2,topY+.12,-depth/2+.55); // زوايا جانبية
+ r3box(g,.16,.5,depth+.4,SH.trim,w/2,topY+.12,-depth/2+.55);
+ {const nb=Math.max(5,Math.round(w*1.1)); // زينة لمبات على السور الأمامي
+  for(let i=0;i<nb;i++){const t=nb===1?.5:i/(nb-1);
+   const bulb=r3sph(g,.085,SH.bulbs[(i+((b.seed*3)|0))%4],-w/2+.35+t*(w-.7),topY+.52-Math.sin(t*Math.PI)*.14,.82);
+   bulb.castShadow=false}}
+ for(const px of[-w/2+.55,w/2-.55]){ // زرع على السطح
+  r3cyl(g,.24,.34,SH.pot,px,topY+.24,-2.55);
+  r3sph(g,.34,SH.leaf,px,topY+.66,-2.55,.85);r3sph(g,.24,SH.leaf,px+.2,topY+.52,-2.4,.8)}
+ if((b.seed|0)%3!==0){const ax=w*.38; // إريال
+  r3cyl(g,.035,1.7,SH.metal,ax,topY+.95,-2.7);
+  r3box(g,.85,.05,.05,SH.metal,ax,topY+1.55,-2.7);r3box(g,.6,.05,.05,SH.metal,ax,topY+1.3,-2.7)}
  // غرفة سطح صغيرة
- if((b.seed|0)%2===0)r3box(g,1.1,.9,1.1,side,-w/2+1,topY+.55,-1.9);
+ if((b.seed|0)%2===0){r3box(g,1.1,.9,1.1,side,-w/2+1,topY+.55,-1.9);
+  r3box(g,.34,.62,.06,r3mat(0x4a2c18,.85),-w/2+.82,topY+.4,-1.33);
+  const win=r3box(g,.3,.3,.06,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffb84d,emissiveIntensity:1.4}),-w/2+1.28,topY+.62,-1.33);
+  win.castShadow=false}
  if(b.tank){const tx=w*.22,tank=new THREE.Group();tank.position.set(tx,topY,-1.5);g.add(tank);
   for(const[ox,oz]of[[-.42,-.42],[.42,-.42],[-.42,.42],[.42,.42]])r3box(tank,.09,.85,.09,r3mat(0x3a2c20,.8),ox,.42,oz);
   r3cyl(tank,.62,1.0,r3mat(0x9aa0ab,.45,.55),0,1.35,0);
-  const cone=new THREE.Mesh(R3.geoCone,r3mat(0x565c66,.6,.4));cone.scale.set(.7,.5,.7);cone.position.y=2.08;cone.castShadow=true;tank.add(cone)}
+  const cone=new THREE.Mesh(R3.geoCone,r3mat(0x565c66,.6,.4));cone.scale.set(.7,.5,.7);cone.position.y=2.08;cone.castShadow=true;tank.add(cone);
+  r3cyl(tank,.07,1.15,r3mat(0x565c66,.55,.5),.55,.55,.3)}
  for(let i=0;i<b.ac;i++){const ax=-w/2+1.1+i*1.7+((b.seed*7+i*31)%40)*R3S;if(ax>w/2-.8)continue;
   const ac=r3box(g,.95,.68,.5,r3mat(0xd7dae0,.55,.3),ax,topY+.42,-2.2);
-  const fan=new THREE.Mesh(R3.geoDisc,r3mat(0x39415a,.7));fan.position.set(ax,topY+.42,-1.93);fan.scale.setScalar(.27);g.add(fan)}
+  const fan=new THREE.Mesh(R3.geoDisc,r3mat(0x39415a,.7));fan.position.set(ax,topY+.42,-1.93);fan.scale.setScalar(.27);g.add(fan);
+  const blades=new THREE.Group();blades.position.set(ax,topY+.42,-1.9);g.add(blades);
+  for(let bl=0;bl<3;bl++){const holder=new THREE.Group();holder.rotation.z=bl*Math.PI*2/3;blades.add(holder);
+   r3box(holder,.07,.44,.03,r3mat(0xb9c2d0,.5,.4),0,.13,0)}
+  (g.userData.fans=g.userData.fans||[]).push(blades)}
  {const dx=-w*.26,dish=new THREE.Group();dish.position.set(dx,topY,-2.5);g.add(dish);
   r3cyl(dish,.06,.8,r3mat(0x39415a,.6,.4),0,.4,0);
   const bowl=new THREE.Mesh(new THREE.SphereGeometry(.62,20,10,0,Math.PI*2,0,Math.PI/2.6),
@@ -1406,8 +1468,8 @@ function r3Init(){
   const wrap=$('wrap');wrap.insertBefore(canvas,wrap.firstChild);
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x5a2560,26,72);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x5a2560,44,150); // ضباب على قد كاميرا الرقعة الواسعة، لا يبتلع الأسطح
   const camera=new THREE.PerspectiveCamera(50,1,.1,220);
   R3={renderer,scene,camera,canvas,texCache:{},buildings:new Map(),enemies:new Map(),pickups:new Map(),
    geoBox:new THREE.BoxGeometry(1,1,1),geoSph:new THREE.SphereGeometry(1,18,14),
@@ -1416,18 +1478,25 @@ function r3Init(){
    geoPlane:new THREE.PlaneGeometry(1,1),geoRing:new THREE.RingGeometry(.86,1,40),
    bullets:[],ebullets:[],grenades:[],rings:[],lasers:[],pigeons:[],menuT:0};
   scene.background=skyTex();
-  scene.add(new THREE.HemisphereLight(0xffd9b0,0x35204e,.95));
+  scene.add(new THREE.HemisphereLight(0xffd9b0,0x35204e,1.05));
   const sun=new THREE.DirectionalLight(0xffb36b,2.4);sun.castShadow=true;
-  sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-19;sun.shadow.camera.right=19;
   sun.shadow.camera.top=14;sun.shadow.camera.bottom=-10;sun.shadow.camera.far=70;sun.shadow.bias=-.0006;
   scene.add(sun);scene.add(sun.target);R3.sun=sun;
-  const fill=new THREE.DirectionalLight(0x8fb7ff,.5);fill.position.set(-8,10,18);scene.add(fill);
+  const fill=new THREE.DirectionalLight(0x8fb7ff,.55);fill.position.set(-8,10,18);scene.add(fill);
+  const glow=new THREE.PointLight(0xffc37a,14,11,2);scene.add(glow);R3.glow=glow; // نور حارة دافئ حوالين اللاعب
   // شمس بصرية
   const sunDisc=new THREE.Mesh(R3.geoDisc,new THREE.MeshBasicMaterial({color:0xffe3a3,fog:false}));
   sunDisc.scale.setScalar(3.4);scene.add(sunDisc);R3.sunDisc=sunDisc;
   // أفق بعيد
   const bg=new THREE.Group();scene.add(bg);R3.bg=bg;
-  const sil=r3mat(0x3a1a5e,1),sil2=r3mat(0x2b1247,1);
+  const bgC=document.createElement('canvas');bgC.width=128;bgC.height=256;{const g=bgC.getContext('2d');
+   g.fillStyle='#341657';g.fillRect(0,0,128,256);let bs=987654;
+   const br=()=>{bs=(bs*1103515245+12345)&0x7fffffff;return bs/0x7fffffff};
+   for(let rI=0;rI<10;rI++)for(let cI=0;cI<5;cI++)if(br()<.5){g.fillStyle=br()<.8?'rgba(255,205,120,.95)':'rgba(160,220,255,.9)';
+     g.fillRect(10+cI*24,14+rI*24,11,14)}}
+  const bgTex=new THREE.CanvasTexture(bgC);bgTex.colorSpace=THREE.SRGBColorSpace;
+  const sil=new THREE.MeshStandardMaterial({map:bgTex,roughness:1}),sil2=r3mat(0x2b1247,1);
   for(let i=0;i<26;i++){const bw=2.4+((i*37)%30)/10,bh=3.5+((i*83)%70)/10;
    r3box(bg,bw,bh,2,i%2?sil:sil2,-34+i*2.9,bh/2-4.5,-24-(i%3)*4).castShadow=false}
   const min=new THREE.Group();min.position.set(15,-4.5,-26);bg.add(min);
@@ -1436,13 +1505,32 @@ function r3Init(){
   const dome=new THREE.Group();dome.position.set(-13,-4.5,-25);bg.add(dome);
   r3box(dome,7,3.4,4,sil2,0,1.7,0);r3sph(dome,2.7,sil,0,3.6,0,.85);
   r3cyl(dome,.09,2.2,sil,0,6.4,0);
+  {const n=240,pos=new Float32Array(n*3);let ss=424242;
+   const sr=()=>{ss=(ss*1103515245+12345)&0x7fffffff;return ss/0x7fffffff};
+   for(let i=0;i<n;i++){pos[i*3]=-70+sr()*140;pos[i*3+1]=4+sr()*26;pos[i*3+2]=-42}
+   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+   const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xfff3d6,size:.16,fog:false,transparent:true,opacity:.85}));
+   bg.add(stars)}
+  R3.clouds=[];const cloudM=new THREE.MeshStandardMaterial({color:0xffc4b2,roughness:1,transparent:true,opacity:.34});
+  for(let i=0;i<7;i++){const cl=new THREE.Group();
+   r3sph(cl,2.6,cloudM,0,0,0,.32).castShadow=false;r3sph(cl,1.9,cloudM,2.2,-.15,0,.3).castShadow=false;
+   r3sph(cl,1.7,cloudM,-2.2,-.1,0,.3).castShadow=false;
+   cl.position.set(-42+i*14,9+(i%3)*3.4,-34-(i%2)*6);bg.add(cl);R3.clouds.push(cl)}
   // أرض الحارة تحت
   const street=new THREE.Mesh(R3.geoPlane,r3mat(0x241631,1));
   street.rotation.x=-Math.PI/2;street.scale.set(240,46,1);street.position.set(0,-8.05,-8);
   street.receiveShadow=true;scene.add(street);R3.street=street;
-  R3.player=makePerson3D({shirt:0x06d6a0,pants:0x1d3557,cap:0xe63946});scene.add(R3.player);
+  R3.lamps=new THREE.Group();scene.add(R3.lamps);
+  {const poleM=r3mat(0x2c2438,.7,.4),bulbM=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xff9f1c,emissiveIntensity:2.2});
+   for(let i=0;i<11;i++){const lamp=new THREE.Group();lamp.position.set(i*6.4-32,-8.05,2.6);
+    r3cyl(lamp,.07,3.1,poleM,0,1.55,0);r3sph(lamp,.24,bulbM,0,3.25,0);R3.lamps.add(lamp)}}
+  R3.player=makePerson3D({shirt:0x06d6a0,pants:0x1d3557,cap:0xe63946,vest:0x0b7a5c,pack:0xe63946});scene.add(R3.player);
   R3.shield=new THREE.Mesh(R3.geoSph,new THREE.MeshStandardMaterial({color:0x4cc9f0,transparent:true,opacity:.16,roughness:.2}));
   R3.shield.scale.set(.85,1.35,.85);R3.shield.visible=false;scene.add(R3.shield);
+  R3.muzzle=new THREE.Mesh(R3.geoCone,new THREE.MeshBasicMaterial({color:0xffe66d,transparent:true,opacity:.9}));
+  R3.muzzle.scale.set(.22,.85,.22);R3.muzzle.visible=false;scene.add(R3.muzzle);
+  R3.laserDots=[];for(let i=0;i<8;i++){const d=r3sph(scene,.13,new THREE.MeshBasicMaterial({color:0xff2438}),0,-99,0);
+   d.castShadow=false;R3.laserDots.push(d)}
   for(let i=0;i<42;i++){const m=r3box(scene,.5,.06,.06,new THREE.MeshBasicMaterial({color:0xffe66d}),0,-99,0);m.castShadow=false;R3.bullets.push(m)}
   for(let i=0;i<42;i++){const m=r3box(scene,.5,.06,.06,new THREE.MeshBasicMaterial({color:0xff8fa3}),0,-99,0);m.castShadow=false;R3.ebullets.push(m)}
   for(let i=0;i<8;i++){const m=r3sph(scene,.17,r3mat(0x2d4a22,.6),0,-99,0);R3.grenades.push(m)}
@@ -1458,9 +1546,11 @@ function r3Init(){
   return true;
  }catch(e){R3=null;return false}
 }
-const LOOK3D={gunner:{shirt:0x5a189a,pants:0x22223b,cap:0x222222},
- runner:{shirt:0xff9f1c,pants:0x333333},grenadier:{shirt:0x2d6a4f,pants:0x222222,cap:0xff9f1c},
- brute:{shirt:0x3d405b,pants:0x1c1c24,cap:0x111111},boss:{shirt:0x7a141c,pants:0x17101f,crown:true}};
+const LOOK3D={gunner:{shirt:0x5a189a,pants:0x22223b,cap:0x222222,vest:0x37096b},
+ runner:{shirt:0xff9f1c,pants:0x333333,vest:0xc46a00,band:0xff2438},
+ grenadier:{shirt:0x2d6a4f,pants:0x222222,cap:0xff9f1c,vest:0x1b4332,pack:0x40916c},
+ brute:{shirt:0x3d405b,pants:0x1c1c24,cap:0x111111,vest:0x23263c,pads:true},
+ boss:{shirt:0x7a141c,pants:0x17101f,crown:true,vest:0x3d0a10,pads:true,pack:0x5a189a}};
 function posePerson(g,face,anim,run,air,crouch,aim,dead,scale,punch){
  const u=g.userData;g.scale.set(face*scale,scale*(crouch?.68:1),scale);
  g.rotation.z=dead?-Math.min(1,dead*2.2)*1.45*face:0;
@@ -1478,26 +1568,31 @@ function roofDraw3D(dt,menu){
  const pr=Math.min(window.devicePixelRatio||1,1.6)*QUALITY;
  R3.renderer.setPixelRatio(pr);R3.renderer.setSize(W,H,false);
  R3.camera.aspect=W/H;
- const halfW=W*R3S/2,halfH=H*R3S/2,tan=Math.tan(R3.camera.fov*Math.PI/360);
+ const VW=viewW(),VH=viewH();
+ const halfW=VW*R3S/2,halfH=VH*R3S/2,tan=Math.tan(R3.camera.fov*Math.PI/360);
  const dist=Math.max(halfH/tan,halfW/(tan*R3.camera.aspect))+1.2;
- const cx=(cam+W/2)*R3S,cy=(gy-H/2)*R3S;
+ const cx=(cam+VW/2)*R3S,cy=(gy-(viewTopY()+VH/2))*R3S;
  R3.camera.position.set(cx-1.4,cy+2.6,dist);
  R3.camera.lookAt(cx,cy-.4,0);R3.camera.updateProjectionMatrix();
  R3.sun.position.set(cx+14,16,12);R3.sun.target.position.set(cx,0,0);
+ if(R3.glow)R3.glow.position.set(r3x(ROOF.p.x),r3y(ROOF.p.y)+2.2,2.6);
  R3.sunDisc.position.set(cx+halfW*.62,cy+halfH*.62,-60);
  R3.bg.position.x=cx*.82;R3.street.position.x=cx;
+ if(R3.lamps)R3.lamps.position.x=cx-(cx%6.4);
+ if(R3.clouds)for(const cl of R3.clouds){cl.position.x+=dt*.22;if(cl.position.x>52)cl.position.x=-52}
  // مبانٍ ظاهرة فقط
  const seen=new Set();
- for(const b of ROOF.buildings){const sx=b.x-cam;if(sx+b.w<-140||sx>W+180)continue;seen.add(b);
+ for(const b of ROOF.buildings){const sx=b.x-cam;if(sx+b.w<-140||sx>VW+180)continue;seen.add(b);
   let g=R3.buildings.get(b);
   if(!g){g=makeBuilding3D(b);R3.buildings.set(b,g);R3.scene.add(g)}
   if(g.userData.barrel)g.userData.barrel.visible=!!(b.barrel&&!b.barrel.dead);
-  if(g.userData.cloths)g.userData.cloths.forEach((c,i)=>{c.rotation.y=Math.sin(G.time*2.4+i*1.7+b.seed)*.35})}
+  if(g.userData.cloths)g.userData.cloths.forEach((c,i)=>{c.rotation.y=Math.sin(G.time*2.4+i*1.7+b.seed)*.35});
+  if(g.userData.fans)for(const f of g.userData.fans)f.rotation.z=G.time*11+b.seed}
  for(const[b,g]of R3.buildings)if(!seen.has(b)&&b.x+b.w<cam-500){R3.scene.remove(g);R3.buildings.delete(b)}
  // زيبلاين
  if(!R3.zipGroup){R3.zipGroup=new THREE.Group();R3.scene.add(R3.zipGroup)}
  R3.zipGroup.children.slice().forEach(l=>{l.geometry.dispose();R3.zipGroup.remove(l)});
- for(const z of ROOF.ziplines){const e=roofZipEnds(z);if(e.x2-cam<-80||e.x1-cam>W+80)continue;
+ for(const z of ROOF.ziplines){const e=roofZipEnds(z);if(e.x2-cam<-80||e.x1-cam>VW+80)continue;
   const pts=[];for(let i=0;i<=14;i++){const t=i/14;
    pts.push(new THREE.Vector3(r3x(lerp(e.x1,e.x2,t)),r3y(lerp(e.y1,e.y2,t)+Math.sin(t*Math.PI)*42),.35))}
   R3.zipGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
@@ -1508,10 +1603,14 @@ function roofDraw3D(dt,menu){
  if(!menu){R3.player.position.set(r3x(p.x),r3y(p.y),.35);
   posePerson(R3.player,p.face,p.anim,clamp(Math.abs(p.vx)/300,0,1),!p.onGround,p.crouch,true,0,W<H?1.14:1,0);
   R3.player.traverse(o=>{if(o.material&&o.material.transparent!==true){}});
-  R3.shield.visible=p.shield>0;R3.shield.position.set(r3x(p.x),r3y(p.y)+1.15,.35)}
+  R3.shield.visible=p.shield>0;R3.shield.position.set(r3x(p.x),r3y(p.y)+1.15,.35);
+  const wst=Pure.weaponStats(ROOF.weapon);
+  R3.muzzle.visible=p.fireCd>wst.cd-.055;
+  if(R3.muzzle.visible){R3.muzzle.position.set(r3x(p.x+p.face*72),r3y(p.y-54),.45);
+   R3.muzzle.rotation.z=p.face>0?-Math.PI/2:Math.PI/2}}
  // أعداء
  const eseen=new Set();
- for(const e of ROOF.enemies){const sx=e.x-cam;if(sx<-160||sx>W+160)continue;eseen.add(e);
+ for(const e of ROOF.enemies){const sx=e.x-cam;if(sx<-160||sx>VW+160)continue;eseen.add(e);
   let g=R3.enemies.get(e);
   if(!g){g=e.kind==='drone'?makeDrone3D():makePerson3D(LOOK3D[e.kind]||LOOK3D.gunner);
    R3.enemies.set(e,g);R3.scene.add(g)}
@@ -1529,7 +1628,7 @@ function roofDraw3D(dt,menu){
   if(e.dead||e.x<cam-600){R3.scene.remove(g);R3.enemies.delete(e)}}
  // التقاطات
  const cseen=new Set();
- for(const c of ROOF.pickups){const sx=c.x-cam;if(sx<-80||sx>W+80)continue;cseen.add(c);
+ for(const c of ROOF.pickups){const sx=c.x-cam;if(sx<-80||sx>VW+80)continue;cseen.add(c);
   let g=R3.pickups.get(c);
   if(!g){g=new THREE.Group();
    if(c.kind==='med'){r3box(g,.62,.58,.3,r3mat(0xffffff,.5),0,0,0);
@@ -1537,6 +1636,8 @@ function roofDraw3D(dt,menu){
    else if(c.kind==='shield'){const s=r3sph(g,.42,new THREE.MeshStandardMaterial({color:0x4cc9f0,transparent:true,opacity:.4,emissive:0x116688}),0,0,0,1.15)}
    else{r3box(g,.7,.55,.4,r3mat(0x2d4a22,.8),0,0,0);
     for(let i=0;i<3;i++)r3box(g,.1,.34,.42,r3mat(0xffd166,.4,.6),-.18+i*.18,.05,0)}
+   const ringM=new THREE.Mesh(R3.geoRing,new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.75,side:THREE.DoubleSide}));
+   ringM.rotation.x=-Math.PI/2;ringM.position.y=-.5;ringM.scale.setScalar(.62);g.add(ringM);
    R3.pickups.set(c,g);R3.scene.add(g)}
   g.position.set(r3x(c.x),r3y(c.y)+.55+Math.sin(G.time*4+c.ph)*.09,.35);
   g.rotation.y=G.time*2.2+c.ph;g.visible=true}
@@ -1567,47 +1668,50 @@ function roofDraw3D(dt,menu){
   pos.setXYZ(0,r3x(e.x+e.face*28),r3y(e.y+Pure.roofMuzzleY(e.kind)),.45);
   pos.setXYZ(1,r3x((e.kind==='gunner'?Pure.roofLeadX(p.x,p.vx,Math.abs(p.x-e.x)):p.x)),
    r3y(p.y+(e.aimLockY??Pure.roofTargetY())),.45);
-  pos.needsUpdate=true;l.visible=Math.sin(G.time*18)>-0.4}
- for(let i=li;i<R3.lasers.length;i++)R3.lasers[i].visible=false;
+  pos.needsUpdate=true;l.visible=Math.sin(G.time*18)>-0.4;
+  const dot=R3.laserDots[li-1];if(dot){dot.visible=l.visible;
+   dot.position.set(pos.getX(1),pos.getY(1),.5);dot.scale.setScalar(.13*(1+Math.sin(G.time*18)*.35))}}
+ for(let i=li;i<R3.lasers.length;i++){R3.lasers[i].visible=false;
+  if(R3.laserDots[i])R3.laserDots[i].visible=false}
  R3.renderer.render(R3.scene,R3.camera);
 }
 function roofOverlay(dt){
  const cam=ROOF.camX,p=ROOF.p;
  // شريط صحة الأعداء + تحذيرات نصية (واجهة 2D فوق 3D)
- for(const e of ROOF.enemies){const x=e.x-cam;if(x<-90||x>W+90)continue;
-  if(e.spawnT>0&&!e.dead){ctx.font='30px system-ui';ctx.textAlign='center';
-   ctx.fillText('🪂',clamp(x,34,W-34),e.y-190+Math.sin(G.time*6)*5);
-   ctx.fillStyle='#ffd166';ctx.font='900 14px system-ui';
-   ctx.fillText(e.kind==='boss'?'الزعيم جاي!':'تعزيزات!',clamp(x,34,W-34),e.y-168)}
+ for(const e of ROOF.enemies){const x=e.x-cam;if(x<-90||x>viewW()+90)continue;
+  if(e.spawnT>0&&!e.dead){ctx.font=Math.round(30/zoomZ())+'px system-ui';ctx.textAlign='center';
+   ctx.fillText('🪂',clamp(x,34,viewW()-34),e.y-190+Math.sin(G.time*6)*5);
+   ctx.fillStyle='#ffd166';ctx.font='900 '+Math.round(14/zoomZ())+'px system-ui';
+   ctx.fillText(e.kind==='boss'?'الزعيم جاي!':'تعزيزات!',clamp(x,34,viewW()-34),e.y-168)}
   if(!e.dead){const hy=e.kind==='drone'?e.y-108:e.y-138*(e.kind==='boss'?1.52:e.kind==='brute'?1.22:1);
-   ctx.fillStyle='rgba(0,0,0,.55)';rr2(x-26,hy,52,8,4);ctx.fill();
+   ctx.fillStyle='rgba(0,0,0,.55)';rr2(x-32,hy,64,10,5);ctx.fill();
    ctx.fillStyle=e.hp/e.maxhp>.4?'#ff5964':'#ff2438';
-   rr2(x-24.5,hy+1.5,49*clamp(e.hp/e.maxhp,0,1),5,3);ctx.fill()}
-  if(e.kind==='boss'&&!e.dead){ctx.font='34px system-ui';ctx.textAlign='center';
+   rr2(x-30.5,hy+2,61*clamp(e.hp/e.maxhp,0,1),6,3);ctx.fill()}
+  if(e.kind==='boss'&&!e.dead){ctx.font=Math.round(34/zoomZ())+'px system-ui';ctx.textAlign='center';
    ctx.fillText('👑',x,e.y-196-Math.sin(G.time*4)*4);
-   ctx.fillStyle='#ffd166';ctx.font='900 15px system-ui';ctx.fillText('زعيم الأسطح',x,e.y-216)}
+   ctx.fillStyle='#ffd166';ctx.font='900 '+Math.round(15/zoomZ())+'px system-ui';ctx.fillText('زعيم الأسطح',x,e.y-216)}
   if(e.dead||!(e.aimT>0))continue;
-  ctx.fillStyle='#ff2438';ctx.font='1000 20px system-ui';ctx.textAlign='center';
+  ctx.fillStyle='#ff2438';ctx.font='1000 '+Math.round(20/zoomZ())+'px system-ui';ctx.textAlign='center';
   ctx.fillText((e.aimLockY??-68)>-50?'⬇!':'!',x,e.y-146)}
  for(const e of ROOF.enemies){if(e.dead||!(e.grenAim>0))continue;
-  ctx.font='26px system-ui';ctx.textAlign='center';ctx.fillText('💣',e.x-cam,e.y-148)}
+  ctx.font=Math.round(26/zoomZ())+'px system-ui';ctx.textAlign='center';ctx.fillText('💣',e.x-cam,e.y-148)}
  {const boss=ROOF.enemies.find(e=>e.kind==='boss'&&!e.dead);
-  if(boss){const bw=Math.min(W*.82,520),bx=(W-bw)/2,by=W>H?64:78;
+  if(boss){const bw=Math.min(viewW()*.8,900),bx=(viewW()-bw)/2,by=viewTopY()+(W>H?64:78)/zoomZ();
    ctx.fillStyle='rgba(10,6,32,.78)';rr2(bx-8,by-26,bw+16,44,12);ctx.fill();
    ctx.strokeStyle='#ffd166';ctx.lineWidth=2.2;rr2(bx-8,by-26,bw+16,44,12);ctx.stroke();
-   ctx.fillStyle='#ffd166';ctx.font='900 15px system-ui';ctx.textAlign='center';
-   ctx.fillText('👑 زعيم الأسطح — مرحلة '+Pure.bossPhase(boss.hp,boss.maxhp)+'/3',W/2,by-8);
+   ctx.fillStyle='#ffd166';ctx.font='900 '+Math.round(15/zoomZ())+'px system-ui';ctx.textAlign='center';
+   ctx.fillText('👑 زعيم الأسطح — مرحلة '+Pure.bossPhase(boss.hp,boss.maxhp)+'/3',viewW()/2,by-8/zoomZ());
    ctx.fillStyle='rgba(255,255,255,.18)';rr2(bx,by,bw,12,6);ctx.fill();
    ctx.fillStyle=boss.hp/boss.maxhp>.33?'#ff5964':'#ff2438';rr2(bx,by,bw*clamp(boss.hp/boss.maxhp,0,1),12,6);ctx.fill()}}
- if(p.hurtT>0){ctx.save();ctx.translate(p.hurtDir>0?W-30:30,H*.42);
+ if(p.hurtT>0){ctx.save();ctx.translate(p.hurtDir>0?viewW()-30/zoomZ():30/zoomZ(),viewTopY()+viewH()*.42);ctx.scale(1/zoomZ(),1/zoomZ());
   ctx.rotate(p.hurtDir>0?0:Math.PI);ctx.globalAlpha=clamp(p.hurtT,0,1);
   ctx.fillStyle='#ff2438';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-12,-14);ctx.lineTo(-5,0);ctx.lineTo(-12,14);ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=1}
  ctx.save();ctx.translate(-cam,0);drawParticles(dt);ctx.restore();
  drawTexts(dt);
 }
 function roofDraw(dt){
- if(r3Init()){try{roofDraw3D(dt,false);roofOverlay(dt);return}catch(e){R3=null}}
- roofDraw2D(dt);
+ if(r3Init()){try{roofDraw3D(dt,false);applyViewTransform();roofOverlay(dt);resetViewTransform();return}catch(e){R3=null;resetViewTransform()}}
+ applyViewTransform();roofDraw2D(dt);resetViewTransform();
 }
 
 function menuDraw(dt){
