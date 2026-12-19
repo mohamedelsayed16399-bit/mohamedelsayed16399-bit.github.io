@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">⛵</div><h2>سباق النيل</h2>
-      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة باينة على المية 🏁 والزق ورا منافس عشان سحب هوائي 💨 يديك دفعة، وعدّي بوابات السباق بمسافتها الحقيقية 🏁 — المنافسون بيكملوا حتى لو وقفت، فما تهدّيش! وخلي بالك: احتكاك الضفة بيوجع المركب، والتصليح والنيترو الكاملين ما بيضيعوش وفائض النيترو بيتحول لنقاط 🔥 والمنافسون بيحكوا في أعمدة الكباري زيك، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 — التيار بيشد مع كل مستوى!</p>
+      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة باينة على المية 🏁 والزق ورا منافس عشان سحب هوائي 💨 يديك دفعة، وعدّي بوابات السباق بمسافتها الحقيقية 🏁 — المنافسون بيكملوا حتى لو وقفت، فما تهدّيش! وخلي بالك: احتكاك الضفة بيوجع المركب، وكل ما تعدّي منافس وتكسب مركز جديد ليك مكافأة 🏁 والتصليح والنيترو الكاملين ما بيضيعوش وفائضهم بيتحول لنقاط 🔥💛 والمنافسون بيحكوا في أعمدة الكباري وبيخبطوا في العوائق زيك، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 — التيار بيشد مع كل مستوى!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -202,6 +202,10 @@ const Pure={
  foeSeparation(){return 52},
  bestToSave(score,prev){const sc=Math.floor(score||0);return sc>(prev||0)?sc:0},
  nitroOverflowPoints(over){return Math.round(Math.max(0,over||0)*6)},
+ healOverflowPoints(over){return Math.round(Math.max(0,over||0)*4)},
+ repairAmount(){return 32},
+ nitroPickupAmount(){return 60},
+ overtakeBonus(places){return Math.max(0,places||0)*120},
  rivalGapX(x){return x<.5?.34:.66}
 };
 /*/PURE*/
@@ -249,9 +253,11 @@ function engineSound(on,speed){if(muted||!audio())on=false;
 const IN={left:0,right:0,up:0,down:0,gas:0,brake:0,nitro:0,drift:0,jump:0,fire:0,reload:0,light:0,heavy:0,block:0,special:0,weapon:0,sweep:0,dash:0,oil:0};
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',
  Space:'jump',KeyF:'fire',KeyJ:'light',KeyK:'heavy',KeyL:'block',KeyU:'special',KeyR:'reload',KeyQ:'weapon',KeyN:'sweep',KeyC:'dash',KeyV:'oil',ShiftLeft:'nitro',ShiftRight:'nitro',KeyX:'drift'};
-window.addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(k){IN[k]=1;if(e.code==='Space')e.preventDefault()}
+window.addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat)togglePause();return}
+ if(e.repeat||G.paused)return; // تكرار الكيبورد ودوسات الإيقاف ما تحييش قيادة بعد الاستئناف
+ const k=KEYMAP[e.code];if(k){IN[k]=1;if(e.code==='Space')e.preventDefault()}
  if(e.code==='ArrowUp'||e.code==='KeyW')IN.gas=1;if(e.code==='ArrowDown'||e.code==='KeyS')IN.brake=1;
- if(e.code==='Space'&&G.mode==='fight')IN.light=1;if(e.code==='KeyP'||e.code==='Escape')togglePause()});
+ if(e.code==='Space'&&G.mode==='fight')IN.light=1});
 window.addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)IN[k]=0;
  if(e.code==='ArrowUp'||e.code==='KeyW')IN.gas=0;if(e.code==='ArrowDown'||e.code==='KeyS')IN.brake=0;
  if(e.code==='Space')IN.light=0});
@@ -259,7 +265,7 @@ function buildControls(defs){
  const L=$('ctlL'),R=$('ctlR');L.innerHTML='';R.innerHTML='';
  for(const d of defs){const b=document.createElement('button');b.innerHTML=d[1]+(d[2]?'<small>'+d[2]+'</small>':'');
   if(d[3])b.className=d[3];b.setAttribute('aria-label',d[2]||d[0]);
-  const on=e=>{e.preventDefault();audio();IN[d[0]]=1;b.classList.add('on')};
+  const on=e=>{e.preventDefault();if(G.paused)return;audio();IN[d[0]]=1;b.classList.add('on')};
   const off=e=>{e.preventDefault();IN[d[0]]=0;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
   b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
@@ -301,8 +307,8 @@ function nileBoatScale(){return clamp(Math.min(nileRiver().w/300,H/760),.55,1.25
 function nilePos(){return 1+NILE.rivals.filter(r=>r.dist>NILE.p.dist).length}
 function nileInit(){
  seed=246813;
- NILE.p={x:.5,y:.78,vx:0,speed:0,hp:100,nitro:55,coins:0,score:0,dist:0,level:1,inv:0,near:0,combo:0,comboT:0,tilt:0,pos:4,gates:0,draft:0,boostT:0,bankT:0,scrapeCd:0};
- NILE.rivals=[{name:'كابتن سيد',c:'#3a86ff',dist:18,pace:.92,ph:1.3,x:.27,slowT:0},{name:'الحاجّة نعمة',c:'#06d6a0',dist:9,pace:.97,ph:3.1,x:.52,slowT:0},{name:'الريّس حسن',c:'#ffbe0b',dist:27,pace:1.02,ph:5.2,x:.74,slowT:0}];NILE.gateAt=700;NILE.gateY=-1;
+ NILE.p={x:.5,y:.78,vx:0,speed:0,hp:100,nitro:55,coins:0,score:0,dist:0,level:1,inv:0,near:0,combo:0,comboT:0,tilt:0,pos:4,bestPos:4,gates:0,draft:0,boostT:0,bankT:0,scrapeCd:0};
+ NILE.rivals=[{name:'كابتن سيد',c:'#3a86ff',dist:18,pace:.92,ph:1.3,x:.27,slowT:0,obsCd:0},{name:'الحاجّة نعمة',c:'#06d6a0',dist:9,pace:.97,ph:3.1,x:.52,slowT:0,obsCd:0},{name:'الريّس حسن',c:'#ffbe0b',dist:27,pace:1.02,ph:5.2,x:.74,slowT:0,obsCd:0}];NILE.gateAt=700;NILE.gateY=-1;
  NILE.obs=[];NILE.coins=[];NILE.pickups=[];NILE.wakes=[];NILE.spawnT=.6;NILE.coinT=1.2;NILE.time=0;NILE.scroll=0;NILE.bridgeT=14;NILE.bridges=[];
  toast('🏁 سباق النيل — اسبق الفلوكات وعدّي البوابات!');SFX.level();
 }
@@ -361,6 +367,17 @@ function nileUpdate(dt){
           burst(nileSX(r.x),H*ry0,16,['#fff','#7df9ff'],200,.5,3.6,260);
           ftext(nileSX(r.x),H*(ry0-.07),'🏛️ '+r.name+' حك في عمود!','#ffd166',16);
           break}}}}
+   // المنافس مش محصّن من العوائق: يزوغ منها ولو خبط بيتباطأ زيك
+   r.obsCd=Math.max(0,(r.obsCd||0)-dt);
+   for(const o of NILE.obs){const og=(p.y-o.y)*38,dg=og-gap;
+     if(dg>-2&&dg<9&&Math.abs(r.x-o.x)<.13)
+       r.x=clamp(r.x+(r.x<o.x?-1:1)*.34*dt,.1,.9);
+     if(Math.abs(dg)<2.2&&Math.abs(r.x-o.x)<.07&&r.obsCd<=0){
+       r.obsCd=3;r.slowT=Math.max(r.slowT||0,1.4);
+       const ry2=p.y-gap/38;
+       burst(nileSX(r.x),H*ry2,16,['#fff','#7df9ff'],200,.5,3.6,260);
+       ftext(nileSX(r.x),H*(ry2-.07),'💥 '+r.name+' خبط في عائق!','#ffd166',16);
+       break}}
    // سحب هوائي: الزق ورا منافس قريب في نفس الحارة
    if(gap>3&&gap<15&&Math.abs(r.x-p.x)<.1&&p.speed>.5){drafting=true;
      nileGainNitro(9*dt,false);p.score+=26*dt;
@@ -379,12 +396,16 @@ function nileUpdate(dt){
      toast('💨 سحب هوائي — دفعة سرعة!')}}
  else p.draft=Math.max(0,p.draft-dt*1.6);
  const newPos=nilePos();
- if(newPos<p.pos){toast('🏁 بقيت المركز '+newPos+' من 4!');SFX.pickup()}
+ if(newPos<p.pos){toast('🏁 بقيت المركز '+newPos+' من 4!');SFX.pickup();
+   // مكافأة تجاوز مرة واحدة لكل مركز جديد في مقطع البوابة فلا زراعة بالتذبذب
+   if(newPos<(p.bestPos??4)){const bonus=Pure.overtakeBonus((p.bestPos??4)-newPos);
+     p.score+=bonus;p.bestPos=newPos;
+     ftext(nileSX(p.x),H*(p.y-.15),'🏁 عدّيتهم! +'+bonus,'#7df9ff',21)}}
  p.pos=newPos;
  const gateGap=NILE.gateAt-p.dist;
  NILE.gateY=gateGap<=34?p.y-gateGap/38:-1;
  if(gateGap<=0){const bonus=250+(4-p.pos)*150;p.gates++;p.score+=bonus;
-   nileGainNitro(22,true);NILE.gateAt+=700;NILE.gateY=-1;
+   nileGainNitro(22,true);NILE.gateAt+=700;NILE.gateY=-1;p.bestPos=p.pos;
    ftext(nileSX(p.x),H*(p.y-.16),'🏁 بوابة! مركز '+p.pos+' +'+bonus,'#ffd166',22);
    toast('🏁 عدّيت بوابة السباق — مركزك '+p.pos+' من 4');SFX.level()}
  p.inv=Math.max(0,p.inv-dt);p.comboT-=dt;if(p.comboT<=0)p.combo=0;
@@ -443,8 +464,13 @@ function nileUpdate(dt){
  for(const pk of NILE.pickups){pk.y+=flow*dt;
    pk.full=pk.kind==='nitro'?p.nitro>=100:p.hp>=100;
    if(!pk.full&&Math.hypot(pk.x-px,(pk.y-py)*1.4)<.055){pk.got=true;SFX.pickup();
-     if(pk.kind==='nitro'){p.nitro=100;toast('🔥 نيترو مليان!')}
-     else{p.hp=Math.min(100,p.hp+32);toast('🔧 المركب اتصلح +32')}
+     if(pk.kind==='nitro'){nileGainNitro(Pure.nitroPickupAmount(),true);
+       toast('🔥 نيترو +'+Pure.nitroPickupAmount()+'!')}
+     else{const over=Math.max(0,p.hp+Pure.repairAmount()-100);
+       p.hp=Math.min(100,p.hp+Pure.repairAmount());
+       if(over>0){const pts=Pure.healOverflowPoints(over);p.score+=pts;
+         ftext(nileSX(p.x),H*(p.y-.16),'💛 فائض تصليح +'+pts,'#a7f3b8',18)}
+       toast('🔧 المركب اتصلح +'+Pure.repairAmount())}
      burst(nileSX(pk.x),H*pk.y,16,['#2ee66b','#fff'],180,.5,3.6,140)}}
  NILE.pickups=NILE.pickups.filter(pk=>!pk.got&&pk.y<1.12);
  if(p.hp<=0){p.hp=0;gameOver('⛵ المركب غرق في النيل!',
