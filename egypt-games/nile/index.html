@@ -21,7 +21,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #topBtns button,.ctl button{pointer-events:auto;border:2px solid rgba(255,255,255,.35);background:rgba(16,10,44,.78);color:#fff;font-family:inherit;font-weight:900;border-radius:16px;cursor:pointer}
 #topBtns button{width:46px;height:46px;font-size:20px}
 #topBtns button:active,.ctl button.on{background:#ffd166;color:#241047;border-color:#fff}
-.ctl{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;z-index:6;flex-wrap:wrap;max-width:47vw}
+.ctl{direction:ltr;position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;z-index:6;flex-wrap:wrap;max-width:47vw}
 .ctl.l{justify-content:flex-start}.ctl.r{justify-content:flex-end}
 .ctl.r{right:calc(10px + env(safe-area-inset-right))}
 .ctl.l{left:calc(10px + env(safe-area-inset-left))}
@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">⛵</div><h2>سباق النيل</h2>
-      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة باينة على المية 🏁 والزق ورا منافس عشان سحب هوائي 💨 يديك دفعة، وعدّي بوابات السباق بمسافتها الحقيقية 🏁 — المنافسون بيكملوا حتى لو وقفت، فما تهدّيش! وخلي بالك: احتكاك الضفة بيوجع المركب، والتصليح والنيترو الكاملين ما بيضيعوش، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 — التيار بيشد مع كل مستوى!</p>
+      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة باينة على المية 🏁 والزق ورا منافس عشان سحب هوائي 💨 يديك دفعة، وعدّي بوابات السباق بمسافتها الحقيقية 🏁 — المنافسون بيكملوا حتى لو وقفت، فما تهدّيش! وخلي بالك: احتكاك الضفة بيوجع المركب، والتصليح والنيترو الكاملين ما بيضيعوش وفائض النيترو بيتحول لنقاط 🔥 والمنافسون بيحكوا في أعمدة الكباري زيك، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 — التيار بيشد مع كل مستوى!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -199,7 +199,10 @@ const Pure={
  policeSpawnMax(){return 880},
  policeSpawnOk(d){return d>=Pure.policeSpawnMin()&&d<=Pure.policeSpawnMax()},
  bulletHitsBuilding(bx,by,x,w,topY){return bx>x+2&&bx<x+w-2&&by>topY+2},
- foeSeparation(){return 52}
+ foeSeparation(){return 52},
+ bestToSave(score,prev){const sc=Math.floor(score||0);return sc>(prev||0)?sc:0},
+ nitroOverflowPoints(over){return Math.round(Math.max(0,over||0)*6)},
+ rivalGapX(x){return x<.5?.34:.66}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -262,8 +265,9 @@ function buildControls(defs){
   b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
   (d[4]==='l'?L:R).appendChild(b);}
  L.style.display=R.style.display='flex';}
-function hideControls(){$('ctlL').style.display=$('ctlR').style.display='none';
- for(const k in IN)IN[k]=0}
+function clearInput(){for(const k in IN)IN[k]=0;
+ for(const id of['ctlL','ctlR']){const el=$(id);if(el&&el.children)for(const b of el.children)if(b.classList)b.classList.remove('on')}}
+function hideControls(){$('ctlL').style.display=$('ctlR').style.display='none';clearInput()}
 // ---------- حالة عامة ----------
 const G={mode:'menu',paused:false,shake:0,time:0,toastT:0,hitStop:0};
 let parts=[],texts=[];
@@ -311,6 +315,11 @@ function nileSpawn(){
  if(lv>=3&&rnd()<.35){let l2=rr(.12,.88);if(Math.abs(l2-lane)<.3)l2=lane<.5?.82:.18;
    NILE.obs.push({x:l2,y:-.3,kind:'buoy',w:.07,v:0,dir:1,ph:rnd()*TAU,passed:false,c:'#ff7a18'})}
 }
+function nileGainNitro(amount,announce){const p=NILE.p,over=Math.max(0,p.nitro+amount-100);
+ p.nitro=Math.min(100,p.nitro+amount);
+ if(over>0){const pts=Pure.nitroOverflowPoints(over);p.score+=pts;
+   if(announce)ftext(nileSX(p.x),H*(p.y-.16),'🔥 فائض نيترو +'+pts,'#ffb37a',18)}
+ return over}
 function nileUpdate(dt){
  const p=NILE.p;NILE.time+=dt;
  const gas=IN.gas||IN.up,brake=IN.brake||IN.down;
@@ -334,16 +343,27 @@ function nileUpdate(dt){
  const flow=(.045+p.speed*.615)*(1+p.level*.045);
  NILE.scroll+=flow*dt;p.dist+=flow*dt*38;p.score+=flow*dt*22*(1+p.combo*.12);
  const nl=1+Math.floor(p.dist/900);
- if(nl>p.level){p.level=nl;toast('🌊 مستوى '+nl+' — التيار أسرع!');SFX.level();p.nitro=Math.min(100,p.nitro+30)}
+ if(nl>p.level){p.level=nl;toast('🌊 مستوى '+nl+' — التيار أسرع!');SFX.level();nileGainNitro(30,true)}
  // سباق منافسين: إيقاعهم مربوط بسرعتك مع مطاطية خفيفة فلا هروب أبدي ولا لحاق ظالم
  let drafting=false;
  for(const r of NILE.rivals){const gap=r.dist-p.dist;
    r.slowT=Math.max(0,(r.slowT||0)-dt);
    r.x=clamp((r.x??.5)+Math.sin(NILE.time*.45+r.ph)*.05*dt,.12,.88);
    r.dist+=22.6*r.pace*(1+(p.level-1)*.04)*clamp(1-gap/850,.82,1.22)*(1+Math.sin(NILE.time*.35+r.ph)*.04)*(r.slowT>0?.45:1)*dt;
+   // المنافس يشوف الكوبري الجاي ويزوغ لفتحة بين الأعمدة، ولو لسه على عمود بيحك ويبطأ زيك
+   {const ry0=p.y-gap/38;
+    for(const b of NILE.bridges){
+      if(b.y<ry0&&ry0-b.y<.22){const gx=Pure.rivalGapX(r.x);
+        r.x+=clamp(gx-r.x,-.3*dt,.3*dt)}
+      if(Math.abs(b.y-ry0)*H<20&&r.lastBridge!==b){
+        for(const fx of [.18,.5,.82])if(Math.abs(r.x-fx)*nileRiver().w<26){
+          r.lastBridge=b;r.slowT=Math.max(r.slowT||0,1.6);
+          burst(nileSX(r.x),H*ry0,16,['#fff','#7df9ff'],200,.5,3.6,260);
+          ftext(nileSX(r.x),H*(ry0-.07),'🏛️ '+r.name+' حك في عمود!','#ffd166',16);
+          break}}}}
    // سحب هوائي: الزق ورا منافس قريب في نفس الحارة
    if(gap>3&&gap<15&&Math.abs(r.x-p.x)<.1&&p.speed>.5){drafting=true;
-     p.nitro=Math.min(100,p.nitro+9*dt);p.score+=26*dt;
+     nileGainNitro(9*dt,false);p.score+=26*dt;
      if(rnd()<.7)burst(nileSX(p.x),H*p.y-38,2,['#dff6ff','#7df9ff'],90,.35,2.6,0)}
    // خبطة منافس باين على المية
    const ry=p.y-gap/38,RW2=nileRiver().w;
@@ -364,7 +384,7 @@ function nileUpdate(dt){
  const gateGap=NILE.gateAt-p.dist;
  NILE.gateY=gateGap<=34?p.y-gateGap/38:-1;
  if(gateGap<=0){const bonus=250+(4-p.pos)*150;p.gates++;p.score+=bonus;
-   p.nitro=Math.min(100,p.nitro+22);NILE.gateAt+=700;NILE.gateY=-1;
+   nileGainNitro(22,true);NILE.gateAt+=700;NILE.gateY=-1;
    ftext(nileSX(p.x),H*(p.y-.16),'🏁 بوابة! مركز '+p.pos+' +'+bonus,'#ffd166',22);
    toast('🏁 عدّيت بوابة السباق — مركزك '+p.pos+' من 4');SFX.level()}
  p.inv=Math.max(0,p.inv-dt);p.comboT-=dt;if(p.comboT<=0)p.combo=0;
@@ -417,7 +437,7 @@ function nileUpdate(dt){
  for(const c of NILE.coins){c.y+=flow*dt;
    const dx=c.x-px,dy=c.y-py,d=Math.hypot(dx,dy*1.4);
    if(d<.13){c.x-=dx*dt*7;c.y-=dy*dt*7}
-   if(!c.got&&d<.045){c.got=true;p.coins++;p.score+=50;p.nitro=Math.min(100,p.nitro+4);SFX.coin();
+   if(!c.got&&d<.045){c.got=true;p.coins++;p.score+=50;nileGainNitro(4,true);SFX.coin();
      burst(nileSX(c.x),H*c.y,8,['#ffd166','#fff3b0'],140,.45,3,120)}}
  NILE.coins=NILE.coins.filter(c=>!c.got&&c.y<1.12);
  for(const pk of NILE.pickups){pk.y+=flow*dt;
@@ -432,7 +452,7 @@ function nileUpdate(dt){
    '<br>🏁 المركز: '+p.pos+' من 4 • بوابات: '+p.gates+'<br>⭐ المستوى: '+p.level+'<br>🏆 النقاط: '+Math.floor(p.score),p.score);return}
  hudNile();
 }
-function hudNile(){if(!hudDue())return;const p=NILE.p;
+function hudNile(){saveBest();if(!hudDue())return;const p=NILE.p;
  $('hudR').innerHTML='🏆 '+Math.floor(p.score)+'<small>🏁 مركز '+p.pos+'/4 • 🌊 مستوى '+p.level+' • '+Math.floor(p.dist)+'م'+(p.combo>1?' • 🔥 ×'+(p.combo+1):'')+'</small>';
  $('hudL').innerHTML='⛵ صحة '+Math.ceil(p.hp)+'<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>'+
   '<div class="bar orange"><i style="width:'+clamp(p.nitro,0,100)+'%"></i></div><small>🪙 '+p.coins+' • سرعة '+Math.round(p.speed*62)+' كم/س</small>';
@@ -591,14 +611,17 @@ function demoDrive(t){IN.gas=1;IN.nitro=t%6<1.6?1:0;
 const MODE='nile';
 const GAMES={ nile:{init:nileInit,update:nileUpdate,draw:nileDraw,best:'bestNile',ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],['brake','🛑','هدّي','','l'],['gas','⬆','جدّف','big','l'],['nitro','🔥','نيترو','gold','l']]} };
 function refreshBest(){$('best').textContent='🏆 أفضل نتيجة: '+Math.floor(store.get('bestNile',0))}
-function startGame(mode){audio();engineSound(false,0);G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;
+function saveBest(){if(G.mode!==MODE||!NILE.p)return;const sc=Pure.bestToSave(NILE.p.score,store.get(GAMES[MODE].best,0));
+ if(sc)store.set(GAMES[MODE].best,sc)}
+function startGame(mode){audio();engineSound(false,0);clearInput();G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;
  $('menu').style.display='none';$('over').style.display='none';
  $('hud').style.display='flex';$('topBtns').style.display='flex';$('btnPause').textContent='⏸';
  GAMES[MODE].init();buildControls(GAMES[MODE].ctl);}
-function toMenu(){engineSound(false,0);G.mode='menu';G.paused=false;hideControls();
+function toMenu(){saveBest();engineSound(false,0);clearInput();G.mode='menu';G.paused=false;hideControls();
  $('hud').style.display='none';$('topBtns').style.display='none';
  $('over').style.display='none';$('menu').style.display='flex';refreshBest()}
-function togglePause(){if(G.mode==='menu'||G.mode==='over')return;G.paused=!G.paused;
+function togglePause(){if(G.mode==='menu'||G.mode==='over')return;G.paused=!G.paused;clearInput();
+ if(G.paused){saveBest();if(NILE.p)NILE.p.vx=0}
  $('btnPause').textContent=G.paused?'▶':'⏸';if(G.paused)toast('⏸ إيقاف مؤقت')}
 function gameOver(title,stats,score){engineSound(false,0);
  const key=GAMES[MODE].best,prev=store.get(key,0),isBest=score>prev;
@@ -615,7 +638,8 @@ $('btnPause').addEventListener('click',togglePause);
 $('btnMute').addEventListener('click',()=>{muted=!muted;store.set('mute',muted);
  $('btnMute').textContent=muted?'🔇':'🔊';if(!muted)SFX.pickup()});
 $('btnMute').textContent=muted?'🔇':'🔊';
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode===MODE&&!G.paused)togglePause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveBest();if(G.mode===MODE&&!G.paused)togglePause()}});
+window.addEventListener('pagehide',saveBest);
 refreshBest();
 function menuDraw(dt){
  const sky=linGrad('menusky'+H,0,0,0,H,[[0,'#2b1055'],[.6,'#7b2d8b'],[1,'#e65c41']]);
@@ -657,7 +681,7 @@ requestAnimationFrame(frame);
 try{const q=new URLSearchParams(location.search);
  if(q.get('game')===MODE||q.has('play'))startGame();
  if(q.get('demo')){startGame();setInterval(()=>{const t=G.time;(typeof demoDrive==='function'&&demoDrive(t))},90)}}catch(e){}
-window.__EG={G,GAMES,startGame,toMenu,togglePause,IN,NILE,Pure,get fps(){return fps},get quality(){return QUALITY},
+window.__EG={G,GAMES,startGame,toMenu,togglePause,clearInput,saveBest,nileGainNitro,IN,NILE,Pure,get fps(){return fps},get quality(){return QUALITY},
  step(dt){const g=GAMES[G.mode];if(g){g.update(dt);if(GAMES[G.mode]===g)g.draw(dt)}}};
 
 </script>
