@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🚓</div><h2>مطاردة القاهرة</h2>
-      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور ماشي في حارته ويفزع ويزوغ ويرجع لها فلا قيادة عبر المباني، ولمس الشرطة البطيء بلا خصم والخبطة على قد سرعة الاقتراب، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع!</p>
+      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور ماشي في حارته ويفزع ويزوغ ويرجع لها فلا قيادة عبر المباني، ولمس الشرطة البطيء بلا خصم والخبطة على قد سرعة الاقتراب، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع، والأهداف والعملات والزيت على الأرض بس فالطيران فوقها لا يجمعها، والتصليح يستناك لو صحتك كاملة، والمرور لا يخترق عربيتك، وعدد الشرطة له سقف حقيقي حتى مع التعزيزات المنتظرة!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -206,7 +206,12 @@ const Pure={
  // جولة 26: عدالة تصادم وحارة مرور
  policeContactDamage(closing,van){return closing<80?0:Math.min(van?20:12,Math.round((van?5:3)+(closing-80)/24))},
  bumpDamage(closing){return closing<90?0:Math.min(10,Math.round((closing-70)/15))},
- trafficLaneOffset(){return 26}
+ trafficLaneOffset(){return 26},
+ // جولة 32: سقف شرطة يحسب المنتظرين، وأهداف أرضية، وتصليح لا يضيع
+ policeSlotsFree(cap,alive,queued){return Math.max(0,(cap||0)-(alive||0)-(queued||0))},
+ groundObjective(z){return (z||0)<30},
+ repairUsable(hp){return hp<100},
+ playerTrafficSeparation(){return 54}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -480,7 +485,7 @@ function carSeparate(a,b,min,wa,wb){
 function carUpdate(dt){
  const p=CAR.p;p.time+=dt;p.lvlT+=dt;p.inv=Math.max(0,p.inv-dt);p.roofGrace=Math.max(0,(p.roofGrace||0)-dt);CAR.chainT-=dt;if(CAR.chainT<=0)CAR.chain=0;
  if(p.lvlT>42){p.lvlT=0;p.level++;SFX.level();toast('⭐ المستوى '+p.level+' — الشرطة زادت!');
-   while(CAR.police.length<Pure.policeCount(p.level))carSpawnPolice();
+   while(Pure.policeSlotsFree(Pure.policeCount(p.level),CAR.police.length,CAR.respawn.length)>0)carSpawnPolice(); // السقف يحسب المنتظرين فلا تتجاوز الشرطة حدها
    carSpawnRepair()}
  const nitroOn=IN.nitro&&p.nitro>0&&IN.gas&&!(p.tireT>0);
  if(nitroOn){p.nitro=Math.max(0,p.nitro-34*dt);
@@ -530,7 +535,8 @@ function carUpdate(dt){
  engineSound(true,p.v);
  // بقعة زيت: أداة اللاعب الهجومية — ارمها وراك والشرطة تلفّ وتنعطل
  p.oilCd=Math.max(0,p.oilCd-dt);
- if(IN.oil&&!p.oilHeld&&p.oil>0&&p.oilCd<=0){p.oil--;p.oilCd=.85;
+ if(IN.oil&&!p.oilHeld&&p.oil>0&&p.oilCd<=0&&!Pure.groundObjective(p.z)){tone(700,.07,'square',.07);toast('🛢️ الزيت على الأرض بس — اهبط الأول')}
+ else if(IN.oil&&!p.oilHeld&&p.oil>0&&p.oilCd<=0){p.oil--;p.oilCd=.85;
    CAR.oils.push({x:p.x-Math.cos(p.a)*44,y:p.y-Math.sin(p.a)*44,t:9,ph:rnd()*TAU});
    SFX.pickup();ftext(W/2,H*.3,'🛢️ بقعة زيت! فاضل '+p.oil,'#c77dff',20);
    burst(p.x-Math.cos(p.a)*44,p.y-Math.sin(p.a)*44,14,['#2b1055','#7b2d8b','#4cc9f0'],130,.6,5,80)}
@@ -538,7 +544,7 @@ function carUpdate(dt){
  p.oilHeld=!!IN.oil;
  for(let i=CAR.oils.length-1;i>=0;i--){CAR.oils[i].t-=dt;if(CAR.oils[i].t<=0)CAR.oils.splice(i,1)}
  if(CAR.cp){const cp=CAR.cp;cp.timer-=dt;cp.dist=Math.sqrt(Pure.dist2(p.x,p.y,cp.x,cp.y));
-  if(cp.dist<62){const reward=Pure.checkpointReward(cp.n,cp.timer);
+  if(cp.dist<62&&Pure.groundObjective(p.z)){const reward=Pure.checkpointReward(cp.n,cp.timer);
    p.score+=reward;CAR.cpDone++;p.nitro=Math.min(100,p.nitro+28);p.hp=Math.min(100,p.hp+6);p.oil=Math.min(Pure.oilMax(),p.oil+1);
    SFX.checkpoint();toast('🏁 وصلت نقطة '+cp.n+'! +'+reward);
    burst(cp.x,cp.y,34,['#2ee66b','#ffd166','#fff','#4cc9f0'],280,.9,6,260);
@@ -548,7 +554,7 @@ function carUpdate(dt){
  CAR.hideCd-=dt;
  if(!CAR.hideout&&CAR.hideCd<=0)carSpawnHideout();
  if(CAR.hideout){const hz=CAR.hideout;hz.dist=Math.sqrt(Pure.dist2(p.x,p.y,hz.x,hz.y));
-  if(hz.dist<66){const reward=Pure.hideoutReward(p.level);p.score+=reward;CAR.escapes++;
+  if(hz.dist<66&&Pure.groundObjective(p.z)){const reward=Pure.hideoutReward(p.level);p.score+=reward;CAR.escapes++;
    CAR.police=[];CAR.respawn=[3.2,4.2];CAR.heli=null;CAR.heliCd=16;CAR.spikes=null;CAR.spikeCd=Math.max(CAR.spikeCd,10);p.tireT=0;CAR.exposure=0;p.hp=Math.min(100,p.hp+14);p.nitro=Math.min(100,p.nitro+30);p.oil=Math.min(Pure.oilMax(),p.oil+1);
    p.inv=Math.max(p.inv,2);CAR.hideout=null;CAR.hideCd=Pure.hideoutCooldown(p.level);
    SFX.checkpoint();toast('🏠 فلتّ من الشرطة! +'+reward);ftext(W/2,H*.27,'🏠 هروب ناجح +'+reward,'#c77dff',26);
@@ -602,19 +608,19 @@ function carUpdate(dt){
   if(under&&p.inv<=0)CAR.exposure=Math.min(100,CAR.exposure+Pure.heliExposureRate(p.v,drifting)*dt);
   else CAR.exposure=Math.max(0,CAR.exposure-30*dt);
   if(CAR.exposure>=100){CAR.exposure=35;p.nitro=Math.max(0,p.nitro-22);
-    if(CAR.police.length<8)carSpawnPolice();
+    if(Pure.policeSlotsFree(8,CAR.police.length,CAR.respawn.length)>0)carSpawnPolice();
     SFX.siren();toast('🚁 الكشاف فضحك! تعزيزات شرطة جاية');
     ftext(W/2,H*.3,'🚁 انكشفت! نيترو -22','#ff5964',23);
     burst(p.x,p.y,24,['#ff5964','#fff','#ffd166'],230,.7,5,0)}}
  // عملات
  const magR=Pure.magnetRadius(CAR.chain);
  for(let i=CAR.coins.length-1;i>=0;i--){const c=CAR.coins[i];const cd2=Pure.dist2(p.x,p.y,c.x,c.y);
-   if(cd2<magR*magR&&cd2>1){const cd=Math.sqrt(cd2),pull=(340+560*(1-cd/magR))*dt;c.x+=(p.x-c.x)/cd*pull;c.y+=(p.y-c.y)/cd*pull;c.mag=1}
-   if(Pure.dist2(p.x,p.y,c.x,c.y)<46*46){CAR.coins.splice(i,1);p.coins++;p.score+=50;
+   if(Pure.groundObjective(p.z)&&cd2<magR*magR&&cd2>1){const cd=Math.sqrt(cd2),pull=(340+560*(1-cd/magR))*dt;c.x+=(p.x-c.x)/cd*pull;c.y+=(p.y-c.y)/cd*pull;c.mag=1}
+   if(Pure.groundObjective(p.z)&&Pure.dist2(p.x,p.y,c.x,c.y)<46*46){CAR.coins.splice(i,1);p.coins++;p.score+=50;
      p.nitro=Math.min(100,p.nitro+7);SFX.coin();burst(c.x,c.y,10,['#ffd166','#fff3b0'],120,.5,4,0);
      ftext(W/2,H*.3,'🪙 +50','#ffd166',20);carSpawnCoin()}}
  for(let i=CAR.pickups.length-1;i>=0;i--){const c=CAR.pickups[i];c.ph+=dt;c.dist=Math.sqrt(Pure.dist2(p.x,p.y,c.x,c.y));
-   if(c.dist<56){CAR.pickups.splice(i,1);p.hp=Math.min(100,p.hp+42);
+   if(c.dist<56&&Pure.repairUsable(p.hp)){CAR.pickups.splice(i,1);p.hp=Math.min(100,p.hp+42);
      SFX.pickup();toast('🔧 اتصلحت +42');ftext(W/2,H*.3,'🔧 +42 صحة','#2ee66b',24);
      burst(c.x,c.y,22,['#2ee66b','#b6ff5e','#fff'],180,.75,5.4,0)}}
  // مرور
@@ -643,7 +649,7 @@ function carUpdate(dt){
    if(p.z<26&&d2<54*54&&p.inv<=0){const rel=Math.abs(p.v)+t.v*.4,dmg=Pure.crashDamage(rel);
      p.hp-=Math.max(4,dmg);p.v*=.4;p.inv=.8;G.shake=10;SFX.hit();
      burst(p.x,p.y,18,['#ffd166','#ff5964','#cfd8dc'],210,.6,4,300);ftext(W/2,H*.32,'💥 حادثة!','#ff5964',23)}
-   else if(d2<105*105&&Math.abs(p.v)>250&&t.near<=0){t.near=4;CAR.chain++;CAR.chainT=4;
+   else if(Pure.groundObjective(p.z)&&d2<105*105&&Math.abs(p.v)>250&&t.near<=0){t.near=4;CAR.chain++;CAR.chainT=4;
      const pts=120*Pure.chainMul(CAR.chain);p.score+=pts;p.nitro=Math.min(100,p.nitro+6);SFX.horn();
      t.baseV=t.baseV||t.v;t.evadeT=.7;t.homeX=t.x;t.homeY=t.y;
      t.evadeDir=((-Math.sin(t.a))*(t.x-p.x)+Math.cos(t.a)*(t.y-p.y))>=0?1:-1;
@@ -654,6 +660,10 @@ function carUpdate(dt){
  // فصل فيزيائي: المرور لا يتداخل فوق بعضه
  for(let i=0;i<CAR.traffic.length;i++)for(let j=i+1;j<CAR.traffic.length;j++)
    carSeparate(CAR.traffic[i],CAR.traffic[j],Pure.carSeparation(false,false),1,1);
+ // مرور لا يخترق عربيتك: فصل فيزيائي على الأرض (الطيران فوقه عادي)
+ if(Pure.groundObjective(p.z))for(const t of CAR.traffic)
+   carSeparate(p,t,Pure.playerTrafficSeparation(),1.6,1);
+ if(p.z<8)carCollideBuildings(p,26,true);
  for(const t of CAR.traffic){t.vx=Math.cos(t.a)*t.v;t.vy=Math.sin(t.a)*t.v;carCollideBuildings(t,24,false)}
  // شرطة AI
  CAR.sirenT-=dt;if(CAR.sirenT<=0&&CAR.police.length){CAR.sirenT=1.4;SFX.siren()}
@@ -860,10 +870,10 @@ function carDraw(dt){
  for(const c of CAR.pickups){const bob=Math.sin(G.time*4+c.ph)*4,pulse=1+Math.sin(G.time*5+c.ph)*.13;
    ctx.fillStyle='rgba(46,230,107,.28)';ctx.fillRect(c.x-24,c.y-170,48,170);
    ctx.strokeStyle='#2ee66b';ctx.lineWidth=4.5;ctx.beginPath();ctx.arc(c.x,c.y,42*pulse,0,TAU);ctx.stroke();
-   shadow(c.x,c.y+17,16,5,.3);ctx.fillStyle='#fff';rr2(c.x-17,c.y-17+bob,34,34,8);ctx.fill();
+   shadow(c.x,c.y+17,16,5,.3);ctx.fillStyle=Pure.repairUsable(p.hp)?'#fff':'rgba(255,255,255,.45)';rr2(c.x-17,c.y-17+bob,34,34,8);ctx.fill();
    ctx.strokeStyle='#2ee66b';ctx.lineWidth=3;rr2(c.x-17,c.y-17+bob,34,34,8);ctx.stroke();
    ctx.fillStyle='#e63946';ctx.fillRect(c.x-4,c.y-12+bob,8,24);ctx.fillRect(c.x-12,c.y-4+bob,24,8);
-   ctx.font='26px system-ui';ctx.textAlign='center';ctx.fillText('🔧',c.x,c.y-48-Math.sin(G.time*5+c.ph)*4)}
+   ctx.font='26px system-ui';ctx.textAlign='center';ctx.fillText(Pure.repairUsable(p.hp)?'🔧':'🔧 صحتك كاملة',c.x,c.y-48-Math.sin(G.time*5+c.ph)*4)}
  if(CAR.roadblock){const rb=CAR.roadblock;
   ctx.fillStyle='rgba(255,36,56,.16)';ctx.beginPath();ctx.arc(rb.x,rb.y,86+Math.sin(G.time*6)*8,0,TAU);ctx.fill();
   for(const off of[-38,38])drawCarBody(rb.x+(rb.horiz?0:off),rb.y+(rb.horiz?off:0),rb.horiz?0:Math.PI/2,'#fff',true,rb.flash,1);
