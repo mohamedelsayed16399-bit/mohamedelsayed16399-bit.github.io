@@ -77,13 +77,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <p class="sub">ثلاث ألعاب مصرية كاملة — من غير تحميل، من غير نت، على موبايلك على طول</p>
   <div class="cards">
     <button class="card" id="cCar"><div class="ic">🚓</div><h2>مطاردة القاهرة</h2>
-      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲!</p>
+      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا!</p>
       <div class="best" id="bestCar"></div><div class="play">▶ العب</div></button>
     <button class="card" id="cRoof"><div class="ic">🏘️</div><h2>أسطح الحارة</h2>
-      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اجمع الذخيرة والعلاج والدرع 🛡️ اللي بيصد الضرر وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل!</p>
+      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل!</p>
       <div class="best" id="bestRoof"></div><div class="play">▶ العب</div></button>
     <button class="card" id="cFight"><div class="ic">🥊</div><h2>خناقة الحارة</h2>
-      <p>قتال شوارع: لكمات وركلة هوائية 🦵 وانت طاير ورجل كاسحة وصد مضاد في اللحظة الصح ورمية قريبة بالخاصة قبل ما تشحن واكسر صد الخصم قبل ما يغضب 😡. اعمل كومبو واشحن طاقتك للآخر لسوبر الحارة 🌟 وخلّص على خصوم أقوى!</p>
+      <p>قتال شوارع: لكمات وركلة هوائية 🦵 وانت طاير ورجل كاسحة وصد مضاد في اللحظة الصح ورمية قريبة بالخاصة قبل ما تشحن واكسر صد الخصم قبل ما يغضب 😡. صحتك قليلة؟ قلب الحارة 🔥 يزوّد ضررك وسرعتك! اعمل كومبو واشحن طاقتك للآخر لسوبر الحارة 🌟 وخلّص على خصوم أقوى!</p>
       <div class="best" id="bestFight"></div><div class="play">▶ العب</div></button>
   </div>
   <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة) • أفضل نتيجة بتتحفظ على جهازك • صوت مولّد بالكود</div>
@@ -177,7 +177,11 @@ const Pure={
  magnetRadius(chain){return Math.min(175,105+(chain||0)*10)},
  shieldAbsorb(shield,dmg){const a=Math.min(Math.max(0,shield||0),Math.max(0,dmg));return[dmg-a,(shield||0)-a]},
  shieldDropKind(r){return r<.45?'ammo':r<.8?'med':'shield'},
- airKickDamage(combo){return 17+Math.min(6,Math.floor(combo/3))}
+ airKickDamage(combo){return 17+Math.min(6,Math.floor(combo/3))},
+ slamDamage(dist){return dist>142?0:Math.max(14,Math.round(58*(1-dist/165)))},
+ slamRadius(){return 142},
+ playerRageMul(hp,maxhp){return hp>0&&hp<=(maxhp||120)*.32?1.3:1},
+ playerRageSpeed(hp,maxhp){return hp>0&&hp<=(maxhp||120)*.32?355:315}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -330,6 +334,15 @@ function carSpawnPolice(){const p=CAR.p,a=rnd()*TAU,d=rr(520,760);
  const van=p.level>=4&&CAR.police.length>=2&&!CAR.police.some(c=>c.van);
  if(van)toast('🚐 عربة شرطة مصفحة وصلت! صدمها أصعب');
  CAR.police.push({x,y,vx:0,vy:0,v:0,a:Math.atan2(p.y-y,p.x-x),hp:van?Pure.vanHp(p.level):60,van,hitCd:0,stuck:0,flash:rnd()*TAU})}
+function carSpawnRepair(){const p=CAR.p;let best=null,bd=1e18;
+ for(let i=0;i<140;i++){const t=carRoadPoint(),d=Math.sqrt(Pure.dist2(t.x,t.y,p.x,p.y));
+  if(d<240||d>760)continue;
+  if(CAR.buildings.some(b=>t.x>b.x-34&&t.x<b.x+b.w+34&&t.y>b.y-34&&t.y<b.y+b.h+34))continue;
+  const score=Math.abs(d-440);if(score<bd){bd=score;best=t}}
+ if(!best)best={x:400,y:Math.round(p.y/CAR.cell)*CAR.cell};
+ if(CAR.pickups.length>=2)CAR.pickups.shift();
+ CAR.pickups.push({x:best.x,y:best.y,kind:'repair',ph:0,dist:Math.sqrt(Pure.dist2(best.x,best.y,p.x,p.y))});
+ toast('🔧 تصليح ظهر على الشارع! العلامة الخضرا في الخريطة')}
 function carSpawnCheckpoint(){const p=CAR.p;let best=null,bd=1e18;
  for(let i=0;i<90;i++){const t=carRoadPoint(),d=Math.sqrt(Pure.dist2(t.x,t.y,p.x,p.y));
   const score=Math.abs(d-880);if(d>520&&score<bd){bd=score;best={x:t.x,y:t.y,d}}}
@@ -377,7 +390,7 @@ function carUpdate(dt){
  const p=CAR.p;p.time+=dt;p.lvlT+=dt;p.inv=Math.max(0,p.inv-dt);CAR.chainT-=dt;if(CAR.chainT<=0)CAR.chain=0;
  if(p.lvlT>42){p.lvlT=0;p.level++;SFX.level();toast('⭐ المستوى '+p.level+' — الشرطة زادت!');
    while(CAR.police.length<Pure.policeCount(p.level))carSpawnPolice();
-   CAR.pickups.push({x:p.x+rr(-300,300),y:p.y+rr(-300,300),kind:'repair',ph:0})}
+   carSpawnRepair()}
  const nitroOn=IN.nitro&&p.nitro>0&&IN.gas&&!(p.tireT>0);
  if(nitroOn){p.nitro=Math.max(0,p.nitro-34*dt);
    burst(p.x-Math.cos(p.a)*30,p.y-Math.sin(p.a)*30,2,['#19c2ff','#7df9ff','#ffd166'],60,.35,6,0)}
@@ -506,9 +519,10 @@ function carUpdate(dt){
    if(Pure.dist2(p.x,p.y,c.x,c.y)<46*46){CAR.coins.splice(i,1);p.coins++;p.score+=50;
      p.nitro=Math.min(100,p.nitro+7);SFX.coin();burst(c.x,c.y,10,['#ffd166','#fff3b0'],120,.5,4,0);
      ftext(W/2,H*.3,'🪙 +50','#ffd166',20);carSpawnCoin()}}
- for(let i=CAR.pickups.length-1;i>=0;i--){const c=CAR.pickups[i];c.ph+=dt;
-   if(Pure.dist2(p.x,p.y,c.x,c.y)<52*52){CAR.pickups.splice(i,1);p.hp=Math.min(100,p.hp+42);
-     SFX.pickup();toast('🔧 اتصلحت +42');burst(c.x,c.y,18,['#2ee66b','#b6ff5e'],150,.7,5,0)}}
+ for(let i=CAR.pickups.length-1;i>=0;i--){const c=CAR.pickups[i];c.ph+=dt;c.dist=Math.sqrt(Pure.dist2(p.x,p.y,c.x,c.y));
+   if(c.dist<56){CAR.pickups.splice(i,1);p.hp=Math.min(100,p.hp+42);
+     SFX.pickup();toast('🔧 اتصلحت +42');ftext(W/2,H*.3,'🔧 +42 صحة','#2ee66b',24);
+     burst(c.x,c.y,22,['#2ee66b','#b6ff5e','#fff'],180,.75,5.4,0)}}
  // مرور
  for(const t of CAR.traffic){
    t.x+=Math.cos(t.a)*t.v*dt;t.y+=Math.sin(t.a)*t.v*dt;
@@ -572,7 +586,7 @@ function hudCar(){if(!hudDue())return;const p=CAR.p,w=Pure.wantedFor(p.level,p.c
  $('hudR').innerHTML='⭐'.repeat(w)+'☆'.repeat(5-w)+''+(CAR.cp?'<small>🏁 نقطة '+CAR.cp.n+' • '+Math.max(0,Math.ceil(CAR.cp.timer))+'ث • '+Math.round(CAR.cp.dist)+'م</small>':'<small>مستوى '+p.level+'</small>')+
   '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>';
  $('hudL').innerHTML=Math.floor(p.score)+' نقطة<small>🪙 '+p.coins+' • '+Math.abs(Math.round(p.v*.36))+' كم/س</small>'+
-   '<div class="bar blue"><i style="width:'+p.nitro+'%"></i></div>'+(CAR.hideout?'<small>🏠 مخبأ '+Math.round(CAR.hideout.dist)+'م</small>':'')+(CAR.roadblock?'<small>🚧 كمين '+Math.round(CAR.roadblock.dist)+'م</small>':'')+(CAR.spikes?'<small>🛞 مسامير '+Math.round(CAR.spikes.dist)+'م — لفّ من الفتحة</small>':'')+(p.tireT>0?'<small>🛞 كاوتش مخروم '+p.tireT.toFixed(1)+'ث</small>':'')+(CAR.heli?'<small>🚁 كشاف المروحية '+Math.floor(CAR.exposure)+'% — انجراف/سرعة يقللوه</small>':'')+(p.driftCharge>4?'<small>💨 شحن انجراف '+Math.floor(p.driftCharge)+'% — سيّب للدفعة</small>':p.boostT>0?'<small>🚀 دفعة انجراف!</small>':'')+(CAR.chain>1?'<small>🔥 سلسلة ×'+Pure.chainMul(CAR.chain)+' ('+CAR.chain+')</small>':'')+(p.z>4?'<small>🪽 في الهوا! قفزات '+CAR.jumps+'</small>':'<small>🪽 منحدر بسرعة = قفزة فوق الكمائن</small>')}
+   '<div class="bar blue"><i style="width:'+p.nitro+'%"></i></div>'+(CAR.pickups.length?'<small>🔧 تصليح '+Math.round(CAR.pickups[0].dist||0)+'م — علامة خضرا</small>':'')+(CAR.hideout?'<small>🏠 مخبأ '+Math.round(CAR.hideout.dist)+'م</small>':'')+(CAR.roadblock?'<small>🚧 كمين '+Math.round(CAR.roadblock.dist)+'م</small>':'')+(CAR.spikes?'<small>🛞 مسامير '+Math.round(CAR.spikes.dist)+'م — لفّ من الفتحة</small>':'')+(p.tireT>0?'<small>🛞 كاوتش مخروم '+p.tireT.toFixed(1)+'ث</small>':'')+(CAR.heli?'<small>🚁 كشاف المروحية '+Math.floor(CAR.exposure)+'% — انجراف/سرعة يقللوه</small>':'')+(p.driftCharge>4?'<small>💨 شحن انجراف '+Math.floor(p.driftCharge)+'% — سيّب للدفعة</small>':p.boostT>0?'<small>🚀 دفعة انجراف!</small>':'')+(CAR.chain>1?'<small>🔥 سلسلة ×'+Pure.chainMul(CAR.chain)+' ('+CAR.chain+')</small>':'')+(p.z>4?'<small>🪽 في الهوا! قفزات '+CAR.jumps+'</small>':'<small>🪽 منحدر بسرعة = قفزة فوق الكمائن</small>')}
 function drawCarBodyRaw(x,y,a,c,police,flash,scale){
  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale||1,scale||1);
  shadow(3,6,34,19,.35);
@@ -689,9 +703,13 @@ function carDraw(dt){
    ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();
    ctx.strokeStyle='#b8860b';ctx.lineWidth=3;ctx.stroke();
    ctx.fillStyle='#8a5a00';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillText('ج',0,5);ctx.restore()}
- for(const c of CAR.pickups){const bob=Math.sin(G.time*4+c.ph)*4;
+ for(const c of CAR.pickups){const bob=Math.sin(G.time*4+c.ph)*4,pulse=1+Math.sin(G.time*5+c.ph)*.13;
+   ctx.fillStyle='rgba(46,230,107,.28)';ctx.fillRect(c.x-24,c.y-170,48,170);
+   ctx.strokeStyle='#2ee66b';ctx.lineWidth=4.5;ctx.beginPath();ctx.arc(c.x,c.y,42*pulse,0,TAU);ctx.stroke();
    shadow(c.x,c.y+17,16,5,.3);ctx.fillStyle='#fff';rr2(c.x-17,c.y-17+bob,34,34,8);ctx.fill();
-   ctx.fillStyle='#e63946';ctx.fillRect(c.x-4,c.y-12+bob,8,24);ctx.fillRect(c.x-12,c.y-4+bob,24,8)}
+   ctx.strokeStyle='#2ee66b';ctx.lineWidth=3;rr2(c.x-17,c.y-17+bob,34,34,8);ctx.stroke();
+   ctx.fillStyle='#e63946';ctx.fillRect(c.x-4,c.y-12+bob,8,24);ctx.fillRect(c.x-12,c.y-4+bob,24,8);
+   ctx.font='26px system-ui';ctx.textAlign='center';ctx.fillText('🔧',c.x,c.y-48-Math.sin(G.time*5+c.ph)*4)}
  if(CAR.roadblock){const rb=CAR.roadblock;
   ctx.fillStyle='rgba(255,36,56,.16)';ctx.beginPath();ctx.arc(rb.x,rb.y,86+Math.sin(G.time*6)*8,0,TAU);ctx.fill();
   for(const off of[-38,38])drawCarBody(rb.x+(rb.horiz?0:off),rb.y+(rb.horiz?off:0),rb.horiz?0:Math.PI/2,'#fff',true,rb.flash,1);
@@ -787,6 +805,9 @@ function carDraw(dt){
  ctx.fillStyle='#ff2438';for(const c of CAR.police){ctx.beginPath();
    ctx.arc(mx+c.x/CAR.world*ms,my+c.y/CAR.world*ms,c.van?5:3,0,TAU);ctx.fill()}
  if(CAR.cp&&Math.sin(G.time*6)>-0.4){ctx.save();ctx.translate(mx+CAR.cp.x/CAR.world*ms,my+CAR.cp.y/CAR.world*ms);ctx.rotate(Math.PI/4);ctx.fillStyle='#2ee66b';ctx.fillRect(-4.4,-4.4,8.8,8.8);ctx.restore()}
+ for(const c of CAR.pickups){const px=mx+c.x/CAR.world*ms,py=my+c.y/CAR.world*ms;
+  ctx.fillStyle='#2ee66b';ctx.fillRect(px-1.8,py-6,3.6,12);ctx.fillRect(px-6,py-1.8,12,3.6);
+  ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(px-6,py-6,12,12)}
  if(CAR.hideout){ctx.fillStyle='#c77dff';ctx.beginPath();ctx.arc(mx+CAR.hideout.x/CAR.world*ms,my+CAR.hideout.y/CAR.world*ms,5,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke()}
  if(CAR.spikes){ctx.fillStyle='#ff9f1c';ctx.beginPath();ctx.arc(mx+CAR.spikes.x/CAR.world*ms,my+CAR.spikes.y/CAR.world*ms,4.4,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke()}
  if(CAR.heli){ctx.fillStyle='#4cc9f0';ctx.beginPath();ctx.arc(mx+CAR.heli.x/CAR.world*ms,my+CAR.heli.y/CAR.world*ms,5,0,TAU);ctx.fill();
@@ -800,7 +821,7 @@ function carDraw(dt){
 const ROOF={};
 function roofInit(){
  seed=445566;
- ROOF.p={x:120,y:200,vx:0,vy:0,hp:100,face:1,onGround:false,coyote:0,jumps:0,inv:0,anim:0,fireCd:0,hurtDir:0,hurtT:0,meleeT:0,dashCd:0,dashT:0,dashHeld:false,shield:0,zip:null,zipT:0,zipDir:1,zipCd:0};
+ ROOF.p={x:120,y:200,vx:0,vy:0,hp:100,face:1,onGround:false,coyote:0,jumps:0,inv:0,anim:0,fireCd:0,hurtDir:0,hurtT:0,meleeT:0,dashCd:0,dashT:0,dashHeld:false,shield:0,slam:false,downHeld:false,slams:0,zip:null,zipT:0,zipDir:1,zipCd:0};
  ROOF.weapon='pistol';ROOF.mag=18;ROOF.reserve=90;ROOF.stash={mag:6,reserve:24};ROOF.reloadT=0;ROOF.weaponHeld=false;ROOF.score=0;ROOF.kills=0;ROOF.wave=1;ROOF.toKill=Pure.waveSize(1);
  ROOF.camX=0;ROOF.ziplines=[];ROOF.zipRides=0;ROOF.shocks=[];ROOF.grenades=[];ROOF.buildings=[];ROOF.enemies=[];ROOF.bullets=[];ROOF.ebullets=[];ROOF.pickups=[];ROOF.pigeons=[];
  let x=-80;
@@ -858,13 +879,34 @@ function roofDamage(dmg){const p=ROOF.p,[rest,left]=Pure.shieldAbsorb(p.shield||
  return rest}
 function roofDropKind(){return Pure.shieldDropKind(rnd())}
 function roofZipEnds(z){return{x1:z.a.x+z.a.w-34,y1:roofTopY(z.a)-124,x2:z.b.x+34,y2:roofTopY(z.b)-124}}
+function roofKillEnemy(e,bonus,label){if(e.dead)return;e.dead=.9;ROOF.kills++;ROOF.toKill--;
+ const pts=(e.kind==='boss'?1500:e.kind==='brute'?350:e.kind==='drone'?320:e.kind==='grenadier'?300:e.kind==='runner'?180:220)+(bonus||0);
+ ROOF.score+=pts;ftext(e.x-ROOF.camX,e.y-140,(label||'')+'+'+pts,'#2ee66b',21);SFX.ko();
+ burst(e.x,e.y-50,24,['#ffd166','#ff7a18','#cfd8dc'],240,.8,5,420);
+ if(e.kind==='boss'){ROOF.pickups.push({x:e.x-30,y:e.y-8,kind:'med',vy:0,ph:0},{x:e.x+30,y:e.y-8,kind:'ammo',vy:0,ph:2});
+   toast('👑 سقط زعيم الأسطح! +1500')}
+ else if(rnd()<.42)ROOF.pickups.push({x:e.x,y:e.y-8,kind:roofDropKind(),vy:0,ph:rnd()*9})}
+function roofSlamLand(x,y){const p=ROOF.p;p.slams=(p.slams||0)+1;
+ ROOF.shocks.push({x,y,t:0});G.shake=Math.max(G.shake,12);SFX.boom();
+ burst(x,y-8,40,['#e8dcc3','#ff9f1c','#ffd166','#8a6a44'],380,.85,7,560);
+ ftext(x-ROOF.camX,y-150,'⬇ خبطة أرضية!','#ffd166',25);
+ for(const e of ROOF.enemies){if(e.dead)continue;
+   const dist=Math.abs(e.x-x),dy=Math.abs(e.y-y);
+   if(e.kind==='drone'||dy>96)continue;
+   const dmg=Pure.slamDamage(dist);
+   if(dmg>0){e.hp-=dmg;e.flash=.16;e.x+=(e.x>=x?1:-1)*30;
+     ftext(e.x-ROOF.camX,e.y-124,'⬇ '+dmg,'#ffd166',21);
+     burst(e.x,e.y-46,16,['#ffd166','#ff5964','#fff'],230,.55,4.6,440);
+     if(e.hp<=0)roofKillEnemy(e,50,'⬇ ')}}
+ // برميل قريب ينفجر من الصدمة
+ for(const b of ROOF.buildings)if(b.barrel&&!b.barrel.dead&&Math.abs(b.x+b.barrel.dx-x)<Pure.slamRadius()&&Math.abs(roofTopY(b)-y)<96)roofExplodeBarrel(b)}
 function roofUpdate(dt){
  const p=ROOF.p,gy=roofGroundY();
  p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,p.hurtT-dt);p.fireCd-=dt;p.meleeT=Math.max(0,(p.meleeT||0)-dt);p.anim+=dt*(Math.abs(p.vx)>20?1:.35);
  const move=(IN.left?-1:0)+(IN.right?1:0);
  p.dashCd=Math.max(0,p.dashCd-dt);p.dashT=Math.max(0,p.dashT-dt);
  if(IN.dash&&!p.dashHeld&&Pure.dashReady(p.dashCd)){if(p.zip){p.zip=null;p.zipCd=.5;p.vy=-120}
-   p.dashT=.26;p.dashCd=1.15;
+   p.dashT=.26;p.dashCd=1.15;p.slam=false;
    p.face=move||p.face;p.vx=p.face*730;p.inv=Math.max(p.inv,.3);SFX.jump();
    burst(p.x,p.y-42,16,['#7df9ff','#fff','#ffd166'],200,.45,4.5,60);
    ftext(p.x-ROOF.camX,p.y-122,'💨 اندفاع!','#7df9ff',19)}
@@ -877,6 +919,13 @@ function roofUpdate(dt){
    p.vy=p.onGround||p.coyote>0?-760:-640;p.jumps++;p.onGround=false;p.coyote=0;SFX.jump();
    burst(p.x,p.y,8,['#e8dcc3','#c9b896'],90,.45,4,200)}
  p.jumpHeld=!!IN.jump;
+ // خبطة أرضية: تحت وانت طاير = نزول صاروخي بموجة صدمة عند الهبوط
+ if(IN.down&&!p.downHeld&&!p.zip&&!p.onGround&&!p.slam){p.slam=true;p.vy=1180;p.vx*=.22;p.inv=Math.max(p.inv,.3);
+   SFX.jump();tone(220,.22,'sawtooth',.13,-140);
+   ftext(p.x-ROOF.camX,p.y-140,'⬇ خبطة!','#ffd166',22);
+   burst(p.x,p.y-70,16,['#ffd166','#fff','#ff9f1c'],190,.4,4.6,80)}
+ p.downHeld=!!IN.down;
+ if(p.slam&&!p.onGround&&rnd()<dt*30)burst(p.x+rr(-16,16),p.y-92,1,['#ffd166','#fff'],60,.3,3.6,-60);
  p.zipCd=Math.max(0,(p.zipCd||0)-dt);const zipJumpWas=p.zipJumpHeld;p.zipJumpHeld=!!IN.jump;if(p.zip&&zipJumpWas)p.zipJumpHeld=true;
  if(p.zip){
    const e=roofZipEnds(p.zip),len=Math.hypot(e.x2-e.x1,e.y2-e.y1)||1;
@@ -902,18 +951,20 @@ function roofUpdate(dt){
    const d1=Math.hypot(p.x-e.x1,(p.y-96)-e.y1),d2=Math.hypot(p.x-e.x2,(p.y-96)-e.y2);
    if(d1<52&&p.face>=0){p.zip=z;p.zipT=0;p.zipDir=1;break}
    if(d2<52&&p.face<=0){p.zip=z;p.zipT=1;p.zipDir=-1;break}}
- if(p.zip){const e=roofZipEnds(p.zip);p.x=lerp(e.x1,e.x2,p.zipT);
+ if(p.zip){p.slam=false;const e=roofZipEnds(p.zip);p.x=lerp(e.x1,e.x2,p.zipT);
    p.y=lerp(e.y1,e.y2,p.zipT)+94;p.vy=0;SFX.pickup();
    ftext(p.x-ROOF.camX,p.y-146,'🪢 حبل انزلاق! اضرب وانت منزلق','#7df9ff',20);
    toast('🪢 على الحبل! قفز = انفصال، تحت = نزول')}
  }
  for(const b of ROOF.buildings){const ty=roofTopY(b);
    if(!p.zip&&p.x>b.x+8&&p.x<b.x+b.w-8&&p.vy>=0&&p.y>=ty-4&&p.y-p.vy*dt<=ty+26){
+     const wasSlam=p.slam&&p.vy>600;p.slam=false;
      if(p.vy>780)burst(p.x,ty,10,['#e8dcc3'],110,.4,4,240);
-     p.y=ty;p.vy=0;p.onGround=true;p.jumps=0}}
+     p.y=ty;p.vy=0;p.onGround=true;p.jumps=0;
+     if(wasSlam)roofSlamLand(p.x,ty)}}
  if(p.y>H+90){p.hp-=18;p.inv=1.2;SFX.hurt();toast('😖 وقعت بين البيوت! -18');G.shake=9;
    const b=ROOF.buildings.reduce((best,b)=>Math.abs(b.x+b.w/2-p.x)<Math.abs(best.x+best.w/2-p.x)?b:best,ROOF.buildings[0]);
-   p.x=b.x+b.w/2;p.y=roofTopY(b)-4;p.vx=p.vy=0}
+   p.x=b.x+b.w/2;p.y=roofTopY(b)-4;p.vx=p.vy=0;p.slam=false}
  p.x=Math.max(26,p.x);
  ROOF.camX=lerp(ROOF.camX,Math.max(0,p.x-W*.38),1-Math.exp(-5*dt));
  // توليد مبانٍ جديدة وحذف القديمة
@@ -1147,7 +1198,7 @@ function roofUpdate(dt){
 function hudRoof(){if(!hudDue())return;const p=ROOF.p;
  $('hudR').innerHTML='❤️ '+Math.ceil(p.hp)+'<small>موجة '+ROOF.wave+' • باقي '+Math.max(0,ROOF.toKill)+(ROOF.enemies.some(e=>e.kind==='boss'&&!e.dead)?' • 👑 زعيم مرحلة '+Pure.bossPhase((ROOF.enemies.find(e=>e.kind==='boss')||{}).hp||1,(ROOF.enemies.find(e=>e.kind==='boss')||{}).maxhp||1):'')+'</small>'+
   '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>';
- const ws=Pure.weaponStats(ROOF.weapon);const dashTxt=p.zip?'🪢 منزلق — قفز للانفصال':p.dashCd<=0?'💨 اندفاع جاهز':'💨 '+p.dashCd.toFixed(1)+'ث';
+ const ws=Pure.weaponStats(ROOF.weapon);const dashTxt=p.slam?'⬇ خبطة نازلة!':p.zip?'🪢 منزلق — قفز للانفصال':!p.onGround?'⬇ اخبط الأرض (زر تحت)':p.dashCd<=0?'💨 اندفاع جاهز':'💨 '+p.dashCd.toFixed(1)+'ث';
  $('hudL').innerHTML=Math.floor(ROOF.score)+' نقطة<small>'+ws.icon+' '+ws.name+' '+(ROOF.reloadT>0?'بيعّبّي…':ROOF.mag+' / '+ROOF.reserve)+
   ' • قتلات '+ROOF.kills+' • '+dashTxt+(ROOF.mag+ROOF.reserve+ROOF.stash.mag+ROOF.stash.reserve<=0?' - 🔪 سكين بس':'')+'</small><div class="bar orange"><i style="width:'+(ROOF.mag/ws.mag*100)+'%"></i></div>'}
 function drawPerson(x,y,face,anim,opts){
@@ -1374,6 +1425,12 @@ function roofDraw(dt){
  if(p.dashT>0){ctx.strokeStyle='rgba(125,249,255,.75)';ctx.lineWidth=3.5;ctx.lineCap='round';
   for(let i=0;i<5;i++){const yy=p.y-18-i*17,xx=p.x-cam-p.face*(26+i*9);
    ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-p.face*(54-i*6),yy);ctx.stroke()}}
+ if(p.slam){ctx.strokeStyle='rgba(255,209,102,.9)';ctx.lineWidth=4;ctx.lineCap='round';
+  for(let i=0;i<5;i++){const xx=p.x-cam-30+i*15;
+   ctx.beginPath();ctx.moveTo(xx,p.y-150-i%2*22);ctx.lineTo(xx,p.y-104-i%2*22);ctx.stroke()}
+  ctx.strokeStyle='rgba(255,159,28,'+(.55+.4*Math.sin(G.time*20))+')';ctx.lineWidth=4;
+  ctx.beginPath();ctx.ellipse(p.x-cam,p.y+34,96,17,0,0,TAU);ctx.stroke();
+  ctx.fillStyle='#ffd166';ctx.font='1000 24px system-ui';ctx.textAlign='center';ctx.fillText('⬇',p.x-cam,p.y-156)}
  if(p.zip){ctx.strokeStyle='#e8f6ff';ctx.lineWidth=4;ctx.lineCap='round';
    ctx.beginPath();ctx.moveTo(p.x-cam,p.y-96);ctx.lineTo(p.x-cam,p.y-112);ctx.stroke();
    ctx.strokeStyle='rgba(125,249,255,.75)';ctx.lineWidth=3.4;
@@ -1459,6 +1516,7 @@ function fightHit(att,def,kind,isPlayer){
  let effKind=kind;
  if(isPlayer&&FIGHT.p.counterT>0&&(kind==='light'||kind==='heavy')){effKind='counter';FIGHT.p.counterT=0;G.hitStop=.06}
  let dmg=Pure.fightDamage(effKind,isPlayer?FIGHT.combo:0);
+ if(isPlayer)dmg=Math.ceil(dmg*Pure.playerRageMul(FIGHT.p.hp,FIGHT.p.maxhp));
  if(!isPlayer)dmg=Math.ceil(dmg*Pure.rageMul(att.hp,att.maxhp||att.hp));
  const blocked=def.block&&def.onGround&&effKind!=='throw';
  const real=blocked?Math.ceil(dmg*.18):dmg;
@@ -1481,7 +1539,7 @@ function fightHit(att,def,kind,isPlayer){
  burst(def.x,def.y-(effKind==='sweep'?26:78),effKind==='light'?10:22,['#ffd166','#ff5964','#fff'],effKind==='light'?170:300,.55,4.6,420);
  ftext(def.x,def.y-138,(blocked?'🛡️ ':effKind==='super'?'🌟 سوبر ':effKind==='counter'?'⚡ مضادة ':effKind==='throw'?(isPlayer?'🤼 رمية ':'🤼 رماك! -'):'')+real,blocked?'#4cc9f0':'#ffd166',effKind==='light'?19:26);
  if(isPlayer){if(effKind==='light')def.spam=(def.spam||0)+1;FIGHT.combo++;FIGHT.comboT=2.4;FIGHT.bestCombo=Math.max(FIGHT.bestCombo,FIGHT.combo);
-   FIGHT.p.energy=clamp(FIGHT.p.energy+(effKind==='heavy'||effKind==='sweep'?9:6),0,100);
+   FIGHT.p.energy=clamp(FIGHT.p.energy+(effKind==='heavy'||effKind==='sweep'?9:6)*(Pure.playerRageMul(FIGHT.p.hp,FIGHT.p.maxhp)>1?1.5:1),0,100);
    FIGHT.score+=real*6+Pure.comboBonus(FIGHT.combo);
    if(FIGHT.combo>=3)ftext(W/2,H*.26,'🔥 كومبو ×'+FIGHT.combo,'#ff9f1c',27)}
  else{FIGHT.combo=0;G.shake=Math.max(G.shake,kind==='light'?5:10)}
@@ -1506,7 +1564,7 @@ function fightUpdate(dt){
  p.dodgeHeld=!!IN.dash;
  if(p.dodgeT>0){p.vx-=p.vx*Math.min(1,2.2*dt)}
  else if(p.stun<=0&&p.atk<=0&&!p.block){
-   if(move){p.vx=move*315;p.face=move}else p.vx-=p.vx*Math.min(1,10*dt);
+   if(move){p.vx=move*Pure.playerRageSpeed(p.hp,p.maxhp);p.face=move}else p.vx-=p.vx*Math.min(1,10*dt);
    if(IN.jump&&p.onGround){p.vy=-780;p.onGround=false;SFX.jump();
      burst(p.x,p.y,7,['#e8dcc3'],80,.4,3.6,200)}
    const nearFoe=FIGHT.foes.find(f=>!f.dead&&Math.sign(f.x-p.x||p.face)===p.face&&Math.abs(f.x-p.x)<78&&Math.abs(f.y-p.y)<80);
@@ -1602,7 +1660,7 @@ function hudFight(){if(!hudDue())return;const p=FIGHT.p;
  $('hudR').innerHTML='❤️ '+Math.ceil(p.hp)+'<small>جولة '+FIGHT.round+' • خصوم '+FIGHT.foes.filter(f=>!f.dead).length+'</small>'+
   '<div class="bar"><i style="width:'+(p.hp/p.maxhp*100)+'%"></i></div>';
  $('hudL').innerHTML=Math.floor(FIGHT.score)+' نقطة<small>'+(FIGHT.combo>=2?'🔥 كومبو ×'+FIGHT.combo:'قاضيات '+FIGHT.kos)+'</small>'+
-  '<div class="bar orange"><i style="width:'+p.energy+'%"></i></div><small>'+(p.energy>=100?'🌟 سوبر جاهز! دوس خاصة':p.energy>=50?'⚡ خاصة جاهزة — املأ للسوبر':p.guardBroken>0?'💔 الصد مكسور!':p.dodgeCd<=0?'💨 تفادي جاهز (زر التفادي)':'🤼 خاصة قريب = رمية • صد طويل قريب = الخصم يرميك • 🛡️ صد '+Math.ceil(p.guard)+'%')+'</small><div class="bar blue"><i style="width:'+p.guard+'%"></i></div>'}
+  '<div class="bar orange"><i style="width:'+p.energy+'%"></i></div><small>'+(Pure.playerRageMul(p.hp,p.maxhp)>1?'🔥 قلب الحارة! ضرر وسرعة وطاقة أعلى • ':'')+(p.energy>=100?'🌟 سوبر جاهز! دوس خاصة':p.energy>=50?'⚡ خاصة جاهزة — املأ للسوبر':p.guardBroken>0?'💔 الصد مكسور!':p.dodgeCd<=0?'💨 تفادي جاهز (زر التفادي)':'🤼 خاصة قريب = رمية • صد طويل قريب = الخصم يرميك • 🛡️ صد '+Math.ceil(p.guard)+'%')+'</small><div class="bar blue"><i style="width:'+p.guard+'%"></i></div>'}
 let _fightBG=null,_fightBGKey='';
 function fightBG(){
  const gy=fightGroundY();
@@ -1689,6 +1747,9 @@ function fightDraw(dt){
    for(let i=0;i<4;i++){const yy=p.y-30-i*22;
      ctx.beginPath();ctx.moveTo(p.x-Math.sign(p.vx||p.face)*22,yy);
      ctx.lineTo(p.x-Math.sign(p.vx||p.face)*(74+i*10),yy);ctx.stroke()}}
+ if(Pure.playerRageMul(p.hp,p.maxhp)>1){ctx.strokeStyle='rgba(255,122,24,'+(.6+.4*Math.sin(G.time*16))+')';ctx.lineWidth=5;
+   ctx.beginPath();ctx.arc(p.x,p.y-74,64+Math.sin(G.time*16)*5,0,TAU);ctx.stroke();
+   ctx.fillStyle='#ff9f1c';ctx.font='1000 17px system-ui';ctx.textAlign='center';ctx.fillText('🔥 قلب الحارة',p.x,p.y-154)}
  ctx.globalAlpha=p.inv>0&&Math.sin(G.time*22)<=0?.45:1;
   drawPerson(p.x,p.y,p.face,p.anim,{shirt:'#f4f1de',shirt2:'#cfc4a5',pants:'#1d3557',skin:'#c98a5a',
     hair:'#14100c',glove:'#e63946',cap:'#06d6a0',scale:W<H?1.32:1.14,run:clamp(Math.abs(p.vx)/300,0,1),
@@ -1725,7 +1786,7 @@ const GAMES={
         ['nitro','🔥','نيترو','gold','l'],['drift','💨','انجراف','','l'],['oil','🛢️','زيت','','l']]},
  roof:{init:roofInit,update:roofUpdate,draw:roofDraw,best:'bestRoof',
    ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],
-        ['weapon','🔀','سلاح','','l'],['reload','🔄','تعبئة','','l'],['dash','💨','اندفاع','','l'],['jump','⬆','اقفز','gold','l'],['fire','🔫','اضرب','big','l']]},
+        ['weapon','🔀','سلاح','','l'],['reload','🔄','تعبئة','','l'],['dash','💨','اندفاع','','l'],['down','⬇','اخبط','','l'],['jump','⬆','اقفز','gold','l'],['fire','🔫','اضرب','big','l']]},
  fight:{init:fightInit,update:fightUpdate,draw:fightDraw,best:'bestFight',
    ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],['dash','💨','تفادي','','r'],
         ['block','🛡️','صد','','l'],['jump','⬆','اقفز','','l'],
