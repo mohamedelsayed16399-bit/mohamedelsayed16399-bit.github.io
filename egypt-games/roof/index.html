@@ -21,7 +21,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #topBtns button,.ctl button{pointer-events:auto;border:2px solid rgba(255,255,255,.35);background:rgba(16,10,44,.78);color:#fff;font-family:inherit;font-weight:900;border-radius:16px;cursor:pointer}
 #topBtns button{width:46px;height:46px;font-size:20px}
 #topBtns button:active,.ctl button.on{background:#ffd166;color:#241047;border-color:#fff}
-.ctl{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;z-index:6;flex-wrap:wrap;max-width:47vw}
+.ctl{direction:ltr;position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;z-index:6;flex-wrap:wrap;max-width:47vw}
 .ctl.l{justify-content:flex-start}.ctl.r{justify-content:flex-end}
 .ctl.r{right:calc(10px + env(safe-area-inset-right))}
 .ctl.l{left:calc(10px + env(safe-area-inset-left))}
@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🏘️</div><h2>أسطح الحارة</h2>
-      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل، والتعزيزات بتنزل بمظلة 🪂 من قدام بتحذير، والأعداء بيقفزوا وراك بين الأسطح 🦘 وهبوط الضخم والزعيم بيوجع فابعد أو اقفز، والتعزيزات محمية بدرع نزول 🛡️ لحد ما توصل وتصويبك بيعدّيها للعدو الحقيقي، والعلاج والدرع ما بيضيعوش وانت مليان، ودوّر موبايلك في أي وقت 📱 اللعب بيكمل في مكانه، فالسطح المجاور مش أمان!</p>
+      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل، والتعزيزات بتنزل بمظلة 🪂 من قدام بتحذير، والأعداء بيقفزوا وراك بين الأسطح 🦘 وهبوط الضخم والزعيم بيوجع فابعد أو اقفز، والتعزيزات محمية بدرع نزول 🛡️ لحد ما توصل وتصويبك بيعدّيها للعدو الحقيقي، والعلاج والدرع والذخيرة ما بيضيعوش وانت مليان، ودوّر موبايلك في أي وقت 📱 اللعب بيكمل في مكانه، والإيقاف والاستئناف ما بيحرّكوكش لوحدهم 👆 ورقمك القياسي بيتحفظ أول بأول 🏆 فالسطح المجاور مش أمان!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -214,7 +214,12 @@ const Pure={
  roofSpawnShielded(spawnT){return (spawnT||0)>0},
  roofGroundYFor(w,h){return h*(w<h?.64:.72)},
  roofResizeDelta(ow,oh,nw,nh){return Pure.roofGroundYFor(nw,nh)-Pure.roofGroundYFor(ow,oh)},
- roofPickupUseful(kind,hp,shield){return kind==='med'?hp<100:kind==='shield'?(shield||0)<60:true},
+ roofAmmoCap(kind){return kind==='shotgun'?40:270},
+ roofAmmoAdd(cur,add,cap){return Math.min(cap,(cur||0)+add)},
+ roofPickupUseful(kind,hp,shield,ammo){if(kind==='med')return hp<100;
+   if(kind==='shield')return (shield||0)<60;
+   if(kind==='ammo'&&ammo)return ammo.pistol<Pure.roofAmmoCap('pistol')||ammo.shotgun<Pure.roofAmmoCap('shotgun');
+   return true},
  roofAimOk(spawnT){return !(spawnT>0)}
 };
 /*/PURE*/
@@ -281,6 +286,8 @@ function buildControls(defs){
  L.style.display=R.style.display='flex';}
 function hideControls(){$('ctlL').style.display=$('ctlR').style.display='none';
  for(const k in IN)IN[k]=0}
+function clearInput(){for(const k in IN)IN[k]=0;
+ for(const id of['ctlL','ctlR']){const el=$(id);if(el&&el.children)for(const b of el.children)if(b.classList)b.classList.remove('on')}}
 // ---------- حالة عامة ----------
 const G={mode:'menu',paused:false,shake:0,time:0,toastT:0,hitStop:0};
 let parts=[],texts=[];
@@ -781,13 +788,15 @@ function roofUpdate(dt){
  for(let i=ROOF.pickups.length-1;i>=0;i--){const c=ROOF.pickups[i];c.ph+=dt;
    if(c.x<ROOF.camX-220){ROOF.pickups.splice(i,1);continue} // لا تراكم خلف الكاميرا للأبد
    // مغناطيس غنائم: القريبة تتشد ليك حتى لو سقطت فوق فجوة — والعلاج/الدرع ما يضيعوش وانت مليان
-   const useful=Pure.roofPickupUseful(c.kind,p.hp,p.shield);c.full=!useful;
+   const _pistolAmmo=ROOF.weapon==='pistol'?ROOF.mag+ROOF.reserve:ROOF.stash.mag+ROOF.stash.reserve;
+   const _shotAmmo=ROOF.weapon==='shotgun'?ROOF.mag+ROOF.reserve:ROOF.stash.mag+ROOF.stash.reserve;
+   const useful=Pure.roofPickupUseful(c.kind,p.hp,p.shield,{pistol:_pistolAmmo,shotgun:_shotAmmo});c.full=!useful;
    {const dx=p.x-c.x,dy=(p.y-30)-c.y,d=Math.hypot(dx,dy),mr=Pure.pickupMagnetRadius();
     if(useful&&d<mr&&d>1){const pull=(210+520*(1-d/mr))*dt;c.x+=dx/d*pull;c.y+=dy/d*pull;c.mag=1;
       if(rnd()<dt*18)burst(c.x,c.y-16,1,['#7df9ff','#ffd166'],60,.3,3,0)}}
    if(useful&&Math.abs(c.x-p.x)<42&&Math.abs(c.y-p.y)<64){
      ROOF.pickups.splice(i,1);SFX.pickup();
-     if(c.kind==='shield'){p.shield=Math.min(60,(p.shield||0)+40);toast('🛡️ درع +40 — بيصد الضرر قبل صحتك')}else if(c.kind==='ammo'){if(ROOF.weapon==='pistol'){ROOF.reserve+=54;ROOF.stash.reserve+=8}else{ROOF.reserve+=8;ROOF.stash.reserve+=54}toast('🔫 ذخيرة مسدس +54 وشوتجن +8')}else{p.hp=Math.min(100,p.hp+36);toast('❤️ علاج +36')}
+     if(c.kind==='shield'){p.shield=Math.min(60,(p.shield||0)+40);toast('🛡️ درع +40 — بيصد الضرر قبل صحتك')}else if(c.kind==='ammo'){const curCap=Pure.roofAmmoCap(ROOF.weapon),stashCap=Pure.roofAmmoCap(ROOF.weapon==='pistol'?'shotgun':'pistol');if(ROOF.weapon==='pistol'){ROOF.reserve=Pure.roofAmmoAdd(ROOF.reserve,54,curCap-ROOF.mag);ROOF.stash.reserve=Pure.roofAmmoAdd(ROOF.stash.reserve,8,stashCap-ROOF.stash.mag)}else{ROOF.reserve=Pure.roofAmmoAdd(ROOF.reserve,8,curCap-ROOF.mag);ROOF.stash.reserve=Pure.roofAmmoAdd(ROOF.stash.reserve,54,stashCap-ROOF.stash.mag)}toast('🔫 ذخيرة مسدس وشوتجن اتزودت')}else{p.hp=Math.min(100,p.hp+36);toast('❤️ علاج +36')}
      burst(c.x,c.y-16,14,['#2ee66b','#ffd166'],140,.6,4,0)}}
  if(rnd()<dt*.25&&ROOF.pigeons.length<9)
    ROOF.pigeons.push({x:ROOF.camX+W+40,y:rr(50,H*.3),vx:-rr(90,160),ph:rnd()*TAU});
@@ -802,7 +811,7 @@ function roofUpdate(dt){
    '<br>درجة: '+Pure.scoreGrade(ROOF.score),ROOF.score)}
  hudRoof();
 }
-function hudRoof(){if(!hudDue())return;const p=ROOF.p;
+function hudRoof(){if(!hudDue())return;saveBest();const p=ROOF.p;
  $('hudR').innerHTML='❤️ '+Math.ceil(p.hp)+'<small>موجة '+ROOF.wave+' • باقي '+Math.max(0,ROOF.toKill)+(ROOF.enemies.some(e=>e.kind==='boss'&&!e.dead)?' • 👑 زعيم مرحلة '+Pure.bossPhase((ROOF.enemies.find(e=>e.kind==='boss')||{}).hp||1,(ROOF.enemies.find(e=>e.kind==='boss')||{}).maxhp||1):'')+'</small>'+
   '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>'+
   (p.shield>0?'<small>🛡️ درع '+Math.ceil(p.shield)+'</small><div class="bar blue"><i style="width:'+clamp(p.shield/60*100,0,100)+'%"></i></div>':'');
@@ -975,7 +984,7 @@ function roofDraw(dt){
      ctx.fillStyle='#ffd166';for(let i=0;i<3;i++)ctx.fillRect(x-11+i*9,c.y-25+bob,5.4,16)}
    ctx.globalAlpha=1;
    if(c.full){ctx.fillStyle='#bde0fe';ctx.font='900 12px system-ui';ctx.textAlign='center';
-     ctx.fillText(c.kind==='med'?'صحتك كاملة':'درعك كامل',x,c.y-44+bob)}}
+     ctx.fillText(c.kind==='med'?'صحتك كاملة':c.kind==='shield'?'درعك كامل':'ذخيرتك كاملة',x,c.y-44+bob)}}
  // أعداء
  for(const e of ROOF.enemies){const x=e.x-cam;
    if(e.spawnT>0&&!e.dead){const mx=clamp(x,34,W-34),my=e.y-190+Math.sin(G.time*6)*5;
@@ -1109,14 +1118,17 @@ function demoDrive(t){IN.right=1;IN.fire=1;IN.jump=t%1.7<.24?1:0}
 const MODE='roof';
 const GAMES={ roof:{init:roofInit,update:roofUpdate,draw:roofDraw,best:'bestRoof',ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],['weapon','🔀','سلاح','','l'],['reload','🔄','تعبئة','','l'],['dash','💨','اندفاع','','l'],['down','⬇','اخبط','','l'],['jump','⬆','اقفز','gold','l'],['fire','🔫','اضرب','big','l']]} };
 function refreshBest(){$('best').textContent='🏆 أفضل نتيجة: '+Math.floor(store.get('bestRoof',0))}
-function startGame(mode){audio();engineSound(false,0);G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;
+function saveBest(){if(G.mode!==MODE)return;const sc=Math.floor(ROOF.score||0);
+ if(sc>store.get(GAMES[MODE].best,0))store.set(GAMES[MODE].best,sc)}
+function startGame(mode){audio();engineSound(false,0);clearInput();G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;
  $('menu').style.display='none';$('over').style.display='none';
  $('hud').style.display='flex';$('topBtns').style.display='flex';$('btnPause').textContent='⏸';
  GAMES[MODE].init();buildControls(GAMES[MODE].ctl);}
-function toMenu(){engineSound(false,0);G.mode='menu';G.paused=false;hideControls();
+function toMenu(){saveBest();engineSound(false,0);clearInput();G.mode='menu';G.paused=false;hideControls();
  $('hud').style.display='none';$('topBtns').style.display='none';
  $('over').style.display='none';$('menu').style.display='flex';refreshBest()}
-function togglePause(){if(G.mode==='menu'||G.mode==='over')return;G.paused=!G.paused;
+function togglePause(){if(G.mode==='menu'||G.mode==='over')return;G.paused=!G.paused;clearInput();
+ if(G.paused){saveBest();if(ROOF.p)ROOF.p.vx=0}
  $('btnPause').textContent=G.paused?'▶':'⏸';if(G.paused)toast('⏸ إيقاف مؤقت')}
 function gameOver(title,stats,score){engineSound(false,0);
  const key=GAMES[MODE].best,prev=store.get(key,0),isBest=score>prev;
@@ -1133,7 +1145,8 @@ $('btnPause').addEventListener('click',togglePause);
 $('btnMute').addEventListener('click',()=>{muted=!muted;store.set('mute',muted);
  $('btnMute').textContent=muted?'🔇':'🔊';if(!muted)SFX.pickup()});
 $('btnMute').textContent=muted?'🔇':'🔊';
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode===MODE&&!G.paused)togglePause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveBest();if(G.mode===MODE&&!G.paused)togglePause()}});
+window.addEventListener('pagehide',saveBest);
 refreshBest();
 function menuDraw(dt){
  const sky=linGrad('menusky'+H,0,0,0,H,[[0,'#2b1055'],[.6,'#7b2d8b'],[1,'#e65c41']]);
@@ -1175,7 +1188,7 @@ requestAnimationFrame(frame);
 try{const q=new URLSearchParams(location.search);
  if(q.get('game')===MODE||q.has('play'))startGame();
  if(q.get('demo')){startGame();setInterval(()=>{const t=G.time;(typeof demoDrive==='function'&&demoDrive(t))},90)}}catch(e){}
-window.__EG={G,GAMES,startGame,toMenu,togglePause,IN,ROOF,Pure,roofExplodeBarrel,roofTopY,roofPlayerBuilding,roofLeapTarget,get fps(){return fps},get quality(){return QUALITY},
+window.__EG={G,GAMES,startGame,toMenu,togglePause,clearInput,saveBest,IN,ROOF,Pure,roofExplodeBarrel,roofTopY,roofPlayerBuilding,roofLeapTarget,get fps(){return fps},get quality(){return QUALITY},
  step(dt){const g=GAMES[G.mode];if(g){g.update(dt);if(GAMES[G.mode]===g)g.draw(dt)}}};
 
 </script>
