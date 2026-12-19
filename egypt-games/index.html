@@ -168,7 +168,12 @@ const Pure={
  bossWave(w){return w>0&&w%5===0},
  bossHp(w){return 620+w*55},
  bossPhase(hp,maxhp){const r=maxhp?hp/maxhp:0;return r>.66?1:r>.33?2:3},
- superDamage(combo){return 42+Math.min(8,Math.floor(combo/3))}
+ superDamage(combo){return 42+Math.min(8,Math.floor(combo/3))},
+ rampLaunch(speed){return speed<260?0:Math.min(640,250+speed*.74)},
+ rampLandingBonus(airT){return airT<.5?0:100+Math.round(airT*120)},
+ zipSpeed(){return 565},
+ dodgeSpeed(){return 665},
+ dodgeIframes(){return .3}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -261,8 +266,8 @@ const CAR={};
 function carInit(){
  seed=987654;const S=2800,cell=400,road=124;
  CAR.world=S;CAR.cell=cell;CAR.road=road;
- CAR.p={x:cell,y:S-cell/2,vx:0,vy:0,v:0,a:-Math.PI/2,hp:100,nitro:60,coins:0,score:0,level:1,time:0,lvlT:0,inv:0,driftScore:0,driftCharge:0,boostT:0,wasDrift:false,tireT:0,oil:2,oilCd:0,oilHeld:false};
- CAR.police=[];CAR.oils=[];CAR.oilHits=0;CAR.traffic=[];CAR.coins=[];CAR.pickups=[];CAR.skids=[];CAR.buildings=[];CAR.palms=[];CAR.lamps=[];
+ CAR.p={x:cell,y:S-cell/2,vx:0,vy:0,v:0,a:-Math.PI/2,hp:100,nitro:60,coins:0,score:0,level:1,time:0,lvlT:0,inv:0,driftScore:0,driftCharge:0,boostT:0,wasDrift:false,tireT:0,oil:2,oilCd:0,oilHeld:false,z:0,vz:0,airT:0};
+ CAR.police=[];CAR.oils=[];CAR.oilHits=0;CAR.ramps=[];CAR.jumps=0;CAR.traffic=[];CAR.coins=[];CAR.pickups=[];CAR.skids=[];CAR.buildings=[];CAR.palms=[];CAR.lamps=[];
  // مبانٍ داخل البلوكات (بعيد عن النيل x 1230..1570)
  for(let bx=0;bx<S/cell;bx++)for(let by=0;by<S/cell;by++){
    const x0=bx*cell+road/2+14,y0=by*cell+road/2+14,w=cell-road-28,h=cell-road-28;
@@ -277,6 +282,8 @@ function carInit(){
    if(x>1210&&x<1590&&!carOnBridge(x,y))continue;CAR.palms.push({x,y,s:rr(.8,1.3),ph:rnd()*TAU})}
  for(let i=0;i<70;i++){const gx=ri(0,7)*cell,gy=rnd()*S;CAR.lamps.push({x:gx+road/2-8,y:gy})}
  for(let i=0;i<46;i++)carSpawnCoin();
+ for(let i=0;i<16;i++){const t=carRoadPoint();CAR.ramps.push({x:t.x,y:t.y,a:t.a,cd:0})}
+ CAR.ramps.push({x:cell,y:S-cell/2-430,a:-Math.PI/2,cd:0}); // منحدر مضمون قدام البداية
  for(let i=0;i<9;i++){const t=carRoadPoint();CAR.traffic.push({x:t.x,y:t.y,a:t.a,v:rr(80,150),
    c:pick(['#e8e8e8','#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ef476f','#f4f1de']),lane:rnd()<.5?-26:26,near:0})}
  for(let i=0;i<Pure.policeCount(1);i++)carSpawnPolice();
@@ -382,16 +389,27 @@ function carUpdate(dt){
  p.wasDrift=driftIn;p.boostT=Math.max(0,p.boostT-dt);
  Pure.carStep(p,{gas:IN.gas,brake:IN.brake,steer,nitro:nitroOn||p.boostT>0,drift:IN.drift&&Math.abs(p.v)>120},dt);
  if(p.boostT>0&&IN.gas&&!(p.tireT>0))p.v=Math.min(600,p.v+210*dt);
+ // منحدرات قفز: سرعة + اتجاه صح = طيران فوق الكمائن والمسامير والشرطة
+ for(const rp of CAR.ramps){rp.cd=Math.max(0,rp.cd-dt);
+   if(p.z<=0&&rp.cd<=0&&Math.abs(p.v)>260&&Pure.dist2(p.x,p.y,rp.x,rp.y)<56*56&&Math.cos(Pure.angDiff(p.a,rp.a))>.55){
+     rp.cd=2.4;p.vz=Pure.rampLaunch(Math.abs(p.v));p.z=1;p.airT=0;CAR.jumps++;SFX.jump();G.shake=Math.max(G.shake,5);
+     burst(p.x,p.y,26,['#ffd166','#fff','#7df9ff'],260,.7,5,180);
+     ftext(W/2,H*.27,'🪽 قفزة منحدر!','#7df9ff',26);toast('🪽 طاير فوق الزحمة! اهبط بأمان')}}
+ if(p.z>0||p.vz>0){p.airT+=dt;p.vz-=1520*dt;p.z+=p.vz*dt;
+   if(p.z<=0){p.z=0;p.vz=0;const bonus=Pure.rampLandingBonus(p.airT);
+     if(bonus>0){p.score+=bonus;p.nitro=Math.min(100,p.nitro+14);
+       ftext(W/2,H*.29,'🛬 هبوط ناجح +'+bonus,'#2ee66b',23);SFX.checkpoint()}
+     burst(p.x,p.y+16,20,['#e8dcc3','#ffd166','#fff'],220,.6,5,320);G.shake=Math.max(G.shake,6);p.airT=0}}
  if(p.tireT>0){p.tireT-=dt;if(p.v>215)p.v=215;
    if(rnd()<dt*16)burst(p.x-Math.cos(p.a)*24,p.y-Math.sin(p.a)*24,2,['#cfd8dc','#888','#ffd166'],120,.55,4.4,160);
    if(p.tireT<=0)ftext(W/2,H*.3,'🛞 الكاوتش اتصلح!','#2ee66b',20)}
- if(!carOnRoad(p.x,p.y)&&!(p.x>1230&&p.x<1570)){p.v-=p.v*1.4*dt;if(Math.abs(p.v)>60&&rnd()<.4)
+ if(p.z<24&&!carOnRoad(p.x,p.y)&&!(p.x>1230&&p.x<1570)){p.v-=p.v*1.4*dt;if(Math.abs(p.v)>60&&rnd()<.4)
    burst(p.x,p.y+14,1,['#c9a86a','#a98a54'],50,.5,4,120)}
- if(p.x>1230&&p.x<1570&&!carOnBridge(p.x,p.y)){ // وقع في النيل
+ if(p.z<24&&p.x>1230&&p.x<1570&&!carOnBridge(p.x,p.y)){ // وقع في النيل
    p.hp-=22;SFX.boom();toast('🌊 وقعت في النيل! -22');G.shake=12;
    p.x=1150;p.y=Math.round(p.y/CAR.cell)*CAR.cell;p.v=p.vx=p.vy=0;p.inv=1.5}
  p.x=clamp(p.x,34,CAR.world-34);p.y=clamp(p.y,34,CAR.world-34);
- carCollideBuildings(p,26,true);
+ if(p.z<26)carCollideBuildings(p,26,true);
  const drifting=IN.drift&&Math.abs(p.v)>130&&steer!==0;
  if(drifting){p.driftScore+=dt*26;p.score+=dt*26;
    CAR.skids.push({x:p.x-Math.cos(p.a)*16,y:p.y-Math.sin(p.a)*16,a:p.a,t:0});
@@ -430,17 +448,20 @@ function carUpdate(dt){
   rb.dist=Math.sqrt(Pure.dist2(p.x,p.y,rb.x,rb.y));
   // عربيتان تسدان الشارع وتتركان فتحة جانبية
   for(const off of[-38,38]){const cx=rb.x+(rb.horiz?0:off),cy=rb.y+(rb.horiz?off:0);
-   if(Pure.dist2(p.x,p.y,cx,cy)<52*52&&rb.hitCd<=0&&p.inv<=0){rb.hitCd=1;
+   if(p.z<30&&Pure.dist2(p.x,p.y,cx,cy)<52*52&&rb.hitCd<=0&&p.inv<=0){rb.hitCd=1;
     const ram=Pure.ramDamage(Math.abs(p.v));
     p.hp-=ram>0?5:12;p.v*=.34;p.inv=.8;G.shake=12;SFX.boom();
     burst(cx,cy,26,['#ff7a18','#ffd166','#cfd8dc'],280,.8,5,340);
     ftext(W/2,H*.32,ram>0?'💥 كسرت الكمين! -5':'🚧 خبطت الكمين -12','#ff9f1c',23);
     if(ram>0){CAR.rbPassed++;p.score+=250;CAR.roadblock=null;CAR.rbCd=Pure.roadblockCd(p.level);break}}}
-  if(CAR.roadblock&&rb.dist<70&&Math.abs(p.v)>120){const side=rb.horiz?Math.abs(p.y-rb.y):Math.abs(p.x-rb.x);
+  if(CAR.roadblock&&p.z<30&&rb.dist<70&&Math.abs(p.v)>120){const side=rb.horiz?Math.abs(p.y-rb.y):Math.abs(p.x-rb.x);
    if(side>52){CAR.rbPassed++;p.score+=300;p.nitro=Math.min(100,p.nitro+18);SFX.checkpoint();
     toast('🚧 عدّيت الكمين من الفتحة! +300');ftext(W/2,H*.27,'🚧 +300','#2ee66b',25);
     CAR.roadblock=null;CAR.rbCd=Pure.roadblockCd(p.level)}}
   if(CAR.roadblock&&rb.dist>1500){CAR.roadblock=null;CAR.rbCd=6}}
+ if(CAR.roadblock&&p.z>=30&&Math.hypot(p.x-CAR.roadblock.x,p.y-CAR.roadblock.y)<80&&Math.abs(p.v)>200){CAR.rbPassed++;p.score+=350;p.nitro=Math.min(100,p.nitro+18);
+   SFX.checkpoint();toast('🪽 عدّيت الكمين من فوقه! +350');ftext(W/2,H*.27,'🪽 فوق الكمين +350','#7df9ff',24);
+   CAR.roadblock=null;CAR.rbCd=Pure.roadblockCd(p.level)}
  // شريط مسامير من المستوى 5: يخرم الكاوتش ويحد السرعة — الفتحة الجانبية أو البطء ينجيك
  CAR.spikeCd-=dt;
  if(!CAR.spikes&&p.level>=5&&CAR.spikeCd<=0)carSpawnSpikes();
@@ -451,7 +472,7 @@ function carUpdate(dt){
   const abx=bx-ax,aby=by-ay,tt=clamp(((p.x-ax)*abx+(p.y-ay)*aby)/(abx*abx+aby*aby||1),0,1);
   const segD=Math.hypot(p.x-(ax+abx*tt),p.y-(ay+aby*tt));
   const dmg=Pure.spikeDamage(Math.abs(p.v));
-  if(segD<34&&dmg>0&&p.inv<=0){p.hp-=dmg;p.tireT=2.6;p.v*=.45;p.inv=.9;G.shake=11;SFX.boom();
+  if(p.z<30&&segD<34&&dmg>0&&p.inv<=0){p.hp-=dmg;p.tireT=2.6;p.v*=.45;p.inv=.9;G.shake=11;SFX.boom();
     CAR.spikeHits++;burst(p.x,p.y,26,['#cfd8dc','#ffd166','#ff7a18'],260,.75,5,340);
     ftext(W/2,H*.32,'🛞 الكاوتش اتخرم! -'+dmg+' سرعة محدودة','#ff5964',22);
     toast('🛞 مسامير! الكاوتش مخروم ثواني');CAR.spikes=null;CAR.spikeCd=Pure.spikeCd(p.level)}
@@ -488,7 +509,7 @@ function carUpdate(dt){
    if(t.x<40||t.x>CAR.world-40||t.y<40||t.y>CAR.world-40||(t.x>1210&&t.x<1590&&!carOnBridge(t.x,t.y))){
      const np=carRoadPoint();t.x=np.x;t.y=np.y;t.a=np.a}
    const d2=Pure.dist2(p.x,p.y,t.x,t.y);
-   if(d2<54*54&&p.inv<=0){const rel=Math.abs(p.v)+t.v*.4,dmg=Pure.crashDamage(rel);
+   if(p.z<26&&d2<54*54&&p.inv<=0){const rel=Math.abs(p.v)+t.v*.4,dmg=Pure.crashDamage(rel);
      p.hp-=Math.max(4,dmg);p.v*=.4;p.inv=.8;G.shake=10;SFX.hit();
      burst(p.x,p.y,18,['#ffd166','#ff5964','#cfd8dc'],210,.6,4,300);ftext(W/2,H*.32,'💥 حادثة!','#ff5964',23)}
    else if(d2<105*105&&Math.abs(p.v)>250&&t.near<=0){t.near=4;CAR.chain++;CAR.chainT=4;
@@ -504,7 +525,7 @@ function carUpdate(dt){
      if(rnd()<dt*14)burst(c.x,c.y,2,['#e8e8e8','#c77dff','#ffd166'],120,.5,4.5,120);
      if(c.spinT<=0)ftext(W/2,H*.34,'🌀 الشرطة رجعت تطارد!','#ff9f1c',18);
      continue}
-   for(const o of CAR.oils){if(Pure.dist2(c.x,c.y,o.x,o.y)<52*52&&Math.abs(c.v)>70){
+ for(const o of CAR.oils){if(Pure.dist2(c.x,c.y,o.x,o.y)<52*52&&Math.abs(c.v)>70){
      c.spinT=Pure.oilSpinTime(c.van);CAR.oilHits++;p.score+=150;SFX.boom();G.shake=Math.max(G.shake,7);
      burst(c.x,c.y,26,['#2b1055','#c77dff','#4cc9f0','#fff'],240,.8,5,240);
      ftext(W/2,H*.3,'🛢️ الشرطة اتزحلقت! +150','#c77dff',23);break}}
@@ -520,7 +541,7 @@ function carUpdate(dt){
      CAR.police.splice(i,1);CAR.respawn.push(2.6);continue}}
    if(c.x>1230&&c.x<1570&&!carOnBridge(c.x,c.y)){c.x=1150;c.v=0}
    const d2=Pure.dist2(p.x,p.y,c.x,c.y);
-   if(d2<(c.van?68:56)*(c.van?68:56)&&c.hitCd<=0&&p.inv<=0){c.hitCd=1.1;G.shake=c.van?13:9;SFX.hit();
+   if(p.z<30&&d2<(c.van?68:56)*(c.van?68:56)&&c.hitCd<=0&&p.inv<=0){c.hitCd=1.1;G.shake=c.van?13:9;SFX.hit();
      const ram=Pure.ramDamage(Math.abs(p.v));
      if(ram>0){const rd=c.van?Math.ceil(ram*.45):ram;c.hp-=rd;c.vx+=Math.cos(p.a)*(c.van?150:340);c.vy+=Math.sin(p.a)*(c.van?150:340);c.v=Math.max(c.v,c.van?220:300);
        p.hp-=c.van?8:3;p.inv=.5;p.v*=c.van?.62:.82;
@@ -545,7 +566,7 @@ function hudCar(){if(!hudDue())return;const p=CAR.p,w=Pure.wantedFor(p.level,p.c
  $('hudR').innerHTML='⭐'.repeat(w)+'☆'.repeat(5-w)+''+(CAR.cp?'<small>🏁 نقطة '+CAR.cp.n+' • '+Math.max(0,Math.ceil(CAR.cp.timer))+'ث • '+Math.round(CAR.cp.dist)+'م</small>':'<small>مستوى '+p.level+'</small>')+
   '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>';
  $('hudL').innerHTML=Math.floor(p.score)+' نقطة<small>🪙 '+p.coins+' • '+Math.abs(Math.round(p.v*.36))+' كم/س</small>'+
-   '<div class="bar blue"><i style="width:'+p.nitro+'%"></i></div>'+(CAR.hideout?'<small>🏠 مخبأ '+Math.round(CAR.hideout.dist)+'م</small>':'')+(CAR.roadblock?'<small>🚧 كمين '+Math.round(CAR.roadblock.dist)+'م</small>':'')+(CAR.spikes?'<small>🛞 مسامير '+Math.round(CAR.spikes.dist)+'م — لفّ من الفتحة</small>':'')+(p.tireT>0?'<small>🛞 كاوتش مخروم '+p.tireT.toFixed(1)+'ث</small>':'')+(CAR.heli?'<small>🚁 كشاف المروحية '+Math.floor(CAR.exposure)+'% — انجراف/سرعة يقللوه</small>':'')+(p.driftCharge>4?'<small>💨 شحن انجراف '+Math.floor(p.driftCharge)+'% — سيّب للدفعة</small>':p.boostT>0?'<small>🚀 دفعة انجراف!</small>':'')+(CAR.chain>1?'<small>🔥 سلسلة ×'+Pure.chainMul(CAR.chain)+' ('+CAR.chain+')</small>':'')}
+   '<div class="bar blue"><i style="width:'+p.nitro+'%"></i></div>'+(CAR.hideout?'<small>🏠 مخبأ '+Math.round(CAR.hideout.dist)+'م</small>':'')+(CAR.roadblock?'<small>🚧 كمين '+Math.round(CAR.roadblock.dist)+'م</small>':'')+(CAR.spikes?'<small>🛞 مسامير '+Math.round(CAR.spikes.dist)+'م — لفّ من الفتحة</small>':'')+(p.tireT>0?'<small>🛞 كاوتش مخروم '+p.tireT.toFixed(1)+'ث</small>':'')+(CAR.heli?'<small>🚁 كشاف المروحية '+Math.floor(CAR.exposure)+'% — انجراف/سرعة يقللوه</small>':'')+(p.driftCharge>4?'<small>💨 شحن انجراف '+Math.floor(p.driftCharge)+'% — سيّب للدفعة</small>':p.boostT>0?'<small>🚀 دفعة انجراف!</small>':'')+(CAR.chain>1?'<small>🔥 سلسلة ×'+Pure.chainMul(CAR.chain)+' ('+CAR.chain+')</small>':'')+(p.z>4?'<small>🪽 في الهوا! قفزات '+CAR.jumps+'</small>':'<small>🪽 منحدر بسرعة = قفزة فوق الكمائن</small>')}
 function drawCarBodyRaw(x,y,a,c,police,flash,scale){
  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale||1,scale||1);
  shadow(3,6,34,19,.35);
@@ -689,6 +710,16 @@ function carDraw(dt){
   ctx.strokeStyle='rgba(255,209,102,'+(.45+.35*Math.sin(G.time*7))+')';ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(hz.x,hz.y,150,0,TAU);ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.10)';ctx.beginPath();ctx.arc(hz.x,hz.y,92,0,TAU);ctx.fill()}
+   for(const rp of CAR.ramps){if(rp.x<vx0||rp.x>vx1||rp.y<vy0||rp.y>vy1)continue;
+   ctx.save();ctx.translate(rp.x,rp.y);ctx.rotate(rp.a);
+   shadow(4,8,44,30,.3);
+   ctx.fillStyle='#2b2f3a';ctx.beginPath();ctx.moveTo(-46,-30);ctx.lineTo(48,-30);ctx.lineTo(48,30);ctx.lineTo(-46,30);ctx.closePath();ctx.fill();
+   for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#15151c':'#ffd166';
+     ctx.beginPath();const x0=-46+i*19;ctx.moveTo(x0,-30);ctx.lineTo(x0+19,-30);ctx.lineTo(x0+19,30);ctx.lineTo(x0,30);ctx.closePath();ctx.fill()}
+   ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();
+   ctx.moveTo(34,0);ctx.lineTo(8,-17);ctx.lineTo(14,0);ctx.lineTo(8,17);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#fff';ctx.lineWidth=2.4;rr2(-46,-30,94,60,6);ctx.stroke();ctx.restore();
+   ctx.font='23px system-ui';ctx.textAlign='center';ctx.fillText('🪽',rp.x,rp.y-42-Math.sin(G.time*5+rp.x)*3)}
  for(const o of CAR.oils){if(o.x<vx0||o.x>vx1||o.y<vy0||o.y>vy1)continue;
    ctx.globalAlpha=clamp(o.t/2,0,1)*.88;ctx.fillStyle='#160a2e';
    ctx.beginPath();ctx.ellipse(o.x,o.y,52,38,o.ph,0,TAU);ctx.fill();
@@ -709,7 +740,11 @@ function carDraw(dt){
  if(((IN.nitro&&p.nitro>0)||p.boostT>0)&&IN.gas){const fl=(p.boostT>0?52:34)+Math.sin(G.time*42)*10;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);
   for(const oy of[-9,9]){const fg=linGrad('flame',-30,0,-30-fl,0,[[0,'rgba(255,255,255,.95)'],[.35,'rgba(25,194,255,.9)'],[1,'rgba(25,194,255,0)']]);
    ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(-30,oy-6);ctx.lineTo(-30-fl,oy);ctx.lineTo(-30,oy+6);ctx.closePath();ctx.fill()}ctx.restore()}
- ctx.globalAlpha=p.inv>0&&Math.sin(G.time*22)<=0?.45:1;drawCarBody(p.x,p.y,p.a,'#e63946',false,0,1.06);ctx.globalAlpha=1;
+ if(p.z>4){shadow(p.x+10,p.y+18,40,18,.34);
+   ctx.strokeStyle='rgba(125,249,255,.8)';ctx.lineWidth=3;ctx.setLineDash([6,7]);
+   ctx.beginPath();ctx.moveTo(p.x,p.y+14);ctx.lineTo(p.x,p.y-p.z*.58);ctx.stroke();ctx.setLineDash([])}
+ ctx.globalAlpha=p.inv>0&&Math.sin(G.time*22)<=0?.45:1;
+ drawCarBody(p.x,p.y-p.z*.58,p.a,'#e63946',false,0,1.06+p.z/300);ctx.globalAlpha=1;
  if(CAR.heli){const hz=CAR.heli,ha=Math.atan2(hz.vy,hz.vx);
   shadow(hz.x+34,hz.y+44,46,16,.34);
   ctx.save();ctx.translate(hz.x,hz.y);ctx.rotate(Math.abs(hz.vx)+Math.abs(hz.vy)>24?ha:-Math.PI/2);
@@ -750,6 +785,7 @@ function carDraw(dt){
  if(CAR.spikes){ctx.fillStyle='#ff9f1c';ctx.beginPath();ctx.arc(mx+CAR.spikes.x/CAR.world*ms,my+CAR.spikes.y/CAR.world*ms,4.4,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke()}
  if(CAR.heli){ctx.fillStyle='#4cc9f0';ctx.beginPath();ctx.arc(mx+CAR.heli.x/CAR.world*ms,my+CAR.heli.y/CAR.world*ms,5,0,TAU);ctx.fill();
   ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.stroke()}
+ ctx.fillStyle='#ffe66d';for(const rp of CAR.ramps){ctx.fillRect(mx+rp.x/CAR.world*ms-1.6,my+rp.y/CAR.world*ms-1.6,3.2,3.2)}
  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(mx+p.x/CAR.world*ms,my+p.y/CAR.world*ms,4.4,0,TAU);ctx.fill();
  ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();
  drawTexts(dt);
@@ -758,12 +794,14 @@ function carDraw(dt){
 const ROOF={};
 function roofInit(){
  seed=445566;
- ROOF.p={x:120,y:200,vx:0,vy:0,hp:100,face:1,onGround:false,coyote:0,jumps:0,inv:0,anim:0,fireCd:0,hurtDir:0,hurtT:0,meleeT:0,dashCd:0,dashT:0,dashHeld:false};
+ ROOF.p={x:120,y:200,vx:0,vy:0,hp:100,face:1,onGround:false,coyote:0,jumps:0,inv:0,anim:0,fireCd:0,hurtDir:0,hurtT:0,meleeT:0,dashCd:0,dashT:0,dashHeld:false,zip:null,zipT:0,zipDir:1,zipCd:0};
  ROOF.weapon='pistol';ROOF.mag=18;ROOF.reserve=90;ROOF.stash={mag:6,reserve:24};ROOF.reloadT=0;ROOF.weaponHeld=false;ROOF.score=0;ROOF.kills=0;ROOF.wave=1;ROOF.toKill=Pure.waveSize(1);
- ROOF.camX=0;ROOF.shocks=[];ROOF.grenades=[];ROOF.buildings=[];ROOF.enemies=[];ROOF.bullets=[];ROOF.ebullets=[];ROOF.pickups=[];ROOF.pigeons=[];
+ ROOF.camX=0;ROOF.ziplines=[];ROOF.zipRides=0;ROOF.shocks=[];ROOF.grenades=[];ROOF.buildings=[];ROOF.enemies=[];ROOF.bullets=[];ROOF.ebullets=[];ROOF.pickups=[];ROOF.pigeons=[];
  let x=-80;
  for(let i=0;i<9;i++){const b=roofBuilding(x,i===0);ROOF.buildings.push(b);x=b.x+b.w+b.gap}
  ROOF.nextX=x;
+ for(let i=0;i<ROOF.buildings.length-1;i++)
+   if(i===0||rnd()<.55)ROOF.ziplines.push({a:ROOF.buildings[i],b:ROOF.buildings[i+1]});
  roofSpawnWave();
 }
 function roofBuilding(x,first){
@@ -807,12 +845,14 @@ function roofExplodeBarrel(b){
  for(const ob of ROOF.buildings)if(ob!==b&&ob.barrel&&!ob.barrel.dead&&
    Math.hypot(ob.x+ob.barrel.dx-bx,roofTopY(ob)-24-by)<150)roofExplodeBarrel(ob);
 }
+function roofZipEnds(z){return{x1:z.a.x+z.a.w-34,y1:roofTopY(z.a)-124,x2:z.b.x+34,y2:roofTopY(z.b)-124}}
 function roofUpdate(dt){
  const p=ROOF.p,gy=roofGroundY();
  p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,p.hurtT-dt);p.fireCd-=dt;p.meleeT=Math.max(0,(p.meleeT||0)-dt);p.anim+=dt*(Math.abs(p.vx)>20?1:.35);
  const move=(IN.left?-1:0)+(IN.right?1:0);
  p.dashCd=Math.max(0,p.dashCd-dt);p.dashT=Math.max(0,p.dashT-dt);
- if(IN.dash&&!p.dashHeld&&Pure.dashReady(p.dashCd)){p.dashT=.26;p.dashCd=1.15;
+ if(IN.dash&&!p.dashHeld&&Pure.dashReady(p.dashCd)){if(p.zip){p.zip=null;p.zipCd=.5;p.vy=-120}
+   p.dashT=.26;p.dashCd=1.15;
    p.face=move||p.face;p.vx=p.face*730;p.inv=Math.max(p.inv,.3);SFX.jump();
    burst(p.x,p.y-42,16,['#7df9ff','#fff','#ffd166'],200,.45,4.5,60);
    ftext(p.x-ROOF.camX,p.y-122,'💨 اندفاع!','#7df9ff',19)}
@@ -821,15 +861,42 @@ function roofUpdate(dt){
  if(move){p.vx=clamp(p.vx+move*ACC*dt,-MAX,MAX);p.face=move}
  else if(p.dashT<=0)p.vx-=p.vx*Math.min(1,(p.onGround?9:1.4)*dt);
  p.coyote=p.onGround?.12:Math.max(0,p.coyote-dt);
- if(IN.jump&&!p.jumpHeld&&(p.onGround||p.coyote>0||p.jumps<1)){
+ if(!p.zip&&IN.jump&&!p.jumpHeld&&(p.onGround||p.coyote>0||p.jumps<1)){
    p.vy=p.onGround||p.coyote>0?-760:-640;p.jumps++;p.onGround=false;p.coyote=0;SFX.jump();
    burst(p.x,p.y,8,['#e8dcc3','#c9b896'],90,.45,4,200)}
  p.jumpHeld=!!IN.jump;
+ p.zipCd=Math.max(0,(p.zipCd||0)-dt);const zipJumpWas=p.zipJumpHeld;p.zipJumpHeld=!!IN.jump;if(p.zip&&zipJumpWas)p.zipJumpHeld=true;
+ if(p.zip){
+   const e=roofZipEnds(p.zip),len=Math.hypot(e.x2-e.x1,e.y2-e.y1)||1;
+   if(IN.jump&&!zipJumpWas){p.zip=null;p.zipCd=.55;p.vy=-640;p.vx=p.zipDir*500;p.jumps=1;SFX.jump();
+     ftext(p.x-ROOF.camX,p.y-132,'🪢 انفصلت بقفزة!','#7df9ff',19)}
+   else if(IN.down){p.zip=null;p.zipCd=.55;p.vy=60;ftext(p.x-ROOF.camX,p.y-132,'⬇ نزلت من الحبل','#ffd166',18)}
+   else{p.zipT+=p.zipDir*Pure.zipSpeed()/len*dt;
+     if(p.zipT>=1||p.zipT<=0){p.zipT=clamp(p.zipT,0,1);
+       p.x=lerp(e.x1,e.x2,p.zipT);p.y=lerp(e.y1,e.y2,p.zipT)+94;
+       p.zip=null;p.zipCd=.55;p.vx=p.zipDir*455;p.vy=-190;p.jumps=0;ROOF.score+=80;ROOF.zipRides++;
+       SFX.checkpoint();ftext(p.x-ROOF.camX,p.y-140,'🪢 عبرت الحبل +80','#2ee66b',21);
+       burst(p.x,p.y-70,18,['#7df9ff','#ffd166','#fff'],210,.6,4.5,260)}
+     else{p.x=lerp(e.x1,e.x2,p.zipT);
+       p.y=lerp(e.y1,e.y2,p.zipT)+Math.sin(p.zipT*Math.PI)*20+94;
+       p.vx=p.zipDir*Pure.zipSpeed();p.vy=0;p.face=p.zipDir;p.onGround=false;p.jumps=0;
+       if(rnd()<dt*22)burst(p.x,p.y-104,1,['#ffd166','#fff'],70,.32,3.4,120)}}}
+ else{
  if(!IN.jump&&p.vy<-300)p.vy+=1900*dt; // قفز متغير
  p.vy+=2050*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
  p.onGround=false;
+ // مسك حبل انزلاق أثناء الطيران قرب طرفه
+ if(p.zipCd<=0&&p.vy>-260)for(const z of ROOF.ziplines){const e=roofZipEnds(z);
+   const d1=Math.hypot(p.x-e.x1,(p.y-96)-e.y1),d2=Math.hypot(p.x-e.x2,(p.y-96)-e.y2);
+   if(d1<52&&p.face>=0){p.zip=z;p.zipT=0;p.zipDir=1;break}
+   if(d2<52&&p.face<=0){p.zip=z;p.zipT=1;p.zipDir=-1;break}}
+ if(p.zip){const e=roofZipEnds(p.zip);p.x=lerp(e.x1,e.x2,p.zipT);
+   p.y=lerp(e.y1,e.y2,p.zipT)+94;p.vy=0;SFX.pickup();
+   ftext(p.x-ROOF.camX,p.y-146,'🪢 حبل انزلاق! اضرب وانت منزلق','#7df9ff',20);
+   toast('🪢 على الحبل! قفز = انفصال، تحت = نزول')}
+ }
  for(const b of ROOF.buildings){const ty=roofTopY(b);
-   if(p.x>b.x+8&&p.x<b.x+b.w-8&&p.vy>=0&&p.y>=ty-4&&p.y-p.vy*dt<=ty+26){
+   if(!p.zip&&p.x>b.x+8&&p.x<b.x+b.w-8&&p.vy>=0&&p.y>=ty-4&&p.y-p.vy*dt<=ty+26){
      if(p.vy>780)burst(p.x,ty,10,['#e8dcc3'],110,.4,4,240);
      p.y=ty;p.vy=0;p.onGround=true;p.jumps=0}}
  if(p.y>H+90){p.hp-=18;p.inv=1.2;SFX.hurt();toast('😖 وقعت بين البيوت! -18');G.shake=9;
@@ -838,9 +905,12 @@ function roofUpdate(dt){
  p.x=Math.max(26,p.x);
  ROOF.camX=lerp(ROOF.camX,Math.max(0,p.x-W*.38),1-Math.exp(-5*dt));
  // توليد مبانٍ جديدة وحذف القديمة
- while(ROOF.nextX<ROOF.camX+W+700){const b=roofBuilding(ROOF.nextX,false);
-   ROOF.buildings.push(b);ROOF.nextX=b.x+b.w+b.gap}
+ while(ROOF.nextX<ROOF.camX+W+700){const prev=ROOF.buildings[ROOF.buildings.length-1];
+   const b=roofBuilding(ROOF.nextX,false);
+   ROOF.buildings.push(b);ROOF.nextX=b.x+b.w+b.gap;
+   if(prev&&(ROOF.buildings.length%2===0||rnd()<.4))ROOF.ziplines.push({a:prev,b})}
  ROOF.buildings=ROOF.buildings.filter(b=>b.x+b.w>ROOF.camX-260);
+ ROOF.ziplines=ROOF.ziplines.filter(z=>z.b.x+z.b.w>ROOF.camX-260);
  // تبديل سلاح: مسدس سريع / شوتجن قريب مدمر
  if(IN.weapon&&!ROOF.weaponHeld){const cur={mag:ROOF.mag,reserve:ROOF.reserve};
    ROOF.mag=ROOF.stash.mag;ROOF.reserve=ROOF.stash.reserve;ROOF.stash=cur;
@@ -1065,7 +1135,7 @@ function roofUpdate(dt){
 function hudRoof(){if(!hudDue())return;const p=ROOF.p;
  $('hudR').innerHTML='❤️ '+Math.ceil(p.hp)+'<small>موجة '+ROOF.wave+' • باقي '+Math.max(0,ROOF.toKill)+(ROOF.enemies.some(e=>e.kind==='boss'&&!e.dead)?' • 👑 زعيم مرحلة '+Pure.bossPhase((ROOF.enemies.find(e=>e.kind==='boss')||{}).hp||1,(ROOF.enemies.find(e=>e.kind==='boss')||{}).maxhp||1):'')+'</small>'+
   '<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>';
- const ws=Pure.weaponStats(ROOF.weapon);const dashTxt=p.dashCd<=0?'💨 اندفاع جاهز':'💨 '+p.dashCd.toFixed(1)+'ث';
+ const ws=Pure.weaponStats(ROOF.weapon);const dashTxt=p.zip?'🪢 منزلق — قفز للانفصال':p.dashCd<=0?'💨 اندفاع جاهز':'💨 '+p.dashCd.toFixed(1)+'ث';
  $('hudL').innerHTML=Math.floor(ROOF.score)+' نقطة<small>'+ws.icon+' '+ws.name+' '+(ROOF.reloadT>0?'بيعّبّي…':ROOF.mag+' / '+ROOF.reserve)+
   ' • قتلات '+ROOF.kills+' • '+dashTxt+(ROOF.mag+ROOF.reserve+ROOF.stash.mag+ROOF.stash.reserve<=0?' - 🔪 سكين بس':'')+'</small><div class="bar orange"><i style="width:'+(ROOF.mag/ws.mag*100)+'%"></i></div>'}
 function drawPerson(x,y,face,anim,opts){
@@ -1199,6 +1269,17 @@ function roofDraw(dt){
        ctx.beginPath();ctx.moveTo(px-12,py);ctx.lineTo(px+12,py);
        ctx.lineTo(px+10+sway,py+27);ctx.lineTo(px-10+sway,py+27);ctx.closePath();ctx.fill()}}
  }
+ for(const z of ROOF.ziplines){const e=roofZipEnds(z),x1=e.x1-cam,x2=e.x2-cam;
+   if(x2<-60||x1>W+60)continue;
+   ctx.strokeStyle='rgba(10,10,20,.85)';ctx.lineWidth=5;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(x1,e.y1);ctx.quadraticCurveTo((x1+x2)/2,Math.max(e.y1,e.y2)+42,x2,e.y2);ctx.stroke();
+   ctx.strokeStyle='#7df9ff';ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.moveTo(x1,e.y1-2);ctx.quadraticCurveTo((x1+x2)/2,Math.max(e.y1,e.y2)+40,x2,e.y2-2);ctx.stroke();
+   for(const px of[x1,x2]){ctx.fillStyle='#39415a';rr2(px-7,(px===x1?e.y1:e.y2)-4,14,26,5);ctx.fill();
+     ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(px,(px===x1?e.y1:e.y2)+2,6.5,0,TAU);ctx.fill();
+     ctx.strokeStyle='#15151c';ctx.lineWidth=2;ctx.stroke()}
+   ctx.font='21px system-ui';ctx.textAlign='center';
+   ctx.fillText('🪢',(x1+x2)/2,Math.max(e.y1,e.y2)+24-Math.sin(G.time*4)*3)}
  for(const b of ROOF.buildings){if(!b.barrel||b.barrel.dead)continue;const x=b.x+b.barrel.dx-cam,ty=roofTopY(b);
    if(x<-50||x>W+50)continue;shadow(x,ty+3,19,5,.35);
    const bg2=linGrad('barrel',-17,0,17,0,[[0,'#8f1d22'],[.45,'#e63946'],[1,'#7a141c']]);
@@ -1278,6 +1359,11 @@ function roofDraw(dt){
  if(p.dashT>0){ctx.strokeStyle='rgba(125,249,255,.75)';ctx.lineWidth=3.5;ctx.lineCap='round';
   for(let i=0;i<5;i++){const yy=p.y-18-i*17,xx=p.x-cam-p.face*(26+i*9);
    ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-p.face*(54-i*6),yy);ctx.stroke()}}
+ if(p.zip){ctx.strokeStyle='#e8f6ff';ctx.lineWidth=4;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(p.x-cam,p.y-96);ctx.lineTo(p.x-cam,p.y-112);ctx.stroke();
+   ctx.strokeStyle='rgba(125,249,255,.75)';ctx.lineWidth=3.4;
+   for(let i=0;i<4;i++){const yy=p.y-34-i*19,xx=p.x-cam-p.face*(24+i*10);
+     ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-p.face*58,yy);ctx.stroke()}}
  ctx.globalAlpha=p.inv>0&&Math.sin(G.time*22)<=0?.45:1;
    drawPerson(p.x-cam,p.y,p.face,p.anim,{shirt:'#06d6a0',shirt2:'#048a66',pants:'#1d3557',
      cap:'#e63946',scale:W<H?1.14:1,run:clamp(Math.abs(p.vx)/300,0,1),air:!p.onGround,aim:true,gun:ROOF.weapon});
@@ -1325,7 +1411,7 @@ const FIGHTERS=[
  {name:'بطل الحارة',shirt:'#ffbe0b',shirt2:'#c78f00',pants:'#26324a',skin:'#c98a5a',hair:'#1c1410',glove:'#e63946'}];
 function fightInit(){
  seed=13579;
- FIGHT.p={x:W*.3,y:0,vx:0,vy:0,hp:120,maxhp:120,energy:30,face:1,anim:0,atk:0,atkKind:'',atkCd:0,hitDone:false,inv:0,stun:0,block:false,onGround:true,blockStart:-9,counterT:0,guard:100,guardBroken:0};FIGHT.time=0;
+ FIGHT.p={x:W*.3,y:0,vx:0,vy:0,hp:120,maxhp:120,energy:30,face:1,anim:0,atk:0,atkKind:'',atkCd:0,hitDone:false,inv:0,stun:0,block:false,onGround:true,blockStart:-9,counterT:0,guard:100,guardBroken:0,dodgeT:0,dodgeCd:0,dodgeHeld:false,dodges:0};FIGHT.time=0;
  FIGHT.foes=[];FIGHT.round=1;FIGHT.score=0;FIGHT.combo=0;FIGHT.comboT=0;FIGHT.bestCombo=0;FIGHT.kos=0;
  FIGHT.banner=0;FIGHT.bannerText='';FIGHT.superFlash=0;
  fightSpawnRound();
@@ -1342,6 +1428,11 @@ function fightSpawnRound(){
  toast(FIGHT.bannerText);SFX.level();
 }
 function fightHit(att,def,kind,isPlayer){
+ // تفادي خلفي: حصانة قصيرة تلغي الضربة وتكافئ التوقيت
+ if(!isPlayer&&def===FIGHT.p&&def.dodgeT>0){
+   def.energy=clamp(def.energy+10,0,100);FIGHT.score+=40;SFX.parry();
+   burst(def.x,def.y-78,18,['#7df9ff','#fff','#ffd166'],250,.55,4.6,220);
+   ftext(def.x,def.y-152,'💨 تفاديت! +40','#7df9ff',22);return}
  // صد مضاد: صد في أول 0.22ث يلغي الضرر ويفتح ضربة مضادة
  if(!isPlayer&&def===FIGHT.p&&def.block&&def.onGround&&FIGHT.time-def.blockStart<.22){
    att.stun=Math.max(att.stun,.95);att.vx=-att.face*300;att.atk=0;att.windup=0;
@@ -1385,11 +1476,19 @@ function fightUpdate(dt){
  // لاعب
  p.anim+=dt*(Math.abs(p.vx)>24?1.15:.4);p.atkCd-=dt;p.inv=Math.max(0,p.inv-dt);p.stun-=dt;
  p.guardBroken=Math.max(0,p.guardBroken-dt);
+ p.dodgeT=Math.max(0,(p.dodgeT||0)-dt);p.dodgeCd=Math.max(0,(p.dodgeCd||0)-dt);
  if(!p.block)p.guard=Math.min(100,p.guard+dt*(p.guardBroken>0?10:26));
  const wasBlock=p.block;p.block=!!IN.block&&p.onGround&&p.atk<=0&&p.guardBroken<=0;
  if(p.block&&!wasBlock)p.blockStart=FIGHT.time;
  const move=(IN.left?-1:0)+(IN.right?1:0);
- if(p.stun<=0&&p.atk<=0&&!p.block){
+ if(IN.dash&&!p.dodgeHeld&&p.dodgeCd<=0&&p.stun<=0&&p.atk<=0&&p.onGround){
+   const dir=move||-p.face;p.dodgeT=Pure.dodgeIframes();p.dodgeCd=1.05;p.dodges++;
+   p.vx=dir*Pure.dodgeSpeed();p.face=dir;p.block=false;p.inv=Math.max(p.inv,Pure.dodgeIframes());
+   SFX.jump();burst(p.x,p.y-44,18,['#7df9ff','#fff','#ffd166'],220,.5,4.6,160);
+   ftext(p.x,p.y-152,'💨 تفادي!','#7df9ff',21)}
+ p.dodgeHeld=!!IN.dash;
+ if(p.dodgeT>0){p.vx-=p.vx*Math.min(1,2.2*dt)}
+ else if(p.stun<=0&&p.atk<=0&&!p.block){
    if(move){p.vx=move*315;p.face=move}else p.vx-=p.vx*Math.min(1,10*dt);
    if(IN.jump&&p.onGround){p.vy=-780;p.onGround=false;SFX.jump();
      burst(p.x,p.y,7,['#e8dcc3'],80,.4,3.6,200)}
@@ -1485,7 +1584,7 @@ function hudFight(){if(!hudDue())return;const p=FIGHT.p;
  $('hudR').innerHTML='❤️ '+Math.ceil(p.hp)+'<small>جولة '+FIGHT.round+' • خصوم '+FIGHT.foes.filter(f=>!f.dead).length+'</small>'+
   '<div class="bar"><i style="width:'+(p.hp/p.maxhp*100)+'%"></i></div>';
  $('hudL').innerHTML=Math.floor(FIGHT.score)+' نقطة<small>'+(FIGHT.combo>=2?'🔥 كومبو ×'+FIGHT.combo:'قاضيات '+FIGHT.kos)+'</small>'+
-  '<div class="bar orange"><i style="width:'+p.energy+'%"></i></div><small>'+(p.energy>=100?'🌟 سوبر جاهز! دوس خاصة':p.energy>=50?'⚡ خاصة جاهزة — املأ للسوبر':p.guardBroken>0?'💔 الصد مكسور!':'🤼 خاصة قريب = رمية • صد طويل قريب = الخصم يرميك • 🛡️ صد '+Math.ceil(p.guard)+'%')+'</small><div class="bar blue"><i style="width:'+p.guard+'%"></i></div>'}
+  '<div class="bar orange"><i style="width:'+p.energy+'%"></i></div><small>'+(p.energy>=100?'🌟 سوبر جاهز! دوس خاصة':p.energy>=50?'⚡ خاصة جاهزة — املأ للسوبر':p.guardBroken>0?'💔 الصد مكسور!':p.dodgeCd<=0?'💨 تفادي جاهز (زر التفادي)':'🤼 خاصة قريب = رمية • صد طويل قريب = الخصم يرميك • 🛡️ صد '+Math.ceil(p.guard)+'%')+'</small><div class="bar blue"><i style="width:'+p.guard+'%"></i></div>'}
 let _fightBG=null,_fightBGKey='';
 function fightBG(){
  const gy=fightGroundY();
@@ -1565,6 +1664,13 @@ function fightDraw(dt){
      ctx.fillStyle=Pure.rageMul(f.hp,f.maxhp)>1?'#ff8fa3':'#fff';ctx.font='900 13px system-ui';ctx.textAlign='center';
      ctx.fillText(f.look.name+(Pure.rageMul(f.hp,f.maxhp)>1?' 😡':''),nx,f.y-158)}}
  const p=FIGHT.p;
+ if(p.dodgeT>0){ctx.globalAlpha=.34;
+   drawPerson(p.x-Math.sign(p.vx||p.face)*42,p.y,p.face,p.anim,{shirt:'#7df9ff',shirt2:'#19c2ff',pants:'#1d3557',
+     skin:'#c98a5a',hair:'#14100c',glove:'#7df9ff',cap:'#06d6a0',scale:W<H?1.32:1.14,run:1,air:false});
+   ctx.globalAlpha=1;ctx.strokeStyle='rgba(125,249,255,.85)';ctx.lineWidth=3.4;ctx.lineCap='round';
+   for(let i=0;i<4;i++){const yy=p.y-30-i*22;
+     ctx.beginPath();ctx.moveTo(p.x-Math.sign(p.vx||p.face)*22,yy);
+     ctx.lineTo(p.x-Math.sign(p.vx||p.face)*(74+i*10),yy);ctx.stroke()}}
  ctx.globalAlpha=p.inv>0&&Math.sin(G.time*22)<=0?.45:1;
   drawPerson(p.x,p.y,p.face,p.anim,{shirt:'#f4f1de',shirt2:'#cfc4a5',pants:'#1d3557',skin:'#c98a5a',
     hair:'#14100c',glove:'#e63946',cap:'#06d6a0',scale:W<H?1.32:1.14,run:clamp(Math.abs(p.vx)/300,0,1),
@@ -1603,7 +1709,7 @@ const GAMES={
    ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],
         ['weapon','🔀','سلاح','','l'],['reload','🔄','تعبئة','','l'],['dash','💨','اندفاع','','l'],['jump','⬆','اقفز','gold','l'],['fire','🔫','اضرب','big','l']]},
  fight:{init:fightInit,update:fightUpdate,draw:fightDraw,best:'bestFight',
-   ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],
+   ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],['dash','💨','تفادي','','r'],
         ['block','🛡️','صد','','l'],['jump','⬆','اقفز','','l'],
         ['sweep','🦵','رجل','','l'],['light','👊','خفيفة','gold','l'],['heavy','💥','ثقيلة','big','l'],['special','⚡','خاصة','','l']]}
 };
