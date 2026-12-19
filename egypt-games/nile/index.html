@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">⛵</div><h2>سباق النيل</h2>
-      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة باينة على المية 🏁 والزق ورا منافس عشان سحب هوائي 💨 يديك دفعة، وعدّي بوابات السباق، وخلي بالك: احتكاك الضفة بيوجع المركب، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 — التيار بيشد مع كل مستوى!</p>
+      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة باينة على المية 🏁 والزق ورا منافس عشان سحب هوائي 💨 يديك دفعة، وعدّي بوابات السباق بمسافتها الحقيقية 🏁 — المنافسون بيكملوا حتى لو وقفت، فما تهدّيش! وخلي بالك: احتكاك الضفة بيوجع المركب، والتصليح والنيترو الكاملين ما بيضيعوش، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 — التيار بيشد مع كل مستوى!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -293,6 +293,7 @@ function makeSprite(w,h,scale,draw){try{const c=document.createElement('canvas')
 const NILE={};
 function nileRiver(){const m=Math.min(W,H);return{x0:W*.5-m*.34,x1:W*.5+m*.34,w:m*.68}}
 function nileSX(x){const R=nileRiver();return R.x0+R.w*x}
+function nileBoatScale(){return clamp(Math.min(nileRiver().w/300,H/760),.55,1.25)}
 function nilePos(){return 1+NILE.rivals.filter(r=>r.dist>NILE.p.dist).length}
 function nileInit(){
  seed=246813;
@@ -339,14 +340,15 @@ function nileUpdate(dt){
  for(const r of NILE.rivals){const gap=r.dist-p.dist;
    r.slowT=Math.max(0,(r.slowT||0)-dt);
    r.x=clamp((r.x??.5)+Math.sin(NILE.time*.45+r.ph)*.05*dt,.12,.88);
-   r.dist+=flow*dt*38*r.pace*(1+Math.sin(NILE.time*.35+r.ph)*.05)*(gap>260?.9:gap<-260?1.1:1)*(r.slowT>0?.45:1);
+   r.dist+=22.6*r.pace*(1+(p.level-1)*.04)*clamp(1-gap/850,.82,1.22)*(1+Math.sin(NILE.time*.35+r.ph)*.04)*(r.slowT>0?.45:1)*dt;
    // سحب هوائي: الزق ورا منافس قريب في نفس الحارة
    if(gap>3&&gap<15&&Math.abs(r.x-p.x)<.1&&p.speed>.5){drafting=true;
      p.nitro=Math.min(100,p.nitro+9*dt);p.score+=26*dt;
      if(rnd()<.7)burst(nileSX(p.x),H*p.y-38,2,['#dff6ff','#7df9ff'],90,.35,2.6,0)}
    // خبطة منافس باين على المية
    const ry=p.y-gap/38,RW2=nileRiver().w;
-   if(p.inv<=0&&ry>-.1&&ry<1.1&&Math.hypot((r.x-p.x)*RW2/30,(ry-p.y)*H/70)<1){
+   const rsC=nileBoatScale();
+   if(p.inv<=0&&ry>-.1&&ry<1.1&&Math.hypot((r.x-p.x)*RW2/(34*rsC),(ry-p.y)*H/(74*rsC))<1){
      p.hp-=10;p.inv=1.1;p.speed*=.55;p.combo=0;p.draft=0;r.slowT=2.2;G.shake=9;SFX.hit();SFX.hurt();
      p.vx=(p.x<r.x?-1:1)*1.15;
      burst(nileSX(p.x),H*p.y,22,['#fff','#7df9ff','#ffd166'],240,.55,4,300);
@@ -359,21 +361,21 @@ function nileUpdate(dt){
  const newPos=nilePos();
  if(newPos<p.pos){toast('🏁 بقيت المركز '+newPos+' من 4!');SFX.pickup()}
  p.pos=newPos;
- if(NILE.gateY<0&&p.dist>=NILE.gateAt-260)NILE.gateY=-.08;
- if(NILE.gateY>=0){NILE.gateY+=flow*dt;
-   if(NILE.gateY>=p.y){const bonus=250+(4-p.pos)*150;p.gates++;p.score+=bonus;
-     p.nitro=Math.min(100,p.nitro+22);NILE.gateAt+=700;NILE.gateY=-1;
-     ftext(nileSX(p.x),H*(p.y-.16),'🏁 بوابة! مركز '+p.pos+' +'+bonus,'#ffd166',22);
-     toast('🏁 عدّيت بوابة السباق — مركزك '+p.pos+' من 4');SFX.level()}}
+ const gateGap=NILE.gateAt-p.dist;
+ NILE.gateY=gateGap<=34?p.y-gateGap/38:-1;
+ if(gateGap<=0){const bonus=250+(4-p.pos)*150;p.gates++;p.score+=bonus;
+   p.nitro=Math.min(100,p.nitro+22);NILE.gateAt+=700;NILE.gateY=-1;
+   ftext(nileSX(p.x),H*(p.y-.16),'🏁 بوابة! مركز '+p.pos+' +'+bonus,'#ffd166',22);
+   toast('🏁 عدّيت بوابة السباق — مركزك '+p.pos+' من 4');SFX.level()}
  p.inv=Math.max(0,p.inv-dt);p.comboT-=dt;if(p.comboT<=0)p.combo=0;
- NILE.spawnT-=dt;
- if(NILE.spawnT<=0){nileSpawn();NILE.spawnT=clamp(1.15-p.level*.09,.5,1.15)*rr(.75,1.25)/(0.6+p.speed*.7)}
- NILE.coinT-=dt;
- if(NILE.coinT<=0){const cx=rr(.15,.85),n=ri(3,6);
+ NILE.spawnT-=dt*clamp(p.speed*1.15,.18,1.15);
+ if(NILE.spawnT<=0){if(NILE.obs.length<14)nileSpawn();NILE.spawnT=clamp(1.15-p.level*.09,.5,1.15)*rr(.75,1.25)/(0.6+p.speed*.7)}
+ NILE.coinT-=dt*clamp(p.speed*1.15,.18,1.15);
+ if(NILE.coinT<=0&&NILE.coins.length<28){const cx=rr(.15,.85),n=ri(3,6);
    for(let i=0;i<n;i++)NILE.coins.push({x:clamp(cx+Math.sin(i*.9)*.05,.08,.92),y:-.05-i*.055,got:false});
    if(rnd()<.22)NILE.pickups.push({x:rr(.15,.85),y:-.08,kind:rnd()<.5?'nitro':'repair'});
-   NILE.coinT=rr(2.2,3.6)}
- NILE.bridgeT-=dt;
+   NILE.coinT=rr(2.2,3.6)}else if(NILE.coinT<=0)NILE.coinT=.8;
+ NILE.bridgeT-=dt*clamp(p.speed*1.15,.18,1.15);
  if(NILE.bridgeT<=0){NILE.bridges.push({y:-.1});NILE.bridgeT=rr(16,24)}
  for(const b of NILE.bridges)b.y+=flow*dt*.92;
  NILE.bridges=NILE.bridges.filter(b=>b.y<1.2);
@@ -395,7 +397,7 @@ function nileUpdate(dt){
    o.y+=(flow-o.v)*dt;
    if(o.kind==='boat'||o.kind==='felucca')o.x=clamp(o.x+Math.sin(NILE.time*.7+o.ph)*.012*dt*8,.08,.92);
    const dx=Math.abs(o.x-px),dy=Math.abs(o.y-py);
-   const RW=nileRiver().w,os=clamp(RW/330,.72,1.15),ps=clamp(RW/300,.8,1.25);
+   const RW=nileRiver().w,os=clamp(Math.min(RW/330,H/700),.5,1.15),ps=nileBoatScale();
    const dxPx=dx*RW,dyPx=dy*H;
    const oHalfW=o.kind==='log'?RW*o.w/2:o.kind==='buoy'?15:17*os;
    const oHalfL=o.kind==='log'?13:o.kind==='buoy'?21:42*os;
@@ -419,7 +421,8 @@ function nileUpdate(dt){
      burst(nileSX(c.x),H*c.y,8,['#ffd166','#fff3b0'],140,.45,3,120)}}
  NILE.coins=NILE.coins.filter(c=>!c.got&&c.y<1.12);
  for(const pk of NILE.pickups){pk.y+=flow*dt;
-   if(Math.hypot(pk.x-px,(pk.y-py)*1.4)<.055){pk.got=true;SFX.pickup();
+   pk.full=pk.kind==='nitro'?p.nitro>=100:p.hp>=100;
+   if(!pk.full&&Math.hypot(pk.x-px,(pk.y-py)*1.4)<.055){pk.got=true;SFX.pickup();
      if(pk.kind==='nitro'){p.nitro=100;toast('🔥 نيترو مليان!')}
      else{p.hp=Math.min(100,p.hp+32);toast('🔧 المركب اتصلح +32')}
      burst(nileSX(pk.x),H*pk.y,16,['#2ee66b','#fff'],180,.5,3.6,140)}}
@@ -522,12 +525,14 @@ function nileDraw(dt){
    ctx.strokeStyle='#b8860b';ctx.lineWidth=2.6;ctx.stroke();
    ctx.fillStyle='#8a5a00';ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.fillText('ج',X(c.x),Y(c.y)+bob+4.5)}
  for(const pk of NILE.pickups){const bob=Math.sin(NILE.time*5)*3;
+   ctx.globalAlpha=pk.full?.45:1;
    ctx.fillStyle=pk.kind==='nitro'?'#ff7a18':'#2ee66b';
    ctx.beginPath();ctx.arc(X(pk.x),Y(pk.y)+bob,17,0,TAU);ctx.fill();
    ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.stroke();
-   ctx.font='17px system-ui';ctx.textAlign='center';ctx.fillText(pk.kind==='nitro'?'🔥':'🔧',X(pk.x),Y(pk.y)+bob+6)}
+   ctx.font='17px system-ui';ctx.textAlign='center';ctx.fillText(pk.kind==='nitro'?'🔥':'🔧',X(pk.x),Y(pk.y)+bob+6);
+   if(pk.full){ctx.fillStyle='#fff';ctx.font='800 11px system-ui';ctx.fillText('كامل',X(pk.x),Y(pk.y)+bob+30)}ctx.globalAlpha=1}
  // عوائق
- for(const o of NILE.obs){const x=X(o.x),y=Y(o.y),s=clamp(R.w/330,.72,1.15);
+ for(const o of NILE.obs){const x=X(o.x),y=Y(o.y),s=clamp(Math.min(R.w/330,H/700),.5,1.15);
    if(o.kind==='buoy'){const bob=Math.sin(NILE.time*4+o.ph)*3;
      shadow(x,y+12,17,6,.3);ctx.fillStyle='#ff7a18';
      ctx.beginPath();ctx.moveTo(x,y-20+bob);ctx.lineTo(x+15,y+13+bob);ctx.lineTo(x-15,y+13+bob);ctx.closePath();ctx.fill();
@@ -561,7 +566,7 @@ function nileDraw(dt){
  // منافسون باينون على المية حسب فرق المسافة (38م = شاشة كاملة)
  for(const r of NILE.rivals){const gap=r.dist-p.dist,ry=p.y-gap/38;
    if(ry<-.12||ry>1.12)continue;
-   const rx=X(r.x?? .5),ryy=Y(ry),rs=clamp(R.w/300,.8,1.25);
+   const rx=X(r.x?? .5),ryy=Y(ry),rs=nileBoatScale();
    if(gap>3&&gap<15&&Math.abs((r.x??.5)-p.x)<.1){ctx.strokeStyle='rgba(125,249,255,.75)';ctx.lineWidth=3;
      ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(rx,ryy+44*rs);ctx.lineTo(X(p.x),Y(p.y)-44*rs);ctx.stroke();ctx.setLineDash([])}
    drawBoat(rx,ryy,rs,r.c,Math.sin(NILE.time*2+r.ph)*.06,true);
@@ -570,7 +575,7 @@ function nileDraw(dt){
    ctx.fillText(r.name+' '+(gap>=0?'+':'')+Math.round(gap)+'م',rx,ryy-52*rs)}
  // اللاعب
  if(!(p.inv>0&&((NILE.time*14)|0)%2===0))
-   drawBoat(X(p.x),Y(p.y),clamp(R.w/300,.8,1.25),'#e63946',p.tilt,true);
+   drawBoat(X(p.x),Y(p.y),nileBoatScale(),'#e63946',p.tilt,true);
  if(p.inv>0){ctx.strokeStyle='rgba(125,249,255,.8)';ctx.lineWidth=3;
    ctx.beginPath();ctx.ellipse(X(p.x),Y(p.y),40,48,0,0,TAU);ctx.stroke()}
  drawParts(dt);
