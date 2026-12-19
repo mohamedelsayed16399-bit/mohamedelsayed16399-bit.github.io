@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">⚽</div><h2>كورة الحارة</h2>
-      <p>ضربات جزاء في استاد الحارة تحت الكشافات: صوّب بالأسهم على زوايا المرمى (المقص 🎯 عليه مكافأة!) ودوس شوط وسيبه في الوقت الصح — القوة الزيادة هتطيّر الكرة فوق المدرجات 🚀 والحارس 🧤 بيقرأ تصويبك أكثر مع كل جولة. أثناء الشحن التصويب بيتقفل والأسهم شمال/يمين بتلفّ الكرة 🌀، والقوة في المنطقة الذهبية أسرع من إيد الحارس، وهو بيحفظ جهتك لو كررتها فبدّل أو لفّها! سجّل 3 من 5 عشان تعدّي، والباقي شوطات ذهبية 🌟 الحارس بيقرأ لف الكرة في الطيران فمتعتمدش عليه كل مرة، ومن الجولة التانية رياح الحارة 🌬️ بتحرّف الكرة — بص على العلم وعوّض تصويبك! ولو الحارس اتعود يغطس على زواياك، أثناء الشحن دوس ⬆ بانينكا 🥄: كرة مرفوعة فوقه في النص بقوة 35–75، بس لو قراها وفضل مكانه هيمسكها، وتكرارها بيعلّمه! والحارس بيحفظ منطقة شوطتك كمان (نص أو زاوية، فوق أو تحت) ويميل لها بإطار أحمر «متوقع هنا» — كرر نفس المكان وهيقراك، فبدّل أو اخدعه ببانينكا/لفة!</p>
+      <p>ضربات جزاء في استاد الحارة تحت الكشافات: صوّب بالأسهم على زوايا المرمى (المقص 🎯 عليه مكافأة!) ودوس شوط وسيبه في الوقت الصح — القوة الزيادة هتطيّر الكرة فوق المدرجات 🚀 والحارس 🧤 بيقرأ تصويبك أكثر مع كل جولة. أثناء الشحن التصويب بيتقفل والأسهم شمال/يمين بتلفّ الكرة 🌀، والقوة في المنطقة الذهبية أسرع من إيد الحارس، وهو بيحفظ جهتك لو كررتها فبدّل أو لفّها! سجّل 3 من 5 عشان تعدّي، والباقي شوطات ذهبية 🌟 الحارس بيقرأ لف الكرة في الطيران فمتعتمدش عليه كل مرة، ومن الجولة التانية رياح الحارة 🌬️ بتحرّف الكرة — بص على العلم وعوّض تصويبك! ولو الحارس اتعود يغطس على زواياك، أثناء الشحن دوس ⬆ بانينكا 🥄: كرة مرفوعة فوقه في النص بقوة 35–75، بس لو قراها وفضل مكانه هيمسكها، وتكرارها بيعلّمه! والحارس بيحفظ منطقة شوطتك كمان (نص أو زاوية، فوق أو تحت) ويميل لها بإطار أحمر «متوقع هنا» — كرر نفس المكان وهيقراك، فبدّل أو اخدعه ببانينكا/لفة! والحارس بيقرأ مسار الكرة في الطيران ويعدّل غطسته، والقوة فوق 88 تشتتها غير متوقع فالتصويب لتحت ما يعوّضهاش. ولو خبطت في العارضة الكرة بترتد ⚽ — دوس شوط بسرعة للمتابعة والحارس واقع على الأرض، والأسهم شمال/يمين توجه المتابعة!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -205,7 +205,7 @@ const Pure={
  ballFlightRate(power){return 1.45+Pure.clamp(power,0,100)/100*1.55},
  spinOffset(spin,gw){return Pure.clamp(spin||0,-1,1)*gw*.075},
  clinchState(goals,shot){return goals>=3?'golden':goals+(5-shot)<3?'dead':'live'},
- keeperCurveSpeed(round){return Pure.clamp(.48+(round||1)*.02,.48,.72)},
+ keeperCurveSpeed(round){return Pure.clamp(.92+(round||1)*.01,.92,1)},
  windFor(round,shot){if((round||1)<2)return 0;const v=Math.sin(((round||1)*7+(shot||0)*13)*1.7);return v<-.62?-.8:v<-.22?-.4:v<=.22?0:v<=.62?.4:.8},
  windOffset(wind){return Pure.clamp(wind||0,-1,1)*.075},
  tapCancel(power){return power<4},
@@ -219,6 +219,11 @@ const Pure={
  zoneRepeatCount(history,zone){let n=0;const h=history||[];
    for(let i=h.length-1;i>=0&&h[i]===zone;i--)n++;return n},
  zoneReadBonus(repeat){return Math.min(.42,Math.max(0,repeat||0)*.14)},
+ overScatter(power){return Math.max(0,(power||0)-88)/12},
+ flightReadAdj(round,power,chip,spin){return chip?0:Pure.clamp(.14+(round||1)*.012+Math.abs(spin||0)*.06-Math.max(0,(power||0)-70)*.004+Math.max(0,(power||0)-88)*.02,.12,.6)},
+ reboundWindow(t){return t<.35?'early':t<=.8?'sweet':t<=1.05?'late':'gone'},
+ reboundBonus(){return 180},
+ followScatter(timing){return timing==='sweet'?.2:timing==='early'?.26:.34},
  clearInputOk(){return true}
 };
 /*/PURE*/
@@ -326,6 +331,7 @@ function ballInit(){
 function ballResetShot(){
  BALL.phase='aim';BALL.aimX=0;BALL.aimY=0;BALL.power=0;BALL.charging=false;BALL.chargeHeld=false;
  BALL.spin=0;BALL.lockX=0;BALL.lockY=0;BALL.trail=[];BALL.chip=false;BALL.chipUpHeld=false;
+ BALL.follow=false;BALL.rebounded=false;BALL.reboundT=0;BALL.reboundHeld=false;BALL.followX=0;BALL.flyFromX=null;BALL.flyFromY=null;
  BALL.wind=Pure.windFor(BALL.round,BALL.shot);
  BALL.needRelease=!!(IN.fire||IN.jump);
  BALL.ballT=0;BALL.result='';BALL.resultT=0;
@@ -338,8 +344,9 @@ function ballShoot(){
  const over=Math.max(0,p.power-88)/12;
  // الهدف الأولي قبل اللف: الحارس يقرأه، واللف 🌀 يحرّف الكرة عنه
  p.aimTx=g.cx+p.aimX*g.w*.5;p.aimTy=g.cy+p.aimY*g.h*.5;
- const scatX=rr(-1,1)*(over*.32+Math.max(0,p.power-65)/23*.06)+(p.spin?rr(-1,1)*Math.abs(p.spin)*.055:0);
- const scatY=-over*1.1+rr(-1,1)*over*.22;
+ if(p.chip)p.spin=0; // البانينكا تتجاهل اللف — مش فخ صامت يسلّمك للحارس
+ const scatX=rr(-1,1)*(over*1.25+Math.max(0,p.power-65)/23*.06)+(p.spin?rr(-1,1)*Math.abs(p.spin)*.055:0);
+ const scatY=-over*(.45+(over?rnd():0)*1.9)+rr(-1,1)*over*.25; // رفع القوة الزائدة غير متوقع، فالتصويب لتحت ما يعوّضهوش
  p.txN=p.aimX+p.spin*.15+Pure.windOffset(p.wind)+scatX;
  p.tyN=p.aimY+scatY;
  if(p.chip){ // بانينكا 🥄: مرفوعة للنص تحت العارضة، والقوة بره 35–75 تفسدها
@@ -377,18 +384,27 @@ function ballResolve(){
  const kx=g.cx+k.x*g.w*.42,ky=g.cy+k.y*g.h*.42;
  const reach=clamp(g.w*.12,42,72)*(0.92+Math.min(p.round,6)*.03)*Pure.keeperReachMul(p.power)*(1+Math.max(p.repeat||0,p.zoneRepeat||0)*.12);
  const saved=inGoal&&Math.hypot(p.tx-kx,(p.ty-ky)*1.25)<reach;
+ if(post&&!p.rebounded&&!p.follow){ // ارتداد العارضة ⚽: الشوطة لسه عايشة — متابعة سريعة والحارس واقع على الأرض
+   p.rebounded=true;p.phase='rebound';p.reboundT=0;p.reboundHeld=!!(IN.fire||IN.jump);
+   p.reboundFromX=p.tx;p.reboundFromY=p.ty;
+   const side=p.tx>=g.cx?1:-1;p.reboundSide=side;p.followX=-side*.55;
+   p.result='';SFX.parry();G.shake=7;
+   ftext(W/2,H*.5,'🥅 ارتداد! دوس شوط للمتابعة!','#7df9ff',22);
+   return;
+ }
  p.shot++;
  if(inGoal&&!saved){
    p.goals++;p.streak++;p.bestStreak=Math.max(p.bestStreak,p.streak);
    const corner=(Math.abs(p.tx-g.cx)>g.w*.36&&p.ty<g.cy-g.h*.22)?150:0;
    const sweet=p.power>=63&&p.power<=88?60:0,curve=Math.abs(p.spin)>.45?80:0,gold=p.golden?250:0,chipB=p.chip?120:0;
-   const pts=300+p.round*60+p.streak*70+corner+sweet+curve+gold+chipB;
+   const rebB=p.follow?Pure.reboundBonus():0;
+   const pts=300+p.round*60+p.streak*70+corner+sweet+curve+gold+chipB+rebB;
    p.score+=pts;p.netT=1;saveBest();
-   p.result=(p.golden?'🌟 ذهبية! ':p.chip?'🥄 بانينكا! ':corner?'🎯 جول في المقص! ':curve?'🌀 ملفوفة! ':'⚽ جووول! ')+'+'+pts;
+   p.result=(p.follow?'⚽ متابعة الارتداد! ':p.golden?'🌟 ذهبية! ':p.chip?'🥄 بانينكا! ':corner?'🎯 جول في المقص! ':curve?'🌀 ملفوفة! ':'⚽ جووول! ')+'+'+pts;
    SFX.level();SFX.horn();
    burst(p.tx,p.ty,44,['#2ee66b','#ffd166','#fff','#19c2ff'],330,.9,4.4,300);
  }else if(saved){
-   if(!p.golden)p.streak=0;p.result=p.chip?'🧤 قرأ البانينكا ومسكها!':p.power<35?'🧤 ضعيفة… الحارس لحقها!':'🧤 الحارس صدّها!';SFX.hit();
+   if(!p.golden)p.streak=0;p.result=p.follow?'🧤 لحق المتابعة وصدّها!':p.chip?'🧤 قرأ البانينكا ومسكها!':p.power<35?'🧤 ضعيفة… الحارس لحقها!':'🧤 الحارس صدّها!';SFX.hit();
    burst(kx,ky,20,['#fff','#ffd166'],220,.5,3.6,240);
  }else if(post){
    if(!p.golden)p.streak=0;p.result='🥅 في العارضة!';SFX.parry();G.shake=7;
@@ -406,9 +422,9 @@ function ballUpdate(dt){
      p.aimX=clamp(p.aimX+((IN.right?1:0)-(IN.left?1:0))*sp*dt,-1.08,1.08);
      p.aimY=clamp(p.aimY+((IN.down?1:0)-(IN.up?1:0))*sp*dt,-1.08,1.08);
    }else{
-     // التصويب مقفول أثناء الشحن: شمال/يمين = لف الكرة 🌀 وفوق = بانينكا 🥄
-     p.spin=clamp(p.spin+((IN.right?1:0)-(IN.left?1:0))*dt*1.7,-1,1);
-     if(IN.up&&!p.chipUpHeld){p.chip=!p.chip;
+     // التصويب مقفول أثناء الشحن: شمال/يمين = لف الكرة 🌀 وفوق = بانينكا 🥄 (البانينكا بلا لف)
+     if(!p.chip)p.spin=clamp(p.spin+((IN.right?1:0)-(IN.left?1:0))*dt*1.9,-1,1);
+     if(IN.up&&!p.chipUpHeld){p.chip=!p.chip;if(p.chip)p.spin=0;
        ftext(W/2,H*.66,p.chip?'🥄 بانينكا! قوة 35–75':'⚽ شوطة عادية','#ffd166',20);SFX.pickup()}
      p.aimX=p.lockX;p.aimY=p.lockY;
    }
@@ -434,22 +450,49 @@ function ballUpdate(dt){
    const gF=ballGoal();
    if(p.txN!==undefined){p.tx=gF.cx+p.txN*gF.w*.5;p.ty=gF.cy+p.tyN*gF.h*.5}
    p.ballT+=dt*Pure.ballFlightRate(p.power)*(1-Math.abs(p.spin)*.12)*(p.chip?.68:1); // اللف والبانينكا بيبطّأوا الكرة فيدوا الحارس وقت
-   // الحارس بيقرأ لف الكرة ورياحها في الطيران ويعدّل غطسته جزئيًا 🧤🌀
-   if(!p.curveRead&&p.ballT>.3&&Math.abs(p.spin)>.2){
+   // الحارس بيقرأ مسار الكرة في الطيران (لف/رياح/رفع قوة زائدة) ويعدّل غطسته جزئيًا 🧤
+   if(!p.curveRead&&p.ballT>.25&&!p.follow){
      p.curveRead=true;
-     p.keeper.tx=clamp(p.txN,-1,1);p.keeper.ty=clamp(p.tyN,-1,1);
-     p.keeper.curveSlow=Pure.keeperCurveSpeed(p.round);
+     const adj=Pure.flightReadAdj(p.round,p.power,p.chip,p.spin);
+     p.keeper.tx=lerp(p.keeper.tx,clamp(p.txN,-1,1),adj);
+     p.keeper.ty=lerp(p.keeper.ty,clamp(p.tyN,-1,1),adj);
+     p.keeper.curveSlow=p.chip?1:Pure.keeperCurveSpeed(p.round);
      if(Math.abs(p.spin)>.45)ftext(p.ball.x,p.ball.y-34,'🧤 قرأ اللف!','#7df9ff',17);
    }
    const t=clamp(p.ballT,0,1),e=1-Math.pow(1-t,2);
-   p.ball.x=lerp(W/2,p.tx,e)-Math.sin(t*Math.PI)*Pure.spinOffset(p.spin,ballGoal().w)*.55;
-   p.ball.y=lerp(H*.82,p.ty,e)-Math.sin(t*Math.PI)*(p.chip?92:26);
+   p.ball.x=lerp(p.flyFromX!==null&&p.flyFromX!==undefined?p.flyFromX:W/2,p.tx,e)-Math.sin(t*Math.PI)*Pure.spinOffset(p.spin,ballGoal().w)*.55;
+   p.ball.y=lerp(p.flyFromY!==null&&p.flyFromY!==undefined?p.flyFromY:H*.82,p.ty,e)-Math.sin(t*Math.PI)*(p.chip?92:p.follow?12:26);
    p.ball.s=lerp(1,.34,e);
    p.trail.push({x:p.ball.x,y:p.ball.y,s:p.ball.s});if(p.trail.length>16)p.trail.shift();
    p.keeper.dive=clamp(p.keeper.dive+dt*(1.58+Math.min(p.round,6)*.06)*(1+(p.repeat||0)*.14)*(p.curveRead?(p.keeper.curveSlow||1):1),0,1);
    const kd=1-Math.pow(1-p.keeper.dive,2);
    p.keeper.x=lerp(p.keeper.sx||0,p.keeper.tx,kd);p.keeper.y=lerp(p.keeper.sy||0,p.keeper.ty,kd);
    if(p.ballT>=1)ballResolve();
+ }else if(p.phase==='rebound'){
+   const gR=ballGoal();p.reboundT+=dt;
+   const rt=clamp(p.reboundT/1.05,0,1),re=1-Math.pow(1-rt,2);
+   p.ball.x=lerp(p.reboundFromX,gR.cx+(p.reboundSide||1)*gR.w*.16,re);
+   p.ball.y=lerp(p.reboundFromY,H*.7,re)-Math.sin(rt*Math.PI)*34;
+   p.ball.s=lerp(.34,.72,re);
+   p.followX=clamp(p.followX+((IN.right?1:0)-(IN.left?1:0))*dt*1.9,-1,1);
+   p.keeper.x=lerp(p.keeper.x,0,dt*(.55+p.round*.06));p.keeper.y=lerp(p.keeper.y,0,dt*.8); // الحارس بيقوم ويزحف للنص
+   const hold=IN.fire||IN.jump;
+   if(p.reboundHeld&&!hold)p.reboundHeld=false;
+   const timing=Pure.reboundWindow(p.reboundT);
+   if(hold&&!p.reboundHeld&&timing!=='gone'){
+     p.follow=true;p.phase='fly';p.ballT=0;p.trail=[];p.curveRead=true;
+     p.power=timing==='sweet'?72:timing==='early'?48:56;p.spin=0;p.chip=false;
+     p.txN=clamp(p.followX*.82+rr(-1,1)*Pure.followScatter(timing),-1.15,1.15);
+     p.tyN=-.2+rr(-1,1)*.22;
+     p.tx=gR.cx+p.txN*gR.w*.5;p.ty=gR.cy+p.tyN*gR.h*.5;
+     p.flyFromX=p.ball.x;p.flyFromY=p.ball.y;
+     p.keeper.tx=clamp(p.followX*.55,-1,1);p.keeper.ty=-.1;p.keeper.sx=p.keeper.x;p.keeper.sy=p.keeper.y;p.keeper.dive=0;p.keeper.curveSlow=1;
+     ftext(p.ball.x,p.ball.y-36,timing==='sweet'?'⚽ متابعة في وقتها!':'⚽ متابعة!','#2ee66b',19);
+     SFX.punch(true);
+   }else if(timing==='gone'){
+     p.shot++;if(!p.golden)p.streak=0;
+     p.result='🥅 في العارضة! والارتداد راح…';p.phase='result';p.resultT=1.55;SFX.hurt();
+   }
  }else if(p.phase==='result'){
    p.resultT-=dt;
    if(p.resultT<=0){
@@ -485,7 +528,7 @@ function hudBall(){if(!hudDue())return;const p=BALL;saveBest();
    (zh.length>=2&&zh[zh.length-1]===zh[zh.length-2]);
  $('hudL').innerHTML='🥅 أهداف '+p.goals+'/5'+(p.golden?' 🌟ذهبية':'')+(p.streak>1?' 🔥×'+p.streak:'')+(learned?' 🧤حفظ مكانك! بدّل!':'')+(p.wind?' 🌬️'+(p.wind>0?'▶':'◀')+Math.abs(Math.round(p.wind*100)):'')+
   '<div class="bar orange"><i style="width:'+clamp(p.power,0,100)+'%"></i></div><small>قوة الشوطة '+
-  (p.chip?(Pure.chipPowerOk(p.power)?'🥄 بانينكا — سيب دلوقتي!':'🥄 بانينكا قوة 35–75')+Math.round(p.power):p.power>88?'⚠️ هتطير!':p.charging?'سيب عشان تشوط! شمال/يمين=لف 🌀 '+Math.round(Math.abs(p.spin)*100)+'% ⬆=بانينكا':'دوس وسيب ⚽')+'</small>';
+  (p.phase==='rebound'?'🥅 ارتداد! دوس شوط للمتابعة ⚽':p.chip?(Pure.chipPowerOk(p.power)?'🥄 بانينكا — سيب دلوقتي!':'🥄 بانينكا قوة 35–75')+Math.round(p.power):p.power>88?'⚠️ هتطير!':p.charging?'سيب عشان تشوط! شمال/يمين=لف 🌀 '+Math.round(Math.abs(p.spin)*100)+'% ⬆=بانينكا':'دوس وسيب ⚽')+'</small>';
 }
 function ballDraw(dt){
  const p=BALL,g=ballGoal();
@@ -595,6 +638,19 @@ function ballDraw(dt){
    rr2(bx+2,by+62-ph,12,ph,6);ctx.fill();
    ctx.fillStyle='#fff';ctx.fillRect(bx-2,by-64+128*.12,20,3); // خط الخطر 88
  }
+ // ارتداد العارضة: حلقة توقيت حوالين الكرة وسهم مكان المتابعة
+ if(p.phase==='rebound'){
+   const timing=Pure.reboundWindow(p.reboundT),pulse=1+Math.sin(p.time*10)*.1;
+   ctx.strokeStyle=timing==='sweet'?'#2ee66b':'#ffd166';ctx.lineWidth=3.6;
+   ctx.beginPath();ctx.arc(p.ball.x,p.ball.y,34*pulse*(1-p.reboundT*.35),0,TAU);ctx.stroke();
+   const fx=g.cx+p.followX*g.w*.5,fy=g.cy-g.h*.1;
+   ctx.strokeStyle='rgba(46,230,107,.9)';ctx.lineWidth=3;
+   ctx.beginPath();ctx.arc(fx,fy,15*pulse,0,TAU);ctx.stroke();
+   ctx.fillStyle='#2ee66b';ctx.font='900 16px system-ui';ctx.textAlign='center';
+   ctx.fillText('⚽ متابعة هنا — دوس شوط!',fx,fy-26);
+   ctx.setLineDash([5,8]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.moveTo(p.ball.x,p.ball.y);ctx.lineTo(fx,fy);ctx.stroke();ctx.setLineDash([]);
+ }
  // أثر الكرة
  for(let i=0;i<p.trail.length;i++){const tr=p.trail[i];
    ctx.fillStyle='rgba(255,255,255,'+(i/p.trail.length*.28)+')';
@@ -629,7 +685,8 @@ function demoDrive(t){
    IN.up=BALL.aimY>ty+.06?1:0;IN.down=BALL.aimY<ty-.06?1:0;
    const aimed=Math.abs(BALL.aimX-tx)<=.08&&Math.abs(BALL.aimY-ty)<=.08;
    IN.fire=aimed&&BALL.power<72?1:0;
- }else IN.fire=IN.left=IN.right=IN.up=IN.down=0;
+ }else if(BALL.phase==='rebound'){IN.fire=BALL.reboundT>.45?1:0;IN.left=IN.right=IN.up=IN.down=0}
+ else IN.fire=IN.left=IN.right=IN.up=IN.down=0;
 }
 
 
