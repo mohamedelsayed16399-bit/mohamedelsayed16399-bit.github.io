@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">⛵</div><h2>سباق النيل</h2>
-      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة باينة على المية 🏁 والزق ورا منافس عشان سحب هوائي 💨 يديك دفعة مرة واحدة من كل منافس في مقطع البوابة فما تزرعش نقاط وانت وراه، وعدّي البوابة بلا أي خبطة ✨ لمكافأة نظافة، وعدّي بوابات السباق بمسافتها الحقيقية 🏁 — المنافسون بيكملوا حتى لو وقفت، فما تهدّيش! وخلي بالك: احتكاك الضفة بيوجع المركب، وكل ما تعدّي منافس وتكسب مركز جديد ليك مكافأة 🏁 والتصليح والنيترو الكاملين ما بيضيعوش وفائضهم بيتحول لنقاط 🔥💛 والمنافسون بيحكوا في أعمدة الكباري وبيخبطوا في العوائق زيك، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 وانت بتجدّف — بيتجدد مع التجديف بس والفرامل تلغيه فما يتحرقش وانت بتهدّي، والالتقاطة وانت كامل بتتحول لنقاط، ومغناطيس العملات يشد اللي قدامك بس، والمسافة أو Shift للنيترو ⌨️ ومكسب السحب مرة واحدة من كل منافس في مقطع البوابة فما تقطعوش وتكرره، والتوجيه وانت واقف ما يزوغكش — جدّف الأول، والتيار بيشد مع كل مستوى لحد سقف عادل ما يبقاش مستحيل!</p>
+      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة باينة على المية 🏁 والزق ورا منافس عشان سحب هوائي 💨 يديك دفعة مرة واحدة من كل منافس في مقطع البوابة فما تزرعش نقاط وانت وراه، وعدّي البوابة بلا أي خبطة ✨ لمكافأة نظافة، وعدّي بوابات السباق بمسافتها الحقيقية 🏁 — المنافسون بيكملوا حتى لو وقفت، فما تهدّيش! وخلي بالك: احتكاك الضفة بيوجع المركب، وكل ما تعدّي منافس وتكسب مركز جديد ليك مكافأة 🏁 والتصليح والنيترو الكاملين ما بيضيعوش وفائضهم بيتحول لنقاط 🔥💛 والمنافسون بيحكوا في أعمدة الكباري وبيخبطوا في العوائق زيك، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 وانت بتجدّف — بيتجدد مع التجديف بس والفرامل تلغيه فما يتحرقش وانت بتهدّي، والالتقاطة وانت كامل بتتحول لنقاط، ومغناطيس العملات يشد اللي قدامك بس، والمسافة أو Shift للنيترو ⌨️ ومكسب السحب مرة واحدة من كل منافس في مقطع البوابة فما تقطعوش وتكرره، والتوجيه وانت واقف ما يزوغكش — جدّف الأول، والتيار بيشد مع كل مستوى لحد سقف عادل ما يبقاش مستحيل، والفرامل 🛑 تكسب على التجديف والنيترو لو دوستهم معًا، وانتهاء النيترو يهدّي سرعتك تدريجيًا لا قصًّا فجأة، والعملات والالتقاطات والبوابات ما تتكسبش وانت واقف — جدّف عشان تكسب!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -219,7 +219,10 @@ const Pure={
  levelFlowMul(lv){return 1+Pure.effLevel(lv)*.045},
  rivalPaceMul(lv){return 1+(Pure.effLevel(lv)-1)*.04},
  draftGainOk(used){return (used||0)<1.2},
- accelRate(gas,brake,nitro,boost){return (gas?(nitro?.95:.55):boost?.45:-.35)-(brake?.8:0)},
+ accelRate(gas,brake,nitro,boost){return brake?-1.15:gas?(nitro?.95:.55):boost?.45:-.35},
+ easedSpeed(s,maxV,acc,dt){let ns=s+acc*dt;ns=s>maxV?Math.min(ns,Math.max(maxV,s-1.1*dt)):Math.min(ns,maxV);return Pure.clamp(ns,0,1.75)},
+ distRate(speed,lv){return Math.max(0,speed||0)*.615*Pure.levelFlowMul(lv)*38},
+ collectOk(speed){return (speed||0)>=.2},
  steerFactor(speed){return .06+Pure.clamp(speed||0,0,1.6)*.98},
  bankHurts(inv){return !(inv>0)}
 };
@@ -346,7 +349,7 @@ function nileUpdate(dt){
  const gas=IN.gas||IN.up,brake=IN.brake||IN.down;
  const wantNitro=Pure.nitroActive(IN.nitro,gas,brake,p.nitro); // الفرامل تلغي النيترو فلا حرق وانت بتهدّي
  p.boostT=Math.max(0,p.boostT-dt);const maxV=(wantNitro?1.55:1.0)+(p.boostT>0?.2:0);
- p.speed=clamp(p.speed+Pure.accelRate(gas,brake,wantNitro,p.boostT>0)*dt,0,maxV); // النيترو يعجّل فعلًا ودفعة السحب تدفع حتى لو سيبت التجديف
+ p.speed=Pure.easedSpeed(p.speed,maxV,Pure.accelRate(gas,brake,wantNitro,p.boostT>0),dt); // الفرامل تكسب على التجديف والنيترو، وانتهاء النيترو/الدفعة يهدّي السرعة تدريجيًا لا قصًّا فوريًا
  if(wantNitro){p.nitro=Math.max(0,p.nitro-26*dt);if(rnd()<.6)burst(nileSX(p.x),H*p.y+44,2,['#7df9ff','#fff'],120,.4,3,0)}
  else p.nitro=Math.min(100,p.nitro+Pure.nitroRegenRate(gas,brake)*dt); // النيترو يتجدد وانت بتجدّف بس، الوقوف ما يملاهوش
  const steer=(IN.right?1:0)-(IN.left?1:0);
@@ -362,7 +365,7 @@ function nileUpdate(dt){
      if(p.scrapeCd<=0){p.scrapeCd=3;ftext(nileSX(p.x),H*(p.y-.1),'🏖️ احتكاك ضفة! -3','#ff5964',19);toast('🏖️ بتحك في الضفة — ابعد!')}}}
  else p.bankT=Math.max(0,p.bankT-dt*2);
  const flow=(.045+p.speed*.615)*Pure.levelFlowMul(p.level); // صعوبة التيار بسقف مستوى 8 فلا سرعة مستحيلة متأخرًا
- NILE.scroll+=flow*dt;p.dist+=flow*dt*38;p.score+=Pure.scoreRate(p.speed,p.combo)*dt; // النقاط من سرعتك لا من التيار وانت واقف
+ NILE.scroll+=flow*dt;p.dist+=Pure.distRate(p.speed,p.level)*dt;p.score+=Pure.scoreRate(p.speed,p.combo)*dt; // المسافة والبوابة والمستوى من سرعتك بس، التيار وانت واقف ما يعدّيكش بوابة
  const nl=1+Math.floor(p.dist/900);
  if(nl>p.level){p.level=nl;toast('🌊 مستوى '+nl+' — التيار أسرع!');SFX.level();nileGainNitro(30,true)}
  // سباق منافسين: إيقاعهم مربوط بسرعتك مع مطاطية خفيفة فلا هروب أبدي ولا لحاق ظالم
@@ -474,13 +477,13 @@ function nileUpdate(dt){
  NILE.obs=NILE.obs.filter(o=>!Pure.obstacleGone(o.y)); // مركب هربت لفوق وانت واقف تتنضف فلا ترجع كتلة واحدة
  for(const c of NILE.coins){c.y+=flow*dt;
    const dx=c.x-px,dy=c.y-py,d=Math.hypot(dx,dy*1.4);
-   if(d<.13&&Pure.coinMagnetOk(dy)){c.x-=dx*dt*7;c.y-=dy*dt*7} // المغناطيس يشد اللي قدامك بس، اللي عدّاك راح
-   if(!c.got&&d<.045){c.got=true;p.coins++;p.score+=50;nileGainNitro(4,true);SFX.coin();
+   if(d<.13&&Pure.coinMagnetOk(dy)&&Pure.collectOk(p.speed)){c.x-=dx*dt*7;c.y-=dy*dt*7} // المغناطيس يشد اللي قدامك وانت ماشي بس، الوقوف ما يجمعش عملات بتعدي عليك
+   if(!c.got&&d<.045&&Pure.collectOk(p.speed)){c.got=true;p.coins++;p.score+=50;nileGainNitro(4,true);SFX.coin();
      burst(nileSX(c.x),H*c.y,8,['#ffd166','#fff3b0'],140,.45,3,120)}}
  NILE.coins=NILE.coins.filter(c=>!c.got&&c.y<1.12);
  for(const pk of NILE.pickups){pk.y+=flow*dt;
    pk.full=pk.kind==='nitro'?p.nitro>=100:p.hp>=100;
-   if(Math.hypot(pk.x-px,(pk.y-py)*1.4)<.055){pk.got=true;SFX.pickup();
+   if(Math.hypot(pk.x-px,(pk.y-py)*1.4)<.055&&Pure.collectOk(p.speed)){pk.got=true;SFX.pickup();
      if(pk.full){const pts=Pure.fullPickupPoints(pk.kind);p.score+=pts;
        ftext(nileSX(p.x),H*(p.y-.16),(pk.kind==='nitro'?'🔥 نيتروك كامل':'💛 صحتك كاملة')+' +'+pts,'#ffd166',18);
        toast(pk.kind==='nitro'?'🔥 نيتروك كامل — اتحولت لنقاط!':'💛 صحتك كاملة — اتحولت لنقاط!')}
@@ -659,17 +662,20 @@ function demoDrive(t){IN.gas=1;IN.nitro=t%6<1.6?1:0;
 const MODE='nile';
 const GAMES={ nile:{init:nileInit,update:nileUpdate,draw:nileDraw,best:'bestNile',ctl:[['left','◀','شمال','','r'],['right','▶','يمين','','r'],['brake','🛑','هدّي','','l'],['gas','⬆','جدّف','big','l'],['nitro','🔥','نيترو','gold','l']]} };
 function refreshBest(){$('best').textContent='🏆 أفضل نتيجة: '+Math.floor(store.get('bestNile',0))}
-function saveBest(){if(G.mode!==MODE||!NILE.p)return;const sc=Pure.bestToSave(NILE.p.score,store.get(GAMES[MODE].best,0));
+let _bestT=-9;
+function saveBest(force){if(G.mode!==MODE||!NILE.p)return;
+ if(!force&&G.time-_bestT<1)return;_bestT=G.time; // حفظ الرقم مرة كل ثانية بدل قراءة/كتابة localStorage كل فريم
+ const sc=Pure.bestToSave(NILE.p.score,store.get(GAMES[MODE].best,0));
  if(sc)store.set(GAMES[MODE].best,sc)}
-function startGame(mode){audio();engineSound(false,0);clearInput();G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;
+function startGame(mode){audio();engineSound(false,0);clearInput();G.mode=MODE;G.paused=false;parts=[];texts=[];_hudT=-9;_bestT=-9;
  $('menu').style.display='none';$('over').style.display='none';
  $('hud').style.display='flex';$('topBtns').style.display='flex';$('btnPause').textContent='⏸';
  GAMES[MODE].init();buildControls(GAMES[MODE].ctl);}
-function toMenu(){saveBest();engineSound(false,0);clearInput();G.mode='menu';G.paused=false;hideControls();
+function toMenu(){saveBest(true);engineSound(false,0);clearInput();G.mode='menu';G.paused=false;hideControls();
  $('hud').style.display='none';$('topBtns').style.display='none';
  $('over').style.display='none';$('menu').style.display='flex';refreshBest()}
 function togglePause(){if(G.mode==='menu'||G.mode==='over')return;G.paused=!G.paused;clearInput();
- if(G.paused){saveBest();if(NILE.p)NILE.p.vx=0}
+ if(G.paused){saveBest(true);if(NILE.p)NILE.p.vx=0}
  $('btnPause').textContent=G.paused?'▶':'⏸';if(G.paused)toast('⏸ إيقاف مؤقت')}
 function gameOver(title,stats,score){engineSound(false,0);
  const key=GAMES[MODE].best,prev=store.get(key,0),isBest=score>prev;
@@ -686,8 +692,8 @@ $('btnPause').addEventListener('click',togglePause);
 $('btnMute').addEventListener('click',()=>{muted=!muted;store.set('mute',muted);
  $('btnMute').textContent=muted?'🔇':'🔊';if(!muted)SFX.pickup()});
 $('btnMute').textContent=muted?'🔇':'🔊';
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveBest();if(G.mode===MODE&&!G.paused)togglePause()}});
-window.addEventListener('pagehide',saveBest);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveBest(true);if(G.mode===MODE&&!G.paused)togglePause()}});
+window.addEventListener('pagehide',()=>saveBest(true));
 refreshBest();
 function menuDraw(dt){
  const sky=linGrad('menusky'+H,0,0,0,H,[[0,'#2b1055'],[.6,'#7b2d8b'],[1,'#e65c41']]);
