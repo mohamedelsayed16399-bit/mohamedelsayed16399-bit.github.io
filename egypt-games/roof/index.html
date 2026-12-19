@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🏘️</div><h2>أسطح الحارة</h2>
-      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل، والتعزيزات بتنزل بمظلة 🪂 من قدام بتحذير، والأعداء بيقفزوا وراك بين الأسطح 🦘 وهبوط الضخم والزعيم بيوجع فابعد أو اقفز، والتعزيزات محمية بدرع نزول 🛡️ لحد ما توصل وتصويبك بيعدّيها للعدو الحقيقي، والعلاج والدرع والذخيرة ما بيضيعوش وانت مليان، ودوّر موبايلك في أي وقت 📱 اللعب بيكمل في مكانه، والإيقاف والاستئناف ما بيحرّكوكش لوحدهم 👆 ورقمك القياسي بيتحفظ أول بأول 🏆 فالسطح المجاور مش أمان!</p>
+      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل، والتعزيزات بتنزل بمظلة 🪂 من قدام بتحذير، والأعداء بيقفزوا وراك بين الأسطح 🦘 وهبوط الضخم والزعيم بيوجع فابعد أو اقفز، والتعزيزات محمية بدرع نزول 🛡️ لحد ما توصل وتصويبك بيعدّيها للعدو الحقيقي، والعلاج والدرع والذخيرة ما بيضيعوش وانت مليان وفائضهم الجزئي بيتحول لنقاط 💛، ودوّر موبايلك في أي وقت 📱 اللعب بيكمل في مكانه، والإيقاف والاستئناف ما بيحرّكوكش لوحدهم 👆 ورقمك القياسي بيتحفظ أول بأول 🏆 فالسطح المجاور مش أمان!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -220,7 +220,10 @@ const Pure={
    if(kind==='shield')return (shield||0)<60;
    if(kind==='ammo'&&ammo)return ammo.pistol<Pure.roofAmmoCap('pistol')||ammo.shotgun<Pure.roofAmmoCap('shotgun');
    return true},
- roofAimOk(spawnT){return !(spawnT>0)}
+ roofAimOk(spawnT){return !(spawnT>0)},
+ roofGain(cur,add,cap,per){const room=Math.max(0,cap-(cur||0)),used=Math.min(room,add);
+   return[(cur||0)+used,Math.round((add-used)*(per||0))]}, // الفائض الجزئي نقاط بدل ما يتبخر
+ roofSurplusPer(kind){return kind==='shotgun'?12:kind==='pistol'?2:4}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -268,9 +271,11 @@ function engineSound(on,speed){if(muted||!audio())on=false;
 const IN={left:0,right:0,up:0,down:0,gas:0,brake:0,nitro:0,drift:0,jump:0,fire:0,reload:0,light:0,heavy:0,block:0,special:0,weapon:0,sweep:0,dash:0,oil:0};
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',
  Space:'jump',KeyF:'fire',KeyJ:'light',KeyK:'heavy',KeyL:'block',KeyU:'special',KeyR:'reload',KeyQ:'weapon',KeyN:'sweep',KeyC:'dash',KeyV:'oil',ShiftLeft:'nitro',ShiftRight:'nitro',KeyX:'drift'};
-window.addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(k){IN[k]=1;if(e.code==='Space')e.preventDefault()}
+window.addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat)togglePause();return}
+ if(e.repeat||G.paused)return; // تكرار الكيبورد ودوسات الإيقاف ما تحييش حركة بعد الاستئناف
+ const k=KEYMAP[e.code];if(k){IN[k]=1;if(e.code==='Space')e.preventDefault()}
  if(e.code==='ArrowUp'||e.code==='KeyW')IN.gas=1;if(e.code==='ArrowDown'||e.code==='KeyS')IN.brake=1;
- if(e.code==='Space'&&G.mode==='fight')IN.light=1;if(e.code==='KeyP'||e.code==='Escape')togglePause()});
+ if(e.code==='Space'&&G.mode==='fight')IN.light=1});
 window.addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)IN[k]=0;
  if(e.code==='ArrowUp'||e.code==='KeyW')IN.gas=0;if(e.code==='ArrowDown'||e.code==='KeyS')IN.brake=0;
  if(e.code==='Space')IN.light=0});
@@ -278,7 +283,7 @@ function buildControls(defs){
  const L=$('ctlL'),R=$('ctlR');L.innerHTML='';R.innerHTML='';
  for(const d of defs){const b=document.createElement('button');b.innerHTML=d[1]+(d[2]?'<small>'+d[2]+'</small>':'');
   if(d[3])b.className=d[3];b.setAttribute('aria-label',d[2]||d[0]);
-  const on=e=>{e.preventDefault();audio();IN[d[0]]=1;b.classList.add('on')};
+  const on=e=>{e.preventDefault();if(G.paused)return;audio();IN[d[0]]=1;b.classList.add('on')};
   const off=e=>{e.preventDefault();IN[d[0]]=0;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
   b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
@@ -796,7 +801,18 @@ function roofUpdate(dt){
       if(rnd()<dt*18)burst(c.x,c.y-16,1,['#7df9ff','#ffd166'],60,.3,3,0)}}
    if(useful&&Math.abs(c.x-p.x)<42&&Math.abs(c.y-p.y)<64){
      ROOF.pickups.splice(i,1);SFX.pickup();
-     if(c.kind==='shield'){p.shield=Math.min(60,(p.shield||0)+40);toast('🛡️ درع +40 — بيصد الضرر قبل صحتك')}else if(c.kind==='ammo'){const curCap=Pure.roofAmmoCap(ROOF.weapon),stashCap=Pure.roofAmmoCap(ROOF.weapon==='pistol'?'shotgun':'pistol');if(ROOF.weapon==='pistol'){ROOF.reserve=Pure.roofAmmoAdd(ROOF.reserve,54,curCap-ROOF.mag);ROOF.stash.reserve=Pure.roofAmmoAdd(ROOF.stash.reserve,8,stashCap-ROOF.stash.mag)}else{ROOF.reserve=Pure.roofAmmoAdd(ROOF.reserve,8,curCap-ROOF.mag);ROOF.stash.reserve=Pure.roofAmmoAdd(ROOF.stash.reserve,54,stashCap-ROOF.stash.mag)}toast('🔫 ذخيرة مسدس وشوتجن اتزودت')}else{p.hp=Math.min(100,p.hp+36);toast('❤️ علاج +36')}
+     if(c.kind==='shield'){const[v,pts]=Pure.roofGain(p.shield||0,40,60,Pure.roofSurplusPer('shield'));p.shield=v;ROOF.score+=pts;
+       toast('🛡️ درع +'+(40-Math.round(pts/4))+(pts?' وفائض درع +'+pts+' نقطة':' — بيصد الضرر قبل صحتك'))}
+     else if(c.kind==='ammo'){const pTot=ROOF.weapon==='pistol'?ROOF.mag+ROOF.reserve:ROOF.stash.mag+ROOF.stash.reserve,
+       sTot=ROOF.weapon==='shotgun'?ROOF.mag+ROOF.reserve:ROOF.stash.mag+ROOF.stash.reserve;
+       const pts=Pure.roofGain(pTot,54,Pure.roofAmmoCap('pistol'),Pure.roofSurplusPer('pistol'))[1]
+         +Pure.roofGain(sTot,8,Pure.roofAmmoCap('shotgun'),Pure.roofSurplusPer('shotgun'))[1];
+       const curCap=Pure.roofAmmoCap(ROOF.weapon),stashCap=Pure.roofAmmoCap(ROOF.weapon==='pistol'?'shotgun':'pistol');
+       if(ROOF.weapon==='pistol'){ROOF.reserve=Pure.roofAmmoAdd(ROOF.reserve,54,curCap-ROOF.mag);ROOF.stash.reserve=Pure.roofAmmoAdd(ROOF.stash.reserve,8,stashCap-ROOF.stash.mag)}
+       else{ROOF.reserve=Pure.roofAmmoAdd(ROOF.reserve,8,curCap-ROOF.mag);ROOF.stash.reserve=Pure.roofAmmoAdd(ROOF.stash.reserve,54,stashCap-ROOF.stash.mag)}
+       ROOF.score+=pts;toast('🔫 ذخيرة مسدس وشوتجن اتزودت'+(pts?' وفائض ذخيرة +'+pts+' نقطة':''))}
+     else{const[v,pts]=Pure.roofGain(p.hp,36,100,Pure.roofSurplusPer('med'));p.hp=v;ROOF.score+=pts;
+       toast('❤️ علاج +'+(36-Math.round(pts/4))+(pts?' وفائض علاج +'+pts+' نقطة':''))}
      burst(c.x,c.y-16,14,['#2ee66b','#ffd166'],140,.6,4,0)}}
  if(rnd()<dt*.25&&ROOF.pigeons.length<9)
    ROOF.pigeons.push({x:ROOF.camX+W+40,y:rr(50,H*.3),vx:-rr(90,160),ph:rnd()*TAU});
@@ -804,8 +820,10 @@ function roofUpdate(dt){
    if(g.x<ROOF.camX-80)ROOF.pigeons.splice(i,1)}
  ROOF.score+=dt*4;
  if(ROOF.toKill<=0&&ROOF.enemies.every(e=>e.dead)){
-   ROOF.wave++;ROOF.toKill=Pure.waveSize(ROOF.wave);ROOF.score+=400;SFX.level();
-   p.hp=Math.min(100,p.hp+22);roofSpawnWave()}
+   ROOF.wave++;ROOF.toKill=Pure.waveSize(ROOF.wave);SFX.level();
+   const[hv,hpts]=Pure.roofGain(p.hp,22,100,Pure.roofSurplusPer('med'));p.hp=hv;ROOF.score+=400+hpts;
+   if(hpts)ftext(W/2,H*.3,'💛 فائض علاج الموجة +'+hpts+' نقطة','#2ee66b',19);
+   roofSpawnWave()}
  if(p.hp<=0){p.hp=0;gameOver('🏘️ وقعت من على السطح!',
    'النقاط: '+Math.floor(ROOF.score)+'<br>قتلات: '+ROOF.kills+' • موجة: '+ROOF.wave+
    '<br>درجة: '+Pure.scoreGrade(ROOF.score),ROOF.score)}
