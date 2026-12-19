@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🚓</div><h2>مطاردة القاهرة</h2>
-      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور ماشي في حارته ويفزع ويزوغ ويرجع لها فلا قيادة عبر المباني، ولمس الشرطة البطيء بلا خصم والخبطة على قد سرعة الاقتراب، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع، والأهداف والعملات والزيت على الأرض بس فالطيران فوقها لا يجمعها، والتصليح يستناك لو صحتك كاملة، والمرور لا يخترق عربيتك، وعدد الشرطة له سقف حقيقي حتى مع التعزيزات المنتظرة، وزيتك يزحلق المرور ويزحلقك انت بعد ثانية فلا ترجع فوقه بسرعة، وسهم الحافة يدلّك على نقطة التفتيش ثم المخبأ ثم التصليح بالمسافة، والإيقاف يصفّر الإدخال فلا عربية تتحرك لوحدها، ورقمك القياسي يتحفظ أثناء اللعب فلا يضيع لو خرجت!</p>
+      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور ماشي في حارته ويفزع ويزوغ ويرجع لها فلا قيادة عبر المباني، ولمس الشرطة البطيء بلا خصم والخبطة على قد سرعة الاقتراب، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع، والأهداف والعملات والزيت على الأرض بس فالطيران فوقها لا يجمعها، والتصليح يستناك لو صحتك كاملة، والمرور لا يخترق عربيتك، وعدد الشرطة له سقف حقيقي حتى مع التعزيزات المنتظرة، وزيتك يزحلق المرور ويزحلقك انت بعد ثانية فلا ترجع فوقه بسرعة، وسهم الحافة يدلّك على نقطة التفتيش ثم المخبأ ثم التصليح بالمسافة، والإيقاف يصفّر الإدخال فلا عربية تتحرك لوحدها، ورقمك القياسي يتحفظ أثناء اللعب فلا يضيع لو خرجت، وفائض النيترو والعلاج والزيت فوق السقف يتحول لنقاط فلا كسب يتبخر وانت مليان!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -217,7 +217,12 @@ const Pure={
  oilAffectsPlayer(grace){return !(grace>0)},
  oilSlideTime(){return .85},
  trafficOilSpinTime(){return 1.6},
- objectiveArrowKind(cp,hideout,repair){return cp?'cp':hideout?'hideout':repair?'repair':'coin'}
+ objectiveArrowKind(cp,hideout,repair){return cp?'cp':hideout?'hideout':repair?'repair':'coin'},
+ // جولة 44: فائض الكسب فوق السقف يتحول لنقاط لا يتبخر
+ overflowPoints(cur,amount,cap,per){return Math.max(0,Math.round(((cur||0)+(amount||0)-(cap||0))*(per||0)))},
+ nitroOverflowPer(){return 5},
+ hpOverflowPer(){return 4},
+ oilFullPoints(){return 120}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -489,6 +494,14 @@ function carSeparate(a,b,min,wa,wb){
   a.vx=(a.vx||0)-nx*imp*(wb||1)/tot*2;a.vy=(a.vy||0)-ny*imp*(wb||1)/tot*2;
   b.vx=(b.vx||0)+nx*imp*(wa||1)/tot*2;b.vy=(b.vy||0)+ny*imp*(wa||1)/tot*2}
  return true}
+// فائض نيترو/علاج/زيت فوق السقف = نقاط ظاهرة، فالادخار لا يعاقبك بضياع الكسب
+function carGainNitro(p,amount){const bonus=Pure.overflowPoints(p.nitro,amount,100,Pure.nitroOverflowPer());
+ p.nitro=Math.min(100,p.nitro+amount);if(bonus>0){p.score+=bonus;ftext(W/2,H*.36,'🔥 فائض نيترو +'+bonus,'#7df9ff',19)}return bonus}
+function carGainHp(p,amount){const bonus=Pure.overflowPoints(p.hp,amount,100,Pure.hpOverflowPer());
+ p.hp=Math.min(100,p.hp+amount);if(bonus>0){p.score+=bonus;ftext(W/2,H*.39,'💛 فائض علاج +'+bonus,'#b6ff5e',19)}return bonus}
+function carGainOil(p){if(p.oil>=Pure.oilMax()){const bonus=Pure.oilFullPoints();p.score+=bonus;
+  ftext(W/2,H*.42,'🛢️ زيتك مليان +'+bonus,'#c77dff',19);return bonus}
+ p.oil=Math.min(Pure.oilMax(),p.oil+1);return 0}
 function carUpdate(dt){
  const p=CAR.p;p.time+=dt;p.lvlT+=dt;p.inv=Math.max(0,p.inv-dt);p.roofGrace=Math.max(0,(p.roofGrace||0)-dt);CAR.chainT-=dt;if(CAR.chainT<=0)CAR.chain=0;
  if(p.lvlT>42){p.lvlT=0;p.level++;SFX.level();toast('⭐ المستوى '+p.level+' — الشرطة زادت!');
@@ -504,7 +517,7 @@ function carUpdate(dt){
  const driftIn=!!(IN.drift&&Math.abs(p.v)>130&&steer!==0&&p.z<=0); // لا شحن انجراف في الهوا
  if(driftIn)p.driftCharge=Math.min(100,p.driftCharge+dt*46);
  else if(p.wasDrift){const bt=Pure.driftBoost(p.driftCharge);
-   if(bt>0){p.boostT=bt;p.nitro=Math.min(100,p.nitro+12);SFX.level();
+   if(bt>0){p.boostT=bt;carGainNitro(p,12);SFX.level();
      ftext(W/2,H*.27,'💨 دفعة انجراف!','#7df9ff',24);
      burst(p.x,p.y,22,['#7df9ff','#19c2ff','#fff'],220,.6,5,0)}
    p.driftCharge=0}
@@ -524,7 +537,7 @@ function carUpdate(dt){
      if(CAR.buildings.some(b=>p.x>b.x-10&&p.x<b.x+b.w+10&&p.y>b.y-10&&p.y<b.y+b.h+10)){
        p.roofGrace=Pure.roofGraceTime();p.inv=Math.max(p.inv,.8);
        ftext(W/2,H*.34,'🏠 هبوط على السطح! انزل للشارع بأمان','#7df9ff',20);SFX.pickup()}
-     if(bonus>0){p.score+=bonus;p.nitro=Math.min(100,p.nitro+14);
+     if(bonus>0){p.score+=bonus;carGainNitro(p,14);
        ftext(W/2,H*.29,'🛬 هبوط ناجح +'+bonus,'#2ee66b',23);SFX.checkpoint()}
      burst(p.x,p.y+16,20,['#e8dcc3','#ffd166','#fff'],220,.6,5,320);G.shake=Math.max(G.shake,6);p.airT=0}}
  if(p.tireT>0){p.tireT-=dt;if(p.v>215)p.v=215;
@@ -562,7 +575,7 @@ function carUpdate(dt){
      burst(p.x,p.y,20,['#2b1055','#c77dff','#fff'],210,.65,5,200)}}
  if(CAR.cp){const cp=CAR.cp;cp.timer-=dt;cp.dist=Math.sqrt(Pure.dist2(p.x,p.y,cp.x,cp.y));
   if(cp.dist<62&&Pure.groundObjective(p.z)){const reward=Pure.checkpointReward(cp.n,cp.timer);
-   p.score+=reward;CAR.cpDone++;p.nitro=Math.min(100,p.nitro+28);p.hp=Math.min(100,p.hp+6);p.oil=Math.min(Pure.oilMax(),p.oil+1);
+   p.score+=reward;CAR.cpDone++;carGainNitro(p,28);carGainHp(p,6);carGainOil(p);
    SFX.checkpoint();toast('🏁 وصلت نقطة '+cp.n+'! +'+reward);
    burst(cp.x,cp.y,34,['#2ee66b','#ffd166','#fff','#4cc9f0'],280,.9,6,260);
    ftext(W/2,H*.27,'🏁 +'+reward,'#2ee66b',27);carSpawnCheckpoint()}
@@ -572,7 +585,7 @@ function carUpdate(dt){
  if(!CAR.hideout&&CAR.hideCd<=0)carSpawnHideout();
  if(CAR.hideout){const hz=CAR.hideout;hz.dist=Math.sqrt(Pure.dist2(p.x,p.y,hz.x,hz.y));
   if(hz.dist<66&&Pure.groundObjective(p.z)){const reward=Pure.hideoutReward(p.level);p.score+=reward;CAR.escapes++;
-   CAR.police=[];CAR.respawn=[3.2,4.2];CAR.heli=null;CAR.heliCd=16;CAR.spikes=null;CAR.spikeCd=Math.max(CAR.spikeCd,10);p.tireT=0;CAR.exposure=0;p.hp=Math.min(100,p.hp+14);p.nitro=Math.min(100,p.nitro+30);p.oil=Math.min(Pure.oilMax(),p.oil+1);
+   CAR.police=[];CAR.respawn=[3.2,4.2];CAR.heli=null;CAR.heliCd=16;CAR.spikes=null;CAR.spikeCd=Math.max(CAR.spikeCd,10);p.tireT=0;CAR.exposure=0;carGainHp(p,14);carGainNitro(p,30);carGainOil(p);
    p.inv=Math.max(p.inv,2);CAR.hideout=null;CAR.hideCd=Pure.hideoutCooldown(p.level);
    SFX.checkpoint();toast('🏠 فلتّ من الشرطة! +'+reward);ftext(W/2,H*.27,'🏠 هروب ناجح +'+reward,'#c77dff',26);
    burst(p.x,p.y,36,['#c77dff','#fff','#2ee66b'],280,.9,6,240)}}
@@ -589,11 +602,11 @@ function carUpdate(dt){
     ftext(W/2,H*.32,ram>0?'💥 كسرت الكمين! -5':'🚧 خبطت الكمين -12','#ff9f1c',23);
     if(ram>0){CAR.rbPassed++;p.score+=250;CAR.roadblock=null;CAR.rbCd=Pure.roadblockCd(p.level);break}}}
   if(CAR.roadblock&&p.z<30&&rb.dist<70&&Math.abs(p.v)>120){const side=rb.horiz?Math.abs(p.y-rb.y):Math.abs(p.x-rb.x);
-   if(side>52){CAR.rbPassed++;p.score+=300;p.nitro=Math.min(100,p.nitro+18);SFX.checkpoint();
+   if(side>52){CAR.rbPassed++;p.score+=300;carGainNitro(p,18);SFX.checkpoint();
     toast('🚧 عدّيت الكمين من الفتحة! +300');ftext(W/2,H*.27,'🚧 +300','#2ee66b',25);
     CAR.roadblock=null;CAR.rbCd=Pure.roadblockCd(p.level)}}
   if(CAR.roadblock&&rb.dist>1500){CAR.roadblock=null;CAR.rbCd=6}}
- if(CAR.roadblock&&p.z>=30&&Math.hypot(p.x-CAR.roadblock.x,p.y-CAR.roadblock.y)<80&&Math.abs(p.v)>200){CAR.rbPassed++;p.score+=350;p.nitro=Math.min(100,p.nitro+18);
+ if(CAR.roadblock&&p.z>=30&&Math.hypot(p.x-CAR.roadblock.x,p.y-CAR.roadblock.y)<80&&Math.abs(p.v)>200){CAR.rbPassed++;p.score+=350;carGainNitro(p,18);
    SFX.checkpoint();toast('🪽 عدّيت الكمين من فوقه! +350');ftext(W/2,H*.27,'🪽 فوق الكمين +350','#7df9ff',24);
    CAR.roadblock=null;CAR.rbCd=Pure.roadblockCd(p.level)}
  // شريط مسامير من المستوى 5: يخرم الكاوتش ويحد السرعة — الفتحة الجانبية أو البطء ينجيك
@@ -634,10 +647,10 @@ function carUpdate(dt){
  for(let i=CAR.coins.length-1;i>=0;i--){const c=CAR.coins[i];const cd2=Pure.dist2(p.x,p.y,c.x,c.y);
    if(Pure.groundObjective(p.z)&&cd2<magR*magR&&cd2>1){const cd=Math.sqrt(cd2),pull=(340+560*(1-cd/magR))*dt;c.x+=(p.x-c.x)/cd*pull;c.y+=(p.y-c.y)/cd*pull;c.mag=1}
    if(Pure.groundObjective(p.z)&&Pure.dist2(p.x,p.y,c.x,c.y)<46*46){CAR.coins.splice(i,1);p.coins++;p.score+=50;
-     p.nitro=Math.min(100,p.nitro+7);SFX.coin();burst(c.x,c.y,10,['#ffd166','#fff3b0'],120,.5,4,0);
+     carGainNitro(p,7);SFX.coin();burst(c.x,c.y,10,['#ffd166','#fff3b0'],120,.5,4,0);
      ftext(W/2,H*.3,'🪙 +50','#ffd166',20);carSpawnCoin()}}
  for(let i=CAR.pickups.length-1;i>=0;i--){const c=CAR.pickups[i];c.ph+=dt;c.dist=Math.sqrt(Pure.dist2(p.x,p.y,c.x,c.y));
-   if(c.dist<56&&Pure.repairUsable(p.hp)){CAR.pickups.splice(i,1);p.hp=Math.min(100,p.hp+42);
+   if(c.dist<56&&Pure.repairUsable(p.hp)){CAR.pickups.splice(i,1);carGainHp(p,42);
      SFX.pickup();toast('🔧 اتصلحت +42');ftext(W/2,H*.3,'🔧 +42 صحة','#2ee66b',24);
      burst(c.x,c.y,22,['#2ee66b','#b6ff5e','#fff'],180,.75,5.4,0)}}
  // مرور
@@ -682,7 +695,7 @@ function carUpdate(dt){
      p.hp-=Math.max(4,dmg);p.v*=.4;p.inv=.8;G.shake=10;SFX.hit();
      burst(p.x,p.y,18,['#ffd166','#ff5964','#cfd8dc'],210,.6,4,300);ftext(W/2,H*.32,'💥 حادثة!','#ff5964',23)}
    else if(Pure.groundObjective(p.z)&&d2<105*105&&Math.abs(p.v)>250&&t.near<=0){t.near=4;CAR.chain++;CAR.chainT=4;
-     const pts=120*Pure.chainMul(CAR.chain);p.score+=pts;p.nitro=Math.min(100,p.nitro+6);SFX.horn();
+     const pts=120*Pure.chainMul(CAR.chain);p.score+=pts;carGainNitro(p,6);SFX.horn();
      t.baseV=t.baseV||t.v;t.evadeT=.7;t.homeX=t.x;t.homeY=t.y;
      t.evadeDir=((-Math.sin(t.a))*(t.x-p.x)+Math.cos(t.a)*(t.y-p.y))>=0?1:-1;
      burst(t.x,t.y-20,8,['#ffd166','#fff'],110,.4,4,0);
