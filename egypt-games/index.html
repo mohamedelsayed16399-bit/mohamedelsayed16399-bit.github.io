@@ -77,10 +77,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <p class="sub">ثلاث ألعاب مصرية كاملة — من غير تحميل، من غير نت، على موبايلك على طول</p>
   <div class="cards">
     <button class="card" id="cCar"><div class="ic">🚓</div><h2>مطاردة القاهرة</h2>
-      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور يفزع ويزوغ ويرجع لحارته!</p>
+      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور يفزع ويزوغ ويرجع لحارته، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى!</p>
       <div class="best" id="bestCar"></div><div class="play">▶ العب</div></button>
     <button class="card" id="cRoof"><div class="ic">🏘️</div><h2>أسطح الحارة</h2>
-      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل!</p>
+      <p>اجري واقفز بين أسطح البيوت، بدّل بين المسدس والشوتجن 💥 وفجّر البراميل الحمرا 🛢️ واهرب من قنابل الرامي 💣 وخبطة الضخم، اخبط الأرض ⬇ وانت طاير بموجة صدمة واجمع الذخيرة والعلاج والدرع 🛡️ والغنائم القريبة بتتشد ليك مغناطيس 🧲 وواجه زعيم الأسطح 👑 كل 5 موجات بثلاث مراحل، والتعزيزات بتنزل بمظلة 🪂 من قدام بتحذير!</p>
       <div class="best" id="bestRoof"></div><div class="play">▶ العب</div></button>
     <button class="card" id="cFight"><div class="ic">🥊</div><h2>خناقة الحارة</h2>
       <p>قتال شوارع: لكمات وركلة هوائية 🦵 وانت طاير ورجل كاسحة وصد مضاد في اللحظة الصح ورمية قريبة بالخاصة قبل ما تشحن واكسر صد الخصم قبل ما يغضب 😡. صحتك قليلة؟ قلب الحارة 🔥 يزوّد ضررك وسرعتك! اعمل كومبو واشحن طاقتك للآخر لسوبر الحارة 🌟 وخلّص على خصوم أقوى!</p>
@@ -191,7 +191,12 @@ const Pure={
  trafficLaneReturnSpeed(){return 68},
  pickupMagnetRadius(){return 128},
  specialReach(kind){return kind==='super'?152:kind==='special'?118:82},
- specialGuardRange(kind){return Pure.specialReach(kind)+36}
+ specialGuardRange(kind){return Pure.specialReach(kind)+36},
+ policeStuckLimit(){return .9},
+ policeReverseTime(){return .7},
+ roofReinforceWarn(boss){return boss?1.2:.8},
+ foeCornerEscapeHits(){return 4},
+ foeCornerEdge(w){return Math.min(96,(w||390)*.24)}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -397,6 +402,30 @@ function carCollideBuildings(o,rad,isPlayer){
     if(dmg>0)ftext(W/2,H*.32,'💥 -'+dmg,'#ff5964',24)}
   return true}
  return false}
+function carSegmentBlocked(x1,y1,x2,y2){
+ const d=Math.hypot(x2-x1,y2-y1),steps=Math.max(1,Math.ceil(d/42));
+ for(let i=1;i<steps;i++){const x=x1+(x2-x1)*i/steps,y=y1+(y2-y1)*i/steps;
+  if(x>1230&&x<1570&&!carOnBridge(x,y))return true;
+  for(const b of CAR.buildings)if(x>b.x-20&&x<b.x+b.w+20&&y>b.y-20&&y<b.y+b.h+20)return true}
+ return false}
+function carPoliceWaypoint(c){
+ // ملاحة شبكية: تقاطعات الشوارع كل 400، والعبور الرأسي ممنوع في النيل إلا الكباري الأفقية
+ const cell=CAR.cell,N=Math.round(CAR.world/cell);
+ const node=(x,y)=>[clamp(Math.round(x/cell),0,N),clamp(Math.round(y/cell),0,N)];
+ const start=node(c.x,c.y),goal=node(CAR.p.x,CAR.p.y);
+ const key=(a,b)=>a+','+b,prev={[key(start[0],start[1])]:null},q=[start];
+ while(q.length){const cur=q.shift();if(cur[0]===goal[0]&&cur[1]===goal[1])break;
+  for(const d of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cur[0]+d[0],ny=cur[1]+d[1];
+   if(nx<0||ny<0||nx>N||ny>N||prev[key(nx,ny)]!==undefined)continue;
+   if(d[1]!==0&&(cur[0]*cell>1200&&cur[0]*cell<1600))continue; // لا شارع رأسي في النيل
+   prev[key(nx,ny)]=cur;q.push([nx,ny])}}
+ if(prev[key(goal[0],goal[1])]===undefined)return{x:CAR.p.x,y:CAR.p.y};
+ const path=[];let cur=goal;
+ while(cur){path.unshift(cur);cur=prev[key(cur[0],cur[1])]}
+ // أول تقاطع لسه ما وصلنالوش، وبعده اللاعب نفسه
+ for(let i=1;i<path.length;i++){const wx=path[i][0]*cell,wy=path[i][1]*cell;
+  if(Math.hypot(wx-c.x,wy-c.y)>74)return{x:wx,y:wy}}
+ return{x:CAR.p.x,y:CAR.p.y}}
 function carUpdate(dt){
  const p=CAR.p;p.time+=dt;p.lvlT+=dt;p.inv=Math.max(0,p.inv-dt);CAR.chainT-=dt;if(CAR.chainT<=0)CAR.chain=0;
  if(p.lvlT>42){p.lvlT=0;p.level++;SFX.level();toast('⭐ المستوى '+p.level+' — الشرطة زادت!');
@@ -580,13 +609,26 @@ function carUpdate(dt){
      burst(c.x,c.y,26,['#2b1055','#c77dff','#4cc9f0','#fff'],240,.8,5,240);
      ftext(W/2,H*.3,'🛢️ الشرطة اتزحلقت! +150','#c77dff',23);break}}
    if(c.spinT>0)continue;
-   const want=Math.atan2(p.y-c.y,p.x-c.x),diff=Pure.angDiff(want,c.a);
+   // ملاحة حول البلوكات: لا التصاق بمبنى للأبد — نقطة تقاطع وتراجع عند العلوق
+   const pDist=Math.hypot(p.x-c.x,p.y-c.y);
+   if(Math.abs(c.v)<30&&pDist>180)c.stuck=(c.stuck||0)+dt;else c.stuck=Math.max(0,(c.stuck||0)-dt*2);
+   if(c.stuck>Pure.policeStuckLimit()&&!(c.reverseT>0)){c.reverseT=Pure.policeReverseTime();c.stuck=0;
+     ftext(c.x-CAR.cam.x+W/2,c.y-CAR.cam.y+H/2-56,'🚓 الشرطة بتلفّ حول البلوك!','#ffd166',17)}
+   let tx=p.x,ty=p.y;
+   if(pDist>150&&(carSegmentBlocked(c.x,c.y,p.x,p.y)||c.stuck>.35)){const wp=carPoliceWaypoint(c);tx=wp.x;ty=wp.y;c.wp=wp}else c.wp=null;
+   if(c.reverseT>0){c.reverseT-=dt;
+     const rw=Math.atan2(ty-c.y,tx-c.x);
+     c.a+=clamp(Pure.angDiff(rw,c.a),-1,1)*1.7*dt;c.v=-165;
+     c.vx=Math.cos(c.a)*c.v;c.vy=Math.sin(c.a)*c.v;
+     c.x=clamp(c.x+c.vx*dt,34,CAR.world-34);c.y=clamp(c.y+c.vy*dt,34,CAR.world-34);
+     carCollideBuildings(c,c.van?34:26,false);continue}
+   const want=Math.atan2(ty-c.y,tx-c.x),diff=Pure.angDiff(want,c.a);
    const spd=c.van?Math.min(352+p.level*6,398):Math.min(345+p.level*13,452);
    Pure.carStep(c,{gas:Math.abs(diff)<2.4,brake:Math.abs(diff)>=2.4,steer:clamp(diff*1.7,-1,1)*(c.van?.62:1),
      nitro:Pure.dist2(p.x,p.y,c.x,c.y)>520*520,drift:!c.van&&Math.abs(diff)>1.1&&Math.abs(c.v)>200},dt);
    if(Math.abs(c.v)>spd)c.v=spd;
    c.x=clamp(c.x,34,CAR.world-34);c.y=clamp(c.y,34,CAR.world-34);
-   if(carCollideBuildings(c,c.van?34:26,false)&&c.hitCd<=0){c.hitCd=.9;c.hp-=c.van?7:14;if(c.hp<=0){burst(c.x,c.y,30,['#ff7a18','#ffd166','#555'],260,.9,6,320);
+   if(carCollideBuildings(c,c.van?34:26,false)&&c.hitCd<=0&&Math.abs(c.v)>120){c.hitCd=.9;c.hp-=c.van?7:14;if(c.hp<=0){burst(c.x,c.y,30,['#ff7a18','#ffd166','#555'],260,.9,6,320);
      SFX.boom();p.score+=c.van?650:300;ftext(W/2,H*.3,(c.van?'🚐 المصفحة اتعطلت +650':'🚓 عربية شرطة اتعطلت +300'),'#ffd166',20);
      CAR.police.splice(i,1);CAR.respawn.push(2.6);continue}}
    if(c.x>1230&&c.x<1570&&!carOnBridge(c.x,c.y)){c.x=1150;c.v=0}
@@ -1101,6 +1143,7 @@ function roofUpdate(dt){
  for(let i=ROOF.enemies.length-1;i>=0;i--){const e=ROOF.enemies[i];
    e.flash=Math.max(0,e.flash-dt);e.anim+=dt*2.2;
    if(e.dead){e.dead-=dt;if(e.dead<=0)ROOF.enemies.splice(i,1);continue}
+   if(e.spawnT>0){e.spawnT-=dt;e.face=p.x>e.x?1:-1;continue} // نازل بالمظلة: لا نار ولا حركة لحد ما يوصل
    const dx=p.x-e.x,adx=Math.abs(dx);e.face=dx>0?1:-1;
    const sameRoof=Math.abs(e.y-p.y)<46;
    if(e.kind==='boss'){
@@ -1209,9 +1252,13 @@ function roofUpdate(dt){
    // يفضل على سطحه
    if(e.kind!=='drone'&&e.home&&ROOF.buildings.includes(e.home)){
      e.x=clamp(e.x,e.home.x+26,e.home.x+e.home.w-26);e.y=roofTopY(e.home)}
-   if(e.x<ROOF.camX-320){ // لحق باللاعب من سطح قدام
-     const b=ROOF.buildings[ROOF.buildings.length-1];
-     e.x=b.x+rr(60,b.w-60);e.home=b;e.y=e.kind==='drone'?roofTopY(b)-185:roofTopY(b)}
+   if(e.x<ROOF.camX-320&&!(e.spawnT>0)){ // تعزيزات من قدام: نزول بمظلة وتحذير، لا ظهور مفاجئ على الشاشة
+     const ahead=ROOF.buildings.filter(b=>b.x>ROOF.camX+W+120);
+     const b=ahead[0]||ROOF.buildings[ROOF.buildings.length-1];
+     e.x=b.x+rr(60,b.w-60);e.home=b;e.y=e.kind==='drone'?roofTopY(b)-185:roofTopY(b);
+     e.spawnT=Pure.roofReinforceWarn(e.kind==='boss');e.aimT=0;e.burst=0;e.slamT=0;e.grenAim=0;
+     ROOF.reinforcements=(ROOF.reinforcements||0)+1;
+     toast(e.kind==='boss'?'👑 الزعيم رجع من قدام! استعد':'🪂 تعزيزات نازلة من قدام!')}
  }
  for(let i=ROOF.grenades.length-1;i>=0;i--){const g=ROOF.grenades[i];g.t+=dt;
    g.vy+=1500*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;
@@ -1433,7 +1480,13 @@ function roofDraw(dt){
    else{ctx.fillStyle='#2d4a22';rr2(x-18,c.y-30+bob,36,28,6);ctx.fill();
      ctx.fillStyle='#ffd166';for(let i=0;i<3;i++)ctx.fillRect(x-11+i*9,c.y-25+bob,5.4,16)}}
  // أعداء
- for(const e of ROOF.enemies){const x=e.x-cam;if(x<-90||x>W+90)continue;
+ for(const e of ROOF.enemies){const x=e.x-cam;
+   if(e.spawnT>0&&!e.dead){const mx=clamp(x,34,W-34),my=e.y-190+Math.sin(G.time*6)*5;
+     ctx.font='30px system-ui';ctx.textAlign='center';ctx.fillText('🪂',mx,my);
+     ctx.fillStyle='#ffd166';ctx.font='900 14px system-ui';
+     ctx.fillText(e.kind==='boss'?'الزعيم جاي!':'تعزيزات!',mx,my+22);
+     if(x<-90||x>W+90)continue}
+   if(x<-90||x>W+90)continue;
    if(e.kind==='drone'){const y=e.y-50,tilt=clamp((e.vx||0)/900,-.3,.3);
      shadow(x,roofGroundY()+6,30,7,.25);
      ctx.save();ctx.translate(x,y);ctx.rotate(tilt+(e.dead?Math.min(1,(0.9-e.dead))*1.2*e.face:0));
@@ -1606,6 +1659,8 @@ function fightHit(att,def,kind,isPlayer){
  SFX.punch(effKind!=='light');
  burst(def.x,def.y-(effKind==='sweep'?26:78),effKind==='light'?10:22,['#ffd166','#ff5964','#fff'],effKind==='light'?170:300,.55,4.6,420);
  ftext(def.x,def.y-138,(blocked?'🛡️ ':effKind==='super'?'🌟 سوبر ':effKind==='counter'?'⚡ مضادة ':effKind==='throw'?(isPlayer?'🤼 رمية ':'🤼 رماك! -'):'')+real,blocked?'#4cc9f0':'#ffd166',effKind==='light'?19:26);
+ if(isPlayer&&!blocked&&(def.x<Pure.foeCornerEdge(W)||def.x>W-Pure.foeCornerEdge(W)))
+   def.cornerHits=(def.cornerHits||0)+1; // ضربات متتالية في الركن تستدعي هروب الخصم
  if(isPlayer){if(effKind==='light')def.spam=(def.spam||0)+1;FIGHT.combo++;FIGHT.comboT=2.4;FIGHT.bestCombo=Math.max(FIGHT.bestCombo,FIGHT.combo);
    FIGHT.p.energy=clamp(FIGHT.p.energy+(effKind==='heavy'||effKind==='sweep'?9:6)*(Pure.playerRageMul(FIGHT.p.hp,FIGHT.p.maxhp)>1?1.5:1),0,100);
    FIGHT.score+=real*6+Pure.comboBonus(FIGHT.combo);
@@ -1687,6 +1742,15 @@ function fightUpdate(dt){
      if(f.y>=gy){f.y=gy;f.vy=0}
      if(f.dead<=0)FIGHT.foes.splice(i,1);continue}
    const dx=p.x-f.x,adx=Math.abs(dx);f.face=dx>0?1:-1;
+   f.escapeCd=Math.max(0,(f.escapeCd||0)-dt);
+   if(!(f.x<Pure.foeCornerEdge(W)||f.x>W-Pure.foeCornerEdge(W)))
+     f.cornerHits=Math.max(0,(f.cornerHits||0)-dt*1.4);
+   if((f.cornerHits||0)>=Pure.foeCornerEscapeHits()&&f.y>=gy-76&&f.escapeCd<=0){
+     // هروب من الركن: نطة فوق اللاعب لوسط الحارة بدل الحبس الأبدي
+     f.cornerHits=0;f.escapeCd=4.5;f.stun=0;f.atk=0;f.windup=0;f.block=false;
+     f.vy=-840;f.onGround=false;f.vx=(f.x<W/2?1:-1)*540;f.inv=Math.max(f.inv,.35);f.plan='approach';
+     SFX.jump();burst(f.x,f.y-30,20,['#7df9ff','#fff','#ffd166'],240,.55,4.6,260);
+     ftext(f.x,f.y-168,'🦘 نطّ من الركن!','#7df9ff',22);toast('🦘 الخصم هرب من الركن — اقطع عليه!')}
    f.think-=dt;
    if(f.think<=0){f.think=rr(.35,.8);
      const r=rnd(),aggro=clamp(.42+FIGHT.round*.07+(rage>1?.18:0),0,.9);
