@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">⛵</div><h2>سباق النيل</h2>
-      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، عدّي تحت الكباري وازوغ من المراكب والعوامات وجذوع الشجر، اجمع العملات 🪙 واعمل مرور خطر 😱 جنب المراكب لسلسلة نقاط، وشغّل النيترو 🔥 بس خليك صاحي — التيار بيشد مع كل مستوى!</p>
+      <p>سوق فلوكة سريعة في النيل بين الضفاف والنخيل والبيوت، سابق 3 فلوكات منافسة 🏁 وعدّي بوابات السباق، ازوغ من المراكب والعوامات والجذوع وخلي بالك من أعمدة الكباري، اجمع العملات 🪙 واعمل مرور خطر 😱 لسلسلة نقاط، وشغّل النيترو 🔥 — التيار بيشد مع كل مستوى!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -292,11 +292,14 @@ function makeSprite(w,h,scale,draw){try{const c=document.createElement('canvas')
 // ================= سباق النيل =================
 const NILE={};
 function nileRiver(){const m=Math.min(W,H);return{x0:W*.5-m*.34,x1:W*.5+m*.34,w:m*.68}}
+function nileSX(x){const R=nileRiver();return R.x0+R.w*x}
+function nilePos(){return 1+NILE.rivals.filter(r=>r.dist>NILE.p.dist).length}
 function nileInit(){
  seed=246813;
- NILE.p={x:.5,y:.78,vx:0,speed:0,hp:100,nitro:55,coins:0,score:0,dist:0,level:1,inv:0,near:0,combo:0,comboT:0,tilt:0};
+ NILE.p={x:.5,y:.78,vx:0,speed:0,hp:100,nitro:55,coins:0,score:0,dist:0,level:1,inv:0,near:0,combo:0,comboT:0,tilt:0,pos:4,gates:0};
+ NILE.rivals=[{name:'كابتن سيد',c:'#3a86ff',dist:18,pace:.92,ph:1.3},{name:'الحاجّة نعمة',c:'#06d6a0',dist:9,pace:.97,ph:3.1},{name:'الريّس حسن',c:'#ffbe0b',dist:27,pace:1.02,ph:5.2}];NILE.gateAt=700;NILE.gateY=-1;
  NILE.obs=[];NILE.coins=[];NILE.pickups=[];NILE.wakes=[];NILE.spawnT=.6;NILE.coinT=1.2;NILE.time=0;NILE.scroll=0;NILE.bridgeT=14;NILE.bridges=[];
- toast('⛵ سباق النيل — عدّي بين المراكب واجمع العملات!');SFX.level();
+ toast('🏁 سباق النيل — اسبق الفلوكات وعدّي البوابات!');SFX.level();
 }
 function nileSpawn(){
  const lv=NILE.p.level,kind=pick(['boat','boat','buoy','log','felucca']);
@@ -313,7 +316,7 @@ function nileUpdate(dt){
  const wantNitro=IN.nitro&&p.nitro>0&&gas;
  const maxV=wantNitro?1.55:1.0;
  p.speed=clamp(p.speed+((gas?.55:-.35)-(brake?.8:0))*dt,0,maxV);
- if(wantNitro){p.nitro=Math.max(0,p.nitro-26*dt);if(rnd()<.6)burst(W*p.x,H*p.y+44,2,['#7df9ff','#fff'],120,.4,3,0)}
+ if(wantNitro){p.nitro=Math.max(0,p.nitro-26*dt);if(rnd()<.6)burst(nileSX(p.x),H*p.y+44,2,['#7df9ff','#fff'],120,.4,3,0)}
  else p.nitro=Math.min(100,p.nitro+5*dt);
  const steer=(IN.right?1:0)-(IN.left?1:0);
  p.vx+=steer*2.6*dt;p.vx*=Math.exp(-4.2*dt);
@@ -324,6 +327,18 @@ function nileUpdate(dt){
  NILE.scroll+=flow*dt;p.dist+=flow*dt*38;p.score+=flow*dt*22*(1+p.combo*.12);
  const nl=1+Math.floor(p.dist/900);
  if(nl>p.level){p.level=nl;toast('🌊 مستوى '+nl+' — التيار أسرع!');SFX.level();p.nitro=Math.min(100,p.nitro+30)}
+ // سباق منافسين: إيقاعهم مربوط بسرعتك مع مطاطية خفيفة فلا هروب أبدي ولا لحاق ظالم
+ for(const r of NILE.rivals){const gap=r.dist-p.dist;
+   r.dist+=flow*dt*38*r.pace*(1+Math.sin(NILE.time*.35+r.ph)*.05)*(gap>260?.9:gap<-260?1.1:1)}
+ const newPos=nilePos();
+ if(newPos<p.pos){toast('🏁 بقيت المركز '+newPos+' من 4!');SFX.pickup()}
+ p.pos=newPos;
+ if(NILE.gateY<0&&p.dist>=NILE.gateAt-260)NILE.gateY=-.08;
+ if(NILE.gateY>=0){NILE.gateY+=flow*dt;
+   if(NILE.gateY>=p.y){const bonus=250+(4-p.pos)*150;p.gates++;p.score+=bonus;
+     p.nitro=Math.min(100,p.nitro+22);NILE.gateAt+=700;NILE.gateY=-1;
+     ftext(nileSX(p.x),H*(p.y-.16),'🏁 بوابة! مركز '+p.pos+' +'+bonus,'#ffd166',22);
+     toast('🏁 عدّيت بوابة السباق — مركزك '+p.pos+' من 4');SFX.level()}}
  p.inv=Math.max(0,p.inv-dt);p.comboT-=dt;if(p.comboT<=0)p.combo=0;
  NILE.spawnT-=dt;
  if(NILE.spawnT<=0){nileSpawn();NILE.spawnT=clamp(1.15-p.level*.09,.5,1.15)*rr(.75,1.25)/(0.6+p.speed*.7)}
@@ -336,6 +351,15 @@ function nileUpdate(dt){
  if(NILE.bridgeT<=0){NILE.bridges.push({y:-.1});NILE.bridgeT=rr(16,24)}
  for(const b of NILE.bridges)b.y+=flow*dt*.92;
  NILE.bridges=NILE.bridges.filter(b=>b.y<1.2);
+ // أعمدة الكباري أجسام حقيقية في الماء لا ديكور يُعبر
+ if(p.inv<=0)for(const b of NILE.bridges){
+   if(Math.abs(b.y-p.y)*H<46)for(const fx of [.18,.5,.82]){
+     if(Math.abs(p.x-fx)*nileRiver().w<30){
+       p.hp-=16;p.inv=1.1;p.speed*=.45;p.combo=0;G.shake=11;SFX.hit();SFX.hurt();
+       p.vx=(p.x<fx?-1:1)*1.1;
+       burst(nileSX(p.x),H*p.y,24,['#fff','#7df9ff','#ffd166'],250,.6,4,300);
+       ftext(nileSX(p.x),H*(p.y-.1),'🏛️ عمود كوبري! -16','#ff5964',21);
+       break}}}
  // wakes
  if(p.speed>.15&&rnd()<.8)NILE.wakes.push({x:p.x+rr(-.015,.015),y:p.y+.045,t:0});
  for(const wk of NILE.wakes){wk.y+=flow*dt*.85;wk.t+=dt}
@@ -345,15 +369,19 @@ function nileUpdate(dt){
    o.y+=(flow-o.v)*dt;
    if(o.kind==='boat'||o.kind==='felucca')o.x=clamp(o.x+Math.sin(NILE.time*.7+o.ph)*.012*dt*8,.08,.92);
    const dx=Math.abs(o.x-px),dy=Math.abs(o.y-py);
+   const RW=nileRiver().w,os=clamp(RW/330,.72,1.15),ps=clamp(RW/300,.8,1.25);
+   const dxPx=dx*RW,dyPx=dy*H;
+   const oHalfW=o.kind==='log'?RW*o.w/2:o.kind==='buoy'?15:17*os;
+   const oHalfL=o.kind==='log'?13:o.kind==='buoy'?21:42*os;
    if(!o.passed&&o.y>py+.05){o.passed=true;
-     if(dx<o.w/2+.11&&p.speed>.45){p.near++;p.combo++;p.comboT=3;
+     if(dxPx<oHalfW+16*ps+34&&dxPx>=oHalfW+10*ps&&p.speed>.45){p.near++;p.combo++;p.comboT=3;
        const bonus=60+p.combo*25;p.score+=bonus;
-       ftext(W*px,H*(py-.12),'😱 عدّيت جنبه! +'+bonus,'#7df9ff',20);SFX.horn()}}
-   if(p.inv<=0&&dy<.052&&dx<o.w/2+.038){
+       ftext(nileSX(px),H*(py-.12),'😱 عدّيت جنبه! +'+bonus,'#7df9ff',20);SFX.horn()}}
+   if(p.inv<=0&&Math.hypot(dxPx/(oHalfW+13*ps),dyPx/(oHalfL+32*ps))<1){
      const dmg=o.kind==='buoy'?8:o.kind==='log'?14:20;
      p.hp-=dmg;p.inv=1.1;p.speed*=.42;p.combo=0;G.shake=10;SFX.hit();SFX.hurt();
-     burst(W*px,H*py,26,['#fff','#7df9ff','#ffd166'],260,.6,4,300);
-     ftext(W*px,H*(py-.1),'💥 -'+dmg,'#ff5964',23);
+     burst(nileSX(px),H*py,26,['#fff','#7df9ff','#ffd166'],260,.6,4,300);
+     ftext(nileSX(px),H*(py-.1),'💥 -'+dmg,'#ff5964',23);
      o.y+=.09;o.x=clamp(o.x+(o.x<px?-.09:.09),.06,.94);
    }
  }
@@ -362,21 +390,21 @@ function nileUpdate(dt){
    const dx=c.x-px,dy=c.y-py,d=Math.hypot(dx,dy*1.4);
    if(d<.13){c.x-=dx*dt*7;c.y-=dy*dt*7}
    if(!c.got&&d<.045){c.got=true;p.coins++;p.score+=50;p.nitro=Math.min(100,p.nitro+4);SFX.coin();
-     burst(W*c.x,H*c.y,8,['#ffd166','#fff3b0'],140,.45,3,120)}}
+     burst(nileSX(c.x),H*c.y,8,['#ffd166','#fff3b0'],140,.45,3,120)}}
  NILE.coins=NILE.coins.filter(c=>!c.got&&c.y<1.12);
  for(const pk of NILE.pickups){pk.y+=flow*dt;
    if(Math.hypot(pk.x-px,(pk.y-py)*1.4)<.055){pk.got=true;SFX.pickup();
      if(pk.kind==='nitro'){p.nitro=100;toast('🔥 نيترو مليان!')}
      else{p.hp=Math.min(100,p.hp+32);toast('🔧 المركب اتصلح +32')}
-     burst(W*pk.x,H*pk.y,16,['#2ee66b','#fff'],180,.5,3.6,140)}}
+     burst(nileSX(pk.x),H*pk.y,16,['#2ee66b','#fff'],180,.5,3.6,140)}}
  NILE.pickups=NILE.pickups.filter(pk=>!pk.got&&pk.y<1.12);
  if(p.hp<=0){p.hp=0;gameOver('⛵ المركب غرق في النيل!',
    '🌊 المسافة: '+Math.floor(p.dist)+'م<br>🪙 عملات: '+p.coins+' • 😱 مرور خطر: '+p.near+
-   '<br>⭐ المستوى: '+p.level+'<br>🏆 النقاط: '+Math.floor(p.score),p.score);return}
+   '<br>🏁 المركز: '+p.pos+' من 4 • بوابات: '+p.gates+'<br>⭐ المستوى: '+p.level+'<br>🏆 النقاط: '+Math.floor(p.score),p.score);return}
  hudNile();
 }
 function hudNile(){if(!hudDue())return;const p=NILE.p;
- $('hudR').innerHTML='🏆 '+Math.floor(p.score)+'<small>🌊 مستوى '+p.level+' • '+Math.floor(p.dist)+'م'+(p.combo>1?' • 🔥 ×'+(p.combo+1):'')+'</small>';
+ $('hudR').innerHTML='🏆 '+Math.floor(p.score)+'<small>🏁 مركز '+p.pos+'/4 • 🌊 مستوى '+p.level+' • '+Math.floor(p.dist)+'م'+(p.combo>1?' • 🔥 ×'+(p.combo+1):'')+'</small>';
  $('hudL').innerHTML='⛵ صحة '+Math.ceil(p.hp)+'<div class="bar"><i style="width:'+clamp(p.hp,0,100)+'%"></i></div>'+
   '<div class="bar orange"><i style="width:'+clamp(p.nitro,0,100)+'%"></i></div><small>🪙 '+p.coins+' • سرعة '+Math.round(p.speed*62)+' كم/س</small>';
 }
@@ -450,7 +478,12 @@ function nileDraw(dt){
    ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.setLineDash([22,18]);
    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.setLineDash([]);
    ctx.fillStyle='#5a6a7a';
-   for(const fx of [.18,.5,.82])ctx.fillRect(R.x0+R.w*fx-11,y-16,22,32);
+   for(const fx of [.18,.5,.82]){const px2=R.x0+R.w*fx;
+     ctx.fillStyle='rgba(255,255,255,.55)';
+     ctx.beginPath();ctx.ellipse(px2,y+22,24,7,0,0,TAU);ctx.fill();
+     ctx.fillStyle='#5a6a7a';ctx.fillRect(px2-11,y-16,22,32);
+     ctx.fillStyle='#ffd166';ctx.fillRect(px2-11,y+8,22,5);
+     ctx.fillStyle='#e63946';ctx.fillRect(px2-11,y-16,22,5)}
  }
  const X=f=>R.x0+R.w*f,Y=f=>f*H;
  // wakes
@@ -482,6 +515,23 @@ function nileDraw(dt){
      ctx.restore()}
    else drawBoat(x,y,s*(o.kind==='felucca'?1.05:.95),o.c,Math.sin(NILE.time*2+o.ph)*.05,o.kind==='felucca');
  }
+ // بوابة سباق: عوامتان وبانر
+ if(NILE.gateY>=0){const gy=Y(NILE.gateY);
+   ctx.strokeStyle='rgba(255,209,102,.9)';ctx.lineWidth=4;ctx.setLineDash([16,12]);
+   ctx.beginPath();ctx.moveTo(R.x0+8,gy);ctx.lineTo(R.x1-8,gy);ctx.stroke();ctx.setLineDash([]);
+   for(const fx of [.06,.94]){ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(X(fx),gy,13,0,TAU);ctx.fill();
+     ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+     ctx.fillStyle='#241047';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('🏁',X(fx),gy+5)}
+   ctx.fillStyle='rgba(36,16,71,.85)';rr2(W/2-86,gy-34,172,26,13);ctx.fill();
+   ctx.fillStyle='#ffd166';ctx.font='900 15px system-ui';ctx.textAlign='center';
+   ctx.fillText('🏁 بوابة '+Math.max(0,Math.round(NILE.gateAt-p.dist))+'م',W/2,gy-16)}
+ // شريط سباق جانبي: موقعك بين المنافسين
+ {const tx=R.x1-16,ty0=H*.2,ty1=H*.62,all=[...NILE.rivals.map(r=>({d:r.dist,c:r.c})),{d:p.dist,c:'#e63946',me:1}];
+  const lo=Math.min(...all.map(a=>a.d))-40,hi=Math.max(...all.map(a=>a.d))+40;
+  ctx.fillStyle='rgba(16,10,44,.55)';rr2(tx-11,ty0-16,22,ty1-ty0+32,11);ctx.fill();
+  for(const a of all){const yy=ty1-(a.d-lo)/Math.max(1,hi-lo)*(ty1-ty0);
+    ctx.fillStyle=a.c;ctx.beginPath();ctx.arc(tx,yy,a.me?7:5.5,0,TAU);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=a.me?2.6:1.6;ctx.stroke()}}
  // اللاعب
  if(!(p.inv>0&&((NILE.time*14)|0)%2===0))
    drawBoat(X(p.x),Y(p.y),clamp(R.w/300,.8,1.25),'#e63946',p.tilt,true);
