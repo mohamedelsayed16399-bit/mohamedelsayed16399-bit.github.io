@@ -41,8 +41,15 @@ function card(p) {
   img.loading = 'lazy';
   img.decoding = 'async';
   img.alt = '';
-  img.src = p.icon;
-  img.addEventListener('error', () => img.classList.add('dead'), { once: true });
+  // سلسلة أيقونات: icon-512.png → icon.svg → favicon.svg → حروف أولى
+  const cands = [p.icon, p.href + 'icon.svg', p.href + 'favicon.svg'];
+  let ci = 0;
+  img.src = cands[ci];
+  img.addEventListener('error', () => {
+    ci += 1;
+    if (ci < cands.length) img.src = cands[ci];
+    else img.classList.add('dead');
+  });
   thumb.append(ini, img);
 
   const body = document.createElement('span');
