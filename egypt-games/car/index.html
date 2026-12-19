@@ -79,7 +79,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
   <p class="sub">من «ألعاب الحارة» 🇪🇬 — لعبة مستقلة، من غير تحميل، من غير نت</p>
   <div class="cards">
     <button class="card" id="cPlay"><div class="ic">🚓</div><h2>مطاردة القاهرة</h2>
-      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور يفزع ويزوغ ويرجع لحارته، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع!</p>
+      <p>سوق في شوارع القاهرة، عدّي كوبري النيل واجمع العملات، واوصل لنقاط التفتيش 🏁 واعمل سلسلة حركات 🔥 واهرب من الشرطة والمروحية 🚁 والمصفحة 🚐 وارمِ بقعة زيت 🛢️ تزحلقهم وراك، والعملات القريبة بتتشد ليك مغناطيس 🧲 وتصليح 🔧 مضمون على الشارع بعلامة خضرا، والمرور ماشي في حارته ويفزع ويزوغ ويرجع لها فلا قيادة عبر المباني، ولمس الشرطة البطيء بلا خصم والخبطة على قد سرعة الاقتراب، والشرطة بتلفّ حول البلوكات فما تستخباش ورا مبنى، والعربات بتفصل عن بعضها فلا تكدّس شرطة فوق بعضها، والهبوط على سطح مبنى بعد قفزة منحدر آمن لحظات لحد ما تنزل للشارع!</p>
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
@@ -202,7 +202,11 @@ const Pure={
  foeSeparation(){return 52},
  carSeparation(vanA,vanB){return (vanA?66:52)+(vanB?14:0)},
  separationPush(dist,min){return dist>=min?0:(min-Math.max(dist,0))/2},
- roofGraceTime(){return 1.25}
+ roofGraceTime(){return 1.25},
+ // جولة 26: عدالة تصادم وحارة مرور
+ policeContactDamage(closing,van){return closing<80?0:Math.min(van?20:12,Math.round((van?5:3)+(closing-80)/24))},
+ bumpDamage(closing){return closing<90?0:Math.min(10,Math.round((closing-70)/15))},
+ trafficLaneOffset(){return 26}
 };
 /*/PURE*/
 const $=id=>document.getElementById(id);
@@ -315,8 +319,8 @@ function carInit(){
  for(let i=0;i<46;i++)carSpawnCoin();
  for(let i=0;i<16;i++){const t=carRoadPoint();CAR.ramps.push({x:t.x,y:t.y,a:t.a,cd:0})}
  CAR.ramps.push({x:cell,y:S-cell/2-430,a:-Math.PI/2,cd:0}); // منحدر مضمون قدام البداية
- for(let i=0;i<9;i++){const t=carRoadPoint();CAR.traffic.push({x:t.x,y:t.y,a:t.a,v:rr(80,150),
-   c:pick(['#e8e8e8','#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ef476f','#f4f1de']),lane:rnd()<.5?-26:26,near:0})}
+ for(let i=0;i<9;i++){const t=carTrafficPoint();CAR.traffic.push({x:t.x,y:t.y,a:t.a,v:rr(80,150),vx:0,vy:0,
+   c:pick(['#e8e8e8','#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ef476f','#f4f1de']),lane:t.lane,near:0})}
  for(let i=0;i<Pure.policeCount(1);i++)carSpawnPolice();
  for(const b of CAR.buildings){const pad=26;b.pad=pad;
    b.sprite=makeSprite(b.w+pad*2,b.h+pad*2,1.5,()=>{ctx.translate(pad,pad);
@@ -347,6 +351,21 @@ function carOnRoad(x,y){const mx=((x%CAR.cell)+CAR.cell)%CAR.cell,my=((y%CAR.cel
  return onV||onH}
 function carRoadPoint(){for(let i=0;i<60;i++){const x=rr(80,CAR.world-80),y=rr(80,CAR.world-80);
  if(carOnRoad(x,y)&&!(x>1200&&x<1600))return{x,y,a:pick([0,Math.PI/2,Math.PI,-Math.PI/2])}}return{x:200,y:200,a:0}}
+function carTrafficPoint(){ // مرور في حارته على شارع فعلي وباتجاهه — لا قيادة عرضية عبر البلوكات
+ for(let i=0;i<80;i++){const x=rr(80,CAR.world-80),y=rr(80,CAR.world-80);
+  if(x>1200&&x<1600)continue;
+  const mx=((x%CAR.cell)+CAR.cell)%CAR.cell,my=((y%CAR.cell)+CAR.cell)%CAR.cell;
+  const onV=mx<CAR.road/2||mx>CAR.cell-CAR.road/2,onH=my<CAR.road/2||my>CAR.cell-CAR.road/2;
+  if(!onV&&!onH)continue;
+  const horiz=onH&&(!onV||rnd()<.5),off=Pure.trafficLaneOffset();
+  if(horiz){const cen=Math.round(y/CAR.cell)*CAR.cell,a=rnd()<.5?0:Math.PI,lane=a===0?off:-off; // حارة يمين اتجاه السير فلا مواجهة في نفس الحارة
+   return{x,y:cen+lane,a,lane}}
+  const cen=Math.round(x/CAR.cell)*CAR.cell,a=rnd()<.5?Math.PI/2:-Math.PI/2,lane=a>0?-off:off;
+  return{x:cen+lane,y,a,lane}}
+ return{x:426,y:400,a:0,lane:Pure.trafficLaneOffset()}}
+function carTrafficLaneTarget(t){const horiz=Math.abs(Math.cos(t.a))>.5;
+ if(horiz)return{axis:'y',at:Math.round(t.y/CAR.cell)*CAR.cell+(t.lane||0)};
+ return{axis:'x',at:Math.round(t.x/CAR.cell)*CAR.cell+(t.lane||0)}}
 function carSpawnCoin(){let t=carRoadPoint();
  for(let i=0;i<26;i++){const c=carRoadPoint();
    if(CAR.p&&Pure.dist2(c.x,c.y,CAR.p.x,CAR.p.y)<820*820){t=c;break}}
@@ -468,7 +487,7 @@ function carUpdate(dt){
    burst(p.x-Math.cos(p.a)*30,p.y-Math.sin(p.a)*30,2,['#19c2ff','#7df9ff','#ffd166'],60,.35,6,0)}
  else p.nitro=Math.min(100,p.nitro+5.5*dt);
  const steer=(IN.left?-1:0)+(IN.right?1:0);
- const driftIn=!!(IN.drift&&Math.abs(p.v)>130&&steer!==0);
+ const driftIn=!!(IN.drift&&Math.abs(p.v)>130&&steer!==0&&p.z<=0); // لا شحن انجراف في الهوا
  if(driftIn)p.driftCharge=Math.min(100,p.driftCharge+dt*46);
  else if(p.wasDrift){const bt=Pure.driftBoost(p.driftCharge);
    if(bt>0){p.boostT=bt;p.nitro=Math.min(100,p.nitro+12);SFX.level();
@@ -610,14 +629,16 @@ function carUpdate(dt){
        t.x=clamp(t.x,cen-44,cen+44)}
      t.v=Math.max(42,t.v-170*dt)}
    else{if(t.baseV&&t.v<t.baseV)t.v=Math.min(t.baseV,t.v+90*dt);
-     const rs=Pure.trafficLaneReturnSpeed()*dt;
-     if(horizT&&t.homeY!=null){const dy=t.homeY-t.y;
-       if(Math.abs(dy)<=rs){t.y=t.homeY;t.homeY=null}else t.y+=Math.sign(dy)*rs}
-     if(!horizT&&t.homeX!=null){const dx=t.homeX-t.x;
-       if(Math.abs(dx)<=rs){t.x=t.homeX;t.homeX=null}else t.x+=Math.sign(dx)*rs}}
+     // رجوع دائم لحارة الشارع: أي دفع من فصل/شرطة/فزع لا يترك المرور ماشيًا عبر البلوكات
+     const rs=Pure.trafficLaneReturnSpeed()*dt,lt=carTrafficLaneTarget(t);
+     if(lt.axis==='y'){const dy=lt.at-t.y;t.y+=clamp(dy,-rs,rs);if(Math.abs(dy)<=rs)t.homeY=null}
+     else{const dx=lt.at-t.x;t.x+=clamp(dx,-rs,rs);if(Math.abs(dx)<=rs)t.homeX=null}}
    t.x+=Math.cos(t.a)*t.v*dt;t.y+=Math.sin(t.a)*t.v*dt;
+   t.vx=Math.cos(t.a)*t.v;t.vy=Math.sin(t.a)*t.v;
+   if(carCollideBuildings(t,24,false)){t.v=Math.max(42,t.v*.55); // حائط حقيقي للمرور كمان
+     const lt=carTrafficLaneTarget(t);if(lt.axis==='y')t.homeY=lt.at;else t.homeX=lt.at}
    if(t.x<40||t.x>CAR.world-40||t.y<40||t.y>CAR.world-40||(t.x>1210&&t.x<1590&&!carOnBridge(t.x,t.y))){
-     const np=carRoadPoint();t.x=np.x;t.y=np.y;t.a=np.a;t.homeX=t.homeY=null;t.evadeT=0}
+     const np=carTrafficPoint();t.x=np.x;t.y=np.y;t.a=np.a;t.lane=np.lane;t.homeX=t.homeY=null;t.evadeT=0}
    const d2=Pure.dist2(p.x,p.y,t.x,t.y);
    if(p.z<26&&d2<54*54&&p.inv<=0){const rel=Math.abs(p.v)+t.v*.4,dmg=Pure.crashDamage(rel);
      p.hp-=Math.max(4,dmg);p.v*=.4;p.inv=.8;G.shake=10;SFX.hit();
@@ -633,6 +654,7 @@ function carUpdate(dt){
  // فصل فيزيائي: المرور لا يتداخل فوق بعضه
  for(let i=0;i<CAR.traffic.length;i++)for(let j=i+1;j<CAR.traffic.length;j++)
    carSeparate(CAR.traffic[i],CAR.traffic[j],Pure.carSeparation(false,false),1,1);
+ for(const t of CAR.traffic){t.vx=Math.cos(t.a)*t.v;t.vy=Math.sin(t.a)*t.v;carCollideBuildings(t,24,false)}
  // شرطة AI
  CAR.sirenT-=dt;if(CAR.sirenT<=0&&CAR.police.length){CAR.sirenT=1.4;SFX.siren()}
  for(let i=CAR.police.length-1;i>=0;i--){const c=CAR.police[i];c.flash+=dt*9;c.hitCd-=dt;
@@ -671,24 +693,41 @@ function carUpdate(dt){
      CAR.police.splice(i,1);CAR.respawn.push(2.6);continue}}
    if(c.x>1230&&c.x<1570&&!carOnBridge(c.x,c.y)){c.x=1150;c.v=0}
    const d2=Pure.dist2(p.x,p.y,c.x,c.y);
-   if(p.z<30&&d2<(c.van?68:56)*(c.van?68:56)&&c.hitCd<=0&&p.inv<=0){c.hitCd=1.1;G.shake=c.van?13:9;SFX.hit();
-     const ram=Pure.ramDamage(Math.abs(p.v));
-     if(ram>0){const rd=c.van?Math.ceil(ram*.45):ram;c.hp-=rd;c.vx+=Math.cos(p.a)*(c.van?150:340);c.vy+=Math.sin(p.a)*(c.van?150:340);c.v=Math.max(c.v,c.van?220:300);
+   if(p.z<30&&d2<(c.van?68:56)*(c.van?68:56)&&c.hitCd<=0&&p.inv<=0){
+     // عدالة تصادم: الضرر على سرعة الاقتراب الفعلية واتجاهها — لمس بطيء بلا خصم، ورجوع للخلف في الشرطة يوجعها هي كمان
+     const dd=Math.sqrt(d2)||1,nx=(p.x-c.x)/dd,ny=(p.y-c.y)/dd;
+     const closing=-((p.vx-c.vx)*nx+(p.vy-c.vy)*ny);
+     const playerClosing=-(p.vx*nx+p.vy*ny);
+     const ram=playerClosing>260?Pure.ramDamage(playerClosing):0;
+     c.hitCd=1.1;
+     if(ram>0){G.shake=c.van?13:9;SFX.hit();const rd=c.van?Math.ceil(ram*.45):ram;c.hp-=rd;c.vx-=nx*(c.van?150:340);c.vy-=ny*(c.van?150:340);c.v=Math.max(c.v,c.van?220:300);
        p.hp-=c.van?8:3;p.inv=.7;p.v*=c.van?.62:.82;
        burst(c.x,c.y,24,['#ffd166','#ff7a18','#cfd8dc'],280,.7,5,320);
        ftext(W/2,H*.32,(c.van?'🚐 صدمت المصفحة -':'💥 صدمت الشرطة -')+rd,'#ffd166',22);
        if(c.hp<=0){burst(c.x,c.y,34,['#ff7a18','#ffd166','#555'],300,.95,6,320);SFX.boom();
          p.score+=c.van?650:350;ftext(W/2,H*.27,(c.van?'🚐 المصفحة اتعطلت +650':'🚓 عربية شرطة اتعطلت +350'),'#ffd166',21);
          CAR.police.splice(i,1);CAR.respawn.push(2.6);continue}}
-     else{const vd=c.van?Math.max(13,Pure.vanRamDamage(Math.abs(c.v))):9;
-       p.hp-=vd;p.inv=.9;p.vx+=Math.cos(c.a)*(c.van?330:150);p.vy+=Math.sin(c.a)*(c.van?330:150);
-       burst(p.x,p.y,14,['#ff5964','#ffd166'],190,.55,4,260);ftext(W/2,H*.32,(c.van?'🚐 المصفحة خبطتك -':'🚓 الشرطة خبطتك -')+vd,'#ff5964',21)}}
+     else if(playerClosing>90){const bd=Pure.bumpDamage(playerClosing);c.hp-=c.van?Math.ceil(bd*.5):bd;
+       p.hp-=2;p.inv=.7;p.v*=.55;G.shake=7;SFX.hit();
+       c.vx-=nx*170;c.vy-=ny*170;
+       burst(c.x,c.y,16,['#ffd166','#cfd8dc'],210,.6,4,280);
+       ftext(W/2,H*.32,'💥 خبطة في الشرطة -'+bd,'#ffd166',21);
+       if(c.hp<=0){burst(c.x,c.y,34,['#ff7a18','#ffd166','#555'],300,.95,6,320);SFX.boom();
+         p.score+=c.van?650:350;ftext(W/2,H*.27,(c.van?'🚐 المصفحة اتعطلت +650':'🚓 عربية شرطة اتعطلت +350'),'#ffd166',21);
+         CAR.police.splice(i,1);CAR.respawn.push(2.6);continue}}
+     else{const vd=Pure.policeContactDamage(Math.max(0,closing),c.van);
+       p.vx+=nx*(c.van?300:150);p.vy+=ny*(c.van?300:150);
+       if(vd>0){p.hp-=vd;p.inv=.9;G.shake=c.van?13:9;SFX.hit();
+         burst(p.x,p.y,14,['#ff5964','#ffd166'],190,.55,4,260);ftext(W/2,H*.32,(c.van?'🚐 المصفحة خبطتك -':'🚓 الشرطة خبطتك -')+vd,'#ff5964',21)}
+       else{p.inv=.45;ftext(W/2,H*.32,'🚓 لمسة شرطة — اهرب!','#ffd166',19)}}}
    if(d2>1250*1250){CAR.police.splice(i,1);carSpawnPolice()}}
  // فصل فيزيائي: شرطة لا تتكدس في نقطة واحدة، ولا تخترق المرور
  for(let i=0;i<CAR.police.length;i++)for(let j=i+1;j<CAR.police.length;j++)
    carSeparate(CAR.police[i],CAR.police[j],Pure.carSeparation(CAR.police[i].van,CAR.police[j].van),CAR.police[i].van?2.2:1,CAR.police[j].van?2.2:1);
  for(const c of CAR.police)for(const t of CAR.traffic)
    carSeparate(c,t,Pure.carSeparation(c.van,false),c.van?2.2:1.25,.8);
+ for(const t of CAR.traffic){t.vx=Math.cos(t.a)*t.v;t.vy=Math.sin(t.a)*t.v;carCollideBuildings(t,24,false)}
+ for(const c of CAR.police)carCollideBuildings(c,c.van?34:26,false);
  for(let i=CAR.respawn.length-1;i>=0;i--){CAR.respawn[i]-=dt;if(CAR.respawn[i]<=0){CAR.respawn.splice(i,1);carSpawnPolice()}}
  CAR.cam.x=lerp(CAR.cam.x,p.x,1-Math.exp(-4.5*dt));
  CAR.cam.y=lerp(CAR.cam.y,p.y,1-Math.exp(-4.5*dt));
