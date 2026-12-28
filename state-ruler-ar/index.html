@@ -16,8 +16,8 @@ button{font-family:inherit;cursor:pointer}
 .wrap{max-width:640px;margin:0 auto;padding:10px 12px 96px}
 header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
 .crest{width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:radial-gradient(circle at 35% 30%,#17635e,#08302e);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:28px}
-h1{font-size:21px;margin:0;color:var(--gold2)}
-.sub{font-size:12.5px;color:var(--mut);margin-top:2px}
+h1{font-size:20px;margin:0;color:var(--gold2);white-space:nowrap}
+.sub{font-size:11.5px;color:var(--mut);margin-top:2px}
 #apkBtn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2a05;font-weight:800;font-size:16px;text-decoration:none;border-radius:14px;padding:13px;margin:4px 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.35);min-height:52px}
 #apkBtn:active{transform:scale(.98)}
 @media(display-mode:standalone){#apkBtn{display:none}}
@@ -110,6 +110,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,.prov:focus-visible{out
 .legacy div{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}
 .legacy b{display:block;color:var(--gold2);font-size:16px}
 .legacy span{font-size:11.5px;color:var(--mut)}
+/* ===== الإصدار الخامس: مشاهد وخصم ومهام وموسيقى ===== */
+nav.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 70px;font-size:11px;min-height:58px}
+.scene{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+.confetti{animation:fall 2.6s ease-in infinite}
+@keyframes fall{0%{transform:translateY(-14px) rotate(0)}100%{transform:translateY(150px) rotate(340deg)}}
+.flagwave{transform-origin:left center;animation:wave 2.2s ease-in-out infinite alternate}
+@keyframes wave{from{transform:skewY(-2deg)}to{transform:skewY(3deg)}}
+.crowd{animation:bob 1.6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+body.bigfont{font-size:18px} body.bigfont .mut{font-size:15.5px} body.bigfont .btn{font-size:16px}
+body.bigfont .choice{font-size:17px} body.bigfont .newsitem{font-size:15.5px} body.bigfont .chip span{font-size:12.5px}
+#musicBtn,#fontBtn{min-width:48px;min-height:48px;font-size:19px}
+textarea.code{width:100%;min-height:96px;border-radius:11px;border:1px solid var(--line);background:#08302e;color:#fff;font-size:12px;padding:10px;direction:ltr;text-align:left}
+.rivalcard{border:1px solid rgba(239,111,108,.55);background:linear-gradient(180deg,rgba(239,111,108,.13),rgba(0,0,0,.15));border-radius:14px;padding:11px;margin-bottom:11px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -121,6 +137,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,.prov:focus-visible{out
       <h1>حاكم نيراليا</h1>
       <div class="sub" id="headSub">محاكاة حكم دولة خيالية — 8 سنوات من القرارات</div>
     </div>
+    <button class="btn ghost" id="fontBtn" aria-label="تكبير الخط" aria-pressed="false">🔠</button>
+    <button class="btn ghost" id="musicBtn" aria-label="تشغيل أو كتم الموسيقى الخلفية" aria-pressed="true">🎵</button>
     <button class="btn ghost" id="soundBtn" aria-label="تشغيل أو كتم الصوت" aria-pressed="true">🔊</button>
   </header>
 
@@ -151,8 +169,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,.prov:focus-visible{out
       </div>
       <div class="btnrow"><button class="btn gold big" id="newGameBtn">🏛️ ابدأ الحكم</button></div>
       <div class="btnrow"><button class="btn big" id="continueBtn" style="display:none">▶️ أكمل حكمك المحفوظ</button></div>
-      <div class="btnrow"><button class="btn ghost" id="howBtn">📖 كيف تلعب؟</button></div>
-      <p class="mut" style="text-align:center;margin:10px 0 0">الإصدار الرابع — وزراء بوجوه وذاكرة، أجندة وطنية، وأحداث تتذكر قراراتك</p>
+      <div class="btnrow"><button class="btn ghost" id="howBtn">📖 كيف تلعب؟</button><button class="btn ghost" id="importBtn">📥 استيراد كود حفظ</button></div>
+      <p class="mut" style="text-align:center;margin:10px 0 0">الإصدار الخامس — خصم سياسي يخطط ضدك، حوارات متفرعة، مهام محافظات، ومشاهد حية وموسيقى سياقية</p>
       <div id="howBox" style="display:none">
         <h3>كيف تلعب؟</h3>
         <p class="mut">• كل ضغطة «الشهر التالي» تقدّم شهرًا: تدخل الضرائب، تُصرف الميزانية، وتتحرك المؤشرات.<br>
@@ -408,7 +426,7 @@ function migrate(st){
   if(!st)return st;
   if(!Array.isArray(st.provinces)||!st.provinces.length)st.provinces=JSON.parse(JSON.stringify(PROVINCES));
   if(!Array.isArray(st.neighbors)||!st.neighbors.length)st.neighbors=JSON.parse(JSON.stringify(NEIGHBORS));
-  st.ver=4;
+  st.ver=5;
   st.scenario=st.scenario||"normal";
   st.classes=st.classes||{workers:50,middle:52,youth:48,elderly:54,rich:56};
   st.ministers=st.ministers||JSON.parse(JSON.stringify(MINISTER_PEOPLE));
@@ -441,6 +459,11 @@ function migrate(st){
   st.agendaDeadline=st.agendaDeadline||((st.month||0)+(AGENDA[st.agendaIdx]?AGENDA[st.agendaIdx].months:0));
   st.memory=st.memory||{}; st.chainQueue=st.chainQueue||[]; st.stockCost=st.stockCost||0;
   st.ministers.forEach(m=>{ m.mem=m.mem||[]; });
+  st.rival=st.rival||{name:"نادر الفاروق",role:"زعيم المعارضة",trait:"خطيب مفوّه يخطط بهدوء",loyal:38,skill:78,mem:[],plan:"economy",planStage:0,attacks:0,debatesWon:0,debateCd:0};
+  st.rival.mem=st.rival.mem||[]; st.missions=st.missions||[]; st.missionsDone=st.missionsDone||0;
+  ["treasury","debt","gdp","growth","unemp","infl","pop","trust","corrupt","security","justice","freedom","env","health","edu","infra","energy","agri","industry","trade","relations","stability"].forEach(k=>{
+    if(typeof st[k]!=="number"||!isFinite(st[k]))st[k]=k==="gdp"?320:k==="treasury"||k==="debt"?40:50; });
+  st.month=clamp(Math.floor(st.month)||0,0,96);
   return st;
 }
 function checkAchievements(){
@@ -596,7 +619,7 @@ function checkAgenda(){
   const a=AGENDA[S.agendaIdx]; if(!a)return;
   if(a.test(S)){ applyFx(a.reward); S.agendaDone.push(a.name);
     addNews("🎯 أجندة وطنية منجزة: "+a.icon+" "+a.name+" — مكافأة: "+fxText(a.reward)+".");
-    toast("🎯 هدف وطني منجز: "+a.name); motif("great");
+    toast("🎯 هدف وطني منجز: "+a.name); celebrate();
     S.agendaIdx++; const n=AGENDA[S.agendaIdx]; if(n)S.agendaDeadline=S.month+n.months;
   } else if(S.month>=S.agendaDeadline){ applyFx(a.fail);
     addNews("⌛ انتهت مهلة الهدف الوطني «"+a.name+"» دون إنجازه — العاقبة: "+fxText(a.fail)+".");
@@ -609,6 +632,181 @@ function ruleStyle(){
   tags.sort((a,b)=>(m[b[0]]||0)-(m[a[0]]||0));
   return (m[tags[0][0]]||0)>=2?tags[0][1]:"حكم متوازن بلا ملامح حادة";
 }
+
+
+/* ===== الإصدار الخامس: خصم سياسي وفصول ومهام محافظات ومشاهد وموسيقى ===== */
+const CHAPTERS=[
+ {until:12,icon:"🌱",name:"الفصل الأول: تثبيت الدولة",desc:"ابنِ ثقة الشعب ورتّب الميزانية قبل أن يشتد صوت المعارضة."},
+ {until:24,icon:"🏗️",name:"الفصل الثاني: البناء",desc:"مشاريع وقوانين تصنع ملامح عهدك، ونادر الفاروق يرسم خطته ضدك."},
+ {until:48,icon:"⚔️",name:"الفصل الثالث: المواجهة",desc:"المعارضة تهاجم أضعف ملفاتك؛ انتخابات السنة الرابعة تقترب."},
+ {until:72,icon:"👑",name:"الفصل الرابع: الولاية الثانية",desc:"تفويض جديد وخصم لا ينسى؛ حوّل الوعود إلى إرث."},
+ {until:97,icon:"📜",name:"الفصل الخامس: الإرث",desc:"السنوات الأخيرة: ما سيكتبه التاريخ عن حكمك يُحسم الآن."}];
+function chapterInfo(){ return CHAPTERS.find(c=>S.month<c.until)||CHAPTERS[CHAPTERS.length-1]; }
+const RIVAL_PLANS={
+ economy:{icon:"💸",name:"ضرب الاقتصاد",attack:"يهاجم الغلاء والبطالة في كل منبر",weak:s=>s.unemp>9||s.infl>8,fx:{pop:-1.6,trust:-1}},
+ corruption:{icon:"💼",name:"فضح الفساد",attack:"ينشر ملفات مناقصات مشبوهة أسبوعيًا",weak:s=>s.corrupt>42,fx:{trust:-1.8,pop:-1}},
+ repression:{icon:"🔇",name:"ملف الحريات",attack:"يحوّل كل تقييد إعلامي إلى قضية رأي عام",weak:s=>s.freedom<48,fx:{freedom:-1,trust:-1.4,pop:-.8}},
+ green:{icon:"🌫️",name:"الهواء والماء",attack:"يجول بالمحافظات الملوثة مع الكاميرات",weak:s=>s.env<48,fx:{pop:-1.4,env:-.6}},
+ services:{icon:"🏥",name:"انهيار الخدمات",attack:"يقف في طوابير المستشفيات والمدارس",weak:s=>s.health<52||s.edu<52,fx:{pop:-1.6,trust:-.8}}};
+function rivalWeakest(){ const order=["corruption","economy","repression","services","green"];
+  for(const k of order) if(RIVAL_PLANS[k].weak(S)) return k; return "economy"; }
+function rivalTick(){
+  const r=S.rival; if(!r)return;
+  r.debateCd=Math.max(0,(r.debateCd||0)-1);
+  const target=clamp((S.parties?S.parties.opp:34)+(S.pop<45?10:S.pop>65?-8:0),5,85);
+  r.loyal=clamp(r.loyal+(target-r.loyal)*.12+rnd(-1,1),3,92);
+  const plan=RIVAL_PLANS[r.plan];
+  if(plan&&!plan.weak(S)){ const np=rivalWeakest();
+    if(np!==r.plan){ r.mem.push("أصلحتَ ملف «"+plan.name+"» فغيّرتُ خطتي في "+dateLabel(S.month)); if(r.mem.length>6)r.mem.shift();
+      addNews("⚔️ نادر الفاروق يغيّر خطته: ملف «"+plan.name+"» لم يعد يصلح للهجوم، فينتقل إلى «"+RIVAL_PLANS[np].name+"».");
+      r.plan=np; r.planStage=0; return; } }
+  r.planStage=(r.planStage||0)+1;
+  if(r.planStage>=3&&plan&&plan.weak(S)){ r.planStage=0; r.attacks=(r.attacks||0)+1;
+    const scale=.6+r.loyal/70; const fx={}; for(const k in plan.fx)fx[k]=+(plan.fx[k]*scale).toFixed(2);
+    applyFx(fx); addNews("⚔️ هجوم معارضة: نادر الفاروق "+plan.attack+" — "+fxText(fx)+".");
+    if(r.attacks%3===0)toast("⚔️ المعارضة تهاجم ملف: "+plan.name); }
+}
+const MINISTER_REL=[[0,5,"حليفان"],[1,4,"حليفتان"],[3,5,"حليفان"],[2,3,"خصمان"],[0,4,"خصمان"],[1,2,"خصمان"]];
+function ministerRelTick(){
+  MINISTER_REL.forEach(([a,b,kind])=>{ const A=S.ministers[a],B=S.ministers[b]; if(!A||!B)return;
+    if(kind.startsWith("حليف")&&A.loyal>62&&B.loyal>62&&Math.random()<.25){ applyFx({trust:.5}); }
+    if(kind==="خصمان"&&A.loyal<55&&B.loyal<55&&Math.random()<.22){
+      applyFx({trust:-1,stability:-.6});
+      addNews("⚔️ صدام وزاري: "+A.role+" "+A.name+" و"+B.role+" "+B.name+" يتبادلان الاتهامات علنًا؛ علاقتهما المتوترة تكلّف الحكومة ثقة."); } });
+}
+const MISSION_TYPES=[
+ {id:"provHappy",gen:s=>{const p=[...s.provinces].sort((a,b)=>a.happy-b.happy)[0];
+   return {icon:"😊",name:"إسعاد "+p.name,prov:p.id,goal:"ارفع رضا "+p.name+" إلى "+fmt(Math.min(92,p.happy+10))+"٪",target:Math.min(92,p.happy+10),val:s2=>s2.provinces.find(x=>x.id===p.id).happy};}},
+ {id:"provDev",gen:s=>{const p=[...s.provinces].sort((a,b)=>a.dev-b.dev)[0];
+   return {icon:"🏗️",name:"نهضة "+p.name,prov:p.id,goal:"ارفع تنمية "+p.name+" إلى "+fmt(Math.min(95,p.dev+10))+"٪",target:Math.min(95,p.dev+10),val:s2=>s2.provinces.find(x=>x.id===p.id).dev};}},
+ {id:"pop",gen:s=>({icon:"😊",name:"موجة رضا وطنية",goal:"ارفع الشعبية إلى "+fmt(Math.min(88,s.pop+8))+"٪",target:Math.min(88,s.pop+8),val:s2=>s2.pop})},
+ {id:"unemp",gen:s=>({icon:"🧑‍🏭",name:"وظائف عاجلة",goal:"اخفض البطالة إلى "+fmt(Math.max(3,s.unemp-1.6),1)+"٪",target:Math.max(3,s.unemp-1.6),val:s2=>-s2.unemp,neg:true})},
+ {id:"env",gen:s=>({icon:"🌱",name:"هواء أنقى",goal:"ارفع البيئة إلى "+fmt(Math.min(90,s.env+8))+"٪",target:Math.min(90,s.env+8),val:s2=>s2.env})},
+ {id:"health",gen:s=>({icon:"🏥",name:"صحة أقرب للناس",goal:"ارفع الصحة إلى "+fmt(Math.min(90,s.health+8))+"٪",target:Math.min(90,s.health+8),val:s2=>s2.health})}];
+function genMission(){ const t=MISSION_TYPES[Math.floor(Math.random()*MISSION_TYPES.length)];
+  const m=t.gen(S); m.type=t.id; m.deadline=S.month+7; m.reward={treasury:3,pop:2};
+  if(m.neg){m.targetVal=-m.target;} else m.targetVal=m.target; return m; }
+function missionRaw(m){ if(m.type==="pop")return S.pop; if(m.type==="unemp")return -S.unemp;
+  if(m.type==="env")return S.env; if(m.type==="health")return S.health;
+  const p=S.provinces.find(x=>x.id===m.prov); if(!p)return 0;
+  return m.type==="provHappy"?p.happy:p.dev; }
+function ensureMissions(){ S.missions=S.missions||[];
+  let tries=0;
+  while(S.missions.length<3&&S.month<92&&tries++<24){ const m=genMission();
+    if(S.missions.some(x=>x.name===m.name))continue; S.missions.push(m); } }
+function checkMissions(){ if(!S.missions)return;
+  S.missions=[...S.missions].filter(m=>{
+    if(missionRaw(m)>=m.targetVal){ applyFx(m.reward); S.missionsDone=(S.missionsDone||0)+1;
+      addNews("🎯 مهمة منجزة: "+m.icon+" "+m.name+" — مكافأة "+fxText(m.reward)+".");
+      toast("🎯 مهمة منجزة: "+m.name); celebrate(); return false; }
+    if(S.month>=m.deadline){ applyFx({pop:-1.5,trust:-1});
+      addNews("⌛ انتهت مهلة مهمة «"+m.name+"» دون إنجاز؛ وعود المحافظات لا تُنسى."); motif("bad"); return false; }
+    return true; });
+  ensureMissions(); }
+function missionsCard(){ ensureMissions(); if(!S.missions.length)return "";
+  return `<div class="card"><h2>🎯 مهام اختيارية متوازية (${fmt(S.missionsDone||0)} منجزة)</h2>`+
+   S.missions.map(m=>{ const cur=missionRaw(m); const pct=m.type==="unemp"
+      ?clamp((cur-(-14))/((-m.target)-(-14))*100,0,100)
+      :clamp(cur/m.targetVal*100,0,100);
+     return `<div class="proj"><div class="row"><b>${m.icon} ${esc(m.name)}</b><span class="deadline">⏳ باقي ${fmt(Math.max(0,m.deadline-S.month))} شهر</span></div>
+     <div class="mut">${esc(m.goal)} — المكافأة: ${fxText(m.reward)}</div>${bar(pct)}</div>`;}).join("")+
+   `<p class="mut">مهام محافظات ووطنية بمهل؛ إنجازها يرفع الشعبية ويملأ الخزينة، وإهمالها يكلّف ثقة.</p></div>`; }
+let celebrateUntil=0;
+function celebrate(){ celebrateUntil=Date.now()+9000; motif("great"); }
+function sceneSVG(kind){
+  const mood=kind==="revolt"||kind==="chaos"?"#5a2d2d":kind==="debt"?"#4a4030":S&&S.pop<35?"#7a5a3a":"#f2c14e";
+  const skyTop=kind==="revolt"||kind==="chaos"?"#3a2430":"#7ec8e3", skyBot=kind==="debt"?"#c9a86a":"#fdf0d0";
+  const trees=S?Math.round(S.env/14):4, crowd=S?Math.round(S.pop/9):6;
+  const conf=(kind==="term"||kind==="win"||Date.now()<celebrateUntil)
+    ?Array.from({length:26},(_,i)=>`<rect class="confetti" x="${(i*37)%500}" y="${-10-(i%5)*16}" width="7" height="11" rx="2" fill="${["#e8b64c","#2ec4a6","#ef6f6c","#5db9e8"][i%4]}" style="animation-delay:${(i%9)*.28}s"/>`).join(""):"";
+  const treeRow=Array.from({length:trees},(_,i)=>`<g transform="translate(${18+i*66},150)"><rect x="-3" y="18" width="6" height="20" fill="#6e4f2a"/><circle cx="0" cy="8" r="17" fill="#2e8b57"/><circle cx="-11" cy="17" r="11" fill="#3fae6a"/><circle cx="11" cy="17" r="11" fill="#27804d"/></g>`).join("");
+  const crowdRow=Array.from({length:crowd},(_,i)=>`<g class="crowd" style="animation-delay:${i*.17}s" transform="translate(${36+i*46},196)"><circle cx="0" cy="0" r="6" fill="${["#f2c79b","#c68863","#a06a44"][i%3]}"/><path d="M-7 16 Q0 4 7 16Z" fill="${["#175e57","#274b73","#7a4a21","#6e2f3a"][i%4]}"/></g>`).join("");
+  return `<svg class="scene" viewBox="0 0 500 216" role="img" aria-label="مشهد القصر الرئاسي وساحة العاصمة">
+   <defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skyTop}"/><stop offset="1" stop-color="${skyBot}"/></linearGradient></defs>
+   <rect width="500" height="216" fill="url(#skyG)"/>
+   <circle cx="448" cy="40" r="24" fill="${mood}"/><circle cx="448" cy="40" r="34" fill="${mood}" opacity=".25"/>
+   <ellipse cx="90" cy="38" rx="42" ry="13" fill="#ffffff" opacity=".85"/><ellipse cx="330" cy="26" rx="34" ry="10" fill="#ffffff" opacity=".7"/>
+   <path d="M0 168 L70 118 L130 150 L210 104 L300 146 L390 108 L500 156 L500 216 L0 216Z" fill="#5b8a72" opacity=".55"/>
+   <g><rect x="196" y="96" width="108" height="74" rx="6" fill="#f4ecd8" stroke="#c9a86a" stroke-width="3"/>
+   <path d="M186 98 L250 62 L314 98Z" fill="#0e4542"/><rect x="244" y="34" width="5" height="34" fill="#6e4f2a"/>
+   <path class="flagwave" d="M249 34 L282 40 L249 48Z" fill="#2ec4a6"/>
+   <rect x="238" y="128" width="24" height="42" rx="10" fill="#7a4a21"/>
+   ${[212,228,264,280].map(x=>`<rect x="${x}" y="108" width="11" height="16" rx="4" fill="#5db9e8"/>`).join("")}
+   <circle cx="250" cy="88" r="9" fill="#e8b64c"/></g>
+   ${[40,96,356,420].map((x,i)=>`<g><rect x="${x}" y="${118-(i%2)*18}" width="34" height="${52+(i%2)*18}" rx="4" fill="${["#d9c9a3","#c4b28a","#e3d5b3","#bfae8d"][i]}"/>${[0,1,2].map(r=>[0,1].map(c=>`<rect x="${x+6+c*15}" y="${126-(i%2)*18+r*15}" width="8" height="9" fill="#7ec8e3"/>`).join("")).join("")}</g>`).join("")}
+   <rect y="170" width="500" height="46" fill="#3f7d5c"/>${treeRow}${crowdRow}${conf}</svg>`;
+}
+function rivalCard(){ const r=S.rival; if(!r)return ""; const plan=RIVAL_PLANS[r.plan];
+  return `<div class="rivalcard"><div class="minrow">${portraitSVG(r,true)}<div class="grow">
+   <b>⚔️ خصمك السياسي: ${esc(r.name)}</b> <span class="mut">(${esc(r.trait)})</span>
+   <div class="quote">خطته الآن: ${plan.icon} <b>${plan.name}</b> — ${plan.attack}. ${r.mem&&r.mem.length?"ويتذكر: «"+esc(r.mem[r.mem.length-1])+"»":""}</div>
+   <div class="mut">تأييده الشعبي ${fmt(r.loyal)}٪ · هجمات نفذها ${fmt(r.attacks||0)} · مناظرات فزت بها عليه ${fmt(r.debatesWon||0)}</div>
+   </div></div>${bar(r.loyal,true)}
+   <div class="btnrow"><button class="btn" ${(r.debateCd||0)>0||S.treasury<2?"disabled":""} onclick="SR.debate()">${(r.debateCd||0)>0?"⏳ مناظرة بعد "+fmt(r.debateCd)+" شهر":"⚔️ ناظره تلفزيونيًا (2 مليار)"}</button>
+   <button class="btn" onclick="SR.rivalRespond('facts')">🔎 رد بالحقائق والأرقام</button></div></div>`; }
+/* موسيقى خلفية سياقية + طبقة بيئية (WebAudio أصلية) */
+let musicOn=localStorage.getItem("srMusic")!=="0", musicTimer=null, musicStep=0, ambientNode=null;
+function musicMood(){ if(!S)return "calm"; return (S.pop<35||S.stability<35||S.over)?"tense":S.pop>62?"bright":"calm"; }
+function musicNote(){ if(!musicOn||!soundOn||document.hidden)return;
+  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume();
+    const mood=musicMood();
+    const scales={calm:[261.6,293.7,329.6,392,440],bright:[329.6,392,440,523.3,587.3],tense:[220,261.6,311.1,329.6,392]};
+    const sc=scales[mood]; const seq=[0,2,4,3,2,1,2,0];
+    const f=sc[seq[musicStep%seq.length]%sc.length]; musicStep++;
+    const o=AC.createOscillator(),g=AC.createGain(); o.type="triangle"; o.frequency.value=f;
+    g.gain.setValueAtTime(.028,AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+1.1);
+    o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+1.15);
+    if(musicStep%4===0){ const b=AC.createOscillator(),bg=AC.createGain(); b.type="sine"; b.frequency.value=sc[0]/2;
+      bg.gain.setValueAtTime(.035,AC.currentTime); bg.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+1.6);
+      b.connect(bg).connect(AC.destination); b.start(); b.stop(AC.currentTime+1.65); }
+    if(!ambientNode){ const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+      for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.35;
+      const src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
+      const fl=AC.createBiquadFilter(); fl.type="lowpass"; fl.frequency.value=420;
+      const ag=AC.createGain(); ag.gain.value=.012;
+      src.connect(fl).connect(ag).connect(AC.destination); src.start(); ambientNode=src; }
+  }catch(e){} }
+function startMusic(){ if(musicTimer)return; musicTimer=setInterval(musicNote,640); }
+const LATE_EVENTS=[
+ {id:"late_ai",icon:"🤖",title:"نيراليا في سباق الذكاء الاصطناعي",text:"شركاتك الناشئة تنافس عالميًا، والبرلمان يسأل عن وظائف الغد.",choices:[
+   {t:"صندوق وطني للذكاء والتدريب",s:"قيادة تقنية بلا ترك أحد خلفًا",fx:{treasury:-4,industry:5,edu:4}},
+   {t:"تنظيم صارم يحمي الوظائف",s:"بطء اليوم وأمان الغد",fx:{unemp:-.6,industry:-2,trust:2}},
+   {t:"ترك السوق بلا قواعد",s:"نمو سريع وقلق اجتماعي",fx:{growth:.4,unemp:.9,pop:-3}}]},
+ {id:"late_climate",icon:"🌍",title:"قمة مناخ تستضيفها نيراليا",text:"العالم يراقب: هل تقود أم تتفرج؟",choices:[
+   {t:"تعهدات جريئة وقيادة إقليمية",s:"مكانة دولية وكلفة انتقال",fx:{treasury:-3.5,relations:6,env:5}},
+   {t:"تعهدات متوازنة قابلة للتنفيذ",s:"مصداقية بلا مغامرة",fx:{relations:3,env:2}},
+   {t:"خطاب جميل بلا التزامات",s:"الصحافة العالمية تلاحظ",fx:{relations:-4,trust:-3}}]},
+ {id:"late_pension",icon:"👴",title:"شيخوخة السكان تضغط المعاشات",text:"عدد المتقاعدين يتضاعف وصندوق المعاشات ينذر.",choices:[
+   {t:"إصلاح تدريجي عادل مع حماية الفقراء",s:"ألم موزع وعدالة محفوظة",fx:{pop:-1,trust:4,treasury:2}},
+   {t:"ضخ أموال الخزينة دون إصلاح",s:"راحة اليوم وأزمة أكبر غدًا",fx:{treasury:-5,pop:3}},
+   {t:"خفض المعاشات فجأة",s:"غضب كبار السن لا يرحم",fx:{pop:-7,stability:-3,treasury:3}}]},
+ {id:"late_space",icon:"🛰️",title:"قمر نيراليا الثاني جاهز للإطلاق",text:"علماء شباب يطلبون احتفالًا وطنيًا وتمويل مرحلة ثالثة.",choices:[
+   {t:"تمويل واحتفال وطني",s:"فخر وعلم وسياحة تقنية",fx:{treasury:-3,pop:4,edu:3,trade:2}},
+   {t:"إطلاق هادئ بلا احتفال",s:"علم بلا استعراض",fx:{edu:2}},
+   {t:"تأجيل البرنامج لتوفير المال",s:"عقول تهاجر بصمت",fx:{edu:-3,trust:-2}}]},
+ {id:"late_mega_city",icon:"🏙️",title:"العاصمة تتضخم بلا توقف",text:"ملايين جدد يصلون نيرا كل عام والخدمات تلهث.",choices:[
+   {t:"مدن جديدة ومواصلات إقليمية",s:"حل جذري طويل النفس",fx:{treasury:-6,infra:5,pop:4}},
+   {t:"تكثيف عمراني داخل العاصمة",s:"أبراج أسرع وازدحام أكثر",fx:{treasury:-2.5,infra:2,env:-3}},
+   {t:"قيود على الانتقال للعاصمة",s:"حرية تنقص وغضب يكبر",fx:{freedom:-5,pop:-4}}]},
+ {id:"late_legacy",icon:"📜",title:"المؤرخون يكتبون عن عهدك",text:"صحيفة كبرى تعد ملفًا خاصًا: ما إرث هذه السنوات؟",choices:[
+   {t:"أرشيف مفتوح وشهادات علنية",s:"شفافية تصنع التاريخ",fx:{trust:5,freedom:3,corrupt:-3}},
+   {t:"فيلم وثائقي رسمي",s:"رواية جميلة… من طرف واحد",fx:{pop:2,trust:-1}},
+   {t:"منع النشر حتى نهاية الولاية",s:"الممنوع مرغوب دائمًا",fx:{freedom:-6,trust:-5}}]}];
+ACHIEVEMENTS.push(
+ {id:"debate_win",icon:"⚔️",name:"هازم الخصم",desc:"الفوز بمناظرة على نادر الفاروق",test:s=>s.rival&&(s.rival.debatesWon||0)>=1},
+ {id:"missions6",icon:"🎯",name:"منجز المهام",desc:"إنجاز 6 مهام اختيارية",test:s=>(s.missionsDone||0)>=6},
+ {id:"agenda_all",icon:"🧭",name:"الأجندة كاملة",desc:"إنجاز 8 أهداف وطنية",test:s=>(s.agendaDone||[]).length>=8},
+ {id:"chapter5",icon:"📜",name:"فصل الإرث",desc:"بلوغ السنة السابعة من الحكم",test:s=>s.month>=72});
+function exportCode(){ const raw=JSON.stringify(S);
+  const b64=btoa(unescape(encodeURIComponent(raw))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return "SR5."+b64+"."+hashStr(raw).toString(36); }
+function importCode(code){ try{ const parts=String(code||"").trim().split(".");
+    if(parts.length!==3||parts[0]!=="SR5")return null;
+    const raw=decodeURIComponent(escape(atob(parts[1].replace(/-/g,"+").replace(/_/g,"/"))));
+    if(hashStr(raw).toString(36)!==parts[2])return null;
+    const st=JSON.parse(raw);
+    if(!st||!(st.ver>=1&&st.ver<=5)||typeof st.month!=="number")return null;
+    return migrate(st); }catch(e){ return null; } }
 
 /* ---------- الحالة ---------- */
 let S=null, selProv="capital", curView="home", diffSel="normal", scenSel="normal";
@@ -633,7 +831,7 @@ function applyScenario(st){ st=migrate(st);
   return migrate(st);
 }
 function save(){ if(S) localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }
-function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); return (s&&(s.ver>=1&&s.ver<=4)&&!s.over)?migrate(s):null; }catch(e){return null;} }
+function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); return (s&&(s.ver>=1&&s.ver<=5)&&!s.over)?migrate(s):null; }catch(e){return null;} }
 function dateLabel(m){ const y=Math.floor(m/12)+1, mo=m%12+1; return "السنة "+fmt(y)+" — الشهر "+fmt(mo); }
 function addNews(text){ S.news.unshift({when:dateLabel(S.month),text}); S.news=S.news.slice(0,60); }
 function applyFx(fx){ if(!fx)return; for(const k in fx){ if(k==="treasury"||k==="debt") S[k]+=fx[k]; else if(k==="unemp"||k==="infl"||k==="growth") S[k]=clamp(S[k]+fx[k],k==="growth"?-6:0,k==="growth"?9:30); else if(typeof S[k]==="number") S[k]=clamp(S[k]+fx[k],0,100); } }
@@ -685,7 +883,7 @@ function tickMonth(){
   // قوانين شهرية
   LAWS.forEach(l=>{ if(S.laws[l.id]&&l.monthly){ const fx={}; for(const k in l.monthly) if(k!=="treasury") fx[k]=l.monthly[k]; applyFx(fx);} });
   // مشاريع قيد البناء
-  PROJECTS.forEach(p=>{ const st=S.projects[p.id]; if(st&&st.left>0){ st.left--; if(st.left===0){ applyFx(p.fx); addNews("🎉 افتُتح مشروع «"+p.name+"» وسط احتفال رسمي وشعبي."); toast("اكتمل مشروع: "+p.name); beep(880,.16,"sine",.07);} } });
+  PROJECTS.forEach(p=>{ const st=S.projects[p.id]; if(st&&st.left>0){ st.left--; if(st.left===0){ applyFx(p.fx); addNews("🎉 افتُتح مشروع «"+p.name+"» وسط احتفال رسمي وشعبي."); toast("اكتمل مشروع: "+p.name); celebrate(); beep(880,.16,"sine",.07);} } });
   // محافظات
   S.provinces.forEach(p=>{ p.happy=clamp(p.happy+((S.pop+p.dev*.4+p.wealth*.25-28)-p.happy)*.08+rnd(-.8,.8),3,97);
     p.dev=clamp(p.dev+(S.infra-50)*.01+rnd(-.15,.3),5,98); p.wealth=clamp(p.wealth+S.growth*.06+rnd(-.3,.3),8,98); });
@@ -753,6 +951,7 @@ function tickMonth(){
       const names=["نادية الشريف","طارق منصور","هبة العدل","وليد النجار","ريم الصالح","حسام الدين","منى الزهراء","يوسف النجار"];
       m.name=names[Math.floor(Math.random()*names.length)]; m.loyal=rnd(58,78); m.skill=rnd(64,90); m.mem=[];
       applyFx({pop:-2,trust:-2}); addNews("🚪 استقالة مفاجئة: "+old+" يغادر "+m.role+" احتجاجًا، و"+m.name+" يتولى المنصب."); motif("bad"); } });
+  rivalTick(); ministerRelTick(); checkMissions();
   checkAgenda();
   checkAchievements();
   S.month++;
@@ -792,7 +991,7 @@ function ending(kind){
   addNews(icon+" "+title+" — تقييم الحكم: "+fmt(score)+"/100");
   const bestProv=[...S.provinces].sort((a,b)=>b.happy-a.happy)[0];
   const loyalAvg=S.ministers.length?S.ministers.reduce((a,m)=>a+m.loyal,0)/S.ministers.length:0;
-  showSheet(`<div class="flag">${icon}</div><h2 style="text-align:center">${title}</h2>
+  showSheet(`${sceneSVG(kind)}<div class="flag">${icon}</div><h2 style="text-align:center">${title}</h2>
     <p class="mut" style="text-align:center">${text}</p>
     <div class="kv"><span>مدة الحكم</span><b>${fmt(Math.floor(S.month/12))} سنة و${fmt(S.month%12)} شهر</b></div>
     <div class="kv"><span>التقييم النهائي</span><b>${fmt(score)} / 100</b></div>
@@ -808,7 +1007,10 @@ function ending(kind){
       <div><b>${fmt(S.achievements.length)}</b><span>إنجازًا محققًا</span></div>
       <div><b>${esc(bestProv.name)}</b><span>أسعد محافظة (${fmt(bestProv.happy)}٪ رضا)</span></div>
       <div><b>${fmt(loyalAvg)}٪</b><span>متوسط ولاء وزرائك</span></div>
+      <div><b>${fmt(S.missionsDone||0)}</b><span>مهام اختيارية منجزة</span></div>
+      <div><b>${S.rival?fmt(S.rival.loyal)+"٪":"—"}</b><span>تأييد خصمك نادر الفاروق في النهاية</span></div>
     </div>
+    <p class="mut" style="text-align:center">${S.rival&&S.rival.loyal>=55?"⚔️ نادر الفاروق يبتسم للكاميرات: خطته الطويلة أثمرت.":S.rival&&S.rival.loyal<=25?"⚔️ نادر الفاروق يختفي عن المنابر؛ المعارضة تبحث عن زعيم جديد.":"⚔️ نادر الفاروق يبقى في المشهد، ينتظر جولة قادمة."}</p>
     <button class="choice" onclick="SR.restart()">🏛️ حكم جديد من الصفر</button>
     <button class="choice" onclick="SR.closeSheet()">👀 تصفح الدولة كما تركتها</button>`,false);
   motif(kind==="revolt"||kind==="debt"||kind==="chaos"?"bad":"great");
@@ -832,7 +1034,7 @@ function election(isFinal){
 function resolveElection(isFinal){
   const support=clamp(S.pop*.62+S.trust*.2+(S.growth>2?6:-4)-(S.unemp>10?6:0)-(S.infl>10?5:0)+rnd(-5,5),0,100);
   if(isFinal){ S.electionsWon+=support>=50?1:0; addNews("🗳️ انتخابات نهاية الولاية: حصلت على "+fmt(support)+"٪ من الأصوات."); ending(support>=50?"term":"election"); return; }
-  if(support>=50){ S.electionsWon++; addNews("🎉 فزت بانتخابات السنة الرابعة بنسبة "+fmt(support)+"٪؛ ولاية ثانية تبدأ."); toast("فزت بالانتخابات! ولاية ثانية 🎉"); beep(784,.25,"triangle",.07);
+  if(support>=50){ S.electionsWon++; addNews("🎉 فزت بانتخابات السنة الرابعة بنسبة "+fmt(support)+"٪؛ ولاية ثانية تبدأ."); toast("فزت بالانتخابات! ولاية ثانية 🎉"); celebrate(); beep(784,.25,"triangle",.07);
     showSheet(`<div class="flag">🎉</div><h2>فزت بولاية ثانية!</h2><p class="mut">حصلت على <b style="color:var(--gold2)">${fmt(support)}٪</b> من الأصوات. الشعب جدد ثقته — أربع سنوات أخرى لبناء نيراليا أقوى.</p><button class="choice" onclick="SR.closeSheet()">🏛️ إلى العمل</button>`);
   } else { addNews("🗳️ خسرت انتخابات السنة الرابعة بنسبة "+fmt(support)+"٪."); ending("election"); }
   save(); render();
@@ -845,6 +1047,7 @@ function maybeEvent(){
       motif("crisis"); return true; } }
   if(Math.random()>0.46) return false;
   let pool=EVENTS.filter(e=>!S.eventsSeen.includes(e.id));
+  if(S.month>=54)pool=pool.concat(LATE_EVENTS.filter(e=>!S.eventsSeen.includes(e.id)));
   if(!pool.length){S.eventsSeen=[];pool=EVENTS;}
   const ev=pool[Math.floor(Math.random()*pool.length)];
   S.eventsSeen.push(ev.id);
@@ -879,7 +1082,11 @@ function renderHome(){
   const f=monthlyFigures();
   const ministers=S.ministers.map((m,i)=>`<div class="newsitem"><div class="minrow">${portraitSVG(m,true)}<div class="grow"><b>${esc(m.role)} ${esc(m.name)}</b> <span class="mut">(${esc(m.trait)})</span><div class="quote">${esc(ministerQuote(m,i))}</div></div></div></div>`).join("");
     $("view-home").innerHTML=`
+  <div class="card" style="padding:8px">${sceneSVG()}
+    <p class="mut" style="margin:7px 4px 2px"><b style="color:var(--gold2)">${chapterInfo().icon} ${chapterInfo().name}</b> — ${chapterInfo().desc}</p></div>
   ${agendaCard()}
+  ${rivalCard()}
+  ${missionsCard()}
   <div class="card"><h2>🧑‍💼 حكومتك — اضغط وزيرًا لسماعه</h2>
     <div class="cabinet">${S.ministers.map((m,i)=>`<button class="minicard" onclick="SR.ministerTalk(${i})" aria-label="اسمع ${esc(m.role)} ${esc(m.name)}">${portraitSVG(m,true)}<b>${esc(m.name)}</b><span>${esc(m.role)} · ولاء ${fmt(m.loyal)}٪</span></button>`).join("")}</div>
     <p class="mut" style="margin:0">وجوه الوزراء تتغير مع ولائهم، وهم يتذكرون قراراتك في ملفاتهم ويحاسبونك عليها.</p></div>
@@ -911,6 +1118,8 @@ function renderHome(){
   <div class="card"><h2>🧑‍💼 تقارير المستشارين والوزراء</h2>${ministers}</div>
   <div class="card"><h2>⚙️ إدارة الحكم</h2>
     <div class="btnrow"><button class="btn" onclick="SR.saveNow()">💾 حفظ الآن</button>
+    <button class="btn" onclick="SR.exportSave()">📤 تصدير كود حفظ</button>
+    <button class="btn" onclick="SR.importSave()">📥 استيراد كود حفظ</button>
     <button class="btn red" onclick="SR.confirmRestart()">🔄 حكم جديد</button></div>
     <p class="mut">يُحفظ تقدمك تلقائيًا بعد كل شهر وقرار. الانتخابات القادمة: ${S.month<48?"نهاية السنة الرابعة (بعد "+fmt(48-S.month)+" شهر)":"نهاية السنة الثامنة (بعد "+fmt(96-S.month)+" شهر)"}.</p></div>`;
 }
@@ -1085,6 +1294,9 @@ function renderSociety(){
     <button class="btn" ${S.treasury<2?"disabled":""} onclick="SR.parliamentAct('deal')">🤝 صفقة تشريعية (2 مليار)</button></div></div>
   <div class="card"><h2>🧑‍💼 الوزراء بشخصياتهم</h2>${mins}
     <p class="mut">الوزراء يختلفون علنًا أحيانًا؛ الإشادة ترفع الولاء، والاستبدال يجلب وجهًا جديدًا بكلفة سياسية.</p></div>
+  <div class="card"><h2>🤝 علاقات الوزراء ببعضهم</h2>
+    ${MINISTER_REL.map(([a,b,kind])=>`<div class="newsitem">${kind.startsWith("حليف")?"🤝":"⚔️"} <b>${esc(S.ministers[a].role)} ${esc(S.ministers[a].name)}</b> و<b>${esc(S.ministers[b].role)} ${esc(S.ministers[b].name)}</b> — ${kind}${kind==="خصمان"&&S.ministers[a].loyal<55&&S.ministers[b].loyal<55?" (توترهما يكلّفك ثقة)":""}</div>`).join("")}
+    <p class="mut">الحلفاء الراضون يرفعون ثقة الشعب، والخصوم الغاضبون يتصادمون علنًا.</p></div>
   <div class="card"><h2>🏅 الإنجازات (${fmt(S.achievements.length)}/${fmt(ACHIEVEMENTS.length)})</h2>${ach}
     ${S.promises.length?`<h3>📣 وعود انتخابية قيد المتابعة</h3>`+S.promises.map(p=>`<div class="newsitem">${p.done?"✅":"⏳"} ${p.text}</div>`).join(""):""}
     ${S.annual.length?`<h3>📋 تقارير سنوية</h3>`+S.annual.map(a=>`<div class="newsitem">السنة ${fmt(a.yr)}: شعبية ${fmt(a.pop)}٪، نمو ${fmt(a.growth,1)}٪، خزينة ${fmt(a.treasury,1)} مليار</div>`).join(""):""}
@@ -1171,8 +1383,72 @@ const SR={
      <p class="mut">${esc(m.trait)} — كفاءة ${fmt(m.skill)}٪ · ولاء ${fmt(m.loyal)}٪</p></div>
      <div class="quote">${esc(ministerQuote(m,i))}</div>
      ${(m.mem&&m.mem.length)?`<p class="mut">🧠 ما يتذكره من قراراتك:<br>${m.mem.map(x=>"• "+esc(x)).join("<br>")}</p>`:'<p class="mut">لم تصله قرارات مباشرة في ملفه بعد؛ قراراتك القادمة ستُحفر في ذاكرته.</p>'}
+     <button class="choice" onclick="SR.ministerChoice(${i},'plan')">📋 اطلب خطة عمل لملفه<small>كفاءته تحدد جودة الخطة وكلفتها</small></button>
+     <button class="choice" onclick="SR.ministerChoice(${i},'listen')">👂 اسمعه على انفراد<small>قد يكشف علاقته بزملائه ويرتاح لك</small></button>
+     <button class="choice" onclick="SR.ministerChoice(${i},'rebuke')">⚠️ وبّخه على التقصير<small>يشدّ حيله… ويحملها لك</small></button>
      <button class="choice" onclick="SR.minister(${i},'praise');SR.closeSheet()">👏 إشادة علنية به</button>
      <button class="choice" onclick="SR.closeSheet()">🏛️ عودة للحكم</button>`); motif("click"); },
+  ministerChoice(i,kind){ const m=S.ministers[i]; if(!m)return;
+    const domKey=["treasury","health","edu","security","env","industry"][i];
+    let title,text;
+    if(kind==="plan"){ if(m.skill>=76){ const fx={}; fx[domKey]=domKey==="treasury"?2.5:3.5; applyFx(fx); m.loyal=clamp(m.loyal+5,0,100);
+        title="📋 خطة محكمة"; text=m.name+" قدم خطة مدروسة في "+m.role+": "+fxText(fx)+"."; }
+      else{ applyFx({treasury:-1.5}); m.loyal=clamp(m.loyal+2,0,100);
+        title="📋 خطة متواضعة"; text="خطة "+m.name+" احتاجت تمويلًا إضافيًا (1.5 مليار) لتخرج للنور."; }
+      m.mem.push("طلبتَ خطتي في "+dateLabel(S.month)+" ونفذناها"); }
+    else if(kind==="listen"){ m.loyal=clamp(m.loyal+6,0,100);
+      const rel=MINISTER_REL.find(([a,b])=>a===i||b===i);
+      const other=rel?S.ministers[rel[0]===i?rel[1]:rel[0]]:null;
+      title="👂 حديث صريح"; text="«شكرًا لسماعك يا رئيس.»"+(other?" علاقتي بـ"+other.role+" "+other.name+" "+(rel[2].startsWith("حليف")?"قوية ونعمل كفريق.":"متوترة، وصدامنا يضر الحكومة."):"");
+      m.mem.push("سمعتني على انفراد في "+dateLabel(S.month)); }
+    else{ m.loyal=clamp(m.loyal-9,0,100); m.skill=clamp(m.skill+2,0,97); applyFx({pop:1});
+      title="⚠️ توبيخ رئاسي"; text=m.name+" خرج صامتًا؛ سيشدّ حيله في "+m.role+" لكنه لن ينسى الإهانة.";
+      m.mem.push("وبّختني علنًا في "+dateLabel(S.month)); }
+    if(m.mem.length>4)m.mem.shift();
+    addNews(title+": "+text); save(); render();
+    showSheet(`<div style="text-align:center">${portraitSVG(m)}<h2>${title}</h2></div>
+     <div class="quote">${esc(text)}</div>
+     <p class="mut">ولاء ${esc(m.role)} الآن ${fmt(m.loyal)}٪ وكفاءته ${fmt(m.skill)}٪.</p>
+     <button class="choice" onclick="SR.closeSheet()">🏛️ عودة للحكم</button>`); motif(kind==="rebuke"?"bad":"good"); },
+  debate(){ const r=S.rival; if(!r||(r.debateCd||0)>0||S.treasury<2)return;
+    S.treasury-=2; r.debateCd=8;
+    const mine=S.pop*.5+S.trust*.3+rnd(-14,14), his=r.skill*.55+r.loyal*.45+rnd(-10,10);
+    let title,text;
+    if(mine>=his){ r.debatesWon=(r.debatesWon||0)+1; r.loyal=clamp(r.loyal-9,0,100);
+      applyFx({pop:4,trust:4}); title="🏆 فزت بالمناظرة!";
+      text="أحرجتَ نادر الفاروق بالأرقام أمام ملايين المشاهدين؛ تأييده يتراجع وشعبيتك تقفز.";
+      r.mem.push("هزمتني في مناظرة "+dateLabel(S.month)); celebrate(); }
+    else{ r.loyal=clamp(r.loyal+8,0,100); applyFx({pop:-3.5,trust:-2.5});
+      title="⚔️ الفاروق يتفوق في المناظرة";
+      text="خطاب نادر الفاروق عن "+RIVAL_PLANS[r.plan].name+" لامس غضب الناس؛ تأييده يصعد.";
+      r.mem.push("تفوقتُ عليك في مناظرة "+dateLabel(S.month)); }
+    if(r.mem.length>6)r.mem.shift();
+    addNews(title+" "+text); save(); render();
+    showSheet(`<div style="text-align:center">${portraitSVG(r)}<h2>${title}</h2></div>
+     <div class="quote">${esc(text)}</div>
+     <p class="mut">تأييد نادر الفاروق الآن ${fmt(r.loyal)}٪، وشعبيتك ${fmt(S.pop)}٪.</p>
+     <button class="choice" onclick="SR.closeSheet()">🏛️ عودة للحكم</button>`); },
+  rivalRespond(kind){ const r=S.rival; if(!r)return;
+    if(S.trust>=48){ applyFx({trust:2.5,pop:1.5}); r.loyal=clamp(r.loyal-4,0,100);
+      addNews("🔎 ردّت الحكومة على هجمات المعارضة بالأرقام والوثائق؛ ثقة الشعب ترتفع."); toast("ردّك بالحقائق نجح 🔎"); motif("good"); }
+    else{ applyFx({trust:-1.5}); r.loyal=clamp(r.loyal+3,0,100);
+      addNews("🔎 ردّ الحكومة على المعارضة لم يقنع أحدًا؛ الثقة المنخفضة تجعل الحقائق بلا صدى."); toast("الرد لم يقنع الشارع"); motif("bad"); }
+    save(); render(); },
+  exportSave(){ const code=exportCode();
+    showSheet(`<h2>📤 كود حفظ حكمك</h2><p class="mut">انسخ الكود واحتفظ به؛ استيراده في أي جهاز يعيد حكمك كما هو. الكود محمي بمجموع تحقق يرفض أي تعديل أو تلف.</p>
+     <textarea class="code" id="saveCodeBox" readonly aria-label="كود الحفظ">${code}</textarea>
+     <button class="choice" onclick="SR.copyCode()">📋 نسخ الكود</button>
+     <button class="choice" onclick="SR.closeSheet()">🏛️ عودة</button>`); },
+  copyCode(){ const b=$("saveCodeBox"); if(b){ b.select();
+    try{ const pr=navigator.clipboard&&navigator.clipboard.writeText(b.value);
+      if(pr&&pr.catch)pr.catch(()=>{}); toast("نُسخ كود الحفظ 📋"); }catch(e){ toast("حدّد الكود وانسخه يدويًا"); } } },
+  importSave(){ showSheet(`<h2>📥 استيراد كود حفظ</h2><p class="mut">الصق كودًا يبدأ بـ SR5. سيحل الحكم المستورد محل الحكم الحالي بعد التحقق من سلامته.</p>
+     <textarea class="code" id="importBox" aria-label="الصق كود الحفظ هنا" placeholder="SR5...."></textarea>
+     <button class="choice" onclick="SR.doImport()">📥 استورد وابدأ من هناك</button>
+     <button class="choice" onclick="SR.closeSheet()">إلغاء</button>`); },
+  doImport(){ const st=importCode($("importBox")?$("importBox").value:"");
+    if(!st){ toast("❌ كود تالف أو غير صالح — لم يتغير حكمك"); motif("bad"); return; }
+    closeSheet(); startGame(st); toast("استُورد حكمك بنجاح 👑"); motif("great"); },
   restart(){ localStorage.removeItem(SAVE_KEY); closeSheet(); $("gameView").style.display="none"; $("tabs").style.display="none"; $("startView").style.display="block"; refreshContinue(); },
   confirmRestart(){ showSheet(`<h2>🔄 بدء حكم جديد؟</h2><p class="mut">سيضيع تقدم الحكم الحالي نهائيًا.</p>
     <button class="choice" onclick="SR.restart()">نعم، ابدأ من الصفر</button>
@@ -1253,7 +1529,8 @@ const SR={
     else if(kind==="mobility"){ if(!spend(3,()=>{S.mobility=clamp(S.mobility+9,0,100);applyFx({justice:3,pop:2});addNews("🪜 منح تعليم وفرص عمل للأسر الأفقر.");}))return; }
     else if(kind==="border"){ if(!spend(3,()=>{S.borderSec=clamp(S.borderSec+11,0,100);applyFx({security:3});addNews("🛂 تقنيات مراقبة وحدود حديثة.");}))return; }
     beep(700,.1); save(); render(); },
-  chooseEvent(id,i){ const ev=EVENTS.find(x=>x.id===id); const c=ev.choices[i]; applyFx(c.fx);
+  chooseEvent(id,i){ const ev=EVENTS.find(x=>x.id===id)||LATE_EVENTS.find(x=>x.id===id); const c=ev.choices[i]; applyFx(c.fx);
+    if(S.rival&&((c.fx.pop||0)<=-4||(c.fx.freedom||0)<=-5)){ S.rival.mem.push("في «"+ev.title+"» اخترتَ: "+c.t); if(S.rival.mem.length>6)S.rival.mem.shift(); }
     S.memory=S.memory||{};
     if(c.fx.freedom<=-5)S.memory.repression=(S.memory.repression||0)+1;
     if(c.fx.treasury<=-3&&(c.fx.pop||0)>0)S.memory.generous=(S.memory.generous||0)+1;
@@ -1299,6 +1576,17 @@ $("newGameBtn").onclick=()=>{ const name=$("rulerName").value.trim()||"الرئ�
    عدّل الميزانية، ابنِ المشاريع، واجه الأزمات، واكسب انتخابات السنة الرابعة. اضغط «الشهر التالي» لبدء الحكم فعليًا.</p>
    <button class="choice" onclick="SR.closeSheet()">🏛️ إلى الحكم</button>`); };
 function addNewsInit(st){ S=st; addNews("👑 "+st.name+" يتسلم رئاسة جمهورية نيراليا وسط آمال كبيرة."); }
+$("importBtn").onclick=()=>SR.importSave();
+let bigFont=localStorage.getItem("srFont")==="1";
+function applyFont(){ document.body.classList.toggle("bigfont",bigFont);
+  $("fontBtn").setAttribute("aria-pressed",bigFont?"true":"false"); }
+applyFont();
+$("fontBtn").onclick=()=>{ bigFont=!bigFont; localStorage.setItem("srFont",bigFont?"1":"0"); applyFont(); toast(bigFont?"خط كبير مفعّل 🔠":"خط عادي"); };
+$("musicBtn").textContent=musicOn?"🎵":"🔇"; $("musicBtn").setAttribute("aria-pressed",musicOn?"true":"false");
+$("musicBtn").onclick=()=>{ musicOn=!musicOn; localStorage.setItem("srMusic",musicOn?"1":"0");
+  $("musicBtn").textContent=musicOn?"🎵":"🔇"; $("musicBtn").setAttribute("aria-pressed",musicOn?"true":"false");
+  if(musicOn){ startMusic(); musicNote(); toast("موسيقى خلفية سياقية 🎵"); } else toast("الموسيقى صامتة"); };
+document.addEventListener("pointerdown",()=>{ if(musicOn)startMusic(); },{once:true});
 $("continueBtn").onclick=()=>{ const s=loadSave(); if(s){ startGame(s); toast("أهلًا بعودتك 👑"); } };
 $("howBtn").onclick=()=>{ const b=$("howBox"); b.style.display=b.style.display==="none"?"block":"none"; };
 $("nextMonthBtn").onclick=advanceMonth;
@@ -1314,7 +1602,8 @@ if("serviceWorker" in navigator){ let swReloaded=false;
   navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}); }
 /* خطاف محاكاة واختبار */
 window.__SR={get state(){return S;},newState,startGame,advanceMonth,render,switchView,monthlyFigures,finalScore,
-  setMonth(m){S.month=m;},forceElection:f=>election(!!f),AGENDA,CHAIN_EVENTS,portraitSVG,checkAgenda,migrate,maybeEvent};
+  setMonth(m){S.month=m;},forceElection:f=>election(!!f),AGENDA,CHAIN_EVENTS,portraitSVG,checkAgenda,migrate,maybeEvent,
+  exportCode,importCode,sceneSVG,chapterInfo,ensureMissions,checkMissions,rivalTick,LATE_EVENTS,SR};
 </script>
 </body>
 </html>
