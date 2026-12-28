@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>حياة جامعية — أربع سنوات حتى التخرج</title>
-<meta name="description" content="لعبة محاكاة حياة جامعية عربية موسعة v4: أربع سنوات وزملاء لهم روابط وجداول وحوارات عميقة، مهام نوادٍ وأساتذة متسلسلة، قرارات مصيرية وفروع نهايات ومهام ما بعد التخرج.">
+<meta name="description" content="لعبة محاكاة حياة جامعية عربية موسعة v5: أربع سنوات وأقواس شخصية لكل زميل ومهام كليات خاصة وحوارات مرئية بين الزملاء وفتحات حفظ ونهاية سرية.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0e5a6d">
@@ -65,7 +65,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:8px;border-bottom:1px solid #e3eef2;text-align:right}
 .ach{display:flex;gap:10px;align-items:center;background:#fff8e1;border:2px solid #ffe1a1;border-radius:14px;padding:10px;margin-bottom:8px}
 .ach.locked{opacity:.45;filter:grayscale(1)}
-#endScreen{position:fixed;inset:0;z-index:40;background:linear-gradient(180deg,#0e5a6d,#083b4c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;overflow-y:auto}
+#endScreen{position:fixed;inset:0;z-index:40;background:linear-gradient(180deg,#0e5a6d,#083b4c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px;text-align:center;overflow-y:auto}
 #endScreen h1{font-size:34px;margin:8px 0}
 #endStats{background:#ffffff1c;border-radius:18px;padding:16px;width:min(430px,94vw);line-height:2;font-weight:700;margin:12px 0}
 .quizQ{font-size:19px;font-weight:900;color:#083b4c;line-height:1.7;margin-bottom:12px}
@@ -106,6 +106,16 @@ body.bigFont #panel h2{font-size:27px}
 @keyframes celebSway{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
 .celeb0{animation:celebBounce 1.6s ease-in-out infinite}.celeb1{animation:celebWave 1.8s ease-in-out infinite}
 .celeb2{animation:celebPulse 1.7s ease-in-out infinite}.celeb3{animation:celebSway 1.9s ease-in-out infinite}
+.slotBtn{min-height:52px;min-width:120px}
+.roomAnim{position:absolute;left:16px;bottom:8px;font-size:44px;animation:roomBob 1.6s ease-in-out infinite;text-shadow:0 4px 8px #0003}
+@keyframes roomBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+.svgFloat{animation:roomBob 2s ease-in-out infinite}
+.svgPop{animation:svgPop 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes svgPop{0%,100%{transform:scale(.6);opacity:.55}50%{transform:scale(1.35);opacity:1}}
+.svgDrift{animation:svgDrift 5s ease-in-out infinite}
+@keyframes svgDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(26px)}}
+.svgRain{animation:svgRain 1s linear infinite}
+@keyframes svgRain{0%{transform:translateY(0);opacity:1}100%{transform:translateY(34px);opacity:.2}}
 @media(max-width:480px){#start h1{font-size:33px}.bar{min-width:62px}}
 </style>
 </head>
@@ -115,7 +125,7 @@ body.bigFont #panel h2{font-size:27px}
 <div id="start">
   <div style="font-size:52px">🎓</div>
   <h1>حياة جامعية</h1>
-  <div class="sub">أربع سنوات في حرم جامعي حي: ترمات ومشاريع وامتحانات<br>وزملاء لهم روابط وجداول وحوارات عميقة، ومهام نوادٍ وأساتذة وقرارات تعود عواقبها… حتى ما بعد التخرج</div>
+  <div class="sub">أربع سنوات في حرم جامعي حي: ترمات ومشاريع وامتحانات<br>وزملاء لكل منهم قوس حكاية من 3 مراحل، ومهام خاصة بكليتك، وحوارات تراها بينهم أمامك… حتى نهاية سرية بعد التخرج</div>
   <a id="apkBtn" href="apk/university-life-ar.apk" download>📲 ثبّت التطبيق على موبايلك (APK)</a>
   <div class="card">
     <h3>👤 شخصيتك</h3>
@@ -276,7 +286,7 @@ const FOUNTAIN={x:900,y:790,r:56};
 
 let S=null; // حالة اللعبة
 function newState(cfg){
- return {v:4,name:cfg.name,gender:cfg.gender,skin:cfg.skin,shirt:cfg.shirt,hair:cfg.hair||HAIRS[0],look:cfg.look||'casual',fac:cfg.fac,year:1,term:1,weather:'sun',housing:1,jobLevel:1,profRel:{},npcRel:{},memories:{},profMem:{},sideQuests:[],sideDone:0,sideFailed:0,decisions:{},music:true,bigFont:false,bonds:{},deepDay:{},deepCount:0,clubQuest:null,clubQuestDone:0,clubQuestCd:0,profQuest:null,profQuestDone:0,profQuestCd:0,ambient:true,hudOpen:null,postGrad:{active:false,step:0,talked:[],done:false},budgetDay:0,termEnded:false,helped:0,tournaments:0,trips:0,offers:0,termHistory:[],cumulative:0,
+ return {v:5,arcs:{},facQuest:null,facQuestDone:0,facQuestCd:0,bubbleDay:{},name:cfg.name,gender:cfg.gender,skin:cfg.skin,shirt:cfg.shirt,hair:cfg.hair||HAIRS[0],look:cfg.look||'casual',fac:cfg.fac,year:1,term:1,weather:'sun',housing:1,jobLevel:1,profRel:{},npcRel:{},memories:{},profMem:{},sideQuests:[],sideDone:0,sideFailed:0,decisions:{},music:true,bigFont:false,bonds:{},deepDay:{},deepCount:0,clubQuest:null,clubQuestDone:0,clubQuestCd:0,profQuest:null,profQuestDone:0,profQuestCd:0,ambient:true,hudOpen:null,postGrad:{active:false,step:0,talked:[],done:false},budgetDay:0,termEnded:false,helped:0,tournaments:0,trips:0,offers:0,termHistory:[],cumulative:0,
   week:1,day:1,hour:8,money:600,energy:90,hunger:80,mood:75,friends:20,knowledge:15,skill:15,
   project:0,lectures:0,sections:0,shifts:0,sports:0,clubActs:0,club:null,midterm:null,final:null,
   gpa:0,xp:0,level:1,ach:[],log:[],px:900,py:672,sound:true,internship:false,scholarship:false,
@@ -340,7 +350,19 @@ function normalizeSave(s){if(!s||typeof s!=='object'||Array.isArray(s))return nu
    talked:Array.isArray(pg.talked)?[...new Set(pg.talked.filter(n=>NPC_NAMES.includes(n)))].slice(0,3):[],
    done:!!pg.done};
  if(o.postGrad.done)o.postGrad.step=3;
- o.v=4;return o}
+ o.arcs={};if(s.arcs&&typeof s.arcs==='object')for(const nm of NPC_NAMES){const a=s.arcs[nm];
+  if(a&&typeof a==='object')o.arcs[nm]={stage:Math.round(num(a.stage,0,3,0)),
+   path:String(a.path||'').replace(/[^ab]/g,'').slice(0,3),
+   day:Math.round(num(a.day,0,99999,0))}}
+ o.facQuest=(s.facQuest&&FAC_QUESTS[s.facQuest.fac])?{fac:s.facQuest.fac,
+   step:Math.round(num(s.facQuest.step,0,2,0)),progress:Math.round(num(s.facQuest.progress,0,9,0)),
+   deadline:Math.round(num(s.facQuest.deadline,0,99999,0))}:null;
+ o.facQuestDone=Math.round(num(s.facQuestDone,0,999,0));
+ o.facQuestCd=Math.round(num(s.facQuestCd,0,99999,0));
+ o.bubbleDay={};if(s.bubbleDay&&typeof s.bubbleDay==='object')
+  for(const pr of BONDS){const k=bondKey(pr[0],pr[1]);
+   if(s.bubbleDay[k]!=null)o.bubbleDay[k]=Math.round(num(s.bubbleDay[k],0,99999,0))}
+ o.v=5;return o}
 function weather(){return WEATHERS.find(w=>w.id===(S&&S.weather))||WEATHERS[0]}
 function rollWeather(){S.weather=pick(WEATHERS).id;S.mood=clamp(S.mood+weather().mood,0,100)}
 function fac(){return FACULTIES.find(f=>f.id===S.fac)}
@@ -357,7 +379,9 @@ function checkAch(){if(S.lectures>=1)unlock('first_lecture');if(S.money>=3000)un
  if(memCount()>=10)unlock('memories');
  if(S.trips>=2)unlock('traveler');if(S.year>=2)unlock('year2');if(S.offers>=1||S.internship)unlock('career');
  if(S.helped>=5)unlock('helper');if((S.deepCount||0)>=5)unlock('deep');
- if(BONDS.some(pr=>bondVal(pr[0],pr[1])>=80))unlock('bond');}
+ if(BONDS.some(pr=>bondVal(pr[0],pr[1])>=80))unlock('bond');
+ if(typeof arcsDone==='function'){if(arcsDone()>=1)unlock('arc1');if(arcsDone()>=5)unlock('arcs5')}
+ if((S.facQuestDone||0)>=1)unlock('facquest');}
 
 /* ===== صوت ===== */
 let AC=null;
@@ -471,20 +495,21 @@ function checkConsequences(){if(!S)return;let any=false;
    setTimeout(()=>{toast(c.msg);sfx(880)},1400)}}
  if(any){updateHUD();save()}}
 function legacy(){calcGPA();const cum=S.cumulative||S.gpa;
- const score=Math.round(cum/4*40+S.friends*.12+S.ach.length*1.2+Math.min(S.sideDone,10)*1.5+
+ const score=Math.round(cum/4*40+S.friends*.12+Math.min(S.ach.length,20)*1.2+Math.min(S.sideDone,10)*1.5+
   Math.min(Object.keys(S.decisions).length,3)*3+Math.min(memCount(),15)*.4+
   Math.min(S.tournaments,3)*2+Math.min(S.offers,3)*2+S.project*.05+
   Math.min(S.clubQuestDone||0,2)*2+Math.min(S.profQuestDone||0,2)*2+
-  Math.min(BONDS.filter(pr=>bondVal(pr[0],pr[1])>=60).length,4)*1+((S.postGrad&&S.postGrad.done)?3:0));
- const grade=score>=80?'S':score>=65?'A':score>=50?'B':score>=35?'C':'D';
+  Math.min(BONDS.filter(pr=>bondVal(pr[0],pr[1])>=60).length,4)*1+((S.postGrad&&S.postGrad.done)?3:0)+
+  Math.min(typeof arcsDone==='function'?arcsDone():0,8)*1.5+Math.min(S.facQuestDone||0,3)*2);
+ const grade=score>=110?'S':score>=90?'A':score>=70?'B':score>=45?'C':'D';
  return{score,grade}}
 function legacyHTML(){const L=legacy(),cf=closestFriend();
  return `<br>👑 إرثك الجامعي: <b>${L.grade}</b> (${L.score} نقطة) · مهام جانبية: ${S.sideDone} · قرارات: ${Object.keys(S.decisions).length} · ذكريات: ${memCount()}`+
-  (cf?`<br>💚 أقرب صديق لقلبك: ${esc(cf.name)} ❤ ${cf.rel}`:'')}
+  (cf?`<br>💚 أقرب صديق لقلبك: ${esc(cf.name)} ❤ ${cf.rel}`:'')+`<br>🌟 أقواس مكتملة: ${typeof arcsDone==='function'?arcsDone():0}/16 · 🏛️ مهام كلية: ${S.facQuestDone||0}`}
 function checksum(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)}
-function exportCode(){const j=JSON.stringify(S);return 'UNI4.'+btoa(unescape(encodeURIComponent(j)))+'.'+checksum(j)}
+function exportCode(){const j=JSON.stringify(S);return 'UNI5.'+btoa(unescape(encodeURIComponent(j)))+'.'+checksum(j)}
 function importCode(code){try{const p=String(code||'').trim().split('.');
-  if(p.length!==3||!['UNI2','UNI3','UNI4'].includes(p[0]))return null;
+  if(p.length!==3||!['UNI2','UNI3','UNI4','UNI5'].includes(p[0]))return null;
   const j=decodeURIComponent(escape(atob(p[1])));
   if(checksum(j)!==p[2])return null;
   return normalizeSave(JSON.parse(j))}catch(e){return null}}
@@ -494,13 +519,23 @@ function musicScale(){if(S&&S.week>=8)return[220,261.6,311.1,392,466.2];
  if(S&&S.hour>=19)return[196,246.9,293.7,392,493.9];
  if(S&&S.weather==='rain')return[174.6,220,261.6,349.2,440];
  return[261.6,293.7,329.6,392,440,523.3]}
+const MELODIES={day:[0,4,7,12,7,4,2,4,0,4,7,9,7,4,2,-1,0,4,7,12,14,12,7,9,7,4,2,4,0,-1,2,0],
+ night:[0,-3,0,3,7,3,0,-3,0,3,5,3,0,-1,-3,-5,0,-3,0,3,7,10,7,3,5,3,0,-1,0,-3,-1,0],
+ rain:[0,3,7,3,5,3,0,-4,0,3,7,10,7,5,3,0,0,3,7,3,5,8,7,3,5,3,0,-1,0,-4,-1,0],
+ exam:[0,0,7,0,3,0,7,10,7,3,0,0,7,0,5,3,0,0,7,0,3,0,10,7,5,3,2,3,0,-1,0,0]};
 function musicNote(){if(!S||!S.music||!S.sound||document.hidden)return;
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-  const sc=musicScale(),f=sc[musicStep%sc.length]*(musicStep%8===7?2:1);musicStep++;
-  const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;
-  g.gain.setValueAtTime(.045,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.9);
-  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.95)}catch(e){}}
-function startMusic(){if(musicTimer)return;musicTimer=setInterval(musicNote,460)}
+  const root=musicScale()[0];
+  const mel=S.week>=8?MELODIES.exam:S.hour>=19?MELODIES.night:S.weather==='rain'?MELODIES.rain:MELODIES.day;
+  const semi=mel[musicStep%32];musicStep++;
+  const tone=(f,vol,type,dur)=>{const o=AC.createOscillator(),g=AC.createGain();
+   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,AC.currentTime);
+   g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
+   o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+dur+.05)};
+  tone(root*Math.pow(2,semi/12),.05,'triangle',.85);
+  tone(root*Math.pow(2,(semi+4)/12),.018,'sine',.8);
+  if(musicStep%4===1)tone(root/2,.035,'sine',1.4)}catch(e){}}
+function startMusic(){if(musicTimer)return;musicTimer=setInterval(musicNote,430)}
 addEventListener('pointerdown',()=>{startMusic();startAmbient()},{once:true});
 addEventListener('keydown',()=>{startMusic();startAmbient()},{once:true});
 
@@ -677,7 +712,7 @@ function chainProgress(id){if(!S||S.done)return;ensureClubQuest();ensureProfQues
     setTimeout(()=>toast('👨‍🏫 أنجزت مهمة '+pn+' «'+q.title+'»! +150 جنيه وعلاقة أقوى'),1300)}
    else{const pp=S.profQuest.progress;
     setTimeout(()=>toast('👨‍🏫 تقدم مهمة الأستاذ: '+pp+'/2'),1100)}}}
- postGradAction(id);updateHUD();save()}
+ facQuestProgress(id);postGradAction(id);updateHUD();save()}
 function profQuestTalk(name){ensureProfQuest();
  if(S.profQuest&&S.profQuest.step===0&&S.profQuest.prof===name){S.profQuest.progress++;
   if(S.profQuest.progress>=2){S.profQuest.step=1;S.profQuest.progress=0;
@@ -692,7 +727,10 @@ function checkChainExpiry(){if(!S)return;let changed=false;
  if(S.profQuest&&absDay()>S.profQuest.deadline){S.profQuest=null;S.profQuestCd=absDay()+2;
   S.mood=clamp(S.mood-3,0,100);changed=true;
   setTimeout(()=>toast('⌛ انتهت مهلة مهمة الأستاذ… هيكلفك غيرها قريب'),900)}
- if(changed){ensureClubQuest();ensureProfQuest();save()}}
+ if(S.facQuest&&absDay()>S.facQuest.deadline){S.facQuest=null;S.facQuestCd=absDay()+2;
+  S.mood=clamp(S.mood-3,0,100);changed=true;
+  setTimeout(()=>toast('⌛ انتهت مهلة مهمة الكلية… هتبدأ غيرها قريب'),950)}
+ if(changed){ensureClubQuest();ensureProfQuest();ensureFacQuest();save()}}
 /* صوت بيئي WebAudio أصلي */
 let ambNodes=null;
 function startAmbient(){if(ambNodes)return;try{
@@ -715,6 +753,8 @@ function decisionCounts(){const c={team0:0,team1:0,offer0:0,offer1:0,festival0:0
  for(const k in S.decisions){const id=k.split('-').pop(),ch=S.decisions[k].choice;
   if(c[id+ch]!=null)c[id+ch]++}return c}
 function endingBranch(){const c=decisionCounts(),cum=S.cumulative||S.gpa;
+ if(typeof arcsDone==='function'&&arcsDone()>=10)return{icon:'🔐',title:'حارس ذكريات الحرم (نهاية سرية)',color:'#7b2d8b',secret:true,
+  desc:'أكملت حكايات عشرة زملاء على الأقل، فصار اسمك مفتاحًا لكل باب في الحرم: كل قصة ساعدتها تفتح لك طريقًا، وكل تذكار في جيبك شاهد أن الجامعة كانت ناسًا قبل ما تكون شهادة.'};
  if(S.friends>=65&&c.team0>=1)return{icon:'💚',title:'قلوب الحرم',color:'#2a9d8f',
   desc:'خرجت بشبكة قلوب لا شبكة معارف: زملاؤك بيفتكروا وفاءك قبل درجاتك، وكل باب في المدينة مفتوح لك.'};
  if(S.offers>=2||(S.internship&&S.skill>=60))return{icon:'🚀',title:'صانع الفرص',color:'#4361ee',
@@ -732,7 +772,8 @@ function endingSVG(br){return '<svg width="300" height="110" viewBox="0 0 300 11
  +'<rect x="105" y="30" width="90" height="52" rx="8" fill="#fff8e1"/><path d="M98 32 L150 8 L202 32Z" fill="'+br.color+'"/>'
  +'<rect x="138" y="54" width="24" height="28" rx="4" fill="#5b4636"/>'
  +'<text x="150" y="52" font-size="26" text-anchor="middle">'+br.icon+'</text>'
- +'<text x="52" y="66" font-size="30" text-anchor="middle">🎓</text><text x="248" y="66" font-size="30" text-anchor="middle">🎉</text>'
+ +'<text class="svgFloat" x="52" y="66" font-size="30" text-anchor="middle">🎓</text><text class="svgFloat" x="248" y="66" font-size="30" text-anchor="middle">🎉</text>'
+ +[30,80,220,272].map((x,i)=>'<circle class="svgPop" style="animation-delay:'+(i*.4)+'s" cx="'+x+'" cy="'+(18+(i%2)*16)+'" r="5" fill="'+['#e63946','#ffb703','#2ec4b6','#9b5de5'][i]+'"/>').join('')
  +'<circle cx="262" cy="24" r="13" fill="#ffd166"/></svg>'}
 function ensurePostGrad(){if(!S.postGrad)S.postGrad={active:false,step:0,talked:[],done:false};return S.postGrad}
 function startPostGrad(){const p=ensurePostGrad();if(!p.active&&!p.done){p.active=true;save()}
@@ -767,6 +808,298 @@ ACHS.push(
  {id:'profquest',icon:'👨‍🏫',name:'يد الأستاذ اليمنى',desc:'أنجز مهمة أستاذ شخصية'},
  {id:'postgrad',icon:'📸',name:'خاتمة تليق',desc:'أكمل مهام ما بعد التخرج الثلاث'});
 
+
+/* ===== v5: أقواس شخصية طويلة ومهام كليات وحوارات مرئية وفتحات حفظ ونهاية سرية ===== */
+/* قوس لكل زميل: 3 مراحل عبر أيام، نص المرحلة التالية يتفرع حسب قرارك، مكافأة وذكرى وتذكار */
+const ARCS={
+'سارة':{icon:'📚',title:'مكتبة الحي الصغيرة',keep:'بطاقة مكتبة سارة الأولى',stages:[
+ ['سارة وجدت محلًا صغيرًا فاضيًا في حيها وتحلم تحوله لمكتبة أطفال بعد التخرج، لكن الإيجار غالٍ وخايفة الحلم يضيع.','سارة لسه بتفكر في محل الحي، وكل ما تعدي عليه تقف تبص له.',
+  ['ساعدها تحسب التكاليف وخطة تمويل','حسبتما الإيجار والكتب، وطلعت خطة واقعية على ورقة واحدة.'],
+  ['عرّفها على جمعية حي ممكن تدعمها','الجمعية وعدت برفوف وكتب مستعملة بحالة ممتازة.']],
+ ['الخطة بقت أرقامًا واضحة، وسارة محتاجة أول دفعة كتب أطفال قبل ما تتشجع توقع العقد.','دعم الجمعية وصل، وسارة محتاجة ترتب الكتب وتصنفها حسب السن.',
+  ['نظم معاها حملة تبرع بكتب في الجامعة','الحملة جمعت 200 كتاب أطفال في يومين.'],
+  ['ساعدها ترتب وتصنف الكتب بنفسك','رتبتما الكتب في صناديق ملونة، والمكتبة بقت شكلها حقيقي.']],
+ ['يوم الافتتاح قرب، وسارة متوترة: هتيجي أطفال فعلًا ولا هتفتح على فاضي؟','الأطفال بدأوا يسألوا عن المكتبة، وسارة عايزة أول نشاط يبقى لا يُنسى.',
+  ['اعمل معاها ورشة حكايات في الافتتاح','الورشة ملت المحل ضحكًا، وسارة بكت من الفرحة.'],
+  ['ادعُ زملاء الجامعة يفتتحوا معاها','زملاؤك ملأوا المكان، وأول طفل استعار كتابًا باسم سارة.']]]},
+'عمر':{icon:'🌙',title:'وردية الليل والشهادة',keep:'ميدالية عمر من أول مرتب',stages:[
+ ['عمر بيشتغل بالليل ويدرس بالنهار، ودرجاته بدأت تنزل وهو مخبي تعبه بضحكة.','عمر اعترف إنه مرهق، وبيفكر يسيب الشغل أو يقلل مواد.',
+  ['ساعده يرتب جدول مذاكرة على قد طاقته','جدول خفيف ثابت رجع له تركيزه من غير ما يسيب شغله.'],
+  ['دور معاه على شغل جزئي داخل الجامعة','لقيتما وردية مكتبة نهارية أخف وأقرب لمحاضراته.']],
+ ['جدوله اتظبط، وعمر عايز يثبت لنفسه إنه يقدر يجيب تقدير السنة دي.','الوردية الجديدة أريح، وعمر بدأ يحوش لأول مرة من زمان.',
+  ['ذاكرا معًا قبل امتحان المنتصف بأسبوع','راجعتما بهدوء، وعمر دخل الامتحان واثقًا لأول مرة.'],
+  ['شجعه يحوش لهدف يفرحه هو','حوش لهدية لأمه، وابتسامته بقت حقيقية مش مخبية تعب.']],
+ ['نتيجة عمر طلعت أحسن مما توقع، وعايز يحتفل بس مش عارف إزاي من غير ما يصرف كتير.','أم عمر دعت لك بالاسم لما عرفت إنك وقفت جنب ابنها.',
+  ['اعزموه على قعدة بسيطة في الكافتيريا','قعدة صغيرة وضحك كبير، وعمر قال: دي أحلى مكافأة.'],
+  ['خليه يحكي قصته لطلاب جداد بيشتغلوا','حكايته شجعت طالبين كانوا هيستسلموا.']]]},
+'نور':{icon:'✍️',title:'ديوان لا يعرفه أحد',keep:'نسخة موقعة من ديوان نور',stages:[
+ ['نور بتكتب شعر في كراسة سرية، وخايفة تنشره لحسن الناس تضحك عليها.','نور سمحت لك تقرأ قصيدة واحدة، وإيدها كانت بترتعش.',
+  ['شجعها تنشر قصيدة باسم مستعار','نشرتها، والتعليقات كانت أجمل مما تخيلت.'],
+  ['اقترح تقرأها في أمسية نادي الفنون','الأمسية صفقت لها، ونور عينها لمعت.']],
+ ['قصيدتها انتشرت بين الطلاب، ومجلة الجامعة طلبت منها عمودًا أسبوعيًا.','بعد الأمسية، طلاب كتير طلبوا منها تكتب لهم إهداءات.',
+  ['ساعدها تختار أول موضوع للعمود','اختارت «رسائل من السكن» وصار عمودها الأشهر.'],
+  ['رتب معاها دفتر إهداءات للزملاء','الدفتر امتلأ، ونور بقت صوت الدفعة.']],
+ ['نور بتجهز ديوانها الأول الصغير، ومحتارة في العنوان والإهداء.','الديوان قرب يخلص، ونور عايزة أول نسخة تروح لشخص يستاهل.',
+  ['اقترح عنوانًا من قصيدتها الأولى','العنوان صار على الغلاف، ونور وقعت لك أول نسخة.'],
+  ['ساعدها ترتب حفل توقيع صغير','حفل بسيط في المكتبة، وطابور صغير من المعجبين.']]]},
+'يوسف':{icon:'📱',title:'تطبيق المذاكرة',keep:'أيقونة تطبيق يوسف الأولى',stages:[
+ ['يوسف صمم تطبيقًا صغيرًا لتنظيم المذاكرة وبيجربه على صحابه، لكنه بيعلق كل شوية.','التطبيق شغال على موبايل يوسف بس، وخايف يعرضه على حد.',
+  ['اختبر التطبيق معاه وسجل الأخطاء','لقيتما 5 أخطاء وأصلحها في ليلة واحدة.'],
+  ['اجمع له ملاحظات من زملاء الكلية','الملاحظات كانت ذهبًا: بسّط الواجهة فصار أسرع.']],
+ ['التطبيق استقر، ويوسف عايز يقدمه في مسابقة ابتكار الجامعة.','زملاء كتير بيستخدموا التطبيق، ويوسف محتاج خطة تطوير.',
+  ['ساعده يجهز عرض المسابقة','العرض كان واضحًا، ولجنة المسابقة انبهرت بالبساطة.'],
+  ['رتب معاه قائمة مزايا حسب طلب الطلاب','أضاف تنبيهات مراجعة، والمستخدمون تضاعفوا.']],
+ ['يوم المسابقة قرب، ويوسف متوتر من الكلام قدام اللجنة.','التطبيق وصل لطلاب كليات تانية، ويوسف مش مصدق.',
+  ['اتدرب معاه على العرض بصوت عالٍ','اتدربتما 3 مرات، وصوته بقى ثابتًا وواثقًا.'],
+  ['اعمل معاه ملصق تعريفي للتطبيق','الملصق علق في المكتبة، والتطبيق صار حديث الحرم.']]]},
+'مريم':{icon:'🎨',title:'كراسة البورتريهات السرية',keep:'بورتريه رسمته مريم لك',stages:[
+ ['مريم بترسم بورتريهات لزملائها في كراسة سرية، وخايفة حد يزعل لو شاف رسمه.','مريم ورتك بورتريه رسمته لك، وسألتك بقلق: شبهك؟',
+  ['شجعها تعرض الكراسة على أصحاب الرسوم','الكل فرح، وطلبوا صورًا من رسومهم.'],
+  ['اقترح معرضًا صغيرًا في مهرجان الجامعة','إدارة المهرجان وافقت على ركن خاص بها.']],
+ ['المعرض قرب، ومريم محتاجة تختار 10 بورتريهات من 40.','زملاؤك طلبوا بورتريهات جديدة، ومريم غرقانة في الطلبات.',
+  ['ساعدها تختار الأقوى عاطفيًا','اختارتما بورتريهات تحكي قصصًا، لا وجوهًا فقط.'],
+  ['نظم معاها قائمة طلبات بأيام محددة','القائمة رتبت شغلها، وكل واحد عرف دوره.']],
+ ['يوم المعرض، ومريم واقفة جنب لوحاتها متوترة من رأي الناس.','الطلبات خلصت، ومريم عايزة تختم المشروع بلوحة كبيرة للدفعة.',
+  ['اقف جنبها وعرّف الناس بقصص اللوحات','الناس وقفت تسمع، ومريم باعت أول لوحة.'],
+  ['ساعدها ترسم لوحة الدفعة الجماعية','اللوحة علقت في مدخل الكلية، وكل الدفعة فيها.']]]},
+'خالد':{icon:'🏊',title:'العودة إلى الماء',keep:'صفارة مدرب خالد القديمة',stages:[
+ ['خالد كان بطل سباحة في المدرسة وسابها عشان الدراسة، وكل ما يعدي على الملعب يتنهد.','خالد اعترف إنه بيشتاق للماء، بس خايف مستواه راح.',
+  ['شجعه على تدريب خفيف من غير ضغط','أول نزولة ماء رجعت له ابتسامته القديمة.'],
+  ['عرّفه على مدرب فريق الجامعة','المدرب شاف أسلوبه وقال: الخامة موجودة.']],
+ ['خالد بيتدرب بانتظام، وبطولة الكليات قربت وهو متردد يسجل.','المدرب عايزه في الفريق، وخالد خايف على درجاته.',
+  ['ساعده يوازن التدريب والمذاكرة بجدول','جدول محكم خلاه يسجل وهو مطمئن.'],
+  ['احضر تدريباته وشجعه من المدرجات','تشجيعك خلاه يكسر رقمه الشخصي في التدريب.']],
+ ['يوم البطولة، وخالد على منصة البداية وقلبه بيدق.','خالد تأهل للنهائي، والدفعة كلها عايزة تحضر.',
+  ['اجمع الدفعة تشجعه بصوت واحد','الهتاف هز المدرجات، وخالد لمس الحائط أولًا.'],
+  ['صوره وهو بيستلم الميدالية','الصورة صارت خلفية موبايله، والميدالية في رقبته.']]]},
+'هنا':{icon:'🧭',title:'خريطة الدفعة',keep:'خريطة هنا الملونة للحرم',stages:[
+ ['هنا بتحفظ أسماء كل اللي في دفعتها وبتساعد اللي يتلخبط، لكنها تعبت من كونها «المرجع» دايمًا.','طالب جديد تايه، وهنا كالعادة أول من لاحظ.',
+  ['ساعدها تعمل دليل أماكن وخدمات للدفعة','الدليل صار مرجعًا، وحمل هنا خف.'],
+  ['اقترح فريق استقبال للطلاب الجداد','الفريق اتكون، وهنا بقت قائدته لا وحيدته.']],
+ ['الدليل نجح، وإدارة الكلية طلبت نسخة رسمية منه.','فريق الاستقبال كبر، وهنا بتفكر في خطوة أكبر.',
+  ['راجع معاها الدليل وحدث المعلومات','النسخة الرسمية طبعت باسمها وفريقها.'],
+  ['نظم معاها جولة تعريفية بالحرم','الجولة صارت تقليدًا كل ترم.']],
+ ['هنا اتكرمت في حفل الكلية، وعايزة تقول كلمة قصيرة.','الجولة الأخيرة قبل التخرج، وهنا عايزاها مميزة.',
+  ['ساعدها تكتب كلمة من القلب','كلمتها أبكت نصف الحضور وضحكتهم.'],
+  ['امشِ معاها الجولة وسجل ذكرياتها','سجلتما حكايات كل ركن في الحرم.']]]},
+'أحمد':{icon:'🔧',title:'ورشة السكن المجانية',keep:'مفك أحمد المحظوظ',stages:[
+ ['أحمد بيصلح أجهزة زملائه مجانًا في السكن، والطلبات بقت أكثر من وقته.','جهاز زميل عطل ليلة تسليم، وأحمد أنقذه كالعادة.',
+  ['ساعده ينظم مواعيد إصلاح بأيام ثابتة','المواعيد رتبت وقته، والكل احترمها.'],
+  ['اجمع له أدوات أفضل من زملاء الكلية','صندوق أدوات كامل صار ورشته المتنقلة.']],
+ ['أحمد بيجهز فريقًا لمسابقة ابتكار ومختارك في باله من زمان.','ورشة أحمد صارت مشهورة، والكلية عرضت عليه ركنًا رسميًا.',
+  ['انضم لفريقه وساعده في الفكرة','فكرتكما: جهاز رخيص ينبه لانقطاع الماء في السكن.'],
+  ['ساعده يجهز ركن الورشة الرسمي','الركن افتتح، وأحمد صار «مهندس الحرم».']],
+ ['يوم مسابقة الابتكار، ونموذج فريق أحمد جاهز تقريبًا.','الورشة الرسمية نجحت، وأحمد عايز يدرب طلابًا جداد.',
+  ['اختبر النموذج معاه قبل العرض','النموذج اشتغل من أول مرة قدام اللجنة.'],
+  ['ساعده يجهز ورشة تدريب للمبتدئين','10 طلاب تعلموا إصلاح أعطال بسيطة بأنفسهم.']]]},
+'ليان':{icon:'🌍',title:'منحة التبادل',keep:'بطاقة بريدية من ليان',stages:[
+ ['ليان بتتعلم لغة جديدة كل ترم، وعينها على منحة تبادل بره، بس ملفها ناقص.','ليان سمعت عن منحة تبادل، وموعد التقديم قرب.',
+  ['ساعدها ترتب ملف التقديم والمقال','المقال صار يحكي شغفها باللغات بصدق.'],
+  ['اتدرب معاها على مقابلة المنحة','تدربتما بالإنجليزية، وثقتها زادت.']],
+ ['ليان اتقبلت في القائمة القصيرة، وباقي مقابلة أخيرة.','الملف اتبعت، وليان قلقانة من الانتظار.',
+  ['راجع معاها أسئلة المقابلات الصعبة','جاوبت بثقة، واللجنة ابتسمت.'],
+  ['شغلها بأنشطة لغة في النادي حتى ييجي الرد','الانتظار عدى، والرد وصل وهي بتضحك.']],
+ ['ليان قبلت في المنحة! باقي أسابيع على السفر وهي متلخبطة.','السفر قرب، وليان عايزة تسيب أثرًا قبل ما تمشي.',
+  ['ساعدها تجهز قائمة السفر والوداع','حقيبتها جاهزة، ووداع الدفعة كان دافئًا.'],
+  ['اعمل معاها ركن لغات في المكتبة','الركن صار باسمها، وهيبقى يستناها لما ترجع.']]]},
+'طارق':{icon:'🎙️',title:'بودكاست حكايات الحرم',keep:'أول حلقة بودكاست طارق',stages:[
+ ['طارق بيحب التاريخ وبيجهز بودكاست طلابي عن حكايات الحرم، لكنه خايف محدش يسمع.','طارق سجل حلقة تجريبية وخايف ينشرها.',
+  ['اسمع الحلقة واديله ملاحظات صادقة','ملاحظاتك خلت الحلقة الثانية أقوى بكثير.'],
+  ['اقترح أول ضيف: أقدم عامل في الجامعة','حكايات الضيف كانت كنزًا، والحلقة انتشرت.']],
+ ['البودكاست صار له جمهور، وطارق محتاج موضوعات جديدة.','المستمعون بيطلبوا حلقة عن تاريخ مبنى الكلية.',
+  ['ابحث معاه في أرشيف المكتبة','لقيتما صورًا قديمة وحكاية لا تُصدق.'],
+  ['قابل معاه خريجين قدامى وسجل ذكرياتهم','ذكرياتهم صارت أجمل حلقاته.']],
+ ['طارق مدعو يقدم حلقة حية في مهرجان الجامعة.','البودكاست وصل 1000 مستمع، وطارق عايز يحتفل.',
+  ['ساعده يجهز الحلقة الحية والأسئلة','الحلقة الحية ملت المسرح الصغير.'],
+  ['اعمل معاه مسابقة حكايات للطلاب','أجمل حكاية فازت، وصارت حلقة خاصة.']]]},
+'دينا':{icon:'🗓️',title:'جدول ينقذ الدفعة',keep:'جدول دينا الذهبي',stages:[
+ ['دينا بتنظم جداول مذاكرة لصحابها قبل الامتحانات، وحلمها تبقى معيدة في كليتها.','الامتحانات قربت، وكل الدفعة بتسأل دينا: نذاكر إزاي؟',
+  ['ساعدها تحول جدولها لقالب يشاركه الكل','القالب انتشر، وناس كتير شكرتها.'],
+  ['نظم معاها جلسات مراجعة جماعية','الجلسات رفعت درجات نصف الدفعة.']],
+ ['دكتور المادة لاحظ شغل دينا وعرض عليها تساعد في السكاشن.','جلسات المراجعة نجحت، ودينا بتفكر في خطوة أكبر.',
+  ['شجعها تقبل وتجهز أول سكشن','أول سكشن لها كان منظمًا وواضحًا كالعادة.'],
+  ['ساعدها تعمل بنك أسئلة للدفعة','بنك الأسئلة صار مرجع ليلة الامتحان.']],
+ ['دينا مرشحة لجائزة الطالب المتميز في خدمة الزملاء.','الترم بيخلص، ودينا عايزة تسيب نظامًا يكمل بعدها.',
+  ['اكتب معاها كلمة الشكر للحفل','كلمتها كانت بسيطة وصادقة، والكل صفق.'],
+  ['درب معاها طالبين يكملوا الجداول بعدها','النظام صار تقليدًا لا يعتمد على شخص واحد.']]]},
+'زياد':{icon:'🎵',title:'عود في الحديقة',keep:'ريشة عود زياد',stages:[
+ ['زياد بيعزف عود وبيتدرب في حديقة الجامعة بدري، وناوي يقدم في مسابقة المواهب.','سمعت عزف زياد بالصدفة، وهو اتكسف إنه اتسمع.',
+  ['شجعه يقدم في مسابقة المواهب','سجل اسمه أخيرًا، وإيده كانت بترتعش وهو بيكتب.'],
+  ['اقترح يعزف في أمسية صغيرة أولًا','الأمسية الصغيرة كسرت رهبته.']],
+ ['زياد بيجهز مقطوعة للمسابقة ومحتار بين كلاسيكية ولحنه الخاص.','بعد الأمسية، طلاب طلبوا يتعلموا عود عنده.',
+  ['اسمع المقطوعتين وساعده يختار','اختار لحنه الخاص، وكان القرار الصح.'],
+  ['نظم معاه دروس عود للمبتدئين','3 طلاب بدأوا معاه في الحديقة.']],
+ ['يوم مسابقة المواهب، وزياد ورا الكواليس متوتر.','دروس العود كبرت، وزياد عايز حفلًا ختاميًا صغيرًا.',
+  ['اقف جنبه قبل ما يطلع المسرح','طلع وعزف من قلبه، والقاعة سكتت ثم انفجرت تصفيقًا.'],
+  ['ساعده ينظم حفل الحديقة الختامي','حفل تحت الشجر، وأجمل ختام لترم طويل.']]]},
+'فرح':{icon:'🌱',title:'حديقة عمودية',keep:'بذور فرح الأولى',stages:[
+ ['فرح بتزرع نعناع وريحان في بلكونة السكن، ومشروع تخرجها حلمها يكون حديقة عمودية.','فرح ورتك بلكونتها الخضراء، وعينها على حائط فاضي في الكلية.',
+  ['ساعدها تصمم نموذج حديقة عمودية صغير','النموذج اشتغل، والريحان كبر بسرعة.'],
+  ['اقترح تقدم الفكرة لإدارة الكلية','الإدارة وافقت على تجربة على حائط جانبي.']],
+ ['الحائط الأخضر بدأ يخضر، وفرح محتاجة نظام ري بسيط.','التجربة نجحت، وطلاب عايزين يشاركوا.',
+  ['ابنِ معاها ريًا بالتنقيط من خامات بسيطة','الري اشتغل، والماء قل للنصف.'],
+  ['نظم معاها فريق عناية أسبوعي','الفريق صار يتناوب، والحائط دايمًا أخضر.']],
+ ['الحديقة العمودية صارت معلمًا في الكلية، وفرح هتعرضها في يوم المشروعات.','فرح عايزة توسع الحديقة لحائط ثانٍ قبل التخرج.',
+  ['ساعدها تجهز عرض المشروع والصور','العرض أبهر اللجنة، وصار مشروعها الأعلى تقييمًا.'],
+  ['ازرع معاها أول شتلة في الحائط الثاني','شتلة صغيرة وبداية حائط أخضر جديد.']]]},
+'سامي':{icon:'♟️',title:'نادي الشطرنج الرسمي',keep:'ملك شطرنج سامي الخشبي',stages:[
+ ['سامي بيحب الشطرنج وبيتحدى أي حد في الكافتيريا، وبيحلم بنادي رسمي في الجامعة.','سامي كسبك في 12 نقلة وضحك: عايز إعادة؟',
+  ['ساعده يجمع توقيعات تأسيس النادي','30 توقيعًا في يومين، والنادي صار ممكنًا.'],
+  ['نظم معاه بطولة كافتيريا مصغرة','البطولة جمعت 16 لاعبًا وضحكًا كثيرًا.']],
+ ['إدارة الأنشطة وافقت على النادي، وسامي محتاج خطة أول ترم.','البطولة نجحت، وسامي عايز خطوة رسمية أكبر.',
+  ['رتب معاه جدول لقاءات وبطولات','الجدول اتعلق، وأول لقاء امتلأ.'],
+  ['قدم معاه طلب تأسيس النادي رسميًا','الطلب اتقبل، وسامي صار رئيس النادي.']],
+ ['أول بطولة رسمية للنادي، وسامي مشغول بالتنظيم أكثر من اللعب.','النادي صار له فريق، وبطولة جامعات قربت.',
+  ['ساعده في التنظيم عشان يلعب هو كمان','لعب وكسب، والبطولة نجحت تنظيمًا ولعبًا.'],
+  ['اتدرب معاه على افتتاحيات جديدة','افتتاحيته الجديدة فاجأت خصومه.']]]},
+'رنا':{icon:'🚀',title:'شركة تشغل الطلاب',keep:'أول بطاقة عمل لرنا',stages:[
+ ['رنا بتجمع قصص نجاح الخريجين، وعايزة شركتها الناشئة تشغل طلاب من جامعتها.','رنا عندها فكرة منصة شغل جزئي للطلاب، وخايفة تبدأ.',
+  ['ساعدها تختبر الفكرة على 10 طلاب','9 من 10 قالوا: محتاجينها فعلًا.'],
+  ['عرّفها على مركز الابتكار في الجامعة','المركز عرض عليها مكتبًا صغيرًا وإرشادًا.']],
+ ['المنصة بدأت بطلبات حقيقية، ورنا غرقانة في التنظيم.','مركز الابتكار طلب منها عرضًا تقدميًا للمستثمرين.',
+  ['رتب معاها جدول الطلبات والطلاب','النظام رتب الشغل، والطلبات زادت.'],
+  ['اتدرب معاها على العرض التقديمي','عرضها صار واضحًا وواثقًا.']],
+ ['رنا وظفت أول 5 طلاب فعليًا، وعايزة تحتفل وتكبر.','العرض التقديمي نجح، ومستثمر صغير مهتم.',
+  ['اعمل معاها لوحة شرف للطلاب الأوائل','اللوحة علقت في مركز الابتكار.'],
+  ['ساعدها تراجع خطة التوسع بحذر','خطة هادئة خطوة خطوة، من غير مغامرة.']]]},
+'كريم':{icon:'🏃',title:'ماراثون المدينة',keep:'رقم صدر كريم في الماراثون',stages:[
+ ['كريم بيجري كل فجر حوالين الملعب، وناوي يكمل ماراثون المدينة قبل التخرج.','كريم دعاك تجري معاه الفجر، وانت نعسان.',
+  ['اجري معاه مرة وشوف عالمه','جرية الفجر كانت أجمل مما توقعت.'],
+  ['ساعده يبني خطة تدريب للماراثون','خطة 12 أسبوعًا على ورقة في أوضته.']],
+ ['التدريب ماشي، لكن كريم أصيب بشد عضلي وخايف يضيع الحلم.','الخطة ماشية، وكريم محتاج شريك تدريب يثبته.',
+  ['وديه العيادة وساعده يعدل الخطة','الراحة والعلاج رجعاه أقوى.'],
+  ['كن شريك جرية نهاية الأسبوع','جرية السبت صارت عادة لا تُكسر.']],
+ ['يوم الماراثون، وكريم على خط البداية بين آلاف العدائين.','الماراثون قرب، والدفعة عايزة تشجع كريم.',
+  ['استناه عند خط النهاية بالماء والهتاف','عبر الخط رافعًا يديه، وانت أول من حضنه.'],
+  ['اعمل مع الدفعة لافتات تشجيع','لافتاتكم كانت الأجمل على الطريق.']]]}};
+function arcState(name){if(!S.arcs)S.arcs={};return S.arcs[name]||null}
+function arcsDone(){if(!S||!S.arcs)return 0;return NPC_NAMES.filter(n=>S.arcs[n]&&S.arcs[n].stage>=3).length}
+function arcAvailable(n){const a=arcState(n.name);if(a&&a.stage>=3)return'done';
+ if(!a)return (S.npcRel[n.name]||0)>=10?'ready':'locked';
+ return a.day<absDay()?'ready':'wait'}
+function openArc(n){const arc=ARCS[n.name];if(!arc)return;voicePitch(n.name);
+ const a=arcState(n.name)||{stage:0,path:'',day:0};const st=arc.stages[a.stage];
+ const text=a.stage===0?st[0]:(a.path.endsWith('a')?st[0]:st[1]);
+ openPanel('<div class="dlgHead">'+portraitSVG(n.name,n.rel,84)+'<div><h2>'+arc.icon+' قوس '+n.name+': '+arc.title+'</h2>'
+  +'<p class="desc">مرحلة '+(a.stage+1)+'/3 · قرارك هيفرق في اللي جاي · مرحلة واحدة كل يوم</p></div></div>'
+  +'<div class="interior"><span class="roomAnim">'+arc.icon+'</span><span class="roomName">'+arc.title+'</span></div>'
+  +'<p class="desc" style="font-size:17px">'+esc(text)+'</p>'
+  +actBtn('a','👉',st[2][0],'قرار يبني على قوسه','ساعة')
+  +actBtn('b','👉',st[3][0],'طريق آخر لنفس الحلم','ساعة')
+  +'<button class="btn btn3" style="width:100%" onclick="closePanel()">أكمل بكرة</button>');
+ bindActs(id=>{const tr=NPC_TRAITS[n.name]||{stat:'mood'};
+  if(!S.arcs)S.arcs={};const cur=S.arcs[n.name]||{stage:0,path:'',day:0};
+  cur.path+=id;cur.stage++;cur.day=absDay();S.arcs[n.name]=cur;closePanel();
+  const msg=st[id==='a'?2:3][1];n.rel=clamp(n.rel+(id==='a'?5:7),0,100);
+  const eff={energy:-4};if(id==='a'){if(tr.stat==='money')eff.money=80;else eff[tr.stat]=6}
+  else{eff.friends=6;eff.mood=6}
+  remember(n.name,'قوس «'+arc.title+'» مرحلة '+cur.stage+': '+msg);
+  if(cur.stage>=3){const rew=150+S.year*50;eff.money=(eff.money||0)+rew;
+   n.rel=clamp(n.rel+10,0,100);growBond(n.name,8);
+   remember(n.name,'اكتمل قوسه «'+arc.title+'» وأهداك: '+arc.keep);
+   toast('🏅 اكتمل قوس '+n.name+' «'+arc.title+'»! +'+rew+' جنيه وتذكار: '+arc.keep);
+   if(arcsDone()>=1)unlock('arc1');if(arcsDone()>=5)unlock('arcs5')}
+  else toast(arc.icon+' '+msg+' (المرحلة الجاية بكرة)');
+  S.npcRel[n.name]=n.rel;celebrate(n.name,n.x,n.y);interactBond(n.name);
+  gainXP(cur.stage>=3?40:16);questProgress('social');postGradTalk(n.name);
+  advance(1,eff);checkAch();save()})}
+function arcsHTML(){return '<h3>🌟 أقواس الزملاء ('+arcsDone()+'/16 اكتملت)</h3>'
+ +NPC_NAMES.slice(0,16).map(nm=>{const arc=ARCS[nm],a=arcState(nm),st=a?a.stage:0;
+  return '<div class="mem">'+arc.icon+' <b>'+esc(nm)+' — '+arc.title+'</b> '
+   +(st>=3?'✅ اكتمل · تذكار: '+esc(arc.keep):st>0?'مرحلة '+st+'/3 · أكمله من حوار '+esc(nm):'يبدأ من حوار '+esc(nm)+' عند صداقة 10+')
+   +'<div class="bondBar"><i style="width:'+(st/3*100)+'%"></i></div></div>'}).join('')}
+/* مهام كليات خاصة بكل تخصص */
+const FAC_QUESTS={
+ eng:{title:'جسر يتحمل الحلم',steps:[{t:'ابنِ نموذجًا أوليًا في المعمل',kinds:['prototype'],target:1},{t:'اشتغل على مشروع الترم مرتين',kinds:['project','research'],target:2},{t:'نافس في مسابقة مهارات الكلية',kinds:['contest'],target:1}]},
+ med:{title:'يد تشفي وعقل يبحث',steps:[{t:'تجربة عملية في المعمل',kinds:['experiment'],target:1},{t:'ابحث في المكتبة أو الأرشيف مرتين',kinds:['research','archive'],target:2},{t:'جلسة دعم أو فحص في العيادة',kinds:['counsel','checkup'],target:1}]},
+ cs:{title:'من الكود إلى المنتج',steps:[{t:'هاكاثون أو نموذج أولي',kinds:['hackathon','prototype'],target:1},{t:'طوّر فكرة شركة أو مشروعًا مرتين',kinds:['startup','project'],target:2},{t:'اعرض فكرتك على مستثمرين',kinds:['pitch'],target:1}]},
+ bus:{title:'أول عميل حقيقي',steps:[{t:'بع في سوق المنتجات الطلابية',kinds:['market'],target:1},{t:'شغل حر أو ورديات مرتين',kinds:['freelance','libjob','cafejob'],target:2},{t:'ملتقى توظيف أو عرض فكرة',kinds:['jobfair','pitch'],target:1}]},
+ art:{title:'معرض يليق بك',steps:[{t:'احضر عرضًا طلابيًا',kinds:['show'],target:1},{t:'مهرجان أو مسابقة مواهب مرتين',kinds:['festival','talent'],target:2},{t:'شارك في نادي الفنون',kinds:['club_art'],target:1}]},
+ law:{title:'مرافعة لا تُنسى',steps:[{t:'اشرح لزملائك أو ناقش أستاذًا',kinds:['peer','officehours'],target:1},{t:'حوار عميق أو جلسة شرح مرتين',kinds:['peer','groupstudy'],target:2},{t:'شارك في نادي المناظرات',kinds:['club_debate'],target:1}]},
+ edu:{title:'معلم يصنع فرقًا',steps:[{t:'ساعد زميلًا في تكليف أو سكن',kinds:['roommate','peer'],target:1},{t:'مذاكرة جماعية أو شرح مرتين',kinds:['groupstudy','peer'],target:2},{t:'حملة تنظيف أو نشاط مجتمعي',kinds:['cleanup','festival'],target:1}]},
+ agri:{title:'حصاد الحرم الأخضر',steps:[{t:'ازرع مشروعًا أخضر',kinds:['plant'],target:1},{t:'سوق منتجات أو حملة نظافة مرتين',kinds:['market','cleanup'],target:2},{t:'رحلة علمية أو مهرجان',kinds:['fieldtrip','festival'],target:1}]}};
+function ensureFacQuest(){if(!S||S.done)return;
+ if(S.facQuest&&S.facQuest.deadline>absDay()+7)S.facQuest.deadline=absDay()+7;
+ if(!S.facQuest&&absDay()>=(S.facQuestCd||0)&&FAC_QUESTS[S.fac])
+  S.facQuest={fac:S.fac,step:0,progress:0,deadline:absDay()+7}}
+function facQuestHTML(){ensureFacQuest();if(!S.facQuest)return '<div class="mem">🏛️ <b>مهمة كليتك</b>: أنجزت '+(S.facQuestDone||0)+' — المهمة الجاية بعد '+Math.max(0,(S.facQuestCd||0)-absDay())+' يوم</div>';
+ const q=FAC_QUESTS[S.facQuest.fac],st=q.steps[S.facQuest.step];
+ return '<div class="mem">🏛️ <b>مهمة كليتك: '+q.title+'</b> — خطوة '+(S.facQuest.step+1)+'/3: '
+  +st.t+' ('+S.facQuest.progress+'/'+st.target+') · مهلة '+Math.max(0,S.facQuest.deadline-absDay())+' يوم</div>'}
+function facQuestProgress(id){ensureFacQuest();if(!S.facQuest)return;
+ const q=FAC_QUESTS[S.facQuest.fac],st=q.steps[S.facQuest.step];
+ if(!st.kinds.includes(id))return;S.facQuest.progress++;
+ if(S.facQuest.progress>=st.target){S.facQuest.step++;S.facQuest.progress=0;
+  if(S.facQuest.step>=3){S.facQuest=null;S.facQuestDone=(S.facQuestDone||0)+1;
+   S.facQuestCd=absDay()+6;const rew=260+S.year*70;S.money+=rew;gainXP(45);unlock('facquest');
+   setTimeout(()=>toast('🏛️ أكملت مهمة كليتك «'+q.title+'»! +'+rew+' جنيه'),1400)}
+  else{const nt=q.steps[S.facQuest.step].t;
+   setTimeout(()=>toast('🏛️ خطوة كلية اكتملت! التالية: '+nt),1400)}}
+ else{const cp=S.facQuest.progress;
+  setTimeout(()=>toast('🏛️ تقدم مهمة الكلية: '+cp+'/'+st.target),1300)}}
+/* حوارات مرئية بين الزملاء أمامك */
+const CHAT_LINES=[['سمعت عن امتحان الأسبوع الجاي؟','أيوه، هنذاكر مع بعض بكرة'],
+ ['المحاضرة النهاردة كانت تقيلة','بس الدكتور شرحها حلو في الآخر'],
+ ['تيجي نشرب قهوة بعد السكشن؟','يلا، أنا عازمك المرة دي'],
+ ['مشروعك وصل لفين؟','قرب يخلص، ناقص اللمسات الأخيرة'],
+ ['الجو النهاردة يجنن','نقعد في الحديقة شوية؟'],
+ ['حضرت مهرجان الجامعة؟','أيوه، كان أحلى يوم في الترم']];
+let bubble=null,bubbleCd=4;
+function maybeBubble(dt){bubbleCd-=dt;if(bubble||bubbleCd>0||!S)return;
+ for(let i=0;i<npcs.length;i++)for(let j=i+1;j<npcs.length;j++){
+  const a=npcs[i],b=npcs[j];
+  if(Math.hypot(a.x-b.x,a.y-b.y)<100&&Math.hypot(player.x-a.x,player.y-a.y)<470){
+   const lines=pick(CHAT_LINES);
+   bubble={a:a.name,b:b.name,la:lines[0],lb:lines[1],t0:performance.now()};
+   bubbleCd=rnd(14,26);
+   if(!S.bubbleDay)S.bubbleDay={};const k=bondKey(a.name,b.name);
+   if(S.bubbleDay[k]!==absDay()){S.bubbleDay[k]=absDay();growBond(a.name,1);save()}
+   return}}}
+function drawBubble(){if(!bubble)return;const el=(performance.now()-bubble.t0)/1000;
+ if(el>3.4){bubble=null;return}
+ const a=npcs.find(n=>n.name===bubble.a),b=npcs.find(n=>n.name===bubble.b);
+ if(!a||!b){bubble=null;return}
+ const first=el<1.7,who=first?a:b,txt=(first?bubble.a:bubble.b)+': '+(first?bubble.la:bubble.lb);
+ ctx.font='bold 12.5px system-ui';const w=ctx.measureText(txt).width+20;
+ ctx.fillStyle='rgba(255,255,255,.95)';rr(who.x-w/2,who.y-96,w,26,13);ctx.fill();
+ ctx.beginPath();ctx.moveTo(who.x-6,who.y-70);ctx.lineTo(who.x+6,who.y-70);ctx.lineTo(who.x,who.y-60);ctx.fill();
+ ctx.fillStyle='#083b4c';ctx.textAlign='center';ctx.fillText(txt,who.x,who.y-78)}
+/* فتحات حفظ متعددة */
+function slotMeta(i){try{const raw=localStorage.getItem('uniLifeSlot'+i);if(!raw)return null;
+ const st=normalizeSave(JSON.parse(raw));if(!st)return'corrupt';
+ return esc(st.name)+' · سنة '+st.year+' ترم '+st.term+' أسبوع '+st.week+' يوم '+st.day}catch(e){return'corrupt'}}
+function slotsHTML(){return '<h3>🗂️ فتحات حفظ (3)</h3><p class="desc">احفظ لقطة من تقدمك في فتحة، وحملها أي وقت. التحميل يمر بالترحيل والتطهير، والفتحة التالفة بتترفض من غير ما تمس لعبك.</p>'
+ +[1,2,3].map(i=>{const m=slotMeta(i);
+  return '<div class="mem"><b>فتحة '+i+'</b>: '+(m==='corrupt'?'⚠️ بيانات تالفة':m||'فارغة')
+  +'<div class="row" style="margin-top:8px;justify-content:flex-start">'
+  +'<button class="btn btn2 slotBtn" data-slot-save="'+i+'">💾 احفظ هنا</button>'
+  +'<button class="btn slotBtn" data-slot-load="'+i+'" '+(m?'':'disabled')+'>📥 حمّل</button></div></div>'}).join('')}
+function bindSlots(){document.querySelectorAll('[data-slot-save]').forEach(b=>b.onclick=()=>{
+  try{localStorage.setItem('uniLifeSlot'+b.dataset.slotSave,JSON.stringify(S));
+   unlock('slot');toast('🗂️ حُفظ تقدمك في الفتحة '+b.dataset.slotSave);sfx(700);
+   $('btnStats').click()}catch(e){toast('⛔ تعذر الحفظ في الفتحة')}});
+ document.querySelectorAll('[data-slot-load]').forEach(b=>b.onclick=()=>{
+  let st=null;try{st=normalizeSave(JSON.parse(localStorage.getItem('uniLifeSlot'+b.dataset.slotLoad)))}catch(e){}
+  if(!st){toast('⛔ الفتحة تالفة — لعبك الحالي زي ما هو');sfx(200);return}
+  closePanel(true);startGame(st);
+  toast('📥 حملنا الفتحة '+b.dataset.slotLoad+': سنة '+S.year+' ترم '+S.term+' أسبوع '+S.week)})}
+/* مشهد تصنيف إرث متحرك */
+function gradeSceneSVG(grade){const conf={S:['#ffd166','🏆','ألعاب نارية وميدالية ذهبية'],A:['#2ec4b6','🎏','رايات الاحتفال'],
+ B:['#6ec6ff','☀️','شمس وغيوم هادئة'],C:['#57a773','🌱','شتلة تنمو على مهل'],D:['#8d99ae','🌧️','مطر وشتلة صابرة']}[grade]||['#ffd166','🎓',''];
+ let fx='';
+ if(grade==='S'||grade==='A')fx=[40,90,150,210,260].map((x,i)=>'<circle class="svgPop" style="animation-delay:'+(i*.35)+'s" cx="'+x+'" cy="'+(26+(i%3)*14)+'" r="7" fill="'+['#e63946','#ffb703','#2ec4b6','#9b5de5','#ef476f'][i]+'"/>').join('');
+ else if(grade==='D')fx=[50,110,170,230].map(x=>'<path class="svgRain" d="M'+x+' 12 l-6 16" stroke="#6ec6ff" stroke-width="3" stroke-linecap="round"/>').join('');
+ else fx='<circle class="svgPop" cx="258" cy="26" r="15" fill="#ffd166"/><ellipse class="svgDrift" cx="70" cy="30" rx="30" ry="13" fill="#fff"/>';
+ return '<svg width="300" height="110" viewBox="0 0 300 110" role="img" aria-label="مشهد تصنيف '+grade+': '+conf[2]+'">'
+  +'<rect width="300" height="110" rx="18" fill="#aee3f5"/><rect y="80" width="300" height="30" fill="#7cc47a"/>'+fx
+  +'<text class="svgFloat" x="150" y="74" font-size="46" text-anchor="middle">'+conf[1]+'</text>'
+  +'<text x="150" y="100" font-size="15" font-weight="800" fill="#083b4c" text-anchor="middle">إرث '+grade+' — '+conf[2]+'</text></svg>'}
+ACHS.push(
+ {id:'arc1',icon:'🌟',name:'حكاية تكتمل',desc:'أكمل قوس زميل كاملًا (3 مراحل)'},
+ {id:'arcs5',icon:'🌌',name:'حارس الحكايات',desc:'أكمل أقواس 5 زملاء'},
+ {id:'facquest',icon:'🏛️',name:'ابن الكلية',desc:'أكمل مهمة كليتك الخاصة'},
+ {id:'slot',icon:'🗂️',name:'حفظ آمن',desc:'احفظ تقدمك في فتحة حفظ'},
+ {id:'secret',icon:'🔐',name:'النهاية السرية',desc:'اكتشف نهاية حارس ذكريات الحرم'});
 
 /* ===== شخصيات ===== */
 const npcs=[];
@@ -876,6 +1209,7 @@ function draw(){
  for(const h of heartsFx){ctx.font=h.s+'px serif';ctx.textAlign='center';
   ctx.globalAlpha=clamp(1-h.t/h.life,0,1);ctx.fillText('💗',h.x,h.y-h.t*34)}
  ctx.globalAlpha=1;
+ drawBubble();
  ctx.restore();
  if(S&&S.weather==='rain'){ctx.strokeStyle='rgba(70,130,190,.55)';ctx.lineWidth=2;const off=REDUCED?0:(performance.now()/18)%46;
   ctx.beginPath();for(let x=-40;x<VW+40;x+=34)for(let y=-40;y<VH+40;y+=52){ctx.moveTo(x+off*.25,y+off);ctx.lineTo(x-7+off*.25,y+22+off)}ctx.stroke()}
@@ -899,6 +1233,7 @@ function loop(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
     n.ty=clamp(z.y+z.h+52+((idx%3)*26)+rnd(-12,12),70,WORLD.h-40)}
    const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);n.moving=d>8;
    if(n.moving){n.x+=dx/d*n.speed*dt;n.y+=dy/d*n.speed*dt}}
+  maybeBubble(dt);
   updateInteract();
  }
  draw();requestAnimationFrame(loop)}
@@ -1064,8 +1399,8 @@ function zonePanel(z){
  const hereHTML=here.length?'<p class="desc" style="margin:4px 0 0">👥 هنا الآن حسب جدولهم:</p><div class="hereRow">'
   +here.map(n=>'<button class="hereChip" data-npc="'+esc(n.name)+'">'+portraitSVG(n.name,S.npcRel[n.name]||0,36)
    +esc(n.name)+' ❤ '+(S.npcRel[n.name]||0)+'</button>').join('')+'</div>':'';
- openPanel(`<h2>${z.icon} ${z.name}</h2><div class="interior">${interiorSVG(z)}<span class="roomName">داخل ${z.name}</span></div><p class="desc">${A.desc}</p>`
-  +(z.id==='theatre'?clubQuestHTML():'')+hereHTML+
+ openPanel(`<h2>${z.icon} ${z.name}</h2><div class="interior">${interiorSVG(z)}<span class="roomAnim">${z.icon}</span><span class="roomName">داخل ${z.name}</span></div><p class="desc">${A.desc}</p>`
+  +(z.id==='theatre'?clubQuestHTML():'')+(z.id==='lecture'?facQuestHTML():'')+hereHTML+
   A.acts.map(a=>actBtn(a[0],a[1],a[2],a[3],a[4],a[5])).join('')+
   `<button class="btn btn3" style="width:100%" onclick="closePanel()">إغلاق</button>`);
  bindActs(id=>doAction(id,z));
@@ -1188,10 +1523,16 @@ function npcPanel(n){n.rel=(S.npcRel[n.name]!=null?S.npcRel[n.name]:n.rel);
   actBtn('help','💚','ساعده في تكليف','صداقة +8 · معرفة +3','ساعتان')+
   actBtn('partner','🧩','ادعوه لفريق مشروعك','مشروع +7% · صداقة +5','ساعتان',S.project>=100||n.rel<15)+
   actBtn('deep','💬','حوار عميق',deepUsed?'استخدمته النهاردة — ارجع بكرة':'نصيحة أو انفراد أو تشجيع · مرة باليوم','ساعة',deepUsed)+
+  (()=>{const av=arcAvailable(n),arc=ARCS[n.name],a=arcState(n.name);
+   return actBtn('arc',arc.icon,'قوسه: '+arc.title,
+    av==='done'?'✅ اكتمل · تذكار: '+arc.keep:av==='wait'?'مرحلة '+(a.stage+1)+' بكرة — مرحلة واحدة كل يوم':
+    av==='locked'?'يبدأ عند صداقة 10+ (أنت ❤ '+n.rel+')':'مرحلة '+((a?a.stage:0)+1)+'/3 · قرارك يفرع الحكاية',
+    'ساعة',av!=='ready')})()+
   actBtn('memories','🧠','فكّرني بذكرياتنا','كل ما يتذكره عنك','—')+
   `<button class="btn btn3" style="width:100%" onclick="closePanel()">إغلاق</button>`);
  bindActs(id=>{
   if(id==='deep'){openDeep(n);return}
+  if(id==='arc'){openArc(n);return}
   if(id==='memories'){const mem=S.memories[n.name]||[];
    openPanel(`<h2>🧠 ذكريات ${n.name} معك</h2>`+(mem.length?mem.map(m=>`<div class="mem">«${esc(m.t)}»</div>`).join('')
     :'<p class="desc">لسه مفيش ذكريات… دردش وساعد واعزم، وهيفتكر.</p>')+
@@ -1265,10 +1606,10 @@ function graduate(){S.done=true;calcGPA();unlock('grad');
  if(S.project>=100)extras.push('🛠️ مشروع تخرج كامل يليق بعرضه');
  if(S.offers)extras.push('🧑‍💼 عروض عمل/تدريب: '+S.offers);
  if(S.tournaments)extras.push('🥇 بطولات ومسابقات فزت بها: '+S.tournaments);
- const br=endingBranch();
+ const br=endingBranch();if(br.secret)unlock('secret');
  const e=$('endScreen');e.classList.remove('hidden');
  e.innerHTML=`<div style="font-size:64px">🎓</div><h1>${title}</h1>
-  <div>${endingSVG(br)}</div><p style="max-width:460px;line-height:1.9;font-size:17px"><b>${br.icon} فرع نهايتك: ${br.title}</b><br>${br.desc}</p>
+  <div>${endingSVG(br)}</div><div>${gradeSceneSVG(legacy().grade)}</div><p style="max-width:460px;line-height:1.9;font-size:17px"><b>${br.icon} فرع نهايتك: ${br.title}</b><br>${br.desc}</p>
   <p style="max-width:460px;line-height:1.9;font-size:17px">${msg}</p>
   <div id="endStats">الطالب: ${esc(S.name)} · كلية ${fac().name} · أربع سنوات كاملة<br>المعدل التراكمي العام: <b>${(S.cumulative||S.gpa).toFixed(2)} / 4</b><br>
   المعدل التراكمي: <b>${g.toFixed(2)} / 4</b> · المستوى ${S.level}<br>
@@ -1298,6 +1639,7 @@ $('btnSchedule').onclick=()=>{const days=['السبت','الأحد','الاثن�
  ${DECISIONS.map(d=>{const r=S.decisions[decisionKey(d)];
    return `<div class="mem">${d.icon} <b>${d.title}</b>: ${r?'اخترت «'+esc(d.opts[r.choice].label)+'»'+(r.done?' وعاقبته رجعت لك':' وعاقبته في الطريق'):termDay()>=d.day?'بانتظارك الآن — اضغط شريحة القرار في الشاشة':'يوم '+d.day+' من الترم'}</div>`}).join('')}
  <h3>🎪👨‍🏫 مهام متسلسلة</h3>${clubQuestHTML()||'<div class="mem">🎪 انضم لنادٍ في المسرح والأنشطة عشان تبدأ سلسلة مهامه.</div>'}${profQuestHTML()}
+ ${facQuestHTML()}${arcsHTML()}
  <h3>💚 روابط الزملاء ببعضهم</h3>
  ${BONDS.map(pr=>{const v=bondVal(pr[0],pr[1]);return '<div class="mem"><b>'+esc(pr[0])+' 💚 '+esc(pr[1])+'</b> ❤ '+v
    +'<div class="bondBar"><i style="width:'+v+'%"></i></div></div>'}).join('')}
@@ -1324,16 +1666,19 @@ $('btnStats').onclick=()=>{calcGPA();
  <tr><td>👨‍🏫 علاقات الأساتذة</td><td>${PROFESSORS.map(p=>p.name+' ❤'+(S.profRel[p.name]||0)).join(' · ')}</td></tr>
  <tr><td>👑 إرثك الجامعي</td><td><b>${legacy().grade}</b> (${legacy().score} نقطة)</td></tr>
  <tr><td>📌 مهام جانبية</td><td>أنجزت ${S.sideDone} · فاتتك ${S.sideFailed}</td></tr>
+ <tr><td>🌟 أقواس ومهام كلية</td><td>${arcsDone()}/16 قوس · ${S.facQuestDone||0} مهمة كلية</td></tr>
  <tr><td>⚖️ قرارات وذكريات</td><td>${Object.keys(S.decisions).length} قرار · ${memCount()} ذكرى</td></tr>
  </table>
  <div class="row" style="margin:10px 0"><button class="btn btn2" id="ambientBtn">${S.ambient?'🍃 الصوت البيئي يعمل':'🔇 الصوت البيئي صامت'}</button>
  ${S.postGrad&&(S.postGrad.active||S.postGrad.done)?'<button class="btn" id="postGradBtn">🎓 مهام ما بعد التخرج</button>':''}</div>
  <h3>💾 نسخة احتياطية من حفظك</h3>
  <p class="desc">انسخ الكود واحفظه بره اللعبة، والصقه هنا لاسترجاعه على أي جهاز. الكود التالف بيترفض من غير ما يمس حفظك الحالي.</p>
- <textarea class="code" id="saveCode" aria-label="كود الحفظ" placeholder="UNI4.… (يقبل UNI3 القديم)"></textarea>
+ <textarea class="code" id="saveCode" aria-label="كود الحفظ" placeholder="UNI5.… (يقبل UNI4/UNI3/UNI2 القديم)"></textarea>
  <div class="row" style="margin-top:8px"><button class="btn btn2" id="exportBtn">📤 اعرض كود حفظي</button>
  <button class="btn" id="importBtn">📥 استرجع من الكود</button></div>
+ ${slotsHTML()}
  <button class="btn btn3" style="width:100%;margin-top:12px" onclick="closePanel()">إغلاق</button>`);
+ bindSlots();
  $('ambientBtn').onclick=()=>{S.ambient=!S.ambient;startAmbient();updateAmbient();save();
   $('ambientBtn').textContent=S.ambient?'🍃 الصوت البيئي يعمل':'🔇 الصوت البيئي صامت';
   $('btnAmbient').textContent=S.ambient?'🍃':'🔇'};
@@ -1414,7 +1759,7 @@ function startGame(state){S=normalizeSave(state);player.x=S.px||900;player.y=S.p
  $('start').classList.add('hidden');$('hud').classList.remove('hidden');
  $('hudBtns').classList.remove('hidden');$('joy').classList.remove('hidden');$('interactBtn').classList.remove('hidden');$('sprintBtn').classList.remove('hidden');
  $('btnSound').textContent=S.sound?'🔊':'🔇';$('btnAmbient').textContent=S.ambient?'🍃':'🔇';
- ensureSideQuests();ensureClubQuest();ensureProfQuest();checkSideExpiry();checkChainExpiry();checkConsequences();updateHUD();
+ ensureSideQuests();ensureClubQuest();ensureProfQuest();ensureFacQuest();checkSideExpiry();checkChainExpiry();checkConsequences();updateHUD();
  toast('🎓 أهلًا '+S.name+' في كلية '+fac().name+'! سنة '+S.year+' ترم '+S.term+' · محاضرة اليوم: '+subjectToday());
  save();
  setTimeout(()=>{if($('panelWrap').classList.contains('hidden')){const pd=pendingDecision();if(pd)openDecision(pd)}},900);}
@@ -1435,6 +1780,8 @@ window.GAME={get S(){return S},player,npcs,PROFESSORS,ZONES,doAction,zonePanel,p
  BONDS,bondVal,bondPartner,growBond,portraitSVG,interiorSVG,endingBranch,decisionCounts,
  ensureClubQuest,ensureProfQuest,chainProgress,profQuestTalk,openDeep,startPostGrad,postGradTalk,
  scheduleZoneId,NPC_TRAITS,CLUB_CHAINS,PROF_QUESTS,EVENTS_LATE,hudIsOpen,applyHud,startAmbient,updateAmbient,
+ ARCS,arcState,arcsDone,arcAvailable,openArc,FAC_QUESTS,ensureFacQuest,facQuestHTML,facQuestProgress,
+ gradeSceneSVG,slotsHTML,slotMeta,get bubble(){return bubble},forceBubble:()=>{bubbleCd=0;maybeBubble(99);return bubble},
  get ambOn(){return !!ambNodes},
  get panelLocked(){return panelLocked},
  teleport:(x,y)=>{player.x=x;player.y=y;updateInteract()}};
