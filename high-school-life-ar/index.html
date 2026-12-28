@@ -96,9 +96,9 @@ h1{font-size:34px;margin:4px 0 2px;color:#172554;text-shadow:0 2px 0 #fff}
  <div class="startWrap">
   <div class="schoolArt">🏫</div>
   <h1>أيام المدرسة</h1>
-  <p class="tagline">أسبوع كامل في مدرسة ثانوية: حصص ونوادٍ وصداقات ومفاجآت!</p>
+  <p class="tagline">ترم كامل مضغوط في مدرسة ثانوية: ٤ أسابيع وحصص وبطولات ورحلات وصداقات!</p>
   <a id="apkBtn" href="apk/high-school-life-ar.apk" download>⬇️ نزّل التطبيق APK وثبّته</a>
-  <div class="feat"><span>📚 ٧ مواد</span><span>🎭 مسرح</span><span>⚽ نوادٍ</span><span>💛 صداقات</span><span>🏆 ٤ نهايات</span><span>📴 يعمل أوفلاين</span></div>
+  <div class="feat"><span>📚 ٩ مواد</span><span>🗓️ ترم ٤ أسابيع</span><span>🏆 بطولات</span><span>🚌 رحلات</span><span>🌦️ طقس متغير</span><span>🎭 ٦ نوادٍ</span><span>💛 ١٠ أصدقاء</span><span>🏁 ٧ نهايات</span><span>📴 أوفلاين</span></div>
   <div class="customCard">
    <canvas id="previewCanvas" width="300" height="340"></canvas>
    <label for="nameInput">اسمك في المدرسة</label>
@@ -125,7 +125,16 @@ h1{font-size:34px;margin:4px 0 2px;color:#172554;text-shadow:0 2px 0 #fff}
    </div>
    <label>لون الشعر / الحجاب</label>
    <div class="optRow" id="hairColorRow"></div>
-   <button id="startBtn" class="btn-primary bigBtn">🎒 ابدأ الأسبوع الدراسي</button>
+   <label>لون البشرة</label>
+   <div class="optRow" id="skinRow"></div>
+   <label>إكسسوار</label>
+   <div class="optRow" id="accessoryRow">
+     <button class="opt" data-acc="none">بدون</button>
+     <button class="opt" data-acc="glasses">👓 نظارة</button>
+     <button class="opt" data-acc="cap">🧢 قبعة</button>
+     <button class="opt" data-acc="bow">🎀 فيونكة</button>
+   </div>
+   <button id="startBtn" class="btn-primary bigBtn">🎒 ابدأ الترم الدراسي</button>
    <button id="continueBtn" class="btn-green bigBtn" style="display:none">▶️ استكمل لعبك المحفوظ</button>
    <button id="soundBtnStart" class="bigBtn">🔊 الصوت: يعمل</button>
    <p class="sub" style="text-align:center;margin-top:10px">تحكّم: جويستيك اللمس أو الأسهم/WASD للحركة، وزر «تفاعل» أو حرف E. تقدّمك يُحفظ تلقائيًا على جهازك.</p>
@@ -163,6 +172,7 @@ h1{font-size:34px;margin:4px 0 2px;color:#172554;text-shadow:0 2px 0 #fff}
  <button id="navClubs"><b>🎯</b>النوادي</button>
  <button id="navFriends"><b>💛</b>الأصدقاء</button>
  <button id="navAchieve"><b>🏆</b>إنجازاتي</button>
+ <button id="navTerm"><b>🌦️</b>الترم</button>
  <button id="navHelp"><b>❓</b>مساعدة</button>
 </nav>
 
@@ -182,7 +192,9 @@ const SUBJECTS={
  en:{name:"الإنجليزية",icon:"🔤",color:"#7c3aed"},
  hist:{name:"التاريخ",icon:"🏺",color:"#92400e"},
  art:{name:"الفن",icon:"🎨",color:"#ec4899"},
- sport:{name:"الرياضة",icon:"⚽",color:"#16a34a"}
+ sport:{name:"الرياضة",icon:"⚽",color:"#16a34a"},
+ geo:{name:"الجغرافيا",icon:"🌍",color:"#0891b2"},
+ comp:{name:"الحاسوب",icon:"💻",color:"#0f766e"}
 };
 /* جدول الأسبوع: ٥ أيام × ٤ حصص */
 const SCHEDULE=[
@@ -192,6 +204,22 @@ const SCHEDULE=[
  ["hist","en","art","math"],
  ["ar","sci","en","hist"]
 ];
+/* جدول متغير كل أسبوع من الترم (٤ أسابيع مضغوطة) */
+const TERM_WEEKS=4;
+const SCHEDULES=[
+ SCHEDULE,
+ [["math","en","geo","art"],["sci","comp","ar","sport"],["hist","math","en","geo"],["ar","sci","comp","art"],["math","hist","sport","en"]],
+ [["comp","ar","math","geo"],["art","sci","en","sport"],["math","hist","comp","ar"],["geo","en","sci","art"],["ar","math","hist","sport"]],
+ [["sci","geo","ar","comp"],["math","art","hist","en"],["en","comp","sport","math"],["ar","geo","sci","hist"],["comp","math","art","ar"]]
+];
+function scheduleFor(week,day){return SCHEDULES[Math.min(week||0,TERM_WEEKS-1)][day]}
+const WEATHERS=[
+ {id:"sunny",icon:"☀️",name:"مشمس",desc:"يوم جميل للعب في الفناء والملعب."},
+ {id:"cloudy",icon:"⛅",name:"غائم",desc:"جو لطيف للمذاكرة والأنشطة."},
+ {id:"rainy",icon:"🌧️",name:"ممطر",desc:"المطر يبهج الحديقة، والمظلة تحمي مزاجك."},
+ {id:"windy",icon:"🍃",name:"عاصف خفيف",desc:"رياح تحمل أوراق الشجر في الفناء."}
+];
+function weatherFor(seed,week,day){return WEATHERS[Math.abs((seed||0)+week*7+day*3)%WEATHERS.length]}
 const PLACES={
  courtyard:{name:"فناء المدرسة",icon:"🌳",x:50,y:62,color:"#86efac",desc:"قلب المدرسة النابض، قابل زملاءك هنا."},
  classroom:{name:"الفصل",icon:"🪑",x:22,y:30,color:"#fde68a",desc:"حصصك الدراسية مع المعلمين."},
@@ -199,8 +227,34 @@ const PLACES={
  lab:{name:"معمل العلوم",icon:"🧪",x:78,y:30,color:"#6ee7b7",desc:"تجارب آمنة وممتعة بإشراف المعلمة."},
  cafeteria:{name:"الكافتيريا",icon:"🥪",x:20,y:72,color:"#fca5a5",desc:"اشترِ أكلك بمصروفك."},
  playground:{name:"الملعب",icon:"⚽",x:82,y:74,color:"#4ade80",desc:"رياضة ولعب مع الأصدقاء."},
- theater:{name:"المسرح",icon:"🎭",x:50,y:88,color:"#f9a8d4",desc:"عروض النادي الفني وتقديم المشاريع."}
+ theater:{name:"المسرح",icon:"🎭",x:50,y:88,color:"#f9a8d4",desc:"عروض النادي الفني وتقديم المشاريع."},
+ computer:{name:"معمل الحاسوب",icon:"💻",x:64,y:14,color:"#99f6e4",desc:"برمجة وروبوتات ومشاريع رقمية."},
+ garden:{name:"حديقة المدرسة",icon:"🌻",x:34,y:86,color:"#bbf7d0",desc:"ازرع واسقِ وراقب نباتاتك تنمو."},
+ shop:{name:"المتجر المدرسي",icon:"🎒",x:36,y:44,color:"#fde68a",desc:"أدوات ومظلة وحقيبة وأشياء تنفعك طوال الترم."},
+ bus:{name:"موقف الرحلات",icon:"🚌",x:12,y:90,color:"#bfdbfe",desc:"رحلات مدرسية تعليمية كل أسبوع."}
 };
+/* تفاعلات داخلية خاصة بكل مكان */
+const INTERACTIONS={
+ classroom:{icon:"🖍️",title:"لوحة الفصل",desc:"راجع ملخص الدرس على اللوحة مع زملائك.",fx:{xp:12,mood:4},flag:"board"},
+ library:{icon:"📖",title:"ركن القراءة",desc:"اقرأ فصلًا من قصة ملهمة.",fx:{xp:14,mood:8},flag:"read"},
+ lab:{icon:"🧪",title:"تجربة آمنة",desc:"تجربة ألوان آمنة بإشراف المعلمة.",fx:{xp:16,mood:8},flag:"science"},
+ cafeteria:{icon:"🧑‍🍳",title:"مساعدة الكافتيريا",desc:"ساعد في ترتيب الطاولات واكسب شعبية.",fx:{xp:8,pop:6,mood:6},flag:"help"},
+ playground:{icon:"🏃",title:"إحماء جماعي",desc:"تمارين إحماء مع الفريق.",fx:{xp:10,energy:-6,mood:8},flag:"sport"},
+ courtyard:{icon:"🌳",title:"ظل الشجرة الكبيرة",desc:"استراحة قصيرة وحديث لطيف مع الزملاء.",fx:{energy:10,mood:8},flag:"rest2"},
+ theater:{icon:"🎤",title:"بروفة قصيرة",desc:"تدرّب على الإلقاء أمام مرآة المسرح.",fx:{xp:14,pop:5,mood:8},flag:"art"},
+ computer:{icon:"⌨️",title:"تحدي برمجة",desc:"حل لغز برمجي صغير بلغة بصرية.",fx:{xp:18,mood:8},flag:"comp"},
+ garden:{icon:"🌱",title:"زراعة ورعاية",desc:"ازرع بذرة واسقِ النباتات.",fx:{xp:12,mood:10},flag:"garden"},
+ shop:{icon:"🧾",title:"مساعدة المتجر",desc:"رتّب الرفوف واكسب خصمًا معنويًا وشعبية.",fx:{xp:8,pop:5,mood:5},flag:"shophelp"},
+ bus:{icon:"🗺️",title:"خريطة الرحلة",desc:"ادرس خريطة رحلة الأسبوع القادمة.",fx:{xp:10,mood:6},flag:"trip"}
+};
+const SHOP=[
+ {id:"umbrella",name:"مظلة ملونة",icon:"☂️",price:25,desc:"تحمي مزاجك في الأيام الممطرة."},
+ {id:"notebook",name:"دفتر ملاحظات ذكي",icon:"📓",price:30,desc:"+خبرة إضافية عند المذاكرة."},
+ {id:"bottle",name:"زجاجة ماء رياضية",icon:"🍶",price:20,desc:"طاقة إضافية عند اللعب والرياضة."},
+ {id:"artkit",name:"علبة ألوان احترافية",icon:"🎨",price:35,desc:"نقاط إضافية في أنشطة الفن والمسرح."},
+ {id:"calculator",name:"آلة حاسبة علمية",icon:"🧮",price:40,desc:"ثقة أكبر في حصص الرياضيات والعلوم."},
+ {id:"backpack",name:"حقيبة ظهر جديدة",icon:"🎒",price:45,desc:"شعبية ومزاج أعلى كل صباح."}
+];
 const QUESTIONS={
  ar:[
   {q:"ما جمع كلمة «كتاب»؟",c:["كُتُب","كتابات","كاتبون"],a:0,why:"جمع تكسير: كتاب ← كُتُب."},
@@ -208,7 +262,10 @@ const QUESTIONS={
   {q:"مرادف كلمة «سعيد» هو:",c:["حزين","مسرور","متعب"],a:1,why:"سعيد = مسرور."},
   {q:"أي كلمة فيها همزة قطع؟",c:["اسم","أحمد","ابن"],a:1,why:"همزة «أحمد» تُنطق دائمًا."},
   {q:"ضد كلمة «قريب» هو:",c:["بعيد","واسع","عالٍ"],a:0,why:"قريب × بعيد."},
-  {q:"ما نوع «المدرسة» من حيث التذكير والتأنيث؟",c:["مذكر","مؤنث","مثنى"],a:1,why:"تنتهي بتاء مربوطة، فهي مؤنث."}
+  {q:"ما نوع «المدرسة» من حيث التذكير والتأنيث؟",c:["مذكر","مؤنث","مثنى"],a:1,why:"تنتهي بتاء مربوطة، فهي مؤنث."},
+  {q:"ما المفعول به في «قرأَ الطالبُ القصةَ»؟",c:["الطالبُ","القصةَ","قرأَ"],a:1,why:"وقع عليه فعل القراءة: القصة."},
+  {q:"جمع «مدرسة» هو:",c:["مدارس","مدرسات فقط","مدرسون"],a:0,why:"جمع تكسير: مدارس."},
+  {q:"أي جملة اسمية؟",c:["نجحَ المجتهدُ","العلمُ نورٌ","اكتبِ الدرسَ"],a:1,why:"بدأت باسم: العلمُ."}
  ],
  math:[
   {q:"ما ناتج ٧ × ٨؟",c:["٥٤","٥٦","٦٤"],a:1,why:"٧×٨ = ٥٦."},
@@ -216,7 +273,10 @@ const QUESTIONS={
   {q:"ما مساحة مربع طول ضلعه ٦ سم؟",c:["١٢ سم²","٢٤ سم²","٣٦ سم²"],a:2,why:"المساحة = الضلع × نفسه = ٣٦."},
   {q:"ما ناتج ١٥٪ من ٢٠٠؟",c:["٢٠","٣٠","٤٥"],a:1,why:"٠٫١٥ × ٢٠٠ = ٣٠."},
   {q:"أي عدد أولي؟",c:["٩","١٥","١٧"],a:2,why:"١٧ لا يقبل القسمة إلا على نفسه والواحد."},
-  {q:"ما مجموع زوايا المثلث؟",c:["٩٠°","١٨٠°","٣٦٠°"],a:1,why:"مجموع زوايا أي مثلث ١٨٠ درجة."}
+  {q:"ما مجموع زوايا المثلث؟",c:["٩٠°","١٨٠°","٣٦٠°"],a:1,why:"مجموع زوايا أي مثلث ١٨٠ درجة."},
+  {q:"ما قيمة ٣² + ٤²؟",c:["٢٥","١٤","٤٩"],a:0,why:"٩+١٦=٢٥."},
+  {q:"إذا كان محيط مربع ٢٠ سم فطول ضلعه:",c:["٤ سم","٥ سم","١٠ سم"],a:1,why:"٢٠÷٤=٥."},
+  {q:"أبسط صورة للكسر ٦/٩ هي:",c:["٢/٣","٣/٤","١/٣"],a:0,why:"نقسم البسط والمقام على ٣."}
  ],
  sci:[
   {q:"ما رمز الماء الكيميائي؟",c:["CO2","H2O","O2"],a:1,why:"الماء H2O: ذرتا هيدروجين وذرة أكسجين."},
@@ -224,7 +284,10 @@ const QUESTIONS={
   {q:"ما العضو المسؤول عن ضخ الدم؟",c:["الكبد","القلب","الرئة"],a:1,why:"القلب يضخ الدم لكل الجسم."},
   {q:"النبات يصنع غذاءه بعملية:",c:["التنفس","البناء الضوئي","الهضم"],a:1,why:"البناء الضوئي باستخدام ضوء الشمس."},
   {q:"وحدة قياس القوة هي:",c:["النيوتن","المتر","الثانية"],a:0,why:"القوة تُقاس بالنيوتن."},
-  {q:"أي حالة للمادة لها شكل وحجم ثابتان؟",c:["الغاز","السائل","الصلب"],a:2,why:"الصلب ثابت الشكل والحجم."}
+  {q:"أي حالة للمادة لها شكل وحجم ثابتان؟",c:["الغاز","السائل","الصلب"],a:2,why:"الصلب ثابت الشكل والحجم."},
+  {q:"أقرب كوكب إلى الشمس هو:",c:["الزهرة","عطارد","الأرض"],a:1,why:"عطارد الأقرب للشمس."},
+  {q:"الغاز الذي نتنفسه للبقاء هو:",c:["ثاني أكسيد الكربون","الأكسجين","الهيدروجين"],a:1,why:"نحتاج الأكسجين للتنفس."},
+  {q:"وحدة قياس درجة الحرارة الشائعة:",c:["المتر","الدرجة المئوية","اللتر"],a:1,why:"تقاس بالدرجة المئوية."}
  ],
  en:[
   {q:"What is the past of “go”?",c:["goed","went","gone to"],a:1,why:"Go → went في الماضي."},
@@ -232,7 +295,10 @@ const QUESTIONS={
   {q:"What does “library” mean?",c:["مكتبة","معمل","ملعب"],a:0,why:"Library = مكتبة."},
   {q:"Plural of “child” is:",c:["childs","children","childes"],a:1,why:"جمع غير منتظم: children."},
   {q:"I ___ a student.",c:["is","are","am"],a:2,why:"مع I نستخدم am."},
-  {q:"Opposite of “big” is:",c:["small","tall","fast"],a:0,why:"Big × small."}
+  {q:"Opposite of “big” is:",c:["small","tall","fast"],a:0,why:"Big × small."},
+  {q:"She ___ to school every day.",c:["go","goes","going"],a:1,why:"مع she نضيف es للفعل."},
+  {q:"What does “garden” mean?",c:["حديقة","مطبخ","شارع"],a:0,why:"Garden = حديقة."},
+  {q:"Choose the correct word: I have two ___.",c:["book","books","bookes"],a:1,why:"الجمع المنتظم بإضافة s."}
  ],
  hist:[
   {q:"من بنى الهرم الأكبر بالجيزة؟",c:["خوفو","رمسيس الثاني","تحتمس الثالث"],a:0,why:"الملك خوفو من الأسرة الرابعة."},
@@ -240,7 +306,10 @@ const QUESTIONS={
   {q:"من أول من وحّد قطرَي مصر؟",c:["الملك مينا (نارمر)","أحمس","حتشبسوت"],a:0,why:"الملك مينا وحّد الشمال والجنوب."},
   {q:"حجر رشيد ساعد في فك رموز:",c:["الهيروغليفية","المسمارية","اللاتينية"],a:0,why:"شامبليون فك الهيروغليفية بفضله."},
   {q:"قناة السويس تصل بين البحرين:",c:["الأحمر والمتوسط","الأحمر والعربي","المتوسط والأسود"],a:0,why:"تربط البحر الأحمر بالمتوسط."},
-  {q:"الملكة حتشبسوت اشتهرت برحلة تجارية إلى:",c:["بلاد بونت","بلاد الشام","النوبة فقط"],a:0,why:"رحلة بلاد بونت الشهيرة."}
+  {q:"الملكة حتشبسوت اشتهرت برحلة تجارية إلى:",c:["بلاد بونت","بلاد الشام","النوبة فقط"],a:0,why:"رحلة بلاد بونت الشهيرة."},
+  {q:"أين يوجد معبد الكرنك؟",c:["الأقصر","أسوان","الجيزة"],a:0,why:"معبد الكرنك في الأقصر."},
+  {q:"من قائد معركة عين جالوت ضد المغول؟",c:["قطز","صلاح الدين","عمرو بن العاص"],a:0,why:"الظاهر بيبرس وقطز انتصرا في عين جالوت، وقاد الجيش قطز."},
+  {q:"أول عاصمة لمصر الموحدة كانت:",c:["منف","طيبة","الإسكندرية"],a:0,why:"منف أول عاصمة بعد الوحدة."}
  ],
  art:[
   {q:"ما الألوان الأساسية؟",c:["أحمر وأصفر وأزرق","أخضر وبنفسجي وبرتقالي","أسود وأبيض ورمادي"],a:0,why:"الأحمر والأصفر والأزرق أساس كل الألوان."},
@@ -248,7 +317,10 @@ const QUESTIONS={
   {q:"المنظور في الرسم يعني:",c:["إظهار العمق والبعد","تلوين الخلفية فقط","رسم الوجوه"],a:0,why:"المنظور يعطي إحساسًا بالعمق."},
   {q:"أداة تُستخدم للنحت على الطين:",c:["الفرشاة","أدوات التشكيل","المسطرة"],a:1,why:"أدوات التشكيل للطين."},
   {q:"الخط الأفقي في اللوحة يوحي بـ:",c:["الحركة العنيفة","الهدوء والاستقرار","الخوف"],a:1,why:"الأفقي يوحي بالهدوء."},
-  {q:"لوحة «الموناليزا» رسمها:",c:["فان جوخ","ليوناردو دافنشي","بيكاسو"],a:1,why:"دافنشي رسم الموناليزا."}
+  {q:"لوحة «الموناليزا» رسمها:",c:["فان جوخ","ليوناردو دافنشي","بيكاسو"],a:1,why:"دافنشي رسم الموناليزا."},
+  {q:"خلط الأحمر مع الأبيض يعطي:",c:["وردي","رمادي","بني"],a:0,why:"أحمر + أبيض = وردي."},
+  {q:"الظل والنور في الرسم يساعدان على إظهار:",c:["الحجم والعمق","السرعة","الصوت"],a:0,why:"يبرزان الحجم والعمق."},
+  {q:"أداة رسم الخطوط المستقيمة بدقة:",c:["المسطرة","الفرشاة","الإسفنجة"],a:0,why:"المسطرة للخطوط المستقيمة."}
  ],
  sport:[
   {q:"كم لاعبًا في فريق كرة القدم داخل الملعب؟",c:["٩","١٠","١١"],a:2,why:"١١ لاعبًا لكل فريق."},
@@ -256,7 +328,32 @@ const QUESTIONS={
   {q:"كم دقيقة مدة مباراة كرة القدم؟",c:["٦٠","٩٠","١٢٠"],a:1,why:"شوطان × ٤٥ = ٩٠ دقيقة."},
   {q:"أفضل مشروب بعد التمرين لتعويض السوائل:",c:["الماء","المشروبات الغازية","القهوة"],a:0,why:"الماء هو الأفضل للترطيب."},
   {q:"في كرة السلة، الرمية من خارج القوس تساوي:",c:["نقطة","نقطتين","ثلاث نقاط"],a:2,why:"ثلاث نقاط من خارج القوس."},
-  {q:"اللياقة القلبية تتحسن أكثر بـ:",c:["الجري المنتظم","النوم الطويل فقط","الجلوس"],a:0,why:"الجري يقوّي القلب والرئتين."}
+  {q:"اللياقة القلبية تتحسن أكثر بـ:",c:["الجري المنتظم","النوم الطويل فقط","الجلوس"],a:0,why:"الجري يقوّي القلب والرئتين."},
+  {q:"عدد أشواط مباراة كرة السلة:",c:["شوطان","٤ أشواط","٣ أشواط"],a:1,why:"أربعة أرباع."},
+  {q:"قبل التمرين الشديد يجب:",c:["الإحماء","النوم","الأكل الثقيل"],a:0,why:"الإحماء يقي من الإصابات."},
+  {q:"السباحة تفيد خصوصًا:",c:["القلب والعضلات كلها","العينين فقط","الشعر"],a:0,why:"رياضة شاملة للجسم."}
+ ],
+ geo:[
+  {q:"أطول أنهار العالم تقريبًا هو:",c:["النيل","الأمازون من حيث الطول المؤكد دائمًا","الفرات"],a:0,why:"النيل من أطول أنهار العالم بنحو ٦٦٥٠ كم."},
+  {q:"عاصمة اليابان هي:",c:["سيول","طوكيو","بكين"],a:1,why:"طوكيو عاصمة اليابان."},
+  {q:"أكبر قارات العالم مساحة:",c:["أفريقيا","آسيا","أوروبا"],a:1,why:"آسيا أكبر قارة."},
+  {q:"خط الاستواء يقسم الأرض إلى نصفين:",c:["شرقي وغربي","شمالي وجنوبي","علوي وسفلي فقط"],a:1,why:"شمالي وجنوبي."},
+  {q:"أكبر صحراء حارة في العالم:",c:["الصحراء الكبرى","الربع الخالي","صحراء جوبي"],a:0,why:"الصحراء الكبرى في شمال أفريقيا."},
+  {q:"البحر الذي يطل عليه شمال مصر:",c:["الأحمر","المتوسط","العربي"],a:1,why:"البحر المتوسط شمالًا."},
+  {q:"أعلى قمة جبلية في العالم:",c:["كليمنجارو","إفرست","الألب"],a:1,why:"إفرست في الهيمالايا."},
+  {q:"وحدة قياس المسافات على الخريطة تعتمد على:",c:["مقياس الرسم","البوصلة فقط","لون الخريطة"],a:0,why:"مقياس الرسم يربط الخريطة بالواقع."},
+  {q:"أكبر محيطات العالم:",c:["الأطلسي","الهندي","الهادئ"],a:2,why:"المحيط الهادئ الأكبر."}
+ ],
+ comp:[
+  {q:"وحدة قياس سعة التخزين الصغيرة:",c:["البايت","المتر","الواط"],a:0,why:"البايت وحدة بيانات."},
+  {q:"أي مما يلي جهاز إدخال؟",c:["الشاشة","لوحة المفاتيح","الطابعة"],a:1,why:"لوحة المفاتيح تُدخل البيانات."},
+  {q:"الخوارزمية هي:",c:["خطوات مرتبة لحل مشكلة","نوع شاشة","كلمة سر"],a:0,why:"خطوات واضحة مرتبة."},
+  {q:"لحماية حسابك تستخدم:",c:["كلمة مرور قوية وسرية","نفس كلمة المرور للجميع","مشاركتها مع الأصدقاء"],a:0,why:"كلمة قوية لا تُشارك."},
+  {q:"امتداد ملفات الصور الشائع:",c:[".jpg",".mp3",".exe"],a:0,why:"JPG للصور."},
+  {q:"الروبوت يحتاج ليعمل إلى:",c:["حساسات ومحركات وبرنامج","ماء فقط","ورق"],a:0,why:"حساسات ومحركات وتحكم."},
+  {q:"ماذا تعني WWW؟",c:["الشبكة العنكبوتية العالمية","جهاز كمبيوتر","برنامج رسم"],a:0,why:"World Wide Web."},
+  {q:"لحفظ عملك باستمرار تضغط:",c:["Ctrl+S","Ctrl+P فقط للطباعة","زر الإغلاق"],a:0,why:"Ctrl+S للحفظ."},
+  {q:"البرمجة بالكتل مناسبة للمبتدئين لأنها:",c:["بصرية وسهلة التركيب","بلا منطق","تحتاج إنترنت دائمًا"],a:0,why:"كتل بصرية واضحة."}
  ]
 };
 const TEACHERS={
@@ -266,7 +363,9 @@ const TEACHERS={
  en:{id:"t_en",name:"مستر عمر",role:"معلم الإنجليزية",place:"classroom",skin:"#c68642",uniform:"#7c3aed",hair:"curly",hairColor:"#111827",line:"Practice a little every day!"},
  hist:{id:"t_hist",name:"أستاذة منى",role:"معلمة التاريخ",place:"library",skin:"#f2c49b",uniform:"#92400e",hair:"long",hairColor:"#451a03",line:"من لا يعرف ماضيه، لا يرسم مستقبله."},
  art:{id:"t_art",name:"أستاذة رنا",role:"معلمة الفن",place:"theater",skin:"#f7d7b5",uniform:"#ec4899",hair:"long",hairColor:"#831843",line:"لا توجد إجابة خاطئة في الفن، توجد محاولة جديدة."},
- sport:{id:"t_sport",name:"كابتن سامح",role:"معلم الرياضة",place:"playground",skin:"#a9713f",uniform:"#16a34a",hair:"short",hairColor:"#111827",line:"الروح الرياضية قبل الفوز دائمًا!"}
+ sport:{id:"t_sport",name:"كابتن سامح",role:"معلم الرياضة",place:"playground",skin:"#a9713f",uniform:"#16a34a",hair:"short",hairColor:"#111827",line:"الروح الرياضية قبل الفوز دائمًا!"},
+ geo:{id:"t_geo",name:"أستاذة دينا",role:"معلمة الجغرافيا",place:"library",skin:"#f2c49b",uniform:"#0891b2",hair:"ponytail",hairColor:"#451a03",line:"الخريطة قصة، تعلّم قراءتها تسافر وأنت مكانك."},
+ comp:{id:"t_comp",name:"أستاذ ياسر",role:"معلم الحاسوب",place:"computer",skin:"#d99e6a",uniform:"#0f766e",hair:"short",hairColor:"#111827",line:"جرّب، اخطئ، صحّح… هكذا تُبنى البرامج!"}
 };
 const CLASSMATES=[
  {id:"layla",name:"ليلى",trait:"محبة للقراءة",place:"library",skin:"#f7d7b5",uniform:"#2563eb",hair:"long",hairColor:"#111827",outfit:"skirt",
@@ -286,12 +385,27 @@ const CLASSMATES=[
   quest:{title:"يد المساعدة",desc:"سارة تنظّم حملة مساعدة لزملائها. أكمل واجبًا واحدًا على الأقل ثم عد إليها لتشاركها.",need:"homework"}},
  {id:"omar",name:"عمر",trait:"محب الطعام الصحي",place:"cafeteria",skin:"#a9713f",uniform:"#dc2626",hair:"short",hairColor:"#111827",outfit:"pants",
   lines:["ساندويتش الجبن هنا لذيذ وصحي!","أوفّر من مصروفي لشراء كتاب جديد.","الفاكهة أفضل من الحلوى قبل الحصة."],
-  quest:{title:"وجبة صديق",desc:"عمر نسي مصروفه اليوم. اشترِ شيئًا من الكافتيريا وشاركه، ثم عد إليه.",need:"buy"}}
+  quest:{title:"وجبة صديق",desc:"عمر نسي مصروفه اليوم. اشترِ شيئًا من الكافتيريا وشاركه، ثم عد إليه.",need:"buy"}},
+ {id:"mariam",name:"مريم",trait:"مبرمجة صغيرة",place:"computer",skin:"#f7d7b5",uniform:"#0f766e",hair:"hijab",hairColor:"#0f766e",outfit:"skirt",accessory:"glasses",
+  lines:["برمجت لعبة أسئلة صغيرة لزملائنا!","الروبوت يتحرك بخطواتنا نحن.","تحب نجرب تحدي البرمجة معًا؟"],
+  quest:{title:"لغز الكود",desc:"مريم تحتاج شريكًا في تحدي البرمجة. مارس تفاعل معمل الحاسوب أو نشاطًا علميًا ثم عد إليها.",need:"comp"}},
+ {id:"karim2",name:"حسن",trait:"حارس الحديقة",place:"garden",skin:"#c68642",uniform:"#16a34a",hair:"curly",hairColor:"#111827",outfit:"pants",accessory:"cap",
+  lines:["زرعنا طماطم ونعناعًا هذا الترم.","المطر صديق الحديقة الأول.","كل نبتة تحتاج صبرًا وحبًا."],
+  quest:{title:"بذرة جديدة",desc:"حسن يزرع ركنًا جديدًا. مارس تفاعل الحديقة ثم عد إليه.",need:"garden"}},
+ {id:"huda",name:"هدى",trait:"منظمة المتجر",place:"shop",skin:"#f2c49b",uniform:"#f59e0b",hair:"ponytail",hairColor:"#831843",outfit:"skirt",accessory:"bow",
+  lines:["المتجر المدرسي يموّل أنشطة المدرسة.","المظلة تنفعك في أيام المطر!","أوفّر مصروفي بهدف واضح."],
+  quest:{title:"زبون سعيد",desc:"هدى تتعلم إدارة المتجر. اشترِ شيئًا من المتجر المدرسي ثم عد إليها.",need:"shop"}},
+ {id:"tamer",name:"تامر",trait:"قائد الرحلات",place:"bus",skin:"#a9713f",uniform:"#2563eb",hair:"short",hairColor:"#111827",outfit:"pants",accessory:"cap",
+  lines:["رحلة هذا الأسبوع إلى متحف العلوم!","أحب الخرائط وتخطيط الطرق.","في الرحلة نتعلم ونضحك معًا."],
+  quest:{title:"رفيق الرحلة",desc:"تامر ينظم رحلة الأسبوع. ادرس خريطة الرحلة أو شارك في رحلة ثم عد إليه.",need:"trip"}}
 ];
 const CLUBS={
- sport:{name:"النادي الرياضي",icon:"⚽",place:"playground",desc:"تدريب وكرة قدم ولياقة مع كابتن سامح.",acts:["تدريب كرة قدم","سباق تتابع ودي","تمارين لياقة جماعية"]},
- art:{name:"النادي الفني",icon:"🎨",place:"theater",desc:"رسم ومسرح وموسيقى مع أستاذة رنا.",acts:["رسم لوحة جماعية","بروفة مسرحية قصيرة","صناعة ملصقات المدرسة"]},
- science:{name:"النادي العلمي",icon:"🤖",place:"lab",desc:"روبوتات وتجارب آمنة مع أستاذة هالة وآدم.",acts:["بناء روبوت صغير","تجربة علمية آمنة","مسابقة أسئلة علمية"]}
+ sport:{name:"النادي الرياضي",icon:"⚽",place:"playground",desc:"تدريب وكرة قدم ولياقة مع كابتن سامح.",acts:["تدريب كرة قدم","سباق تتابع ودي","تمارين لياقة جماعية","مباراة ودية بين الفصول","تحدي ركلات ترجيح"]},
+ art:{name:"النادي الفني",icon:"🎨",place:"theater",desc:"رسم ومسرح وموسيقى مع أستاذة رنا.",acts:["رسم لوحة جماعية","بروفة مسرحية قصيرة","صناعة ملصقات المدرسة","جدارية المدرسة","معرض أعمال الطلاب"]},
+ science:{name:"النادي العلمي",icon:"🤖",place:"lab",desc:"روبوتات وتجارب آمنة مع أستاذة هالة وآدم.",acts:["بناء روبوت صغير","تجربة علمية آمنة","مسابقة أسئلة علمية","برمجة روبوت تتبع خط","معرض ابتكارات"]},
+ drama:{name:"نادي المسرح",icon:"🎭",place:"theater",desc:"تمثيل وإلقاء وعروض أمام المدرسة.",acts:["بروفة مشهد قصير","تدريب إلقاء","صناعة ديكور بسيط","عرض أمام الفصول","ورشة ارتجال"]},
+ coding:{name:"نادي البرمجة",icon:"💻",place:"computer",desc:"ألعاب وتطبيقات صغيرة بلغة بصرية ثم نصية.",acts:["بناء لعبة أسئلة","تحدي خوارزميات","تصميم صفحة مدرسية","روبوت افتراضي","هاكاثون مصغر"]},
+ eco:{name:"نادي البيئة",icon:"🌻",place:"garden",desc:"زراعة وإعادة تدوير وتجميل المدرسة.",acts:["زراعة شتلات","حملة إعادة تدوير","ري الحديقة","لوحات توعية","سوق خضار المدرسة"]}
 };
 const CAFETERIA=[
  {id:"sandwich",name:"ساندويتش جبن",icon:"🥪",price:15,full:35,mood:6,desc:"يشبعك قبل الحصة التالية."},
@@ -325,7 +439,31 @@ const EVENTS=[
            {t:"أضحك عليه مع البعض",good:false,fx:{mood:-6,pop:-4},msg:"زاد خجله، وشعرت بالندم لاحقًا."}]},
  {id:"ev8",icon:"🌱",title:"نبتة الفصل",text:"نبتة الفصل ذابلة، ومسؤول الريّ غائب اليوم.",
   choices:[{t:"أسقيها وأعتني بها اليوم",good:true,fx:{mood:8,xp:10},msg:"عادت أوراقها خضراء منتعشة!" },
-           {t:"أنتظر عودة المسؤول غدًا",good:false,fx:{mood:-3},msg:"ازدادت ذبولًا في اليوم التالي."}]}
+           {t:"أنتظر عودة المسؤول غدًا",good:false,fx:{mood:-3},msg:"ازدادت ذبولًا في اليوم التالي."}]},
+ {id:"ev9",icon:"🏆",title:"بطولة بين الفصول",text:"فصلك يحتاج متطوعًا يمثلّه في مسابقة ثقافية سريعة.",
+  choices:[{t:"أتطوع وأستعد جيدًا",good:true,fx:{mood:8,pop:7,xp:20},msg:"مثّلت فصلك بشجاعة ونلت احترام الجميع."},
+           {t:"أختبئ حتى لا يختاروني",good:false,fx:{mood:-4},msg:"فاتتك فرصة لتجربة جديدة."}]},
+ {id:"ev10",icon:"🚌",title:"رحلة قادمة",text:"أُعلنت رحلة تعليمية، والمقاعد محدودة والتسجيل بالأسبقية مع الالتزام بالتعليمات.",
+  choices:[{t:"أسجل وأقرأ تعليمات الرحلة",good:true,fx:{mood:9,xp:12},msg:"ضمنْت مكانك واستعددت جيدًا."},
+           {t:"أؤجل التسجيل لآخر لحظة",good:false,fx:{mood:-4},msg:"امتلأت المقاعد تقريبًا وأنت تنتظر."}]},
+ {id:"ev11",icon:"💻",title:"عطل في المعمل",text:"توقف حاسوب زميلك قبل حفظ مشروعه بدقائق.",
+  choices:[{t:"أساعده على الحفظ والنسخ الاحتياطي",good:true,fx:{mood:8,pop:6,xp:15},msg:"أُنقذ المشروع! تعلمتما أهمية النسخ الاحتياطي."},
+           {t:"أكمل عملي وأتركه",good:false,fx:{mood:-5},msg:"ضاع جزء من عمله وحزن كثيرًا."}]},
+ {id:"ev12",icon:"🌻",title:"حديقة عطشى",text:"الشمس قوية ونباتات الحديقة تحتاج ماءً قبل الحصة التالية.",
+  choices:[{t:"أرويها مع نادي البيئة",good:true,fx:{mood:9,xp:12},msg:"انتعشت النباتات وابتسم حسن شاكرًا."},
+           {t:"الجو حار، لاحقًا",good:false,fx:{mood:-3},msg:"ذبلت بعض الأوراق في الحر."}]},
+ {id:"ev13",icon:"🎭",title:"نسيان النص",text:"زميلتك في المسرحية نسيت جملتها أثناء البروفة وتوترت.",
+  choices:[{t:"أهمس لها بأول كلمة بهدوء",good:true,fx:{mood:8,pop:6},msg:"تذكرت النص وأكملت بثقة."},
+           {t:"أضحك بصوت عالٍ",good:false,fx:{mood:-6,pop:-4},msg:"ازداد توترها وتوقفت البروفة."}]},
+ {id:"ev14",icon:"🧮",title:"مسألة صعبة",text:"مسألة رياضيات وقفت أمام الفصل كله، والمعلم ينتظر محاولة.",
+  choices:[{t:"أحاول خطوة بخطوة على السبورة",good:true,fx:{xp:20,mood:7,pop:5},msg:"حتى لو أخطأت، المحاولة فتحت باب الحل."},
+           {t:"أخفض رأسي حتى لا أُسأل",good:false,fx:{mood:-3},msg:"ظلت المسألة غامضة لك."}]},
+ {id:"ev15",icon:"☂️",title:"مطر وطابور",text:"المطر يهطل وطابور الكافتيريا طويل، وزميلك الصغير يرتجف.",
+  choices:[{t:"أدعوه تحت مظلتي/المظلة الكبيرة",good:true,fx:{mood:9,pop:7},msg:"دفئ وضحك بدل البرد."},
+           {t:"أدفع للأمام لأصل أولًا",good:false,fx:{mood:-6,pop:-5},msg:"نظرات الزملاء لم تكن راضية."}]},
+ {id:"ev16",icon:"📚",title:"كتاب المكتبة الأخير",text:"أنت وزميلك تريدان نفس الكتاب لبحث الغد، ونسخة واحدة متبقية.",
+  choices:[{t:"نتشاركه ونلخص معًا",good:true,fx:{mood:8,xp:18,pop:5},msg:"بحثكما صار أقوى بالتعاون."},
+           {t:"آخذه وأخفيه عن نظره",good:false,fx:{mood:-5},msg:"أنجزت بحثك، لكن بلا صديق."}]}
 ];
 const ACHIEVEMENTS=[
  {id:"first_lesson",icon:"🎒",name:"أول حصة",desc:"أكمل حصتك الأولى"},
@@ -339,10 +477,18 @@ const ACHIEVEMENTS=[
  {id:"explorer",icon:"🗺️",name:"مستكشف المدرسة",desc:"زر أماكن المدرسة السبعة كلها"},
  {id:"saver",icon:"🪙",name:"مُدّخر ذكي",desc:"اجمع ١٠٠ جنيه من مصروفك"},
  {id:"level3",icon:"🚀",name:"المستوى الثالث",desc:"صل إلى المستوى ٣"},
- {id:"exam",icon:"🎓",name:"بطل الاختبار",desc:"أنهِ اختبار نهاية الأسبوع"}
+ {id:"exam",icon:"🎓",name:"بطل الاختبار",desc:"أنهِ اختبار نهاية الأسبوع"},
+ {id:"term",icon:"🗓️",name:"بطل الترم",desc:"أكمل أسابيع الترم الأربعة"},
+ {id:"trophy",icon:"🏆",name:"صاحب كأس",desc:"افز ببطولة أو مسابقة مدرسية"},
+ {id:"tripper",icon:"🚌",name:"رحّالة المدرسة",desc:"شارك في رحلة مدرسية"},
+ {id:"shopper",icon:"🎒",name:"متسوق ذكي",desc:"اشترِ ٣ أدوات من المتجر المدرسي"},
+ {id:"coder",icon:"💻",name:"مبرمج صغير",desc:"أكمل تحدي برمجة في المعمل"},
+ {id:"gardener",icon:"🌻",name:"يد خضراء",desc:"اعتنِ بحديقة المدرسة"},
+ {id:"friend6",icon:"💛",name:"قلب المدرسة",desc:"اجعل ٦ زملاء أصدقاء مقربين (٥٠+)"},
+ {id:"exam90",icon:"🌟",name:"نجم الاختبارات",desc:"حقق ٩٠٪ فأكثر في اختبار"}
 ];
 const DAY_STEPS=["event","lesson","lesson","break","lesson","lesson","club","evening"];
-const STEP_LABEL={event:"حدث الصباح",lesson:"حصة دراسية",break:"فسحة حرة",club:"وقت النوادي والأنشطة",evening:"المساء: واجبات ومشروع ثم نوم",exam:"اختبار نهاية الأسبوع",ended:"انتهى الأسبوع"};
+const STEP_LABEL={event:"حدث الصباح",lesson:"حصة دراسية",break:"فسحة حرة",club:"وقت النوادي والأنشطة",evening:"المساء: واجبات ومشروع ثم نوم",exam:"اختبار نهاية الأسبوع",ended:"انتهى الترم"};
 const SAVE_KEY="hsl_save_v1", SOUND_KEY="hsl_sound_v1";
 
 /* ---------- منطق اللعبة ---------- */
@@ -352,8 +498,8 @@ let rng=mulberry(Date.now()%2147483647);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 const HSL={
- DAYS,SUBJECTS,SCHEDULE,PLACES,QUESTIONS,TEACHERS,CLASSMATES,CLUBS,CAFETERIA,EVENTS,ACHIEVEMENTS,DAY_STEPS,
- UI_BUTTONS:["apkBtn","startBtn","continueBtn","soundBtnStart","soundBtn","saveBtn","homeBtn","nextBtn","interactBtn","navSchedule","navPlaces","navHomework","navClubs","navFriends","navAchieve","navHelp","nameInput","genderRow","outfitRow","uniformRow","hairRow","hairColorRow"],
+ DAYS,SUBJECTS,SCHEDULE,PLACES,QUESTIONS,TEACHERS,CLASSMATES,CLUBS,CAFETERIA,EVENTS,ACHIEVEMENTS,DAY_STEPS,TERM_WEEKS,SCHEDULES,WEATHERS,INTERACTIONS,SHOP,scheduleFor,weatherFor,
+ UI_BUTTONS:["apkBtn","startBtn","continueBtn","soundBtnStart","soundBtn","saveBtn","homeBtn","nextBtn","interactBtn","navSchedule","navPlaces","navHomework","navClubs","navFriends","navAchieve","navTerm","navHelp","nameInput","genderRow","outfitRow","uniformRow","hairRow","hairColorRow","skinRow","accessoryRow"],
  state:null,
  setSeed(n){rng=mulberry(n)},
  newGame(custom){
@@ -361,8 +507,9 @@ const HSL={
   const s={
    v:1, seed:Math.floor(rng()*1e9),
    player:{name:(custom.name||"نور").trim().slice(0,16)||"نور",gender:custom.gender||"girl",outfit:custom.outfit||"skirt",
-     uniform:custom.uniform||"#2563eb",hair:custom.hair||"long",hairColor:custom.hairColor||"#111827",skin:"#f2c49b"},
-   day:0,step:0,period:0,phase:"event",freeActions:0,
+     uniform:custom.uniform||"#2563eb",hair:custom.hair||"long",hairColor:custom.hairColor||"#111827",skin:custom.skin||"#f2c49b",accessory:custom.accessory||"none"},
+   week:0,day:0,step:0,period:0,phase:"event",freeActions:0,
+   inventory:[],trophies:0,trips:0,tripWeek:-1,competitions:0,interactions:0,exams:[],termDone:false,
    stats:{energy:85,full:75,mood:75,pop:30},money:40,xp:0,
    grades:{},lessonsDone:0,perfectLessons:0,
    homework:[],project:{topic:null,progress:0,presented:false},
@@ -375,11 +522,11 @@ const HSL={
   CLASSMATES.forEach(c=>{s.friendship[c.id]=10;s.quests[c.id]="none"});
   this.state=s;
   this._genHomework(0);
-  this._log("بدأ أسبوع جديد في المدرسة! بالتوفيق يا "+s.player.name+".");
+  this._log("بدأ ترم جديد في المدرسة (٤ أسابيع)! بالتوفيق يا "+s.player.name+".");
   return s;
  },
  _log(m){const s=this.state;s.log.unshift("يوم "+DAYS[s.day]+": "+m);s.log=s.log.slice(0,40)},
- level(){return Math.floor(this.state.xp/100)+1},
+ level(){return Math.floor(this.state.xp/300)+1},
  _xp(n){this.state.xp+=n;this._achieve()},
  _fx(fx){const s=this.state;if(!fx)return;
   if(fx.energy)s.stats.energy=clamp(s.stats.energy+fx.energy,0,100);
@@ -390,13 +537,14 @@ const HSL={
   if(fx.xp)this._xp(fx.xp);
  },
  _genHomework(day){
-  const subs=SCHEDULE[day];
-  const titles={ar:"اكتب فقرة عن يومك المفضل",math:"حل ٥ مسائل من كتاب التدريبات",sci:"ارسم دورة الماء واشرحها",en:"احفظ ١٠ كلمات جديدة في جمل",hist:"لخّص درس اليوم في ٥ أسطر",art:"ارسم لوحة عن مدرستك",sport:"مارس تمارين إطالة ١٠ دقائق"};
+  const subs=scheduleFor(this.state.week,day);
+  const titles={ar:"اكتب فقرة عن يومك المفضل",math:"حل ٥ مسائل من كتاب التدريبات",sci:"ارسم دورة الماء واشرحها",en:"احفظ ١٠ كلمات جديدة في جمل",hist:"لخّص درس اليوم في ٥ أسطر",art:"ارسم لوحة عن مدرستك",sport:"مارس تمارين إطالة ١٠ دقائق",geo:"ارسم خريطة مصر وحدد النيل",comp:"صمم خوارزمية لعبة أسئلة"};
   [subs[0],subs[2]].forEach((sub,i)=>{
-   this.state.homework.push({id:"hw"+day+"_"+i,day:day,subject:sub,title:titles[sub],done:false});
+   this.state.homework.push({id:"hw"+this.state.week+"_"+day+"_"+i,week:this.state.week,day:day,subject:sub,title:titles[sub],done:false});
   });
  },
- currentEvent(){const s=this.state;return EVENTS[(s.day*3+ (s.seed%5))%EVENTS.length]},
+ currentEvent(){const s=this.state;return EVENTS[(s.week*5+s.day*3+(s.seed%5))%EVENTS.length]},
+ weather(){const s=this.state;return weatherFor(s.seed,s.week,s.day)},
  chooseEvent(idx){
   const s=this.state;if(s.phase!=="event")return{ok:false,msg:"لا يوجد حدث الآن."};
   const ev=this.currentEvent(),ch=ev.choices[idx];if(!ch)return{ok:false,msg:"اختيار غير صحيح."};
@@ -404,10 +552,10 @@ const HSL={
   this._advanceStep();this._achieve();
   return{ok:true,msg:ch.msg,good:ch.good};
  },
- currentSubject(){const s=this.state;return SCHEDULE[s.day][s.period]},
+ currentSubject(){const s=this.state;return scheduleFor(s.week,s.day)[s.period]},
  lessonQuestions(sub){
   sub=sub||this.currentSubject();
-  return shuffle(QUESTIONS[sub]).slice(0,3).map(q=>({subject:sub,q:q.q,c:q.c,a:q.a,why:q.why}));
+  return shuffle(QUESTIONS[sub]).slice(0,4).map(q=>({subject:sub,q:q.q,c:q.c,a:q.a,why:q.why}));
  },
  /* answers: مصفوفة مؤشرات الاختيارات لأسئلة الحصة الحالية (٣) */
  submitLesson(answers,questions){
@@ -418,6 +566,8 @@ const HSL={
   s.lessonsDone++;s.period++;
   if(correct===questions.length)s.perfectLessons++;
   this._fx({energy:-8,full:-7,mood:correct*4-2,xp:correct*12+6});
+  if((sub==="math"||sub==="sci")&&s.inventory.includes("calculator"))this._fx({xp:6,mood:3});
+  if(sub==="comp")s.questFlags.comp=true;
   if(sub==="sport")s.questFlags.sport=true;
   if(sub==="art")s.questFlags.art=true;
   if(sub==="sci")s.questFlags.science=true;
@@ -437,7 +587,7 @@ const HSL={
   if(s.phase==="lesson")return{ok:false,msg:"أنهِ الحصة أولًا بالإجابة عن أسئلتها."};
   if(s.phase==="event")return{ok:false,msg:"اختر قرارك في حدث الصباح أولًا."};
   if(s.phase==="exam")return{ok:false,msg:"أنهِ الاختبار أولًا."};
-  if(s.phase==="ended")return{ok:false,msg:"انتهى الأسبوع."};
+  if(s.phase==="ended")return{ok:false,msg:"انتهى الترم."};
   if(s.phase==="evening")return this.sleep();
   this._advanceStep();
   return{ok:true,msg:"انتقلت إلى: "+STEP_LABEL[s.phase]};
@@ -481,19 +631,22 @@ const HSL={
   const gate=this._spendFree(1);if(!gate.ok)return gate;
   if(s.stats.energy<10){s.freeActions++;return{ok:false,msg:"طاقتك منخفضة، كُل شيئًا أو استرح."}}
   const act=club.acts[actIdx%club.acts.length];
-  s.club.activities++;s.club.points+=18;
+  s.club.activities++;s.club.points+=18+(((s.club.id==="art"||s.club.id==="drama")&&s.inventory.includes("artkit"))?8:0);
   if(s.club.id==="sport")s.questFlags.sport=true;
   if(s.club.id==="art")s.questFlags.art=true;
   if(s.club.id==="science")s.questFlags.science=true;
+  if(s.club.id==="coding")s.questFlags.comp=true;
+  if(s.club.id==="eco")s.questFlags.garden=true;
+  if(s.club.id==="drama")s.questFlags.art=true;
   this._fx({energy:-12,full:-8,mood:12,pop:5,xp:18});
   this._log(club.name+": "+act+".");this._achieve();
   return{ok:true,msg:club.icon+" "+act+" — أحسنت! نقاط النادي: "+s.club.points};
  },
  study(){
   const s=this.state;
-  if(s.place!=="library"&&s.place!=="lab")return{ok:false,msg:"المذاكرة في المكتبة أو المعمل."};
+  if(!["library","lab","computer"].includes(s.place))return{ok:false,msg:"المذاكرة في المكتبة أو المعمل أو معمل الحاسوب."};
   const gate=this._spendFree(1);if(!gate.ok)return gate;
-  s.questFlags.study=true;if(s.place==="lab")s.questFlags.science=true;this._fx({energy:-6,mood:4,xp:16});
+  s.questFlags.study=true;if(s.place==="lab")s.questFlags.science=true;if(s.place==="computer")s.questFlags.comp=true;this._fx({energy:-6,mood:4,xp:16+(s.inventory.includes("notebook")?8:0)});
   const weak=Object.keys(s.grades).sort((a,b)=>(s.grades[a].correct/Math.max(1,s.grades[a].total))-(s.grades[b].correct/Math.max(1,s.grades[b].total)))[0];
   s.grades[weak].correct+=0; /* المذاكرة ترفع الخبرة والاستعداد */
   this._log("ذاكرت في "+PLACES[s.place].name+" وراجعت "+SUBJECTS[weak].name+".");
@@ -508,7 +661,7 @@ const HSL={
   const s=this.state;
   if(s.place!=="playground"&&s.place!=="courtyard")return{ok:false,msg:"اللعب مع الأصدقاء في الملعب أو الفناء."};
   const gate=this._spendFree(1);if(!gate.ok)return gate;
-  this._fx({energy:-10,full:-6,mood:14,pop:6,xp:10});
+  this._fx({energy:-10+(s.inventory.includes("bottle")?5:0),full:-6,mood:14,pop:6,xp:10});
   CLASSMATES.forEach(c=>{if(c.place===s.place)s.friendship[c.id]=clamp(s.friendship[c.id]+4,0,100)});
   this._achieve();
   return{ok:true,msg:"⚽ لعبت مع زملائك وضحكتم كثيرًا!"};
@@ -534,7 +687,7 @@ const HSL={
   const s=this.state;
   if(!s.project.topic)return{ok:false,msg:"اختر موضوع المشروع أولًا من قائمة الواجبات."};
   if(s.project.progress>=3)return{ok:false,msg:"المشروع جاهز، قدّمه في المسرح أو المكتبة."};
-  if(s.place!=="library"&&s.place!=="lab")return{ok:false,msg:"العمل على المشروع في المكتبة أو المعمل."};
+  if(!["library","lab","computer","garden"].includes(s.place))return{ok:false,msg:"العمل على المشروع في المكتبة أو المعمل أو الحاسوب أو الحديقة."};
   const gate=this._spendFree(1);if(!gate.ok)return gate;
   s.project.progress++;this._fx({energy:-9,mood:6,xp:18});
   return{ok:true,msg:"🛠️ تقدم المشروع: المرحلة "+s.project.progress+" من ٣."};
@@ -548,6 +701,58 @@ const HSL={
   this._log("قدّمت مشروع «"+s.project.topic+"» ونال إعجاب الجميع!");
   this._achieve();
   return{ok:true,msg:"🎉 قدّمت مشروعك بنجاح ونلت تصفيق زملائك!"};
+ },
+ placeAction(){
+  const s=this.state,it=INTERACTIONS[s.place];if(!it)return{ok:false,msg:"لا تفاعل هنا."};
+  const gate=this._spendFree(1);if(!gate.ok)return gate;
+  s.interactions++;if(it.flag)s.questFlags[it.flag]=true;
+  if(s.place==="computer")s.questFlags.comp=true;
+  if(s.place==="garden")s.questFlags.garden=true;
+  if(s.place==="bus")s.questFlags.trip=true;
+  this._fx(it.fx);this._log(it.title+" في "+PLACES[s.place].name+".");this._achieve();
+  return{ok:true,msg:it.icon+" "+it.title+": "+it.desc};
+ },
+ buyShop(itemId){
+  const s=this.state,it=SHOP.find(i=>i.id===itemId);
+  if(!it)return{ok:false,msg:"صنف غير موجود."};
+  if(s.place!=="shop")return{ok:false,msg:"اذهب إلى المتجر المدرسي أولًا."};
+  if(s.inventory.includes(itemId))return{ok:false,msg:"عندك "+it.name+" بالفعل."};
+  const gate=this._spendFree(1);if(!gate.ok)return gate;
+  if(s.money<it.price){s.freeActions++;return{ok:false,msg:"مصروفك لا يكفي، تحتاج "+it.price+" جنيهًا."}}
+  s.money-=it.price;s.inventory.push(itemId);s.questFlags.shop=true;
+  this._fx({mood:8,pop:itemId==="backpack"?6:2});this._log("اشتريت من المتجر: "+it.name+".");this._achieve();
+  return{ok:true,msg:it.icon+" اشتريت "+it.name+" — "+it.desc};
+ },
+ compete(){
+  const s=this.state;
+  if(s.phase!=="club")return{ok:false,msg:"البطولات والمسابقات في وقت النوادي بعد الحصص."};
+  const venues={sport:"playground",art:"theater",science:"lab",drama:"theater",coding:"computer",eco:"garden"};
+  const venue=s.club.id?venues[s.club.id]:"courtyard";
+  if(s.place!==venue)return{ok:false,msg:"بطولة ناديك في "+PLACES[venue].name+"."};
+  const gate=this._spendFree(2);if(!gate.ok)return gate;
+  s.competitions++;
+  const power=s.club.points+s.stats.mood+this.level()*8+rng()*70;
+  const win=power>=105;
+  if(win){s.trophies++;this._fx({mood:16,pop:12,xp:40,energy:-10});s.club.points+=15}
+  else this._fx({mood:5,pop:4,xp:18,energy:-10});
+  this._log(win?"فزت ببطولة المدرسة! 🏆":"شاركت في بطولة المدرسة بشجاعة.");
+  this._achieve();
+  return{ok:true,win:win,msg:win?"🏆 فزت بالبطولة! كأس جديد في خزانتك ("+s.trophies+").":"💪 لعبت بشجاعة ولم تفز هذه المرة، لكن خبرتك زادت."};
+ },
+ takeTrip(){
+  const s=this.state;
+  if(s.place!=="bus")return{ok:false,msg:"الرحلات تنطلق من موقف الرحلات."};
+  if(s.tripWeek===s.week)return{ok:false,msg:"شاركت في رحلة هذا الأسبوع بالفعل، رحلة جديدة الأسبوع القادم."};
+  const gate=this._spendFree(2);if(!gate.ok)return gate;
+  const cost=20;
+  if(s.money<cost){s.freeActions+=2;return{ok:false,msg:"الرحلة تحتاج "+cost+" جنيهًا، وفّر من مصروفك."}}
+  s.money-=cost;s.trips++;s.tripWeek=s.week;s.questFlags.trip=true;
+  const dests=["متحف العلوم","الحديقة النباتية","مكتبة المدينة الكبرى","المحمية الطبيعية"];
+  const dest=dests[s.week%dests.length];
+  CLASSMATES.forEach(c=>{s.friendship[c.id]=clamp(s.friendship[c.id]+3,0,100)});
+  this._fx({mood:18,pop:6,xp:35,energy:-12,full:-10});
+  this._log("رحلة مدرسية إلى "+dest+"!");this._achieve();
+  return{ok:true,msg:"🚌 رحلة رائعة إلى "+dest+"! تعلمت وضحكت مع أصدقائك."};
  },
  talk(npcId){
   const s=this.state;
@@ -589,17 +794,18 @@ const HSL={
   const s=this.state;
   if(s.phase!=="evening")return{ok:false,msg:"النوم في نهاية اليوم فقط."};
   this._endDay();
-  return{ok:true,msg:s.phase==="exam"?"🌙 انتهى الأسبوع الدراسي! غدًا اختبار نهاية الأسبوع.":"🌙 نمت جيدًا واستيقظت ليوم "+DAYS[s.day]+". مصروفك اليومي وصل!"};
+  return{ok:true,msg:s.phase==="exam"?("🌙 انتهى الأسبوع "+(s.week+1)+"! غدًا "+(s.week>=TERM_WEEKS-1?"اختبار نهاية الترم":"اختبار نهاية الأسبوع")+"."):"🌙 نمت جيدًا واستيقظت ليوم "+DAYS[s.day]+"، والطقس "+this.weather().icon+" "+this.weather().name+". مصروفك اليومي وصل!"};
  },
  _endDay(){
   const s=this.state;
   /* واجبات غير منجزة تؤثر قليلًا */
-  const missed=s.homework.filter(h=>h.day===s.day&&!h.done).length;
+  const missed=s.homework.filter(h=>(h.week||0)===s.week&&h.day===s.day&&!h.done).length;
   if(missed)this._fx({mood:-4*missed});
   if(s.day>=4){s.phase="exam";s.step=DAY_STEPS.length;this._fx({energy:40,full:20});return}
   s.day++;s.step=0;s.period=0;s.phase="event";s.freeActions=0;s.talkedToday={};
   s.money+=30; /* مصروف يومي */
-  this._fx({energy:45,full:25,mood:8});
+  const w=this.weather();
+  this._fx({energy:45,full:25,mood:8+(w.id==="sunny"?4:0)+(w.id==="rainy"?(s.inventory.includes("umbrella")?3:-4):0)+(s.inventory.includes("backpack")?3:0)});
   s.stats.energy=Math.max(s.stats.energy,70);
   this._genHomework(s.day);
   this._achieve();
@@ -608,17 +814,30 @@ const HSL={
   const subs=Object.keys(SUBJECTS);const out=[];
   subs.forEach(sub=>{const q=shuffle(QUESTIONS[sub])[0];out.push({subject:sub,q:q.q,c:q.c,a:q.a,why:q.why})});
   shuffle(subs).slice(0,3).forEach(sub=>{const q=shuffle(QUESTIONS[sub])[1];out.push({subject:sub,q:q.q,c:q.c,a:q.a,why:q.why})});
-  return shuffle(out); /* ١٠ أسئلة */
+  return shuffle(out); /* ١٢ سؤالًا: ٩ مواد + ٣ إضافية */
  },
  submitExam(answers,questions){
   const s=this.state;if(s.phase!=="exam")return{ok:false,msg:"الاختبار في نهاية الأسبوع."};
   questions=questions||this.examQuestions();
   let correct=0;const detail=questions.map((q,i)=>{const ok=answers[i]===q.a;if(ok)correct++;return{ok,why:q.why,correctText:q.c[q.a],subject:q.subject}});
   s.exam={done:true,score:correct,total:questions.length};
+  s.exams.push({week:s.week,score:correct,total:questions.length});
   questions.forEach((q,i)=>{s.grades[q.subject].total++;if(answers[i]===q.a)s.grades[q.subject].correct++});
-  this._fx({mood:correct>=7?15:5,xp:correct*15});
-  s.phase="ended";s.ending=this.computeEnding();
-  this._log("اختبار نهاية الأسبوع: "+correct+" من "+questions.length+". النهاية: "+s.ending.title);
+  this._fx({mood:correct>=8?15:5,xp:correct*15});
+  this._log("اختبار نهاية الأسبوع "+(s.week+1)+": "+correct+" من "+questions.length+".");
+  if(s.week<TERM_WEEKS-1){
+   s.week++;s.day=0;s.step=0;s.period=0;s.phase="event";s.freeActions=0;s.talkedToday={};
+   s.project={topic:null,progress:0,presented:false};
+   s.money+=50; /* مكافأة أسبوع جديد */
+   this._fx({energy:50,full:30,mood:10});
+   s.stats.energy=Math.max(s.stats.energy,75);
+   this._genHomework(0);
+   this._log("بدأ الأسبوع "+(s.week+1)+" من الترم، ومكافأة ٥٠ جنيهًا!");
+   this._achieve();
+   return{ok:true,correct,total:questions.length,detail,nextWeek:s.week};
+  }
+  s.termDone=true;s.phase="ended";s.ending=this.computeEnding();
+  this._log("انتهى الترم! النهاية: "+s.ending.title);
   this._achieve();
   return{ok:true,correct,total:questions.length,detail,ending:s.ending};
  },
@@ -630,19 +849,23 @@ const HSL={
   const academicFull=Math.round(academic*0.75+100*hwDone/hwTotal*0.25);
   const friends=Object.values(s.friendship);
   const social=Math.round(friends.reduce((a,b)=>a+b,0)/friends.length*0.7+s.stats.pop*0.3);
-  const activities=clamp(s.club.points+(s.project.presented?35:s.project.progress*8)+s.goodChoices*4,0,100);
+  const activities=clamp(Math.round(s.club.points*.7)+(s.project.presented?25:s.project.progress*6)+s.goodChoices*2+s.trophies*12+s.trips*5+Math.min(10,s.interactions),0,100);
   return{academic:academicFull,social:social,activities:activities,homeworkDone:hwDone,homeworkTotal:s.homework.length};
  },
  computeEnding(){
   const sc=this.scores();
   const vals=[["academic",sc.academic],["social",sc.social],["activities",sc.activities]];
   const sorted=vals.slice().sort((a,b)=>b[1]-a[1]);
+  const s=this.state;
+  if(s.trophies>=2&&sc.activities>=55)return{id:"champion",icon:"🏆",title:"نهاية بطل المدرسة",text:"كؤوسك في خزانة المدرسة واسمك يهتف به الزملاء. ترم من البطولات والروح الرياضية!",scores:sc};
+  if(s.trips>=3&&sc.social>=50)return{id:"explorer",icon:"🚌",title:"نهاية الرحّالة الصغير",text:"زرت وتعلمت وضحكت في كل رحلة، وصارت ذكريات الترم كنزك الأجمل.",scores:sc};
+  if(sc.academic>=70&&sc.social>=55&&sc.activities>=55)return{id:"star",icon:"🌟",title:"نهاية نجم الترم",text:"تفوق وصداقة وأنشطة وبطولات… ترم استثنائي يليق باسمك في لوحة الشرف الذهبية!",scores:sc};
   const balanced=sc.academic>=45&&sc.social>=40&&sc.activities>=40&&(sorted[0][1]-sorted[2][1])<=22;
-  if(balanced)return{id:"balanced",icon:"🌈",title:"نهاية التوازن الذهبي",text:"جمعت بين التفوق والصداقة والأنشطة بذكاء. أسبوعك كان لوحة متكاملة، وهذا أصعب إنجاز!",scores:sc};
-  if(sorted[0][0]==="academic"&&sc.academic>=50)return{id:"excellence",icon:"🎓",title:"نهاية التفوق الدراسي",text:"درجاتك تتحدث عنك! المعلمون فخورون بك، واسمك في لوحة الشرف هذا الأسبوع.",scores:sc};
+  if(balanced)return{id:"balanced",icon:"🌈",title:"نهاية التوازن الذهبي",text:"جمعت بين التفوق والصداقة والأنشطة بذكاء. ترمك كان لوحة متكاملة، وهذا أصعب إنجاز!",scores:sc};
+  if(sorted[0][0]==="academic"&&sc.academic>=50)return{id:"excellence",icon:"🎓",title:"نهاية التفوق الدراسي",text:"درجاتك تتحدث عنك! المعلمون فخورون بك، واسمك في لوحة الشرف هذا الترم.",scores:sc};
   if(sorted[0][0]==="social"&&sc.social>=45)return{id:"friendship",icon:"💛",title:"نهاية الصداقة الدافئة",text:"صرت قلب المدرسة النابض. أصدقاؤك حولك في كل مكان، والذكريات التي صنعتها لا تُنسى.",scores:sc};
   if(sorted[0][0]==="activities"&&sc.activities>=40)return{id:"activities",icon:"🏅",title:"نهاية نجم الأنشطة",text:"تألقت في ناديك ومشروعك، وصار اسمك معروفًا في كل أركان المدرسة!",scores:sc};
-  return{id:"balanced",icon:"🌱",title:"نهاية بداية جديدة",text:"أسبوع مليء بالمحاولات والتعلم. كل بداية قصة، والأسبوع القادم فرصتك لتتألق أكثر!",scores:sc};
+  return{id:"balanced",icon:"🌱",title:"نهاية بداية جديدة",text:"ترم مليء بالمحاولات والتعلم. كل بداية قصة، والترم القادم فرصتك لتتألق أكثر!",scores:sc};
  },
  _achieve(){
   const s=this.state;if(!s)return[];
@@ -656,29 +879,54 @@ const HSL={
   if(s.club.id)give("club_join");
   if(s.club.activities>=3)give("club3");
   if(s.goodChoices>=3)give("kind3");
-  if(s.visited.length>=7)give("explorer");
+  if(s.visited.length>=Object.keys(PLACES).length)give("explorer");
   if(s.money>=100)give("saver");
   if(this.level()>=3)give("level3");
   if(s.exam.done)give("exam");
+  if(s.termDone)give("term");
+  if(s.trophies>=1)give("trophy");
+  if(s.trips>=1)give("tripper");
+  if(s.inventory.length>=3)give("shopper");
+  if(s.questFlags.comp)give("coder");
+  if(s.questFlags.garden)give("gardener");
+  if(Object.values(s.friendship).filter(v=>v>=50).length>=6)give("friend6");
+  if(s.exams.some(e=>e.total&&e.score/e.total>=.9))give("exam90");
   if(got.length&&typeof HSL.onAchievement==="function")got.forEach(a=>HSL.onAchievement(a));
   return got;
  },
  objective(){
   const s=this.state;
   switch(s.phase){
-   case "event":return "🌅 "+DAYS[s.day]+" — "+this.currentEvent().title+": اضغط «التالي» لاتخاذ قرارك";
+   case "event":{const w=this.weather();return "🌅 الأسبوع "+(s.week+1)+"/"+TERM_WEEKS+" • "+DAYS[s.day]+" • "+w.icon+" "+w.name+" — "+this.currentEvent().title+": اضغط «التالي»"}
    case "lesson":{const sub=this.currentSubject();return SUBJECTS[sub].icon+" حصة "+SUBJECTS[sub].name+" مع "+TEACHERS[sub].name+" — اضغط «التالي» لدخول الحصة"}
    case "break":return "🥪 فسحة! تبقّى "+s.freeActions+" أنشطة: كافتيريا، أصدقاء، أو مذاكرة";
    case "club":return "🎯 وقت النوادي: تبقّى "+s.freeActions+" أنشطة"+(s.club.id?" في "+CLUBS[s.club.id].name:" — انضم لنادٍ من قائمة النوادي");
    case "evening":return "🌆 المساء: أنجز واجباتك ومشروعك (تبقّى "+s.freeActions+") ثم اضغط «التالي» للنوم";
-   case "exam":return "🎓 اختبار نهاية الأسبوع (١٠ أسئلة) — اضغط «التالي» عندما تكون جاهزًا";
-   case "ended":return s.ending?s.ending.icon+" "+s.ending.title:"انتهى الأسبوع";
+   case "exam":return "🎓 "+(s.week>=TERM_WEEKS-1?"اختبار نهاية الترم":"اختبار نهاية الأسبوع "+(s.week+1))+" (١٢ سؤالًا) — اضغط «التالي» عندما تكون جاهزًا";
+   case "ended":return s.ending?s.ending.icon+" "+s.ending.title:"انتهى الترم";
    default:return "";
   }
  },
  serialize(){return JSON.stringify(this.state)},
  deserialize(json){
-  try{const s=JSON.parse(json);if(!s||s.v!==1||!s.player)return false;this.state=s;return true}catch(e){return false}
+  try{const s=JSON.parse(json);if(!s||s.v!==1||!s.player)return false;
+   /* ترحيل حفظ النسخة الأولى (أسبوع واحد) إلى الترم دون فقدان أي تقدم */
+   if(s.week===undefined)s.week=0;
+   s.inventory=s.inventory||[];s.trophies=s.trophies||0;s.trips=s.trips||0;
+   s.tripWeek=(s.tripWeek===undefined?-1:s.tripWeek);s.competitions=s.competitions||0;
+   s.interactions=s.interactions||0;s.exams=s.exams||(s.exam&&s.exam.done?[{week:0,score:s.exam.score,total:s.exam.total}]:[]);
+   s.termDone=!!s.termDone;s.player.accessory=s.player.accessory||"none";s.player.skin=s.player.skin||"#f2c49b";
+   Object.keys(SUBJECTS).forEach(k=>{if(!s.grades[k])s.grades[k]={correct:0,total:0}});
+   CLASSMATES.forEach(c=>{if(s.friendship[c.id]===undefined)s.friendship[c.id]=10;if(!s.quests[c.id])s.quests[c.id]="none"});
+   s.homework.forEach(hw=>{if(hw.week===undefined)hw.week=0});
+   /* حفظ قديم منتهٍ بأسبوع واحد: يفتح على الترم من الأسبوع الثاني بدل حبسه في النهاية */
+   if(s.phase==="ended"&&!s.termDone&&s.exams.length<=1&&s.week===0){
+    s.week=1;s.day=0;s.step=0;s.period=0;s.phase="event";s.freeActions=0;s.ending=null;
+    s.project={topic:null,progress:0,presented:false};s.money+=50;
+    this.state=s;this._genHomework(0);
+    this._log("رُحّل حفظك القديم إلى الترم: أهلًا بك في الأسبوع الثاني!");
+   }
+   this.state=s;return true}catch(e){return false}
  },
  save(storage){
   try{(storage||localStorage).setItem(SAVE_KEY,this.serialize());return true}catch(e){return false}
@@ -698,7 +946,7 @@ if(typeof document!=="undefined"&&document.getElementById("gameCanvas")){
 const $=id=>document.getElementById(id);
 const UNIFORMS=["#2563eb","#16a34a","#dc2626","#7c3aed","#f59e0b","#ec4899","#0f766e","#334155"];
 const HAIRCOLORS=["#111827","#451a03","#92400e","#d97706","#ec4899","#2563eb","#f8fafc"];
-let custom={name:"",gender:"girl",outfit:"skirt",uniform:"#2563eb",hair:"long",hairColor:"#111827"};
+let custom={name:"",gender:"girl",outfit:"skirt",uniform:"#2563eb",hair:"long",hairColor:"#111827",skin:"#f2c49b",accessory:"none"};
 let soundOn=true;try{soundOn=localStorage.getItem(SOUND_KEY)!=="0"}catch(e){}
 let audioCtx=null;
 function beep(f,d,type,delay){if(!soundOn)return;try{
@@ -760,7 +1008,7 @@ function drawChar(c,x,y,h,p,walk,moving,mood,time){
  c.fillStyle="#f59e0b";roundRect(c,12*u,-68*u,9*u,20*u,4*u);c.fill();
  /* شعر طويل خلف الرأس */
  if(p.hair==="long"||p.hair==="hijab"){
-  c.fillStyle=hairC;roundRect(c,-15.5*u,-102*u,31*u,p.hair==="long"?40*u:50*u,14*u);c.fill();
+  c.fillStyle=hairC;roundRect(c,-15.5*u,-102*u,31*u,p.hair==="long"?34*u:50*u,14*u);c.fill();
  }
  /* رأس */
  c.fillStyle=skin;c.beginPath();c.arc(0,-86*u,16*u,0,7);c.fill();
@@ -785,6 +1033,17 @@ function drawChar(c,x,y,h,p,walk,moving,mood,time){
  else if(mood>=35){c.moveTo(-4*u,-76*u);c.lineTo(4*u,-76*u)}
  else c.arc(0,-72*u,5*u,1.15*Math.PI,1.85*Math.PI);
  c.stroke();
+ /* إكسسوارات */
+ if(p.accessory==="glasses"){c.strokeStyle="#1e293b";c.lineWidth=2*u;
+  c.beginPath();c.arc(-6.5*u,-86*u,5.5*u,0,7);c.stroke();
+  c.beginPath();c.arc(6.5*u,-86*u,5.5*u,0,7);c.stroke();
+  c.beginPath();c.moveTo(-1*u,-86*u);c.lineTo(1*u,-86*u);c.stroke()}
+ else if(p.accessory==="cap"){c.fillStyle="#dc2626";c.beginPath();c.arc(0,-93*u,16*u,Math.PI,0);c.fill();
+  c.fillRect(-2*u,-95*u,24*u,4.5*u)}
+ else if(p.accessory==="bow"){c.fillStyle="#ec4899";
+  c.beginPath();c.moveTo(10*u,-100*u);c.lineTo(20*u,-106*u);c.lineTo(20*u,-94*u);c.closePath();c.fill();
+  c.beginPath();c.moveTo(10*u,-100*u);c.lineTo(1*u,-106*u);c.lineTo(1*u,-94*u);c.closePath();c.fill();
+  c.beginPath();c.arc(10*u,-100*u,3*u,0,7);c.fill()}
  c.restore();
 }
 function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -800,6 +1059,8 @@ function buildSwatches(elId,colors,key){
 }
 buildSwatches("uniformRow",UNIFORMS,"uniform");
 buildSwatches("hairColorRow",HAIRCOLORS,"hairColor");
+buildSwatches("skinRow",["#f7d7b5","#f2c49b","#d99e6a","#c68642","#a9713f","#7c4a21"],"skin");
+document.querySelectorAll("#accessoryRow .opt").forEach(b=>b.onclick=()=>{custom.accessory=b.dataset.acc;sfx.click();refreshCustom()});
 document.querySelectorAll("#genderRow .opt").forEach(b=>b.onclick=()=>{custom.gender=b.dataset.gender;custom.outfit=custom.gender==="girl"?"skirt":"pants";custom.hair=custom.gender==="girl"?"long":"short";sfx.click();refreshCustom()});
 document.querySelectorAll("#outfitRow .opt").forEach(b=>b.onclick=()=>{custom.outfit=b.dataset.outfit;sfx.click();refreshCustom()});
 document.querySelectorAll("#hairRow .opt").forEach(b=>b.onclick=()=>{custom.hair=b.dataset.hair;sfx.click();refreshCustom()});
@@ -810,10 +1071,12 @@ function refreshCustom(){
  document.querySelectorAll("#hairRow .opt").forEach(b=>b.classList.toggle("sel",b.dataset.hair===custom.hair));
  document.querySelectorAll("#uniformRow .swatch").forEach(b=>b.classList.toggle("sel",b.dataset.color===custom.uniform));
  document.querySelectorAll("#hairColorRow .swatch").forEach(b=>b.classList.toggle("sel",b.dataset.color===custom.hairColor));
+ document.querySelectorAll("#skinRow .swatch").forEach(b=>b.classList.toggle("sel",b.dataset.color===custom.skin));
+ document.querySelectorAll("#accessoryRow .opt").forEach(b=>b.classList.toggle("sel",b.dataset.acc===custom.accessory));
  const c=$("previewCanvas").getContext("2d");
  c.clearRect(0,0,300,340);
  c.fillStyle="#dcfce7";c.beginPath();c.ellipse(150,302,105,26,0,0,7);c.fill();
- drawChar(c,150,305,270,Object.assign({skin:"#f2c49b"},custom),performance.now()/180,true,85,performance.now()/1000);
+ drawChar(c,150,305,270,custom,performance.now()/180,true,85,performance.now()/1000);
 }
 setInterval(()=>{if($("startScreen").style.display!=="none")refreshCustom()},450);
 function refreshSoundLabels(){
@@ -833,7 +1096,7 @@ $("startBtn").onclick=()=>{
  setTimeout(openEvent,500);
 };
 $("continueBtn").onclick=()=>{
- if(HSL.load()){enterGame();toast("▶️ أكملت من حيث توقفت، يوم "+DAYS[HSL.state.day])}
+ if(HSL.load()){enterGame();toast("▶️ أكملت من حيث توقفت: الأسبوع "+(HSL.state.week+1)+"، يوم "+DAYS[HSL.state.day])}
  else toast("لا يوجد حفظ صالح.");
 };
 $("homeBtn").onclick=()=>{autosave();$("app").style.display="none";$("nav").style.display="none";$("startScreen").style.display="block";
@@ -842,7 +1105,7 @@ $("saveBtn").onclick=()=>{toast(HSL.save()?"💾 تم حفظ تقدّمك":"تع
 
 /* ---------- حالة اللاعب في العالم ---------- */
 const playerPos={x:50,y:62,walk:0,moving:false,face:1};
-const keys={};let joyVec={x:0,y:0};
+const keys={};let joyVec={x:0,y:0};let tapTarget=null;
 function enterGame(){
  $("startScreen").style.display="none";$("app").style.display="block";$("nav").style.display="flex";
  const p=PLACES[HSL.state.place]||PLACES.courtyard;playerPos.x=p.x;playerPos.y=p.y;
@@ -853,7 +1116,8 @@ function render(){
  $("avatarDot").textContent=s.player.gender==="girl"?"👧":"👦";
  $("avatarDot").style.borderColor=s.player.uniform;
  $("hudName").textContent=s.player.name+" • المستوى "+HSL.level();
- $("hudSub").textContent="يوم "+DAYS[s.day]+" • "+STEP_LABEL[s.phase]+" • 🪙 "+s.money+" جنيه • ⭐ "+s.xp+" خبرة"+(s.club.id?" • "+CLUBS[s.club.id].icon+" "+CLUBS[s.club.id].name:"");
+ const w=HSL.weather();
+ $("hudSub").textContent="الأسبوع "+(s.week+1)+"/"+TERM_WEEKS+" • "+DAYS[s.day]+" • "+w.icon+" "+w.name+" • "+STEP_LABEL[s.phase]+" • 🪙 "+s.money+" • ⭐ "+s.xp+(s.trophies?" • 🏆 "+s.trophies:"")+(s.club.id?" • "+CLUBS[s.club.id].icon+" "+CLUBS[s.club.id].name:"");
  const bars=[["⚡ طاقة",s.stats.energy,"#f59e0b"],["🍎 شبع",s.stats.full,"#16a34a"],["😊 مزاج",s.stats.mood,"#ec4899"],["🌟 شعبية",s.stats.pop,"#2563eb"]];
  $("stats").innerHTML=bars.map(b=>'<div class="stat">'+b[0]+" "+b[1]+'<div class="bar"><i style="width:'+b[1]+"%;background:"+b[2]+'"></i></div></div>').join("");
  $("objectiveText").textContent=HSL.objective();
@@ -871,9 +1135,9 @@ $("panel").addEventListener("click",e=>{if(e.target===$("panel"))closePanel()});
 
 function panelSchedule(){
  const s=HSL.state;
- let h="<h2>🗓️ جدول الأسبوع الدراسي</h2><p class='sub'>٥ أيام × ٤ حصص، وبينها فسحة ونوادٍ ومساء للواجبات. اختبار نهاية الأسبوع بعد يوم الخميس.</p><table><tr><th>اليوم</th><th>١</th><th>٢</th><th>٣</th><th>٤</th></tr>";
+ let h="<h2>🗓️ جدول الترم — الأسبوع "+(s.week+1)+" من "+TERM_WEEKS+"</h2><p class='sub'>الجدول يتغير كل أسبوع! ٩ مواد، واختبار نهاية كل أسبوع، واختبار الترم في النهاية. "+HSL.weather().icon+" طقس اليوم: "+HSL.weather().name+" — "+HSL.weather().desc+"</p><table><tr><th>اليوم</th><th>١</th><th>٢</th><th>٣</th><th>٤</th></tr>";
  DAYS.forEach((d,di)=>{
-  h+="<tr><th>"+d+(di===s.day?" ⭐":"")+"</th>"+SCHEDULE[di].map((sub,pi)=>{
+  h+="<tr><th>"+d+(di===s.day?" ⭐":"")+"</th>"+scheduleFor(s.week,di).map((sub,pi)=>{
    const done=di<s.day||(di===s.day&&pi<s.period);
    return "<td class='"+(di===s.day?"today":"")+(done?" doneCell":"")+"'>"+SUBJECTS[sub].icon+"<br>"+SUBJECTS[sub].name.replace("اللغة ","")+(done?" ✔":"")+"</td>";
   }).join("")+"</tr>";
@@ -881,6 +1145,7 @@ function panelSchedule(){
  h+="</table><h3>درجاتي حتى الآن</h3>";
  Object.keys(SUBJECTS).forEach(k=>{const g=s.grades[k];
   h+="<div class='row'><span style='font-size:24px'>"+SUBJECTS[k].icon+"</span><div class='grow'><b>"+SUBJECTS[k].name+"</b><small>مع "+TEACHERS[k].name+"</small></div><span class='tag'>"+(g.total?g.correct+" / "+g.total:"لم تبدأ")+"</span></div>"});
+ if(s.exams.length)h+="<h3>نتائج اختبارات الأسابيع</h3><p>"+s.exams.map(e=>"<span class='tag'>أسبوع "+(e.week+1)+": "+e.score+"/"+e.total+"</span>").join("")+"</p>";
  const sc=HSL.scores();
  h+="<h3>مؤشرات النهاية</h3><p><span class='tag'>🎓 تفوق "+sc.academic+"٪</span><span class='tag'>💛 صداقة "+sc.social+"٪</span><span class='tag'>🏅 أنشطة "+sc.activities+"٪</span></p>";
  showPanel("schedule",h);
@@ -899,14 +1164,14 @@ function panelHomework(){
  if(!pending.length)h+="<p>🎉 لا واجبات متبقية! أحسنت.</p>";
  pending.forEach(hw=>{h+="<div class='row'><span style='font-size:26px'>"+SUBJECTS[hw.subject].icon+"</span><div class='grow'><b>"+SUBJECTS[hw.subject].name+" — يوم "+DAYS[hw.day]+"</b><small>"+hw.title+"</small></div><button class='btn-green' data-act='hw:"+hw.id+"'>أنجز</button></div>"});
  done.forEach(hw=>{h+="<div class='row'><span>✅</span><div class='grow'><b>"+SUBJECTS[hw.subject].name+"</b><small>"+hw.title+"</small></div><span class='tag done'>تم</span></div>"});
- h+="<h3>🛠️ مشروع الأسبوع</h3>";
+ h+="<h3>🛠️ مشروع الأسبوع "+(s.week+1)+"</h3>";
  if(!s.project.topic){
-  h+="<p class='sub'>اختر موضوعًا، ثم اشتغل عليه ٣ مراحل في المكتبة/المعمل وقدّمه في المسرح.</p>";
-  ["مدينة المستقبل الخضراء","روبوت يساعد كبار السن","حديقة المدرسة الذكية","قصة مصورة عن الصداقة"].forEach(t=>{
+  h+="<p class='sub'>اختر موضوعًا، ثم اشتغل عليه ٣ مراحل في المكتبة/المعمل/الحاسوب/الحديقة وقدّمه في المسرح.</p>";
+  ["مدينة المستقبل الخضراء","روبوت يساعد كبار السن","حديقة المدرسة الذكية","قصة مصورة عن الصداقة","لعبة أسئلة برمجية","خريطة كنز المدرسة","مسرحية قصيرة عن التعاون","محطة طقس صغيرة"].forEach(t=>{
    h+="<button class='choice' data-act='projTopic:"+esc(t)+"'>🛠️ "+esc(t)+"</button>"});
  }else{
   h+="<div class='row'><div class='grow'><b>"+esc(s.project.topic)+"</b><small>التقدم: "+"●".repeat(s.project.progress)+"○".repeat(3-s.project.progress)+(s.project.presented?" — قُدّم بنجاح 🎉":"")+"</small></div></div>";
-  if(s.project.progress<3)h+="<button class='btn-primary bigBtn' data-act='projWork'>اشتغل على المشروع (مكتبة/معمل)</button>";
+  if(s.project.progress<3)h+="<button class='btn-primary bigBtn' data-act='projWork'>اشتغل على المشروع (مكتبة/معمل/حاسوب/حديقة)</button>";
   else if(!s.project.presented)h+="<button class='btn-amber bigBtn' data-act='projPresent'>🎭 قدّم المشروع (مسرح/مكتبة)</button>";
  }
  showPanel("homework",h);
@@ -947,21 +1212,43 @@ function panelAchieve(){
 }
 function panelHelp(){
  showPanel("help","<h2>❓ كيف ألعب؟</h2>"+
- "<p>🎯 <b>الهدف:</b> عِش أسبوعًا دراسيًا كاملًا (الأحد–الخميس) ثم اجتز اختبار نهاية الأسبوع، واحصل على واحدة من ٤ نهايات: التفوق 🎓، الصداقة 💛، الأنشطة 🏅، أو التوازن 🌈.</p>"+
+ "<p>🎯 <b>الهدف:</b> عِش ترمًا مضغوطًا من ٤ أسابيع (الأحد–الخميس كل أسبوع) بجدول متغير وطقس ورحلات وبطولات، واجتز اختبارات الأسابيع واختبار الترم، واحصل على واحدة من ٧ نهايات.</p>"+
  "<p>🕹️ <b>التحكم:</b> جويستيك اللمس أو الأسهم/WASD للحركة، وزر «تفاعل» أو حرف E للحديث واستخدام الأماكن. زر «التالي» يبدأ الحصة/الحدث أو ينتقل للفترة التالية.</p>"+
- "<p>📅 <b>يومك:</b> حدث صباحي بقرار أخلاقي/اجتماعي ← حصتان ← فسحة ← حصتان ← نوادٍ ← مساء للواجبات والمشروع ← نوم ومصروف جديد (٣٠ جنيهًا).</p>"+
+ "<p>📅 <b>يومك:</b> حدث صباحي ← حصتان (٤ أسئلة) ← فسحة ← حصتان ← نوادٍ وبطولات ← مساء للواجبات والمشروع ← نوم ومصروف جديد (٣٠ جنيهًا). كل أسبوع مشروع واختبار ورحلة، والمتجر المدرسي يبيع أدوات تنفعك طوال الترم.</p>"+
  "<p>⚡🍎😊🌟 راقب طاقتك وشبعك ومزاجك وشعبيتك: كُل من الكافتيريا، استرح، العب مع الأصدقاء، وذاكر في المكتبة.</p>"+
  "<p>💾 تقدّمك يُحفظ تلقائيًا على جهازك ويعمل أوفلاين. الصوت اختياري ويُحفظ اختيارك.</p>"+
  "<button class='btn-primary bigBtn' data-act='closePanel'>فهمت، هيّا نلعب!</button>"+
- "<button class='bigBtn' data-act='resetSave'>🗑️ حذف الحفظ وبدء أسبوع جديد</button>");
+ "<button class='bigBtn' data-act='resetSave'>🗑️ حذف الحفظ وبدء ترم جديد</button>");
 }
-const PANELS={schedule:panelSchedule,places:panelPlaces,homework:panelHomework,clubs:panelClubs,friends:panelFriends,achieve:panelAchieve,help:panelHelp};
+let musicTimer=null,musicStep=0;
+function toggleMusic(){
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null;toast("🎵 توقفت الموسيقى");return}
+ if(!soundOn)toggleSound();
+ const notes=[523,587,659,784,659,587,523,440];
+ musicTimer=setInterval(()=>{beep(notes[musicStep++%notes.length],.32,"triangle")},340);
+ toast("🎵 موسيقى المدرسة تعمل");
+}
+function panelTerm(){
+ const s=HSL.state,w=HSL.weather();
+ let h="<h2>🌦️ الترم والطقس والرحلات</h2><p class='sub'>الأسبوع "+(s.week+1)+" من "+TERM_WEEKS+" • "+DAYS[s.day]+" • "+w.icon+" "+w.name+": "+w.desc+"</p>";
+ h+="<p><span class='tag'>🏆 كؤوس "+s.trophies+"</span><span class='tag'>🚌 رحلات "+s.trips+"</span><span class='tag'>🎯 بطولات "+s.competitions+"</span><span class='tag'>✨ تفاعلات "+s.interactions+"</span></p>";
+ h+="<h3>🎒 حقيبتي ("+s.inventory.length+")</h3>";
+ if(!s.inventory.length)h+="<p class='sub'>حقيبتك فارغة. زر المتجر المدرسي في الفسحة أو المساء.</p>";
+ s.inventory.forEach(id=>{const it=SHOP.find(x=>x.id===id);if(it)h+="<div class='row'><span style='font-size:26px'>"+it.icon+"</span><div class='grow'><b>"+it.name+"</b><small>"+it.desc+"</small></div><span class='tag done'>معك ✔</span></div>"});
+ h+="<h3>🚌 رحلة هذا الأسبوع</h3><p class='sub'>"+(s.tripWeek===s.week?"شاركت في رحلة هذا الأسبوع ✔ رحلة جديدة الأسبوع القادم.":"تنطلق من موقف الرحلات، تكلف ٢٠ جنيهًا ونشاطين من وقتك الحر، وتمنح خبرة وصداقات.")+"</p>";
+ h+="<button class='btn-primary bigBtn' data-act='goTrip'>🚌 اذهب إلى موقف الرحلات</button>";
+ h+="<h3>🏆 بطولات النوادي</h3><p class='sub'>في وقت النوادي، اذهب لمكان ناديك واختر «بطولة» من تفاعل المكان. نقاط النادي والمزاج يرفعان فرص الفوز بالكأس.</p>";
+ h+="<button class='btn-amber bigBtn' data-act='music'>🎵 تشغيل/إيقاف موسيقى المدرسة</button>";
+ showPanel("term",h);
+}
+const PANELS={schedule:panelSchedule,places:panelPlaces,homework:panelHomework,clubs:panelClubs,friends:panelFriends,achieve:panelAchieve,term:panelTerm,help:panelHelp};
 $("navSchedule").onclick=()=>{sfx.click();panelSchedule()};
 $("navPlaces").onclick=()=>{sfx.click();panelPlaces()};
 $("navHomework").onclick=()=>{sfx.click();panelHomework()};
 $("navClubs").onclick=()=>{sfx.click();panelClubs()};
 $("navFriends").onclick=()=>{sfx.click();panelFriends()};
 $("navAchieve").onclick=()=>{sfx.click();panelAchieve()};
+$("navTerm").onclick=()=>{sfx.click();panelTerm()};
 $("navHelp").onclick=()=>{sfx.click();panelHelp()};
 
 /* تفويض أزرار اللوحات */
@@ -983,10 +1270,16 @@ document.addEventListener("click",e=>{
  else if(act==="projTopic")res=HSL.chooseProject(arg);
  else if(act==="projWork")res=HSL.workProject();
  else if(act==="projPresent")res=HSL.presentProject();
+ else if(act==="placeAction")res=HSL.placeAction();
+ else if(act==="buyShop")res=HSL.buyShop(arg);
+ else if(act==="compete")res=HSL.compete();
+ else if(act==="trip")res=HSL.takeTrip();
+ else if(act==="music"){toggleMusic();return}
+ else if(act==="goTrip"){res=HSL.travel("bus");if(res.ok){playerPos.x=PLACES.bus.x;playerPos.y=PLACES.bus.y;closePanel()}}
  else if(act==="talk"){closePanel();openTalk(arg);return}
  else if(act==="acceptQuest"){res=HSL.acceptQuest(arg);closeModal()}
- else if(act==="resetSave"){HSL.clearSave();closePanel();$("homeBtn").click();toast("🗑️ حُذف الحفظ، ابدأ أسبوعًا جديدًا");return}
- else if(act==="newWeek"){closeModal();HSL.newGame({name:s.player.name,gender:s.player.gender,outfit:s.player.outfit,uniform:s.player.uniform,hair:s.player.hair,hairColor:s.player.hairColor});enterGame();setTimeout(openEvent,400);return}
+ else if(act==="resetSave"){HSL.clearSave();closePanel();$("homeBtn").click();toast("🗑️ حُذف الحفظ، ابدأ ترمًا جديدًا");return}
+ else if(act==="newWeek"){closeModal();HSL.newGame({name:s.player.name,gender:s.player.gender,outfit:s.player.outfit,uniform:s.player.uniform,hair:s.player.hair,hairColor:s.player.hairColor,skin:s.player.skin,accessory:s.player.accessory});enterGame();setTimeout(openEvent,400);return}
  if(res)afterAction(res);
  if(openPanelName&&PANELS[openPanelName])PANELS[openPanelName]();
 });
@@ -1030,7 +1323,7 @@ function openQuiz(kind){
 }
 function renderQuiz(){
  const q=quiz.questions[quiz.idx],sub=SUBJECTS[q.subject];
- const title=quiz.kind==="exam"?"🎓 اختبار نهاية الأسبوع":sub.icon+" حصة "+sub.name+" مع "+TEACHERS[q.subject].name;
+ const title=quiz.kind==="exam"?("🎓 "+(HSL.state.week>=TERM_WEEKS-1?"اختبار نهاية الترم":"اختبار نهاية الأسبوع "+(HSL.state.week+1))):sub.icon+" حصة "+sub.name+" مع "+TEACHERS[q.subject].name;
  let h="<p class='sub'>"+title+" • سؤال "+(quiz.idx+1)+" من "+quiz.questions.length+"</p>"+
   "<div class='bar' style='height:10px'><i style='width:"+(100*quiz.idx/quiz.questions.length)+"%;background:"+sub.color+"'></i></div>"+
   "<h2 style='margin-top:12px'>"+esc(q.q)+"</h2><div id='quizChoices'>";
@@ -1066,17 +1359,21 @@ function finishQuiz(){
    "<button class='btn-primary bigBtn' onclick='document.getElementById(\"modal\").classList.remove(\"open\")'>متابعة اليوم ▶</button>");
  }else{
   const res=HSL.submitExam(answers,questions);render();autosave();sfx.fanfare();
-  showEnding(res);
+  if(res.nextWeek!==undefined){
+   showModal("<div class='endingArt'>🎉</div><h2 style='text-align:center'>أنهيت الأسبوع "+res.nextWeek+"!</h2>"+
+    "<p style='text-align:center;font-size:17px'>🎓 الاختبار: <b>"+res.correct+" من "+res.total+"</b><br>أهلًا بك في الأسبوع "+(res.nextWeek+1)+" من الترم، جدول جديد ومشروع جديد ومكافأة ٥٠ جنيهًا!</p>"+
+    "<button class='btn-primary bigBtn' onclick='document.getElementById(\"modal\").classList.remove(\"open\")'>هيّا للأسبوع الجديد 🌅</button>");
+  }else showEnding(res);
  }
 }
 function showEnding(examRes){
  const s=HSL.state,e=s.ending||HSL.computeEnding(),sc=e.scores;
  let h="<div class='endingArt'>"+e.icon+"</div><h2 style='text-align:center'>"+esc(e.title)+"</h2>";
- if(examRes)h+="<p style='text-align:center;font-size:17px'>🎓 اختبار نهاية الأسبوع: <b>"+examRes.correct+" من "+examRes.total+"</b></p>";
+ if(examRes)h+="<p style='text-align:center;font-size:17px'>🎓 اختبار نهاية الترم: <b>"+examRes.correct+" من "+examRes.total+"</b></p>";
  h+="<p style='font-size:16px'>"+esc(e.text)+"</p>"+
   "<p style='text-align:center'><span class='tag'>🎓 تفوق "+sc.academic+"٪</span><span class='tag'>💛 صداقة "+sc.social+"٪</span><span class='tag'>🏅 أنشطة "+sc.activities+"٪</span></p>"+
-  "<p class='sub' style='text-align:center'>المستوى "+HSL.level()+" • إنجازات "+s.achievements.length+"/"+ACHIEVEMENTS.length+" • جرّب أسبوعًا جديدًا لنهاية مختلفة!</p>"+
-  "<button class='btn-green bigBtn' data-act='newWeek'>🔄 أسبوع جديد بشخصيتك</button>"+
+  "<p class='sub' style='text-align:center'>المستوى "+HSL.level()+" • إنجازات "+s.achievements.length+"/"+ACHIEVEMENTS.length+" • جرّب ترمًا جديدًا لنهاية مختلفة!</p>"+
+  "<button class='btn-green bigBtn' data-act='newWeek'>🔄 ترم جديد بشخصيتك</button>"+
   "<button class='bigBtn' onclick='document.getElementById(\"modal\").classList.remove(\"open\")'>تجول في المدرسة 🏫</button>";
  showModal(h);
 }
@@ -1091,7 +1388,7 @@ function openPlaceMenu(){
   h+="<h3>قائمة الكافتيريا 🪙 مصروفك: "+s.money+" جنيه</h3>";
   CAFETERIA.forEach(it=>{h+="<div class='row'><span style='font-size:28px'>"+it.icon+"</span><div class='grow'><b>"+it.name+"</b><small>"+it.desc+" • شبع +"+it.full+"</small></div><button class='btn-amber' data-act='buy:"+it.id+"'>"+it.price+" 🪙</button></div>"});
  }
- if(s.place==="library"||s.place==="lab"){
+ if(s.place==="library"||s.place==="lab"||s.place==="computer"){
   h+="<button class='choice' data-act='study'>📚 ذاكر وراجع دروسك</button>"+
      "<button class='choice' data-act='projWork'>🛠️ اشتغل على مشروع الأسبوع</button>";
   if(s.place==="library")h+="<button class='choice' data-act='projPresent'>🎤 قدّم مشروعك هنا</button>";
@@ -1103,6 +1400,16 @@ function openPlaceMenu(){
   if(s.club.id===clubHere)CLUBS[clubHere].acts.forEach((a,i)=>{h+="<button class='choice' data-act='clubAct:"+i+"'>"+CLUBS[clubHere].icon+" نشاط النادي: "+a+"</button>"});
   else h+="<button class='choice' data-act='joinClub:"+clubHere+"'>"+CLUBS[clubHere].icon+" انضم إلى "+CLUBS[clubHere].name+"</button>";
  }
+ const inter=INTERACTIONS[s.place];
+ if(inter)h+="<button class='choice' data-act='placeAction'>"+inter.icon+" "+inter.title+" — "+inter.desc+"</button>";
+ if(s.place==="shop"){
+  h+="<h3>🎒 المتجر المدرسي 🪙 مصروفك: "+s.money+" جنيه</h3>";
+  SHOP.forEach(it=>{const owned=s.inventory.includes(it.id);
+   h+="<div class='row'><span style='font-size:28px'>"+it.icon+"</span><div class='grow'><b>"+it.name+"</b><small>"+it.desc+"</small></div>"+
+   (owned?"<span class='tag done'>معك ✔</span>":"<button class='btn-amber' data-act='buyShop:"+it.id+"'>"+it.price+" 🪙</button>")+"</div>"});
+ }
+ if(s.place==="bus")h+="<button class='choice' data-act='trip'>🚌 شارك في رحلة هذا الأسبوع (٢٠ جنيهًا، نشاطان)</button>";
+ if(s.club.id&&CLUBS[s.club.id].place===s.place)h+="<button class='choice' data-act='compete'>🏆 بطولة "+CLUBS[s.club.id].name+" (وقت النوادي، نشاطان)</button>";
  h+="<button class='choice' data-act='rest'>😌 استرح قليلًا (+طاقة)</button>";
  h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
  showPanel("place",h);
@@ -1175,7 +1482,7 @@ function drawWorld(time){
  }
  /* ممرات */
  ctx.strokeStyle="rgba(254,243,199,.85)";ctx.lineWidth=13;ctx.lineCap="round";
- [[50,62,22,30],[50,62,78,30],[50,62,20,72],[50,62,82,74],[50,62,50,18],[50,62,50,88]].forEach(p=>{
+ [[50,62,22,30],[50,62,78,30],[50,62,20,72],[50,62,82,74],[50,62,50,18],[50,62,50,88],[50,62,64,14],[50,62,34,86],[50,62,36,44],[50,62,12,90]].forEach(p=>{
   const a=iso(p[0],p[1],cam),b=iso(p[2],p[3],cam);
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
  });
@@ -1205,6 +1512,17 @@ function drawWorld(time){
  ctx.quadraticCurveTo(fp.x+22,fp.y-58+Math.sin(time*4)*3,fp.x+40,fp.y-52);
  ctx.quadraticCurveTo(fp.x+20,fp.y-46,fp.x,fp.y-42);ctx.closePath();ctx.fill();
  ctx.fillStyle="#fff";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText("🏫",fp.x+17,fp.y-49);
+ /* طقس اليوم */
+ const w=HSL.weather();
+ if(w.id==="rainy"){ctx.strokeStyle="rgba(191,219,254,.85)";ctx.lineWidth=2;
+  for(let i=0;i<70;i++){const rx=(i*47+time*260)%CW,ry=(i*71+time*420)%CH;
+   ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-5,ry+14);ctx.stroke()}
+  ctx.fillStyle="rgba(71,85,105,.18)";ctx.fillRect(0,0,CW,CH)}
+ else if(w.id==="cloudy"){ctx.fillStyle="rgba(100,116,139,.14)";ctx.fillRect(0,0,CW,CH)}
+ else if(w.id==="windy"){ctx.fillStyle="rgba(22,163,74,.75)";
+  for(let i=0;i<26;i++){const lx=(i*83+time*190)%CW,ly=90+(i*53+Math.sin(time*2+i)*18)%(CH-120);
+   ctx.beginPath();ctx.ellipse(lx,ly,6,3,time+i,0,7);ctx.fill()}}
+ else{ctx.fillStyle="rgba(254,240,138,.20)";ctx.beginPath();ctx.arc(CW-52,48,44+Math.sin(time*2)*4,0,7);ctx.fill()}
 }
 function label(x,y,text){
  ctx.font="bold 11.5px system-ui";ctx.textAlign="center";
@@ -1262,7 +1580,13 @@ function loop(now){
  if(keys.ArrowUp||keys.w)vy-=1;if(keys.ArrowDown||keys.s)vy+=1;
  const modalOpen=$("modal").classList.contains("open")||$("panel").classList.contains("open");
  if(modalOpen){vx=0;vy=0}
- const mag=Math.hypot(vx,vy);
+ let mag=Math.hypot(vx,vy);
+ if(mag<.12){vx=0;vy=0;mag=0}
+ if(!mag&&tapTarget&&!modalOpen){
+  const dx=tapTarget.x-playerPos.x,dy=tapTarget.y-playerPos.y,d=Math.hypot(dx,dy);
+  if(d<1.2)tapTarget=null;
+  else{vx=(dx-dy)*.92;vy=(dx+dy)*.46;const m2=Math.hypot(vx,vy)||1;vx/=m2;vy/=m2;mag=1}
+ }
  playerPos.moving=mag>.15;
  if(playerPos.moving){
   /* تحويل اتجاه الشاشة إلى إحداثيات أيزومترية */
@@ -1287,6 +1611,12 @@ window.addEventListener("keydown",e=>{
  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
 });
 window.addEventListener("keyup",e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
+/* النقر على الأرض للتحرك إليها */
+canvas.addEventListener("pointerdown",e=>{
+ const r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+ const sc=CW/58,dx=(px-CW/2)/(sc*.92),dy=(py-CH*.52)/(sc*.46);
+ tapTarget={x:Math.max(4,Math.min(96,playerPos.x+(dx+dy)/2)),y:Math.max(4,Math.min(96,playerPos.y+(dy-dx)/2))};
+});
 /* جويستيك اللمس */
 (function(){
  const joy=$("joy"),knob=$("joyKnob");let pid=null;
@@ -1307,12 +1637,14 @@ window.addEventListener("keyup",e=>{keys[e.key.length===1?e.key.toLowerCase():e.
 (function(){
  const shot=new URLSearchParams(location.search).get("shot");
  if(shot)document.body.classList.add("shot");
- if(shot==="play"||shot==="lesson"||shot==="dialog"){
+ if(shot==="play"||shot==="lesson"||shot==="dialog"||shot==="term"||shot==="shop"){
   HSL.newGame({name:"نور",gender:"girl",outfit:"skirt",uniform:"#2563eb",hair:"long",hairColor:"#111827"});
   HSL.chooseEvent(0);enterGame();
   if(shot==="lesson")setTimeout(()=>openQuiz("lesson"),350);
   if(shot==="dialog"){HSL.travel("library");playerPos.x=PLACES.library.x;playerPos.y=PLACES.library.y;render();
    setTimeout(()=>openTalk("layla"),350)}
+  if(shot==="term"){HSL.state.week=1;HSL.state.trophies=1;HSL.state.trips=1;HSL.state.inventory=["umbrella","notebook"];render();setTimeout(panelTerm,350)}
+  if(shot==="shop"){HSL.travel("shop");playerPos.x=PLACES.shop.x;playerPos.y=PLACES.shop.y;render();setTimeout(openPlaceMenu,350)}
  }
 })();
 }
