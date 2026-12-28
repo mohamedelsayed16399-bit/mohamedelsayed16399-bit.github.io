@@ -51,6 +51,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1220;font
 #apkBtn{background:linear-gradient(180deg,#4ade80,#15803d);border-color:#bbf7d0;box-shadow:0 8px 26px rgba(34,197,94,.45)}
 .hidden{display:none!important}
 .panel{position:fixed;z-index:50;right:0;left:0;bottom:0;max-height:82%;overflow-y:auto;background:linear-gradient(180deg,#101c30,#0a1322);border-top:2.5px solid #22d3ee;border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.6)}
+.interior{height:92px;border-radius:16px;margin:0 0 10px;position:relative;overflow:hidden;border:1px solid #334155;background:linear-gradient(180deg,#334155,#111827 62%,#451a03)} .interior:before{content:'';position:absolute;inset:18px 18px 34px;background:repeating-linear-gradient(90deg,rgba(125,211,252,.28) 0 34px,transparent 34px 52px);border-radius:8px} .interior:after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;background:repeating-linear-gradient(90deg,#78350f 0 38px,#92400e 38px 76px)} .interior span{position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;text-shadow:0 8px 18px #000} .districtTag{display:inline-block;background:#1e293b;border:1px solid #475569;border-radius:999px;padding:2px 9px;margin:2px;font-size:12px}
 .panel h3{margin:2px 0 4px;font-size:20px;color:#ecfeff}
 .panel .sub{color:#94a3b8;font-size:13px;margin-bottom:10px;line-height:1.7}
 .closeX{position:absolute;top:10px;left:12px;width:40px;height:40px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:17px;cursor:pointer}
@@ -100,6 +101,7 @@ select,input[type=range]{accent-color:#22d3ee}
   <button class="iconBtn" id="bQuests" title="المهام">🎯</button>
   <button class="iconBtn" id="bHelp" title="مساعدة">❓</button>
   <button class="iconBtn" id="bSound" title="الصوت">🔊</button>
+  <button class="iconBtn" id="bMap" title="خريطة المدينة">🗺️</button>
 </div>
 <div class="hud" id="nearLbl"><span id="nearTxt" class="hidden"></span></div>
 <div class="hud" id="toast"><span id="toastTxt" class="hidden"></span></div>
@@ -112,7 +114,7 @@ select,input[type=range]{accent-color:#22d3ee}
   <h2>مدينة الوقت — كل شيء يُشترى بالوقت</h2>
   <p>في هذه المدينة لا توجد نقود. فوق رأس كل إنسان <b style="color:#67e8f9">عدّاد عمره</b> يتناقص كل ثانية. الأكل والمواصلات والإيجار والعلاج… كلها تُدفع من عمرك. والعمل والبيع والتجارة يكسبونك عمرًا إضافيًا.</p>
   <p style="color:#fca5a5;font-weight:700">إذا وصل عدّادك إلى الصفر… تموت في مكانك. انتبه لمن حولك: بعضهم ينفد وقتهم أمام عينيك.</p>
-  <p>تبدأ بـ<b>٥ أيام</b> فقط. هل تستطيع أن تعيش سنة كاملة؟</p>
+  <p>تبدأ بـ<b>٥ أيام</b> فقط. مدينة أكبر الآن: أحياء غنية وفقيرة، طقس ومرور، جامعة ومحكمة وبورصة وقت وتأمين وسكن وسيارات وعائلة وعصابات. هل تستطيع أن تعيش سنة… ثم تبني إرثًا؟</p><p style="font-size:13px;color:#a5f3fc">النسخة المطورة ٢ — حفظك القديم يُرحَّل تلقائيًا دون فقدان.</p>
   <button class="bigBtn" id="startBtn">▶ ابدأ الحياة</button>
   <button class="bigBtn hidden" id="contBtn">↩ أكمل من حيث توقفت</button>
   <button class="bigBtn" id="apkBtn">📲 ثبّت التطبيق على موبايلك</button>
@@ -135,7 +137,7 @@ select,input[type=range]{accent-color:#22d3ee}
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+function resize(){DPR=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
 addEventListener('resize',resize);resize();
 
 const SEC=1,MIN=60,HOUR=3600,DAY=86400,YEAR=365*DAY;
@@ -161,7 +163,7 @@ alarm:()=>{beep(980,.14,'square',.04);setTimeout(()=>beep(980,.14,'square',.04),
 die:()=>{beep(220,.8,'sawtooth',.07);},good:()=>{[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.07),i*110));}};
 
 /* ---------- المدينة ---------- */
-const WORLD={w:2600,h:1900};
+const WORLD={w:3400,h:2450};
 const PLACES=[
  {id:'restaurant',name:'مطعم الشبعان',icon:'🍽️',x:330,y:300,w:300,h:210,c:'#b45309',c2:'#92400e',kind:'food',desc:'وجبات ساخنة تُدفع من عمرك'},
  {id:'market',name:'سوبر ماركت الوقت',icon:'🛒',x:820,y:280,w:340,h:220,c:'#0369a1',c2:'#075985',kind:'market',desc:'أكل وشرب وبضائع للتجارة'},
@@ -175,17 +177,26 @@ const PLACES=[
  {id:'factory',name:'مصنع التعبئة',icon:'🏭',x:930,y:1370,w:350,h:240,c:'#57534e',c2:'#44403c',kind:'factory',desc:'شغل يدوي سريع الأجر'},
  {id:'black',name:'زقاق السوق السوداء',icon:'🌑',x:1520,y:1380,w:280,h:200,c:'#18181b',c2:'#09090b',kind:'black',desc:'وقت رخيص… ومخاطرة كبيرة'},
  {id:'police',name:'قسم الشرطة',icon:'🚔',x:2030,y:1370,w:310,h:220,c:'#1d4ed8',c2:'#1e3a8a',kind:'police',desc:'ادفع غراماتك وسوِّ وضعك'},
+ {id:'university',name:'جامعة الوقت',icon:'🎓',x:2630,y:280,w:360,h:240,c:'#7c3aed',c2:'#4c1d95',kind:'university',desc:'تعليم ومهارات وترقيات مهنية',district:'الحي الجامعي'},
+ {id:'exchange',name:'بورصة الوقت',icon:'📈',x:2640,y:820,w:350,h:230,c:'#0f766e',c2:'#134e4a',kind:'exchange',desc:'أسهم زمنية تصعد وتهبط مع أخبار المدينة',district:'الحي المالي'},
+ {id:'court',name:'محكمة العمر',icon:'⚖️',x:2640,y:1370,w:350,h:230,c:'#78716c',c2:'#44403c',kind:'court',desc:'قضايا ومحامون وأحكام قد تنقذ سمعتك',district:'الحي الحكومي'},
+ {id:'insurance',name:'شركة التأمين على العمر',icon:'🛡️',x:330,y:1900,w:330,h:220,c:'#0284c7',c2:'#075985',kind:'insurance',desc:'وثائق تحميك من المرض والغرامات',district:'حي العمال'},
+ {id:'realestate',name:'مكتب العقارات',icon:'🏘️',x:900,y:1900,w:340,h:220,c:'#b45309',c2:'#78350f',kind:'realestate',desc:'اشترِ سكنك وتخلص من الإيجار أو استثمر',district:'الحي السكني'},
+ {id:'cardealer',name:'معرض السيارات',icon:'🚗',x:1470,y:1900,w:340,h:220,c:'#dc2626',c2:'#7f1d1d',kind:'cardealer',desc:'سيارة أسرع تعني عمرًا أقل ضائعًا في الطريق',district:'المنطقة التجارية'},
+ {id:'family',name:'مركز العائلة والمجتمع',icon:'👨‍👩‍👧',x:2040,y:1900,w:340,h:220,c:'#db2777',c2:'#831843',kind:'family',desc:'علاقات وعائلة وسعادة لا تُشترى… لكنها تُكلف وقتًا',district:'الحي السكني'},
+ {id:'gang',name:'مقر عصابة الظل',icon:'🕶️',x:2640,y:1900,w:350,h:220,c:'#111827',c2:'#030712',kind:'gang',desc:'مهام خطرة وغنائم كبيرة وعداوة مع القانون',district:'الأحياء الفقيرة'},
 ];
-const ROADS_X=[700,1300,1870],ROADS_Y=[620,1180,1680];
+const ROADS_X=[700,1300,1870,2470],ROADS_Y=[620,1180,1680,2220];
+const DISTRICTS=[{name:'الحي المالي الذهبي',x:1300,y:0,w:2100,h:620,c:'rgba(250,204,21,.10)'},{name:'حي العمال',x:0,y:1180,w:1300,h:1270,c:'rgba(249,115,22,.10)'},{name:'الأحياء الفقيرة',x:1870,y:1680,w:1530,h:770,c:'rgba(239,68,68,.10)'},{name:'الحي الجامعي',x:2470,y:0,w:930,h:1180,c:'rgba(168,85,247,.10)'}];
 const TREES=[],LAMPS=[],CARS=[];
-for(let i=0;i<70;i++){const x=rnd(60,WORLD.w-60),y=rnd(60,WORLD.h-60);
+for(let i=0;i<130;i++){const x=rnd(60,WORLD.w-60),y=rnd(60,WORLD.h-60);
   if(PLACES.some(p=>x>p.x-40&&x<p.x+p.w+40&&y>p.y-40&&y<p.y+p.h+40))continue;
   if(ROADS_X.some(r=>Math.abs(x-r)<70)||ROADS_Y.some(r=>Math.abs(y-r)<70))continue;
   TREES.push({x,y,s:rnd(.8,1.35),h:rnd(-14,14)});}
 ROADS_X.forEach(x=>{for(let y=120;y<WORLD.h;y+=260)LAMPS.push({x:x-58,y});});
 ROADS_Y.forEach(y=>{for(let x=140;x<WORLD.w;x+=300)LAMPS.push({x,y:y-58});});
 const CARCOL=['#dc2626','#2563eb','#eab308','#e5e7eb','#111827','#059669','#9333ea','#ea580c'];
-for(let i=0;i<10;i++){const horiz=i%2===0;CARS.push({horiz,lane:horiz?pick(ROADS_Y):pick(ROADS_X),pos:rnd(0,horiz?WORLD.w:WORLD.h),dir:Math.random()<.5?1:-1,sp:rnd(150,260),c:pick(CARCOL)});}
+for(let i=0;i<22;i++){const horiz=i%2===0;CARS.push({horiz,lane:horiz?pick(ROADS_Y):pick(ROADS_X),pos:rnd(0,horiz?WORLD.w:WORLD.h),dir:Math.random()<.5?1:-1,sp:rnd(130,285),kind:pick(['car','car','car','taxi','bus','truck']),c:pick(CARCOL)});}
 
 /* ---------- البضائع والأسعار ---------- */
 const GOODS=[
@@ -199,6 +210,9 @@ const GOODS=[
  {id:'bike',name:'دراجة',icon:'🚲',base:6*DAY,trade:1},
  {id:'medicine',name:'علبة دواء',icon:'💊',base:5*HOUR,health:30},
  {id:'cloth',name:'طقم ملابس',icon:'👔',base:3.2*DAY,trade:1},
+ {id:'book',name:'كتاب مهارة',icon:'📚',base:14*HOUR,skill:1},
+ {id:'tool',name:'عدة احترافية',icon:'🧰',base:4*DAY,trade:1},
+ {id:'art',name:'لوحة نادرة',icon:'🖼️',base:80*DAY,trade:1},
 ];
 const priceMul={};GOODS.forEach(g=>priceMul[g.id]=1);
 let eventTxt='📢 أخبار المدينة: أسعار الوقت مستقرة اليوم';
@@ -226,18 +240,23 @@ function newState(){return{
   px:1300,py:1050,dir:1,walk:0,moving:false,running:false,
   inv:{},journal:[],questsDone:[],questIdx:0,loan:0,loanDue:0,deposit:0,
   fine:0,wanted:0,rentPaidDay:1,clothes:0,survived:0,earned:0,spent:0,given:0,
-  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now()
+  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:2,
+  career:{title:'عامل حر',level:1,xp:0},skills:0,stockPrice:2*DAY,stocks:0,stockProfit:0,
+  insuranceUntil:0,insuranceClaims:0,property:0,propertyIncome:0,car:0,carTrips:0,
+  family:{partner:'',kids:0,happiness:55},relations:{},gangRep:0,gangJobs:0,courtCases:0,
+  weather:'clear',achievements:[],story:1,legacy:0,district:'وسط المدينة'
 };}
 let npcs=[];
 function spawnNPC(low){const rich=Math.random()<.16;
   const bal=low?rnd(2*HOUR,20*HOUR):rich?rnd(3*YEAR,60*YEAR):rnd(2*DAY,300*DAY);
   let sx=1300,sy=1050;for(let i=0;i<30;i++){sx=rnd(120,WORLD.w-120);sy=rnd(120,WORLD.h-120);
     if(!PLACES.some(p=>sx>p.x-30&&sx<p.x+p.w+30&&sy>p.y-30&&sy<p.y+p.h+30))break;}
-  return{x:sx,y:sy,tx:sx,ty:sy,balance:bal,
+  const age=irnd(18,82),role=pick(['طبيب','معلم','سائق','تاجر','طالب','مهندس','عامل','متقاعد','فنان','شرطي','بائع','ممرضة']);
+  return{x:sx,y:sy,tx:sx,ty:sy,balance:bal,age,role,relation:0,
    name:pick(NAMES),skin:pick(SKIN),shirt:pick(SHIRT),pants:pick(PANTS),hair:pick(HAIRC),
-   female:Math.random()<.5,dir:1,walk:rnd(0,6),sp:rnd(38,72),state:'walk',t:rnd(1,5),
+   female:Math.random()<.5,hijab:Math.random()<.28,glasses:Math.random()<.22,hat:Math.random()<.18,bag:Math.random()<.35,hairStyle:irnd(0,3),dir:1,walk:rnd(0,6),sp:rnd(34,78)*(age>65?.72:1),state:'walk',t:rnd(1,5),
    dead:false,deadT:0,scale:rnd(.94,1.06),beg:bal<DAY,queue:null};}
-function initNPCs(){npcs=[];for(let i=0;i<20;i++)npcs.push(spawnNPC(i<3));}
+function initNPCs(){npcs=[];for(let i=0;i<34;i++)npcs.push(spawnNPC(i<5));}
 const QUESTS=[
  {id:'q1',t:'أول لقمة',d:'اشترِ وجبة أو خبزًا وكُل حتى لا يجوع جسدك',check:()=>S.spent>0&&S.food>70,reward:6*HOUR},
  {id:'q2',t:'أول أجر',d:'اعمل وردية في الشركة أو المصنع',check:()=>S.worked>=1,reward:8*HOUR},
@@ -248,6 +267,11 @@ const QUESTS=[
  {id:'q7',t:'سمعة طيبة',d:'ارفع سمعتك إلى ٢٠',check:()=>S.rep>=20,reward:7*DAY},
  {id:'q8',t:'نصف سنة',d:'اجعل عدّادك يتجاوز ١٨٠ يومًا',check:()=>S.balance>=180*DAY,reward:20*DAY},
  {id:'q9',t:'سنة كاملة',d:'اجعل عدّادك يتجاوز سنة — النهاية العظمى',check:()=>S.balance>=YEAR,reward:60*DAY},
+ {id:'q10',t:'مهنة حقيقية',d:'ارتقِ إلى المستوى المهني الثاني بالعمل والدراسة',check:()=>S.career.level>=2,reward:20*DAY},
+ {id:'q11',t:'أصول لا تنزف',d:'امتلك سيارة أو سكنًا',check:()=>S.car>0||S.property>0,reward:30*DAY},
+ {id:'q12',t:'حماية واستثمار',d:'اشترِ تأمينًا وامتلِك أسهم وقت',check:()=>S.insuranceUntil>=S.day&&S.stocks>0,reward:35*DAY},
+ {id:'q13',t:'بيت دافئ',d:'كوّن عائلة وارفع سعادتها إلى ٧٥',check:()=>!!S.family.partner&&S.family.happiness>=75,reward:45*DAY},
+ {id:'q14',t:'إرث المدينة',d:'اجعل عدّادك يتجاوز خمس سنوات',check:()=>S.balance>=5*YEAR,reward:120*DAY},
 ];
 function log(txt,amt){S.journal.unshift({txt,amt,day:S.day});if(S.journal.length>80)S.journal.pop();}
 function earn(amt,txt){S.balance+=amt;S.earned+=amt;if(txt)log(txt,amt);}
@@ -258,7 +282,8 @@ function save(){try{localStorage.setItem('timeCityArV1',JSON.stringify(S));}catc
 function loadSave(){try{const d=localStorage.getItem('timeCityArV1');return d?JSON.parse(d):null;}catch(e){return null;}}
 
 /* ---------- التفاعل ---------- */
-let nearPlace=null,nearNPC=null,panelOpen=false,playing=false,queueWait=0;
+let nearPlace=null,nearNPC=null,panelOpen=false,playing=false,queueWait=0,currentPlace=null;
+function interiorHTML(p){return p?`<div class="interior"><span>${p.icon} 🪑 🪟 💡</span></div>`:'';}
 function dist(ax,ay,bx,by){return Math.hypot(ax-bx,ay-by);}
 function findNear(){nearPlace=null;nearNPC=null;let best=1e9;
   for(const p of PLACES){const cx=p.x+p.w/2,cy=p.y+p.h+26;const d=dist(S.px,S.py,cx,cy);
@@ -270,11 +295,11 @@ function findNear(){nearPlace=null;nearNPC=null;let best=1e9;
   else if(nearPlace){lbl.textContent=nearPlace.icon+' '+nearPlace.name;lbl.classList.remove('hidden');btn.disabled=false;btn.innerHTML='ادخل<br>'+nearPlace.icon;}
   else{lbl.classList.add('hidden');btn.disabled=true;btn.textContent='تفاعل';}}
 function queueLen(p){return npcs.filter(n=>n.queue===p.id&&!n.dead).length;}
-function openPanel(html){$('panelBody').innerHTML=html;$('panel').classList.remove('hidden');panelOpen=true;$('panel').scrollTop=0;}
-function closePanel(){$('panel').classList.add('hidden');panelOpen=false;}
+function openPanel(html){$('panelBody').innerHTML=(currentPlace&&html.includes('<h3>')?interiorHTML(currentPlace):'')+html;$('panel').classList.remove('hidden');panelOpen=true;$('panel').scrollTop=0;}
+function closePanel(){$('panel').classList.add('hidden');panelOpen=false;currentPlace=null;}
 $('panelX').onclick=closePanel;
 function rowBuy(g,act){const pr=act==='sell'?sellPriceOf(g):priceOf(g);const have=S.inv[g.id]||0;
-  return `<div class="row"><div class="ic">${g.icon}</div><div class="tt"><b>${g.name}${have?' ×'+have:''}</b><small>${g.food?'شبع +'+g.food:g.energy?'طاقة +'+g.energy:g.health?'صحة +'+g.health:'بضاعة للتجارة — سعرها يتقلب'}</small></div>
+  return `<div class="row"><div class="ic">${g.icon}</div><div class="tt"><b>${g.name}${have?' ×'+have:''}</b><small>${g.food?'شبع +'+g.food:g.energy?'طاقة +'+g.energy:g.health?'صحة +'+g.health:g.skill?'مهارة وخبرة مهنية':'بضاعة للتجارة — سعرها يتقلب'}</small></div>
   <div class="price">${fmt(pr)}</div>
   <button class="buyBtn ${act==='sell'?'sell':''}" data-act="${act}" data-id="${g.id}" ${act==='sell'&&!have?'disabled':''}>${act==='sell'?'بيع':'اشترِ'}</button></div>`;}
 function shopPanel(p,goods,tab){tab=tab||'buy';
@@ -289,14 +314,14 @@ function bindBuy(p,goods,tab){$('panelBody').querySelectorAll('[data-act]').forE
   const g=GOODS.find(x=>x.id===b.dataset.id);
   if(b.dataset.act==='buy'){const pr=priceOf(g);
     if(!spend(pr,'شراء '+g.name+' من '+p.name)){sfx.err();toast('❌ عدّادك لا يكفي! تحتاج '+fmtAr(pr));return;}
-    if(g.food||g.energy||g.health){applyConsumable(g);toast(g.icon+' '+g.name+': دفعت '+fmtAr(pr)+' من عمرك');}
+    if(g.food||g.energy||g.health||g.skill){applyConsumable(g);toast(g.icon+' '+g.name+': دفعت '+fmtAr(pr)+' من عمرك');}
     else{S.inv[g.id]=(S.inv[g.id]||0)+1;toast(g.icon+' اشتريت '+g.name+' بـ'+fmtAr(pr)+' — بِعها حين يرتفع السعر');}
     sfx.buy();}
   else{const pr=sellPriceOf(g);if(!(S.inv[g.id]>0))return;
     S.inv[g.id]--;earn(pr,'بيع '+g.name+' في '+p.name);S.traded++;sfx.sell();
     toast('💰 بعت '+g.name+' وكسبت '+fmtAr(pr)+' من العمر');}
   save();shopPanel(p,goods,tab);checkQuests();});}
-function applyConsumable(g){if(g.food)S.food=clamp(S.food+g.food,0,100);if(g.energy)S.energy=clamp(S.energy+g.energy,0,100);if(g.health)S.health=clamp(S.health+g.health,0,100);}
+function applyConsumable(g){if(g.food)S.food=clamp(S.food+g.food,0,100);if(g.energy)S.energy=clamp(S.energy+g.energy,0,100);if(g.health)S.health=clamp(S.health+g.health,0,100);if(g.skill){S.skills=(S.skills||0)+1;S.career.xp+=18;toast('📚 مهارة جديدة! خبرتك المهنية ارتفعت');}}
 
 let workState=null;
 function workPanel(p){const jobs=p.kind==='factory'
@@ -306,7 +331,7 @@ function workPanel(p){const jobs=p.kind==='factory'
   :[{n:'إدخال بيانات',ic:'⌨️',pay:8*HOUR,energy:16,d:'عمل مكتبي هادئ'},
     {n:'خدمة عملاء',ic:'🎧',pay:11*HOUR,energy:24,d:'زبائن غاضبون ووقت يطير'},
     {n:'إدارة مشروع',ic:'📊',pay:18*HOUR,energy:34,d:'مسؤولية كبيرة وأجر أكبر'}];
-  const bonus=1+S.clothes*.15+(S.rep>10?.1:0);
+  const bonus=1+S.clothes*.15+(S.rep>10?.1:0)+(S.career.level-1)*.18+S.skills*.03;
   openPanel(`<h3>${p.icon} ${p.name}</h3><div class="sub">أنت تبيع ساعات تعبك بساعات عمر. الأجر يتأثر بملابسك وسمعتك (×${bonus.toFixed(2)}). طاقتك: ${Math.round(S.energy)}٪</div>
   ${jobs.map((j,i)=>`<div class="row"><div class="ic">${j.ic}</div><div class="tt"><b>${j.n}</b><small>${j.d} — طاقة −${j.energy}</small></div>
   <div class="price gain">+${fmt(Math.round(j.pay*bonus))}</div>
@@ -330,6 +355,7 @@ function finishWork(){const{p,j,pay,hits}=workState;workState=null;
   const ratio=hits>=3?1:hits===2?.65:hits===1?.35:.1;
   const got=Math.round(pay*ratio);S.energy=clamp(S.energy-j.energy,0,100);
   S.food=clamp(S.food-14,0,100);S.worked++;earn(got,'أجر '+j.n+' في '+p.name);
+  S.career.xp+=hits>=3?22:12;while(S.career.xp>=100){S.career.xp-=100;S.career.level++;S.career.title=['عامل حر','موظف','أخصائي','مدير','خبير','قائد قطاع'][Math.min(5,S.career.level-1)];toast('🎓 ترقية مهنية! صرت '+S.career.title+' مستوى '+S.career.level,4600);sfx.good();}
   advanceClock(3*HOUR);save();sfx.sell();checkQuests();
   openPanel(`<h3>✅ انتهت الوردية</h3><div class="sub">${hits>=3?'أداء ممتاز!':hits>=1?'أداء متوسط.':'يوم سيئ في الشغل.'} كسبت <b style="color:#4ade80">${fmt(got)}</b> (${fmtAr(got)}) من العمر. طاقتك الآن ${Math.round(S.energy)}٪.</div>
   <button class="buyBtn" id="wAgain" style="width:100%;padding:14px">وردية أخرى</button>
@@ -373,8 +399,8 @@ function stationPanel(p){const dests=PLACES.filter(x=>x.id!=='station');
     if(!spend(45*MIN,'تذكرة مترو')){sfx.err();toast('❌ لا يكفي عدّادك حتى للتذكرة!');return;}
     const d=PLACES.find(x=>x.id===b.dataset.dest);S.px=d.x+d.w/2;S.py=d.y+d.h+70;
     advanceClock(20*MIN);sfx.buy();closePanel();save();toast('🚇 وصلت إلى '+d.name);});}
-function homePanel(p){const rent=8*HOUR;
-  openPanel(`<h3>🏠 شقتك المستأجرة</h3><div class="sub">الإيجار ${fmt(rent)} كل يوم يُخصم تلقائيًا عند منتصف الليل. طاقتك ${Math.round(S.energy)}٪ — النوم يعيدها لكن عدّادك يستمر في النزيف أثناء نومك.</div>
+function homePanel(p){const rent=S.property?0:8*HOUR;
+  openPanel(`<h3>🏠 شقتك المستأجرة</h3><div class="sub">${S.property?'تملك سكنك فلا إيجار يوميًا':'الإيجار '+fmt(rent)+' كل يوم يُخصم تلقائيًا عند منتصف الليل'}. ${S.family.partner?'عائلتك معك وسعادتها '+Math.round(S.family.happiness)+'٪.':''} طاقتك ${Math.round(S.energy)}٪ — النوم يعيدها لكن عدّادك يستمر في النزيف أثناء نومك.</div>
   <div class="row"><div class="ic">😴</div><div class="tt"><b>نوم قصير</b><small>طاقة +٤٥ — يمر ٤ ساعات من عمرك</small></div>
   <button class="buyBtn" id="napBtn">نام</button></div>
   <div class="row"><div class="ic">🛏️</div><div class="tt"><b>نوم ليلة كاملة</b><small>طاقة كاملة وصحة +١٥ — يمر ٨ ساعات</small></div>
@@ -438,7 +464,9 @@ function clothesPanel(p){const lv=[{n:'ملابس عادية',cost:1*DAY},{n:'م
   bindBuy(p,[GOODS.find(g=>g.id==='cloth')],'sell');}
 function npcPanel(n){const low=n.balance<DAY,rich=n.balance>YEAR;
   const mood=low?'😰 يرتجف خوفًا — عدّاده يوشك على الصفر':rich?'😎 غني بالوقت، لا ينظر لعدّاده أصلًا':'😐 إنسان عادي يحسب كل دقيقة';
-  openPanel(`<h3>👤 ${n.name}</h3><div class="sub">${mood}<br>عدّاده: <b style="color:${low?'#f87171':'#67e8f9'}">${fmt(n.balance)}</b> — عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b></div>
+  openPanel(`<h3>👤 ${n.name}</h3><div class="sub">${mood} — ${n.role}، عمره ${n.age} سنة<br>عدّاده: <b style="color:${low?'#f87171':'#67e8f9'}">${fmt(n.balance)}</b> — عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b></div>
+  <div class="row"><div class="ic">💬</div><div class="tt"><b>تحدث وتعرّف</b><small>علاقتكما ${S.relations[n.name]||0}/100 — الأصدقاء يساعدون أكثر</small></div>
+  <button class="buyBtn" id="talkBtn">تحدث</button></div>
   <div class="row"><div class="ic">🎁</div><div class="tt"><b>أعطِه ساعة من عمرك</b><small>سمعة +${low?6:2}${low?' — قد تنقذ حياته':''}</small></div>
   <button class="buyBtn sell" id="give1">أعطِ</button></div>
   <div class="row"><div class="ic">💝</div><div class="tt"><b>أعطِه يومًا كاملًا</b><small>سمعة +${low?18:6} — كرم نادر في هذه المدينة</small></div>
@@ -447,13 +475,15 @@ function npcPanel(n){const low=n.balance<DAY,rich=n.balance>YEAR;
   <button class="buyBtn" id="askBtn">اطلب</button></div>
   <div class="row"><div class="ic">🦹</div><div class="tt"><b>اسرق من عدّاده</b><small>خطر الشرطة ${rich?55:35}٪ — غرامة وسمعة مدمرة</small></div>
   <button class="buyBtn danger" id="stealBtn">اسرق</button></div>`);
+  $('talkBtn').onclick=()=>{S.relations[n.name]=clamp((S.relations[n.name]||0)+irnd(6,14),0,100);advanceClock(20*MIN);sfx.good();save();
+    toast('💬 '+n.name+' ('+n.role+'): «كل دقيقة هنا لها ثمن… لكن الصحبة تخففها»');npcPanel(n);};
   const give=(amt,rep)=>{if(S.balance<=amt){sfx.err();toast('❌ لا تستطيع العطاء وأنت على حافة الموت');return;}
     S.balance-=amt;S.given+=amt;n.balance+=amt;S.rep+=rep;if(low)S.helped++;
-    log('عطاء لـ'+n.name,-amt);sfx.good();save();checkQuests();
+    S.relations[n.name]=clamp((S.relations[n.name]||0)+12,0,100);log('عطاء لـ'+n.name,-amt);sfx.good();save();checkQuests();
     toast('🎁 أعطيت '+n.name+' '+fmtAr(amt)+' — عدّاده الآن '+fmt(n.balance));npcPanel(n);};
   $('give1').onclick=()=>give(HOUR,low?6:2);
   $('give2').onclick=()=>give(DAY,low?18:6);
-  $('askBtn').onclick=()=>{const chance=rich?.55:S.rep>=15?.4:.15;
+  $('askBtn').onclick=()=>{const chance=(rich?.55:S.rep>=15?.4:.15)+((S.relations[n.name]||0)/250);
     if(Math.random()<chance&&n.balance>2*HOUR){const amt=Math.round(rnd(1,rich?10:3)*HOUR);
       n.balance-=amt;earn(amt,'مساعدة من '+n.name);sfx.sell();toast('🙏 '+n.name+' أعطاك '+fmtAr(amt)+' من عمره!');}
     else{sfx.err();toast('🙏 '+n.name+' اعتذر: «وقتي لا يكفيني أنا»');S.rep=Math.max(-50,S.rep-1);}
@@ -465,10 +495,106 @@ function npcPanel(n){const low=n.balance<DAY,rich=n.balance>YEAR;
       earn(amt,'وقت مسروق من '+n.name);S.stolen++;S.rep-=8;sfx.sell();
       toast('🦹 سرقت '+fmtAr(amt)+' من '+n.name+'… عدّاده نقص أمام عينيه');}
     save();closePanel();};}
+
+function universityPanel(p){const courses=[
+ {n:'دورة إدارة وقت',ic:'🧭',cost:8*HOUR,xp:35,skill:1,d:'خبرة ومهارة تنظيم'},
+ {n:'شهادة مهنية',ic:'🎓',cost:2*DAY,xp:85,skill:2,d:'قفزة نحو الترقية'},
+ {n:'ماجستير مصغر',ic:'📚',cost:8*DAY,xp:220,skill:5,d:'لمن يملك عمرًا يستثمره في نفسه'}];
+ openPanel(`<h3>🎓 جامعة الوقت</h3><div class="sub">مهنتك: <b>${S.career.title}</b> مستوى ${S.career.level} — خبرة ${S.career.xp}/100 — مهارات ${S.skills}. التعليم يكلف عمرًا اليوم ويرفع أجرك كل يوم.</div>
+ ${courses.map((c,i)=>`<div class="row"><div class="ic">${c.ic}</div><div class="tt"><b>${c.n}</b><small>${c.d} — خبرة +${c.xp}</small></div><div class="price">${fmt(c.cost)}</div><button class="buyBtn" data-course="${i}">ادرس</button></div>`).join('')}
+ <div class="row"><div class="ic">🧑‍🏫</div><div class="tt"><b>درّس محاضرة</b><small>إن كنت مستوى ٢+ اكسب أجرًا وسمعة</small></div><button class="buyBtn sell" id="teachBtn" ${S.career.level<2||S.energy<18?'disabled':''}>درّس</button></div>`);
+ $('panelBody').querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{const c=courses[+b.dataset.course];
+  if(!spend(c.cost,'دراسة: '+c.n)){sfx.err();toast('❌ لا يكفي عمرك للدراسة الآن');return;}
+  S.skills+=c.skill;S.career.xp+=c.xp;advanceClock(3*HOUR);
+  while(S.career.xp>=100){S.career.xp-=100;S.career.level++;S.career.title=['عامل حر','موظف','أخصائي','مدير','خبير','قائد قطاع'][Math.min(5,S.career.level-1)];}
+  sfx.good();save();checkQuests();toast('🎓 صرت '+S.career.title+' مستوى '+S.career.level);universityPanel(p);});
+ const tb=$('teachBtn');if(tb)tb.onclick=()=>{S.energy-=18;const pay=Math.round((10+S.career.level*5)*HOUR);earn(pay,'أجر تدريس جامعي');S.rep+=3;advanceClock(3*HOUR);sfx.sell();save();universityPanel(p);};}
+function exchangePanel(p){openPanel(`<h3>📈 بورصة الوقت</h3><div class="sub">سعر سهم الوقت الآن <b style="color:#fde047">${fmt(S.stockPrice)}</b> — عندك ${S.stocks} سهمًا قيمتها ${fmt(S.stocks*S.stockPrice)}. الأسعار تتحرك مع السوق والأخبار؛ لا تستثمر عمرًا لا تتحمل خسارته.</div>
+ ${[1,5,20].map(n=>`<div class="row"><div class="ic">📊</div><div class="tt"><b>اشترِ ${n} سهمًا</b><small>التكلفة ${fmt(S.stockPrice*n)}</small></div><button class="buyBtn" data-stockbuy="${n}">اشترِ</button></div>`).join('')}
+ ${[1,5,20].map(n=>`<div class="row"><div class="ic">💹</div><div class="tt"><b>بع ${n} سهمًا</b><small>العائد ${fmt(Math.round(S.stockPrice*n*.97))}</small></div><button class="buyBtn sell" data-stocksell="${n}" ${S.stocks<n?'disabled':''}>بيع</button></div>`).join('')}`);
+ $('panelBody').querySelectorAll('[data-stockbuy]').forEach(b=>b.onclick=()=>{const n=+b.dataset.stockbuy,cost=S.stockPrice*n;
+  if(!spend(cost,'شراء أسهم وقت')){sfx.err();toast('❌ عدّادك لا يكفي للاستثمار');return;}S.stocks+=n;sfx.buy();save();checkQuests();exchangePanel(p);});
+ $('panelBody').querySelectorAll('[data-stocksell]').forEach(b=>b.onclick=()=>{const n=+b.dataset.stocksell;if(S.stocks<n)return;
+  const gain=Math.round(S.stockPrice*n*.97);S.stocks-=n;S.stockProfit+=gain;earn(gain,'بيع أسهم وقت');sfx.sell();save();exchangePanel(p);});}
+function insurancePanel(p){const active=S.insuranceUntil>=S.day;const plans=[
+ {n:'وثيقة أسبوع',days:7,cost:12*HOUR},{n:'وثيقة شهر',days:30,cost:2*DAY},{n:'وثيقة سنة',days:365,cost:18*DAY}];
+ openPanel(`<h3>🛡️ التأمين على العمر</h3><div class="sub">${active?'وثيقتك فعالة حتى اليوم '+S.insuranceUntil:'لا وثيقة فعالة'} — مطالبات سابقة: ${S.insuranceClaims}. الوثيقة تغطي ٧٠٪ من غرامة أو علاج عند المطالبة.</div>
+ ${plans.map((x,i)=>`<div class="row"><div class="ic">📜</div><div class="tt"><b>${x.n}</b><small>حماية ${x.days} يومًا</small></div><div class="price">${fmt(x.cost)}</div><button class="buyBtn" data-ins="${i}">اشترك</button></div>`).join('')}
+ <div class="row"><div class="ic">🧾</div><div class="tt"><b>قدّم مطالبة</b><small>${S.fine?'غرامتك الحالية '+fmt(S.fine):S.health<55?'صحتك منخفضة وتستحق تعويض علاج':'لا ضرر مؤهل الآن'}</small></div>
+ <button class="buyBtn sell" id="claimBtn" ${!active||(!S.fine&&S.health>=55)?'disabled':''}>طالب</button></div>`);
+ $('panelBody').querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const x=plans[+b.dataset.ins];
+  if(!spend(x.cost,'وثيقة تأمين '+x.n)){sfx.err();toast('❌ لا يكفي عدّادك للوثيقة');return;}
+  S.insuranceUntil=Math.max(S.day,S.insuranceUntil)+x.days;sfx.good();save();checkQuests();insurancePanel(p);});
+ const cb=$('claimBtn');if(cb)cb.onclick=()=>{let pay=0;
+  if(S.fine){pay=Math.round(S.fine*.7);S.fine-=pay;}else{pay=10*HOUR;S.health=clamp(S.health+35,0,100);}
+  earn(pay,'تعويض تأمين');S.insuranceClaims++;sfx.sell();save();toast('🛡️ عوضك التأمين '+fmtAr(pay));insurancePanel(p);};}
+function courtPanel(p){openPanel(`<h3>⚖️ محكمة العمر</h3><div class="sub">قضاياك: ${S.wanted} — غراماتك ${fmt(S.fine)} — سمعتك ${S.rep}. المحكمة قد تخفف الحكم أو تضاعفه.</div>
+ <div class="row"><div class="ic">👨‍⚖️</div><div class="tt"><b>وكّل محاميًا</b><small>يكلف يومًا ويخفض الغرامة ٦٠٪ ويمحو قضية</small></div><button class="buyBtn" id="lawyerBtn" ${!S.fine&&!S.wanted?'disabled':''}>وكّل</button></div>
+ <div class="row"><div class="ic">🔨</div><div class="tt"><b>اطلب جلسة حكم</b><small>٥٠٪ براءة كاملة، ٥٠٪ مضاعفة الغرامة</small></div><button class="buyBtn danger" id="trialBtn" ${!S.fine&&!S.wanted?'disabled':''}>حاكمني</button></div>
+ <div class="row"><div class="ic">🤝</div><div class="tt"><b>تسوية وخدمة مجتمع</b><small>طاقة −٣٠، سمعة +١٠، قضية أقل</small></div><button class="buyBtn sell" id="settleBtn" ${S.energy<30?'disabled':''}>سوِّ</button></div>`);
+ $('lawyerBtn').onclick=()=>{if(!spend(DAY,'أتعاب محامٍ')){sfx.err();toast('❌ لا يكفي عمرك للمحامي');return;}
+  S.fine=Math.round(S.fine*.4);S.wanted=Math.max(0,S.wanted-1);S.courtCases++;sfx.good();save();courtPanel(p);};
+ $('trialBtn').onclick=()=>{S.courtCases++;if(Math.random()<.5){S.fine=0;S.wanted=0;S.rep+=5;toast('⚖️ براءة! سجلّك نظيف');sfx.good();}
+  else{S.fine*=2;S.rep-=8;toast('⚖️ الحكم ضدك: تضاعفت الغرامة');sfx.alarm();}save();courtPanel(p);};
+ $('settleBtn').onclick=()=>{S.energy-=30;S.rep+=10;S.wanted=Math.max(0,S.wanted-1);S.courtCases++;advanceClock(4*HOUR);sfx.good();save();courtPanel(p);};}
+function realestatePanel(p){const homes=[{n:'شقة صغيرة',cost:45*DAY,rent:0,inc:2*HOUR},{n:'شقة عائلية',cost:120*DAY,rent:0,inc:6*HOUR},{n:'عمارة استثمارية',cost:500*DAY,rent:0,inc:1*DAY}];
+ openPanel(`<h3>🏘️ مكتب العقارات</h3><div class="sub">${S.property?'تملك '+homes[S.property-1].n+' — لا إيجار يومي ودخل '+fmtAr(homes[S.property-1].inc)+' يوميًا':'تستأجر بـ٨ ساعات كل ليلة'}. الملكية أصل يحميك من نزيف الإيجار.</div>
+ ${homes.map((h,i)=>`<div class="row"><div class="ic">🏠</div><div class="tt"><b>${h.n}</b><small>دخل يومي ${fmtAr(h.inc)} وراحة أفضل</small></div><div class="price">${fmt(h.cost)}</div>
+ <button class="buyBtn" data-home="${i}" ${S.property>i?'disabled':''}>${S.property>i?'تملكها':'اشترِ'}</button></div>`).join('')}
+ <div class="row"><div class="ic">💸</div><div class="tt"><b>بع عقارك</b><small>تسترد ٨٥٪ من قيمته وتعود للإيجار</small></div><button class="buyBtn sell" id="sellHome" ${!S.property?'disabled':''}>بيع</button></div>`);
+ $('panelBody').querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{const i=+b.dataset.home,h=homes[i];
+  if(!spend(h.cost,'شراء '+h.n)){sfx.err();toast('❌ العقار يحتاج عمرًا أطول مما تملك');return;}
+  S.property=i+1;S.rep+=4;sfx.good();save();checkQuests();realestatePanel(p);});
+ const sh=$('sellHome');if(sh)sh.onclick=()=>{const h=homes[S.property-1];earn(Math.round(h.cost*.85),'بيع عقار');S.property=0;sfx.sell();save();realestatePanel(p);};}
+function carPanel(p){const cars=[{n:'سيارة مستعملة',cost:25*DAY,sp:'سرعة +٣٥٪'},{n:'سيارة عائلية',cost:80*DAY,sp:'سرعة +٦٠٪'},{n:'سيارة فاخرة',cost:300*DAY,sp:'سرعة +٩٠٪ ومكانة'}];
+ openPanel(`<h3>🚗 معرض السيارات</h3><div class="sub">${S.car?'سيارتك: '+cars[S.car-1].n+' — صيانة يومية بسيطة':'تمشي على قدميك والوقت يطير'}. السيارة تختصر الطريق لكنها تحتاج صيانة بالوقت.</div>
+ ${cars.map((c,i)=>`<div class="row"><div class="ic">🚘</div><div class="tt"><b>${c.n}</b><small>${c.sp}</small></div><div class="price">${fmt(c.cost)}</div>
+ <button class="buyBtn" data-car="${i}" ${S.car>i?'disabled':''}>${S.car>i?'عندك':'اشترِ'}</button></div>`).join('')}
+ <div class="row"><div class="ic">🚕</div><div class="tt"><b>اعمل سائق أجرة</b><small>تحتاج سيارة وطاقة ٢٥ — أجر حسب مستواها</small></div><button class="buyBtn sell" id="taxiBtn" ${!S.car||S.energy<25?'disabled':''}>اشتغل</button></div>`);
+ $('panelBody').querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{const i=+b.dataset.car,c=cars[i];
+  if(!spend(c.cost,'شراء '+c.n)){sfx.err();toast('❌ لا يكفي عدّادك لهذه السيارة');return;}
+  S.car=i+1;S.rep+=i+1;sfx.good();save();checkQuests();carPanel(p);});
+ const tb=$('taxiBtn');if(tb)tb.onclick=()=>{S.energy-=25;S.carTrips++;const pay=Math.round((7+S.car*5)*HOUR*rnd(.85,1.25));
+  earn(pay,'أجر قيادة أجرة');advanceClock(3*HOUR);sfx.sell();save();toast('🚕 كسبت '+fmtAr(pay)+' من القيادة');carPanel(p);};}
+function familyPanel(p){const f=S.family;openPanel(`<h3>👨‍👩‍👧 مركز العائلة والمجتمع</h3><div class="sub">${f.partner?'شريك حياتك: '+f.partner+' — أطفال: '+f.kids+' — سعادة العائلة '+Math.round(f.happiness)+'٪':'وحيد في مدينة لا ترحم الوحيدين'}. العائلة تكلف وقتًا كل يوم وتمنح معنى وسعادة.</div>
+ <div class="row"><div class="ic">💌</div><div class="tt"><b>${f.partner?'موعد مع '+f.partner:'تعرّف على شريك حياة'}</b><small>يكلف ٦ ساعات — سعادة وعلاقة أقوى</small></div><button class="buyBtn" id="dateBtn">اخرج</button></div>
+ <div class="row"><div class="ic">🎁</div><div class="tt"><b>هدية للعائلة</b><small>يوم من عمرك يرفع السعادة كثيرًا</small></div><button class="buyBtn sell" id="giftFam" ${!f.partner?'disabled':''}>اهدِ</button></div>
+ <div class="row"><div class="ic">👶</div><div class="tt"><b>طفل جديد</b><small>مسؤولية ومصروف يومي وسعادة عميقة</small></div><button class="buyBtn gold" id="kidBtn" ${!f.partner||f.happiness<60?'disabled':''}>استقبل</button></div>
+ <div class="row"><div class="ic">🧺</div><div class="tt"><b>نزهة مجتمعية</b><small>٤ ساعات — سمعة وسعادة وطاقة</small></div><button class="buyBtn" id="picnicBtn">شارك</button></div>`);
+ $('dateBtn').onclick=()=>{if(!spend(6*HOUR,'موعد عائلي')){sfx.err();toast('❌ لا وقت للموعد حرفيًا');return;}
+  if(!f.partner){f.partner=pick(NAMES);f.happiness=62;toast('💌 تعرفت على '+f.partner+' وبدأت قصة جديدة',4600);}
+  else{f.happiness=clamp(f.happiness+14,0,100);toast('💌 سعادة عائلتك ارتفعت');}
+  S.energy=clamp(S.energy+12,0,100);sfx.good();save();checkQuests();familyPanel(p);};
+ const gf=$('giftFam');if(gf)gf.onclick=()=>{if(!spend(DAY,'هدية للعائلة'))return;f.happiness=clamp(f.happiness+22,0,100);sfx.good();save();checkQuests();familyPanel(p);};
+ const kb=$('kidBtn');if(kb)kb.onclick=()=>{f.kids++;f.happiness=clamp(f.happiness+12,0,100);sfx.good();save();toast('👶 رُزقت بطفل! مصروف العائلة اليومي زاد');familyPanel(p);};
+ $('picnicBtn').onclick=()=>{if(!spend(4*HOUR,'نزهة مجتمعية'))return;S.rep+=4;S.energy=clamp(S.energy+18,0,100);f.happiness=clamp(f.happiness+6,0,100);sfx.good();save();familyPanel(p);};}
+function gangPanel(p){const jobs=[
+ {n:'توصيل طرد مجهول',ic:'📦',pay:14*HOUR,risk:.25,rep:4},
+ {n:'تهريب ساعات مسروقة',ic:'⌛',pay:3*DAY,risk:.42,rep:8},
+ {n:'سرقة خزنة وقت',ic:'🏦',pay:12*DAY,risk:.58,rep:15}];
+ openPanel(`<h3>🕶️ مقر عصابة الظل</h3><div class="sub">سمعتك عند العصابة ${S.gangRep} — مهام منجزة ${S.gangJobs}. الغنيمة كبيرة، والشرطة والمحكمة والسمعة العامة على المحك.</div>
+ ${jobs.map((j,i)=>`<div class="row"><div class="ic">${j.ic}</div><div class="tt"><b>${j.n}</b><small>خطر القبض ${Math.round(j.risk*100)}٪</small></div><div class="price gain">+${fmt(j.pay)}</div>
+ <button class="buyBtn danger" data-gang="${i}">نفّذ</button></div>`).join('')}
+ <div class="row"><div class="ic">🚪</div><div class="tt"><b>اترك العصابة</b><small>ادفع يومين وابدأ نظيفًا: سمعة عامة +٨</small></div><button class="buyBtn sell" id="leaveGang" ${!S.gangRep?'disabled':''}>اتركهم</button></div>`);
+ $('panelBody').querySelectorAll('[data-gang]').forEach(b=>b.onclick=()=>{const j=jobs[+b.dataset.gang];advanceClock(3*HOUR);
+  if(Math.random()<j.risk){S.wanted++;S.fine+=Math.round(j.pay*.8);S.rep-=14;sfx.alarm();toast('🚔 قبضت عليك الشرطة أثناء المهمة! غرامة وقضية جديدة',5000);}
+  else{earn(j.pay,'غنيمة عصابة: '+j.n);S.gangRep+=j.rep;S.gangJobs++;S.rep-=6;sfx.sell();toast('🕶️ نجحت المهمة وكسبت '+fmtAr(j.pay));}
+  save();gangPanel(p);});
+ const lg=$('leaveGang');if(lg)lg.onclick=()=>{if(!spend(2*DAY,'ترك العصابة'))return;S.gangRep=0;S.rep+=8;sfx.good();save();gangPanel(p);};}
+function mapPanel(){currentPlace=null;openPanel(`<h3>🗺️ خريطة مدينة الوقت</h3><div class="sub">أنت في <b>${S.district}</b> — الطقس ${weatherName()} — عدّادك ${fmt(S.balance)}. السفر السريع يكلف وقتًا حسب المسافة${S.car?' وسيارتك تخفضه':''}.</div>
+ ${DISTRICTS.map(d=>`<span class="districtTag">${d.name}</span>`).join('')}
+ ${PLACES.map(pl=>{const d=Math.round(dist(S.px,S.py,pl.x+pl.w/2,pl.y+pl.h+60));const cost=Math.max(10*MIN,Math.round(d/18*MIN*(S.car?.45:1)));
+  return `<div class="row"><div class="ic">${pl.icon}</div><div class="tt"><b>${pl.name}</b><small>${pl.district||'وسط المدينة'} — ${pl.desc}</small></div><div class="price">${fmt(cost)}</div>
+  <button class="buyBtn" data-travel="${pl.id}" data-cost="${cost}">سافر</button></div>`;}).join('')}`);
+ $('panelBody').querySelectorAll('[data-travel]').forEach(b=>b.onclick=()=>{const cost=+b.dataset.cost;
+  if(!spend(cost,'سفر سريع داخل المدينة')){sfx.err();toast('❌ لا يكفي عدّادك للسفر');return;}
+  const pl=PLACES.find(x=>x.id===b.dataset.travel);S.px=pl.x+pl.w/2;S.py=pl.y+pl.h+70;S.carTrips+=S.car?1:0;
+  advanceClock(Math.round(cost*.5));closePanel();save();toast('🗺️ وصلت إلى '+pl.name);});}
+function weatherName(){return {clear:'☀️ صافٍ',rain:'🌧️ ممطر',fog:'🌫️ ضبابي',heat:'🥵 حار'}[S.weather]||'☀️ صافٍ';}
 function interact(){if(panelOpen||!playing||S.dead)return;
   if(nearNPC){npcPanel(nearNPC);return;}
-  if(!nearPlace)return;const p=nearPlace;const q=queueLen(p);
-  if(q>=3&&queueWait<=0){queueWait=q*2.2;toast('🧍 طابور طويل أمام '+p.name+' — انتظر دورك…',2600);sfx.err();return;}
+  if(!nearPlace)return;const p=nearPlace;currentPlace=p;const q=queueLen(p);
+  if(q>=5&&queueWait<=0){queueWait=1.6;toast('🧍 طابور أمام '+p.name+' — دورك بعد لحظات…',2200);sfx.err();setTimeout(()=>{if(playing&&nearPlace===p&&!panelOpen)interact();},1700);return;}
   switch(p.kind){
     case 'food':shopPanel(p,GOODS.filter(g=>['meal','bread','water','coffee'].includes(g.id)));break;
     case 'market':shopPanel(p,GOODS);break;
@@ -481,10 +607,18 @@ function interact(){if(panelOpen||!playing||S.dead)return;
     case 'home':homePanel(p);break;
     case 'black':blackPanel(p);break;
     case 'police':policePanel(p);break;
+    case 'university':universityPanel(p);break;
+    case 'exchange':exchangePanel(p);break;
+    case 'court':courtPanel(p);break;
+    case 'insurance':insurancePanel(p);break;
+    case 'realestate':realestatePanel(p);break;
+    case 'cardealer':carPanel(p);break;
+    case 'family':familyPanel(p);break;
+    case 'gang':gangPanel(p);break;
   }}
 $('actBtn').onclick=interact;
 
-function journalPanel(){openPanel(`<h3>🧾 سجل معاملات الوقت</h3><div class="sub">عدّادك ${fmt(S.balance)} — كسبت طوال حياتك ${fmtAr(S.earned)} وصرفت ${fmtAr(S.spent)} وأعطيت ${fmtAr(S.given)}</div>
+function journalPanel(){openPanel(`<h3>🧾 سجل معاملات الوقت</h3><div class="sub">عدّادك ${fmt(S.balance)} — كسبت طوال حياتك ${fmtAr(S.earned)} وصرفت ${fmtAr(S.spent)} وأعطيت ${fmtAr(S.given)}<br>مهنة ${S.career.title} مستوى ${S.career.level} — أسهم ${S.stocks} — عقار ${S.property?'نعم':'لا'} — سيارة ${S.car?'نعم':'لا'} — عائلة ${S.family.partner||'لا'}</div>
   ${S.journal.length?S.journal.map(j=>`<div class="logRow"><span>يوم ${j.day} — ${j.txt}</span><span class="amt ${j.amt>=0?'pos':'neg'}">${j.amt>=0?'+':'−'}${fmt(Math.abs(j.amt))}</span></div>`).join(''):'<div class="sub">لا معاملات بعد. اخرج وعِش!</div>'}`);}
 function questsPanel(){openPanel(`<h3>🎯 مهام الحياة</h3><div class="sub">أكمل المهام بالترتيب واكسب مكافآت من الوقت</div>
   ${QUESTS.map((q,i)=>{const done=S.questsDone.includes(q.id),cur=i===S.questIdx;
@@ -499,12 +633,13 @@ function helpPanel(){openPanel(`<h3>❓ كيف تعيش في مدينة الوق
   🏠 الإيجار ٨ ساعات كل ليلة — لا تنم وعدّادك فارغ!<br>
   🎁 مساعدة من يوشك عدّادهم على الصفر ترفع سمعتك وأجرك.<br>
   🌑 السوق السوداء والسرقة طريق سريع… إلى الغرامات والسمعة المدمرة.<br>
-  🏆 الهدف: اجعل عدّادك يتجاوز سنة كاملة. والموت عند الصفر نهائي.</div>
+  🎓 ادرس وارتقِ مهنيًا، 📈 استثمر بحذر، 🛡️ أمّن عمرك، 🏠 امتلك سكنًا و🚗 سيارة، 👨‍👩‍👧 كوّن عائلة، ⚖️ واجه المحكمة أو 🕶️ خاطر مع العصابة.<br>🌦️ الطقس والأحياء والمرور يؤثرون في سرعتك ونزيفك. 🗺️ الخريطة للسفر السريع بالوقت.<br>🏆 الهدف الأول سنة كاملة، ثم إرث خمس سنوات. والموت عند الصفر نهائي.</div>
   <button class="buyBtn" id="helpOk" style="width:100%;padding:14px">فهمت — أكمل الحياة</button>`);
   $('helpOk').onclick=closePanel;}
 $('bJournal').onclick=()=>{if(playing)journalPanel();};
 $('bQuests').onclick=()=>{if(playing)questsPanel();};
 $('bHelp').onclick=()=>{if(playing)helpPanel();};
+$('bMap').onclick=()=>{if(playing)mapPanel();};
 $('bSound').onclick=()=>{soundOn=!soundOn;$('bSound').textContent=soundOn?'🔊':'🔇';if(S){S.sound=soundOn;save();}};
 function checkQuests(){for(const q of QUESTS){if(S.questsDone.includes(q.id))continue;
   if(q.check()){S.questsDone.push(q.id);earn(q.reward,'مكافأة مهمة: '+q.t);sfx.good();
@@ -516,18 +651,25 @@ function updateQuestBar(){const q=QUESTS[S.questIdx];
   $('questBar').innerHTML=q?`🎯 <b>${q.t}</b>: ${q.d} <span style="color:#4ade80">(+${fmtAr(q.reward)})</span>`:'🏆 أكملت كل مهام الحياة!';}
 function advanceClock(secs){S.clock+=secs;while(S.clock>=DAY){S.clock-=DAY;newDay();}}
 function newDay(){S.day++;
-  const rent=8*HOUR;
-  if(S.balance>rent){S.balance-=rent;log('إيجار الشقة اليومي',-rent);toast('🏠 صباح يوم جديد — خُصم الإيجار '+fmtAr(rent),3600);}
-  else{S.balance=Math.max(0,S.balance-rent);log('إيجار لم يكفِه عدّادك',-rent);toast('⚠️ الإيجار أكل آخر ما تبقى من عدّادك!',4200);}
+  const rent=S.property?0:8*HOUR;
+  if(rent&&S.balance>rent){S.balance-=rent;log('إيجار الشقة اليومي',-rent);toast('🏠 صباح يوم جديد — خُصم الإيجار '+fmtAr(rent),3600);}
+  else if(rent){S.balance=Math.max(0,S.balance-rent);log('إيجار لم يكفِه عدّادك',-rent);toast('⚠️ الإيجار أكل آخر ما تبقى من عدّادك!',4200);}
   if(S.deposit>0){const g=Math.round(S.deposit*.02);S.deposit+=g;log('نمو وديعة البنك',g);}
   if(S.loan&&S.day>S.loanDue){const pen=Math.round(S.loan*.5);S.balance-=pen;S.loan+=pen;S.loanDue=S.day+2;S.rep-=8;
     log('غرامة تأخر سداد القرض',-pen);sfx.alarm();toast('🏦 تأخرت عن سداد القرض! خُصمت غرامة '+fmtAr(pen),5000);}
   if(S.fine&&Math.random()<.6){const pen=S.fine;S.balance-=pen;log('خصم غرامات قسرًا',-pen);S.fine=0;S.wanted=0;
     sfx.alarm();toast('🚔 خصمت الشرطة غراماتك قسرًا: '+fmtAr(pen),5000);}
-  if(Math.random()<.75){eventTxt=pick(EVENTS)();$('tickerTxt').textContent=eventTxt;}
+  S.stockPrice=Math.max(4*HOUR,Math.round(S.stockPrice*rnd(.82,1.22)));
+  if(S.property){const inc=[0,2*HOUR,6*HOUR,DAY][S.property];earn(inc,'دخل عقارك اليومي');}
+  if(S.car){const up=[0,1*HOUR,2*HOUR,5*HOUR][S.car];if(S.balance>up){S.balance-=up;log('صيانة ووقود السيارة',-up);}}
+  if(S.family.partner){const up=(3+S.family.kids*2)*HOUR;if(S.balance>up){S.balance-=up;log('مصروف العائلة',-up);S.family.happiness=clamp(S.family.happiness+rnd(-3,4),0,100);}
+    else S.family.happiness=clamp(S.family.happiness-18,0,100);}
+  if(S.insuranceUntil===S.day-1)toast('🛡️ انتهت وثيقة تأمينك — جددها قبل الكارثة',4200);
+  S.weather=pick(['clear','clear','clear','rain','fog','heat']);
+  if(Math.random()<.75){eventTxt=pick(EVENTS)();$('tickerTxt').textContent=eventTxt+' — طقس اليوم '+weatherName();}
   save();checkQuests();
   if(S.balance<=0)die('استيقظت المدينة على يوم جديد… ولم تستيقظ أنت');}
-function endStats(){return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، وسمعتك ${S.rep}.`;}
+function endStats(){return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، مهنتك ${S.career.title} مستوى ${S.career.level}، أسهمك ${S.stocks}، عقارك ${S.property?'نعم':'لا'}، سيارتك ${S.car?'نعم':'لا'}، عائلتك ${S.family.partner||'لا'}، وسمعتك ${S.rep}.`;}
 function die(cause){if(S.dead)return;S.dead=true;playing=false;sfx.die();closePanel();
   localStorage.removeItem('timeCityArV1');
   $('endTitle').textContent='💀 وصل عدّادك إلى الصفر';
@@ -535,7 +677,7 @@ function die(cause){if(S.dead)return;S.dead=true;playing=false;sfx.die();closePa
   $('endStats').innerHTML=endStats()+'<br><span style="color:#94a3b8">في مدينة الوقت، الفقر ليس نقص مال… بل نهاية العمر.</span>';
   $('keepBtn').classList.add('hidden');$('endScr').classList.remove('hidden');}
 function winGame(){if(S.won)return;S.won=true;sfx.good();
-  const tier=S.rep>=20?'👑 ملك الوقت الرحيم':S.stolen>3?'🦹 لص الوقت الأسطوري':'⏳ ناجي مدينة الوقت';
+  const tier=S.balance>=5*YEAR?'🏛️ مؤسس إرث الوقت':S.family.partner&&S.family.happiness>=75?'👨‍👩‍👧 غني بالعمر والعائلة':S.property&&S.car?'🏙️ سيد أصول المدينة':S.gangJobs>=3?'🕶️ أسطورة عصابة الظل':S.rep>=20?'👑 ملك الوقت الرحيم':S.stolen>3?'🦹 لص الوقت الأسطوري':'⏳ ناجي مدينة الوقت';
   $('endTitle').textContent='🏆 سنة كاملة من العمر!';
   $('endSub').textContent='لقبك: '+tier;
   $('endStats').innerHTML=endStats()+'<br>عدّادك الآن <b style="color:#67e8f9">'+fmt(S.balance)+'</b> — من خمسة أيام إلى سنة.';
@@ -568,7 +710,7 @@ let lastT=performance.now(),heartT=0,saveT=0,priceT=0,stepT=0;
 function drainRate(){let r=SCALE;
   if(S.food<25)r*=1.5;if(S.food<=0)r*=1.8;
   if(S.health<30)r*=1.6;if(S.energy<=0)r*=1.4;
-  if(S.running&&S.moving)r*=1.35;
+  if(S.running&&S.moving)r*=1.35;if(S.weather==='heat')r*=1.12;if(S.weather==='rain'&&S.moving)r*=1.06;
   return r;}
 function update(dt){if(!playing||S.dead)return;
   /* حركة اللاعب */
@@ -578,7 +720,7 @@ function update(dt){if(!playing||S.dead)return;
   const mm=Math.hypot(mx,my);S.moving=mm>.18&&!panelOpen;
   S.running=(runHeld||keys['shift'])&&S.energy>2;
   if(S.moving){mx/=Math.max(1,mm);my/=Math.max(1,mm);
-    let sp=215*(S.running?1.65:1);
+    let sp=215*(S.running?1.65:1)*(1+S.car*.28);if(S.weather==='rain')sp*=.86;if(S.weather==='fog')sp*=.92;
     if(S.food<20)sp*=.72;if(S.energy<15)sp*=.68;if(S.health<30)sp*=.8;
     let nx=clamp(S.px+mx*sp*dt,40,WORLD.w-40),ny=clamp(S.py+my*sp*dt,40,WORLD.h-40);
     for(const p of PLACES){if(nx>p.x-16&&nx<p.x+p.w+16&&ny>p.y-10&&ny<p.y+p.h+16){
@@ -624,11 +766,12 @@ function update(dt){if(!playing||S.dead)return;
   if(S.balance<6*HOUR){heartT-=dt;if(heartT<=0){sfx.heart();heartT=clamp(S.balance/HOUR,.45,1.4);}}
   saveT-=dt;if(saveT<=0){saveT=6;save();}
   if(S.balance<=0){S.balance=0;die(S.health<=0?'انهار جسدك ونفد عدّادك في الشارع':'نفد عدّادك… وسقطت حيث تقف');return;}
+  S.district=(DISTRICTS.find(d=>S.px>=d.x&&S.px<d.x+d.w&&S.py>=d.y&&S.py<d.y+d.h)||{}).name||'وسط المدينة';
   findNear();updateHUD();}
 function updateHUD(){const mt=$('myTime');mt.textContent=fmt(S.balance);
   mt.className=S.balance<12*HOUR?'low':'';
   const hh=Math.floor(S.clock/HOUR),mm2=Math.floor(S.clock%HOUR/MIN);
-  $('dayInfo').textContent='اليوم '+S.day+' — '+String(hh).padStart(2,'0')+':'+String(mm2).padStart(2,'0')+(S.clock<6*HOUR||S.clock>19*HOUR?' 🌙':' ☀️');
+  $('dayInfo').textContent='اليوم '+S.day+' — '+String(hh).padStart(2,'0')+':'+String(mm2).padStart(2,'0')+(S.clock<6*HOUR||S.clock>19*HOUR?' 🌙':' ☀️')+' '+weatherName()+' — '+S.district;
   $('nFood').style.width=S.food+'%';$('nFoodV').textContent=Math.round(S.food);
   $('nEnergy').style.width=S.energy+'%';$('nEnergyV').textContent=Math.round(S.energy);
   $('nHealth').style.width=S.health+'%';$('nHealthV').textContent=Math.round(S.health);
@@ -664,6 +807,7 @@ function drawBuilding(p,cx,cy,nf){const x=p.x-cx,y=p.y-cy;
     ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1;rr(wx,wy,34,32,4);ctx.stroke();}
   /* باب */
   const dx=x+p.w/2-26,dy=y+p.h-64;
+  ctx.fillStyle=shade(p.c2,.85);ctx.beginPath();ctx.moveTo(dx-10,dy-8);ctx.lineTo(dx+62,dy-8);ctx.lineTo(dx+54,dy+5);ctx.lineTo(dx-2,dy+5);ctx.closePath();ctx.fill();
   ctx.fillStyle='#1f2937';rr(dx,dy,52,64,6);ctx.fill();
   ctx.fillStyle=nf>.3?'#fbbf24':'#38bdf8';rr(dx+6,dy+6,40,34,4);ctx.fill();
   ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(dx+44,dy+46,3.4,0,7);ctx.fill();
@@ -678,6 +822,7 @@ function drawBuilding(p,cx,cy,nf){const x=p.x-cx,y=p.y-cy;
   const q=npcs.filter(n=>n.queue===p.id&&!n.dead&&dist(n.x,n.y,p.x+p.w/2,p.y+p.h+40)<130);
   q.slice(0,5).forEach((n,i)=>{ctx.fillStyle='rgba(250,204,21,.85)';
     ctx.beginPath();ctx.arc(x+p.w/2-60+i*30,y+p.h+52,4,0,7);ctx.fill();});}
+function pickHijab(o){return o.shirt;}
 function drawPerson(x,y,o){const s=o.scale||1;const bob=o.moving?Math.abs(Math.sin(o.walk))*3.2:Math.sin(performance.now()/700+x)*.7;
   const sw=o.moving?Math.sin(o.walk)*13:0;
   ctx.save();ctx.translate(x,y-bob);ctx.scale(s*o.dir,s);
@@ -693,6 +838,9 @@ function drawPerson(x,y,o){const s=o.scale||1;const bob=o.moving?Math.abs(Math.s
   const tg=ctx.createLinearGradient(-14,0,14,0);tg.addColorStop(0,shade(o.shirt,.72));tg.addColorStop(.5,shade(o.shirt,1.12));tg.addColorStop(1,shade(o.shirt,.8));
   ctx.fillStyle=tg;rr(-14,-66,28,36,9);ctx.fill();
   ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-2,-66,4,36);
+  ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(-10,-58,20,3);ctx.fillRect(-10,-48,20,3);
+  if(o.bag){ctx.fillStyle='#78350f';rr(10,-52,13,18,4);ctx.fill();ctx.strokeStyle='#451a03';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-52);ctx.lineTo(4,-64);ctx.stroke();}
+  if(o.female&&!o.hijab){ctx.fillStyle=shade(o.shirt,.9);ctx.beginPath();ctx.moveTo(-13,-38);ctx.lineTo(13,-38);ctx.lineTo(18,-18);ctx.lineTo(-18,-18);ctx.closePath();ctx.fill();}
   /* ذراعان ويدان */
   for(const side of[-1,1]){const ax=side*15,ay=-62+sw*side*.5;
     ctx.strokeStyle=shade(o.shirt,.85);ctx.lineWidth=9;ctx.lineCap='round';
@@ -706,7 +854,10 @@ function drawPerson(x,y,o){const s=o.scale||1;const bob=o.moving?Math.abs(Math.s
   ctx.fillStyle=o.skin;ctx.beginPath();ctx.arc(-13.5,-84,3.4,0,7);ctx.arc(13.5,-84,3.4,0,7);ctx.fill();
   /* شعر */
   ctx.fillStyle=o.hair;ctx.beginPath();ctx.ellipse(0,-93,14,9.5,0,Math.PI,0);ctx.fill();
-  if(o.female){rr(-15,-96,7,30,3);ctx.fill();rr(8,-96,7,30,3);ctx.fill();}
+  if(o.hijab){ctx.fillStyle=pickHijab(o);ctx.beginPath();ctx.ellipse(0,-84,16,19,0,0,7);ctx.fill();
+    ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(0,-83,11.5,13.5,0,0,7);ctx.fill();}
+  else if(o.female){rr(-15,-96,7,30,3);ctx.fill();rr(8,-96,7,30,3);ctx.fill();}
+  if(o.hat){ctx.fillStyle='#1f2937';rr(-15,-101,30,7,3);ctx.fill();rr(-10,-110,20,11,4);ctx.fill();}
   else{ctx.beginPath();ctx.ellipse(3,-97,10,6,-.3,Math.PI,0);ctx.fill();}
   /* وجه */
   const mood=o.mood||0;
@@ -720,27 +871,40 @@ function drawPerson(x,y,o){const s=o.scale||1;const bob=o.moving?Math.abs(Math.s
   ctx.beginPath();if(mood>0)ctx.arc(0,-78.5,4.6,.25,Math.PI-.25);
   else if(mood<0)ctx.arc(0,-72.5,4.2,Math.PI+.35,-.35);
   else{ctx.moveTo(-3.6,-75.5);ctx.lineTo(3.6,-75.5);}ctx.stroke();
+  if(o.glasses){ctx.strokeStyle='#111827';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(-5,-85,4.4,0,7);ctx.arc(5,-85,4.4,0,7);ctx.moveTo(-.6,-85);ctx.lineTo(.6,-85);ctx.stroke();}
+  if(o.age>62){ctx.strokeStyle='rgba(229,231,235,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-91);ctx.lineTo(-2,-91);ctx.moveTo(2,-91);ctx.lineTo(7,-91);ctx.stroke();}
   if(o.dead){ctx.strokeStyle='#111';ctx.lineWidth=2.4;
     for(const ex of[-5,5]){ctx.beginPath();ctx.moveTo(ex-2.6,-88);ctx.lineTo(ex+2.6,-82);ctx.moveTo(ex+2.6,-88);ctx.lineTo(ex-2.6,-82);ctx.stroke();}}
   ctx.restore();
   /* عدّاد العمر فوق الرأس */
   if(o.balance!==undefined){const low=o.balance<DAY,crit=o.balance<6*HOUR;
     const txt=(crit?'⚠ ':'⏳ ')+fmt(o.balance);
-    ctx.font='bold 13.5px system-ui';const tw=ctx.measureText(txt).width+16;
+    ctx.font='bold 14.5px system-ui';const tw=ctx.measureText(txt).width+20;
     const px=x-tw/2,py=y-128*s-bob;
     ctx.fillStyle=crit?'rgba(127,29,29,.94)':low?'rgba(120,53,15,.92)':'rgba(2,20,32,.88)';
-    rr(px,py,tw,23,11);ctx.fill();
+    rr(px,py,tw,27,12);ctx.fill();
     ctx.strokeStyle=crit?'#ef4444':low?'#f59e0b':'#22d3ee';ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle=crit?'#fecaca':low?'#fde68a':'#a5f3fc';
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';
-    ctx.fillText(txt,x,py+12);ctx.direction='rtl';}}
+    ctx.fillText(txt,x,py+11);ctx.direction='rtl';
+    const frac=clamp(Math.log10(1+o.balance)/Math.log10(1+20*YEAR),0,1);
+    ctx.fillStyle='rgba(255,255,255,.18)';rr(px+7,py+20,tw-14,4,2);ctx.fill();
+    ctx.fillStyle=crit?'#ef4444':low?'#f59e0b':'#22d3ee';rr(px+7,py+20,(tw-14)*frac,4,2);ctx.fill();}}
+let camSmooth={x:0,y:0,init:false};
 function draw(){const nf=S?nightF():0;
-  const camX=S?clamp(S.px-W/2,0,Math.max(0,WORLD.w-W)):0;
-  const camY=S?clamp(S.py-H/2,0,Math.max(0,WORLD.h-H)):0;
+  const tx=S?clamp(S.px-W/2,0,Math.max(0,WORLD.w-W)):0;
+  const ty=S?clamp(S.py-H/2,0,Math.max(0,WORLD.h-H)):0;
+  if(!camSmooth.init||Math.abs(tx-camSmooth.x)>900||Math.abs(ty-camSmooth.y)>900){camSmooth={x:tx,y:ty,init:true};}
+  camSmooth.x+=(tx-camSmooth.x)*.085;camSmooth.y+=(ty-camSmooth.y)*.085;
+  const camX=camSmooth.x,camY=camSmooth.y;
   /* أرض */
   const gg=ctx.createLinearGradient(0,0,0,H);
   gg.addColorStop(0,shade('#3f6212',1-nf*.55));gg.addColorStop(1,shade('#365314',1-nf*.55));
   ctx.fillStyle=gg;ctx.fillRect(0,0,W,H);
+  /* أحياء المدينة */
+  for(const d of DISTRICTS){ctx.fillStyle=d.c;ctx.fillRect(d.x-camX,d.y-camY,d.w,d.h);
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='bold 22px system-ui';ctx.textAlign='center';
+    ctx.fillText(d.name,d.x+d.w/2-camX,d.y+42-camY);}
   /* بلاط أرصفة حول المباني */
   ctx.fillStyle=shade('#9ca3af',.92-nf*.4);
   for(const p of PLACES)ctx.fillRect(p.x-26-camX,p.y-26-camY,p.w+52,p.h+86);
@@ -816,6 +980,13 @@ function draw(){const nf=S?nightF():0;
       drawPerson(x,y,{...n,mood:n.balance<DAY?-1:n.balance>YEAR?1:0});}});
   /* تظليل الليل */
   if(nf>0){ctx.fillStyle=`rgba(4,8,30,${nf*.42})`;ctx.fillRect(0,0,W,H);}
+  /* طقس */
+  if(S&&S.weather==='rain'){ctx.strokeStyle='rgba(147,197,253,.55)';ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<90;i++){const x=(i*97+performance.now()*.45)%(W+80)-40,y=(i*61+performance.now()*.8)%(H+80)-40;
+      ctx.moveTo(x,y);ctx.lineTo(x-7,y+24);}ctx.stroke();}
+  if(S&&S.weather==='fog'){const fg=ctx.createRadialGradient(W/2,H/2,H*.18,W/2,H/2,H*.75);
+    fg.addColorStop(0,'rgba(226,232,240,.05)');fg.addColorStop(1,'rgba(226,232,240,.48)');ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);}
+  if(S&&S.weather==='heat'){ctx.fillStyle='rgba(249,115,22,.10)';ctx.fillRect(0,0,W,H);}
   /* وميض احمر عند قرب الموت */
   if(S&&playing&&S.balance<6*HOUR){const a=.14+.1*Math.sin(performance.now()/240);
     const vg=ctx.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.78);
@@ -825,7 +996,11 @@ function loop(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
   if(S)update(dt);draw();requestAnimationFrame(loop);}
 
 /* ---------- البدء ---------- */
-function startGame(fresh){S=fresh||!loadSave()?newState():Object.assign(newState(),loadSave());
+function migrateSave(raw){const base=newState(),m=Object.assign(base,raw||{});
+  m.career=Object.assign({title:'عامل حر',level:1,xp:0},raw&&raw.career||{});
+  m.family=Object.assign({partner:'',kids:0,happiness:55},raw&&raw.family||{});
+  m.relations=raw&&raw.relations||{};m.achievements=raw&&raw.achievements||[];m.version=2;return m;}
+function startGame(fresh){S=fresh||!loadSave()?newState():migrateSave(loadSave());
   soundOn=S.sound!==false;$('bSound').textContent=soundOn?'🔊':'🔇';
   initNPCs();$('tickerTxt').textContent=eventTxt;
   $('startScr').classList.add('hidden');$('endScr').classList.add('hidden');
@@ -842,11 +1017,11 @@ if(loadSave()&&!loadSave().dead)$('contBtn').classList.remove('hidden');
     setTimeout(()=>b.textContent='📲 ثبّت التطبيق على موبايلك',4000);};})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* خطافات اختبار المحاكاة */
-window.__game={get S(){return S},get npcs(){return npcs},startGame,interact,closePanel,
+window.__game={get S(){return S},get npcs(){return npcs},startGame,interact,closePanel,mapPanel,weatherName,migrateSave,DISTRICTS,
   fmt,GOODS,PLACES,priceOf,sellPriceOf,checkQuests,earn,spend,
   teleport:id=>{const p=PLACES.find(x=>x.id===id);S.px=p.x+p.w/2;S.py=p.y+p.h+60;findNear();},
   setBalance:v=>{S.balance=v;updateHUD();}};
-S=newState();initNPCs();updateHUD();updateQuestBar();
+S=migrateSave(loadSave()||newState());initNPCs();updateHUD();updateQuestBar();
 $('tickerTxt').textContent=eventTxt;
 requestAnimationFrame(loop);
 </script>
