@@ -80,12 +80,29 @@ body.bigfont #quest b{font-size:16px}body.bigfont #quest div{font-size:14px}
 .siderow{background:rgba(183,139,255,.12);border:1px solid rgba(183,139,255,.4);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:right;font-size:14px;line-height:1.7}
 textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;padding:9px;font-size:12px;direction:ltr;text-align:left}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#hudSummary{order:0;flex:1 1 100%;padding:6px 12px;background:rgba(4,18,32,.62);border:1px solid rgba(125,211,252,.55);border-radius:14px;font-size:12px;font-weight:700;backdrop-filter:blur(6px);pointer-events:none;line-height:1.55}
+#hudSummary b{color:#ffd76a}
+#btnHudToggle{order:3}
+#topbar.collapsed #bars,#topbar.collapsed #quest,#topbar.collapsed #sideChip{display:none}
+.scenebox{margin:0 0 10px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,215,106,.5);line-height:0}
+.scenebox svg{width:100%;height:auto;display:block}
+.talkrow{display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap}
+.talkbtn{flex:1 1 30%;min-height:46px;border-radius:12px;border:1px solid rgba(125,211,252,.6);background:rgba(14,116,144,.35);color:#fff;font-weight:800;font-size:13px;cursor:pointer;padding:8px 4px}
+.talkbtn:disabled{opacity:.38}
+#talkBox{background:rgba(4,24,42,.85);border:1px solid rgba(125,211,252,.55);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:right;font-size:14px;line-height:1.75}
+.bondbar{height:11px;border-radius:7px;background:rgba(255,255,255,.16);overflow:hidden;margin:5px 0}
+.bondbar i{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#ffd76a,#4ade80)}
+.achgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.ach{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;text-align:right;font-size:12px;line-height:1.55;opacity:.55}
+.ach.on{opacity:1;border-color:rgba(255,215,106,.7);background:rgba(245,158,11,.14)}
+.ach b{display:block;font-size:13px}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 
 <div class="hud" id="topbar">
+  <div id="hudSummary" aria-live="polite"></div>
   <div id="bars">
     <div class="bar"><i id="hpFill"></i><span id="hpTxt"></span></div>
     <div class="bar"><i id="enFill"></i><span id="enTxt"></span></div>
@@ -97,6 +114,7 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
   <button class="iconbtn" id="btnComp" title="الرفقاء والمهام الجانبية" aria-label="الرفقاء والمهام الجانبية">👥</button>
   <button class="iconbtn" id="btnSound" title="الصوت" aria-label="الصوت">🔊</button>
   <button class="iconbtn" id="btnPause" title="إيقاف" aria-label="إيقاف مؤقت">⏸️</button>
+  <button class="iconbtn" id="btnHudToggle" title="طي/توسيع الشريط" aria-label="طي أو توسيع شريط المعلومات" aria-expanded="true">▾</button>
   <div id="sideChip" aria-live="polite"></div>
 </div>
 <div class="hud" id="combo"></div>
@@ -116,12 +134,13 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
   <div class="card">
     <div class="legend">💧 🪨 🔥 🌪️</div>
     <h1>حارس العناصر</h1>
-    <h2>أسطورة التوازن — الإصدار الثاني</h2>
+    <h2>أسطورة التوازن — الإصدار الثالث</h2>
     <p>إمبراطورية اللهب الأسود احتلت أمم الماء والأرض والهواء. أنت «سليم»، آخر حارس يستطيع تعلّم العناصر الأربعة. سافر عبر الثلج والجبال والمعابد والبراكين، تعلّم التسخير، حرّر الأمم، وواجه الإمبراطور «جمر» في قصره البركاني.</p>
     <button class="bigbtn" id="btnNew">▶️ ابدأ المغامرة</button>
     <button class="ghostbtn hidden" id="btnContinue">💾 أكمل من الحفظ</button>
     <button class="bigbtn" id="installBtn">📲 ثبّت التطبيق على موبايلك</button>
     <button class="ghostbtn" id="btnHelp">🎮 طريقة اللعب</button>
+    <p>الجديد في الثالث: حوارات رفقاء متفرعة وعلاقة بينهما، مهام أمم ورفقاء خاصة، تكتيك أعداء مضاد لعنصرك المفضل، مشاهد مرسومة، تحديات ما بعد النهاية وإنجازات.</p>
     <p class="small">تحكم: جويستيك للحركة والقفز • ⚔️ هجوم وكومبو • 🛡️ صد • 💨 تفادٍ • 🔄 تبديل العنصر • ✨ حالة الحارس عند امتلاء الشريط</p>
   </div>
 </div>
@@ -133,6 +152,7 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
 </div></div>
 
 <div class="overlay hidden" id="dlgScr"><div class="card">
+  <div class="scenebox" id="dlgScene" aria-hidden="true"></div>
   <div class="dlgname" id="dlgName"></div>
   <p class="dlgtext" id="dlgText"></p>
   <button class="bigbtn" id="dlgNext">التالي ▶</button>
@@ -155,7 +175,9 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
 <div class="overlay hidden" id="compScr" role="dialog" aria-label="الرفقاء والمهام الجانبية"><div class="card">
   <h2>👥 الرفقاء والمهام الجانبية</h2>
   <div id="compList"></div>
+  <div id="talkBox">💬 اختر حوارًا مع رفيق: اطلب خطة، اسمعه على انفراد، أو شدّ حيله. علاقة ليان ورعد ببعضهما تقوّي الفريق كله.</div>
   <div id="sideBox"></div>
+  <div id="achBox"></div>
   <p class="small">ثقة الرفقاء تقوّي علاج ليان وضربات رعد. المهام الجانبية لها مهلة ومكافأة، وفشلها يهز الثقة.</p>
   <button class="bigbtn" data-close="compScr">إغلاق</button>
 </div></div>
@@ -175,6 +197,9 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
   <button class="ghostbtn" id="btnSave">💾 احفظ التقدم</button>
   <button class="ghostbtn" id="btnMusic">🎵 الموسيقى: تعمل</button>
   <button class="ghostbtn" id="btnFont">🔠 خط كبير: لا</button>
+  <button class="ghostbtn" id="btnAmbient">🌿 الصوت البيئي: يعمل</button>
+  <button class="ghostbtn" id="btnVoice">🗣️ أصوات الرفقاء: تعمل</button>
+  <button class="ghostbtn" id="btnTrialPause">🏟️ تحدي ما بعد النهاية</button>
   <textarea class="savecode" id="saveCode" aria-label="كود الحفظ" placeholder="كود الحفظ يظهر هنا للتصدير، أو الصق كودًا للاستيراد"></textarea>
   <button class="ghostbtn" id="btnExport">📤 تصدير كود الحفظ</button>
   <button class="ghostbtn" id="btnImport">📥 استيراد كود الحفظ</button>
@@ -182,12 +207,14 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
 </div></div>
 
 <div class="overlay hidden" id="endScr"><div class="card">
+  <div class="scenebox" id="endScene" aria-hidden="true"></div>
   <div class="legend" id="endEmoji">🌅</div>
   <h1 id="endTitle"></h1>
   <p id="endText"></p>
   <p id="endStats" style="color:#ffd76a;font-weight:800"></p>
   <button class="bigbtn" id="btnAgain">🔁 العب من جديد</button>
   <button class="ghostbtn" id="btnFree">🌍 أكمل التجول الحر</button>
+  <button class="ghostbtn" id="btnTrial">🏟️ تحدي ما بعد النهاية: موجة الحراس</button>
 </div></div>
 
 <script>
@@ -236,9 +263,10 @@ const ETYPES={
 };
 let S=null;
 function newState(){
- return {ver:2,mode:'start',time:0,dayT:.32,cam:0,shake:0,quest:0,phase:'go',pts:0,kills:0,deaths:0,combo:0,comboT:0,playSec:0,lastX:180,zoneName:'',
-  trust:{layan:50,raad:50},memory:[],decisions:{},side:null,sideDone:0,sideFailed:0,orbs:[],orbT:6,bubbleCd:0,
-  stats:{blocks:0,dodges:0,maxCombo:0,healed:0,dist:0,avatarUses:0,orbs:0},bigFont:false,music:true,ending:null,
+ return {ver:3,mode:'start',time:0,dayT:.32,cam:0,shake:0,quest:0,phase:'go',pts:0,kills:0,deaths:0,combo:0,comboT:0,playSec:0,lastX:180,zoneName:'',
+  trust:{layan:50,raad:50},bond:50,memory:[],decisions:{},side:null,sideDone:0,sideFailed:0,orbs:[],orbT:6,bubbleCd:0,
+  special:null,specialDone:0,specialFailed:0,ach:{},elemUse:{air:0,water:0,earth:0,fire:0},tactic:null,talkCd:{layan:0,raad:0},compBoostT:0,trial:0,trialActive:false,dying:[],
+  stats:{blocks:0,dodges:0,maxCombo:0,healed:0,dist:0,avatarUses:0,orbs:0,dialogues:0,trials:0},bigFont:false,music:true,ambient:true,compVoice:true,hudCollapsed:null,ending:null,
   learned:{air:true,water:false,earth:false,fire:false},elem:'air',avatarUnlocked:false,avatarT:0,avatarMeter:0,
   skills:{dmg:0,hp:0,en:0,spd:0},sound:true,free:false,ended:false,
   p:{x:180,y:0,vy:0,vx:0,face:1,hp:100,maxhp:100,en:100,maxen:100,atkCd:0,block:false,dodgeT:0,dodgeCd:0,hurtT:0,anim:0,ground:true,castT:0},
@@ -248,9 +276,11 @@ S=newState();
 function groundY(){return H*(W<H?0.68:0.82);}
 const SAVE_KEY='elementGuardianSave';
 function saveData(){
- return {ver:2,quest:S.quest,learned:S.learned,elem:S.elem,avatarUnlocked:S.avatarUnlocked,avatarMeter:S.avatarMeter,
+ return {ver:3,quest:S.quest,learned:S.learned,elem:S.elem,avatarUnlocked:S.avatarUnlocked,avatarMeter:S.avatarMeter,
   pts:S.pts,kills:S.kills,deaths:S.deaths,skills:S.skills,sound:S.sound,music:S.music,bigFont:S.bigFont,px:S.p.x,free:S.free,
-  trust:S.trust,memory:S.memory.slice(-8),decisions:S.decisions,sideDone:S.sideDone,sideFailed:S.sideFailed,
+  trust:S.trust,bond:S.bond,memory:S.memory.slice(-8),decisions:S.decisions,sideDone:S.sideDone,sideFailed:S.sideFailed,
+  specialDone:S.specialDone,specialFailed:S.specialFailed,ach:S.ach,elemUse:S.elemUse,tactic:S.tactic,
+  ambient:S.ambient,compVoice:S.compVoice,hudCollapsed:S.hudCollapsed,trial:S.trial,
   stats:S.stats,ending:S.ending,playSec:Math.round(S.playSec)};
 }
 function saveGame(silent){
@@ -268,12 +298,24 @@ function applySave(d){
  S.skills={dmg:0,hp:0,en:0,spd:0};
  if(d.skills)for(const k in S.skills)S.skills[k]=Math.round(num(d.skills[k],0,30,0));
  S.sound=d.sound!==false;S.music=d.music!==false;S.bigFont=!!d.bigFont;S.free=!!d.free;
- if(d.trust){S.trust.layan=num(d.trust.layan,0,100,50);S.trust.raad=num(d.trust.raad,0,100,50);}
- S.memory=Array.isArray(d.memory)?d.memory.filter(x=>typeof x==='string').slice(-8):[];
- S.decisions=(d.decisions&&typeof d.decisions==='object')?d.decisions:{};
+ S.ambient=d.ambient!==false;S.compVoice=d.compVoice!==false;
+ S.hudCollapsed=(d.hudCollapsed===true||d.hudCollapsed===false)?d.hudCollapsed:null;
+ if(d.trust&&typeof d.trust==='object'){S.trust.layan=num(d.trust.layan,0,100,50);S.trust.raad=num(d.trust.raad,0,100,50);}
+ S.bond=num(d.bond,0,100,50);
+ S.memory=Array.isArray(d.memory)?d.memory.filter(x=>typeof x==='string').map(x=>x.slice(0,140)).slice(-8):[];
+ S.decisions={};
+ if(d.decisions&&typeof d.decisions==='object')for(const k of['1','3','5','final'])if(d.decisions[k]==='a'||d.decisions[k]==='b')S.decisions[k]=d.decisions[k];
+ S.specialDone=Math.round(num(d.specialDone,0,9999,0));S.specialFailed=Math.round(num(d.specialFailed,0,9999,0));
+ S.trial=Math.round(num(d.trial,0,999,0));
+ S.ach={};if(d.ach&&typeof d.ach==='object'&&!Array.isArray(d.ach))for(const k in d.ach)if(d.ach[k]===true&&/^[a-zA-Z0-9_]{1,24}$/.test(k))S.ach[k]=true;
+ S.elemUse={air:0,water:0,earth:0,fire:0};
+ if(d.elemUse&&typeof d.elemUse==='object')for(const k in S.elemUse)S.elemUse[k]=Math.round(num(d.elemUse[k],0,1e7,0));
+ S.tactic=null;
+ if(d.tactic&&typeof d.tactic==='object'&&ELEMS[d.tactic.counter]&&ELEMS[d.tactic.fav])
+   S.tactic={counter:d.tactic.counter,fav:d.tactic.fav,quest:Math.round(num(d.tactic.quest,0,99,0))};
  S.sideDone=Math.round(num(d.sideDone,0,9999,0));S.sideFailed=Math.round(num(d.sideFailed,0,9999,0));
- if(d.stats)for(const k in S.stats)S.stats[k]=num(d.stats[k],0,1e9,0);
- S.ending=typeof d.ending==='string'?d.ending:null;S.playSec=num(d.playSec,0,1e7,0);
+ if(d.stats&&typeof d.stats==='object')for(const k in S.stats)S.stats[k]=num(d.stats[k],0,1e9,S.stats[k]||0);
+ S.ending=(d.ending==='mercy'||d.ending==='exile')?d.ending:null;S.playSec=num(d.playSec,0,1e7,0);
  S.p.x=num(d.px,60,WORLD-60,180);S.lastX=S.p.x;
  applySkills(true);S.phase=S.free?'free':'go';return true;
 }
@@ -284,17 +326,19 @@ function loadSave(){
 function checksum(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h.toString(36);}
 function exportSave(){
  const raw=JSON.stringify(saveData());
- return btoa(unescape(encodeURIComponent(raw)))+'.'+checksum(raw);
+ return 'EG3.'+btoa(unescape(encodeURIComponent(raw)))+'.'+checksum(raw);
 }
 function importSave(code){
  try{
-  const parts=String(code||'').trim().split('.');
+  let parts=String(code||'').trim().split('.');
+  if(parts[0]==='EG3')parts=parts.slice(1);
+  else if(parts.length===3)return false;
   if(parts.length!==2)return false;
   const raw=decodeURIComponent(escape(atob(parts[0])));
   if(checksum(raw)!==parts[1])return false;
   const d=JSON.parse(raw);
   if(!applySave(d))return false;
-  S.enemies=[];S.projs=[];S.side=null;rollSide();
+  S.enemies=[];S.projs=[];S.dying=[];S.side=null;S.special=null;rollSide();rollSpecial();applyHud();
   document.body.classList.toggle('bigfont',S.bigFont);
   updateQuestUI();saveGame(true);return true;
  }catch(e){return false;}
@@ -314,6 +358,35 @@ function beep(f,d,type,g,slide){
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);
   gn.gain.setValueAtTime(g||.08,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
   o.connect(gn);gn.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}
+}
+let ambNodes=null;
+function ensureAmbient(){
+ if(!S.sound||!S.ambient){stopAmbient();return;}
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  if(ambNodes)return;
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
+  let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;ch[i]=last*3.2;}
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  const flt=AC.createBiquadFilter();flt.type='lowpass';flt.frequency.value=420;
+  const g=AC.createGain();g.gain.value=.028;
+  src.connect(flt);flt.connect(g);g.connect(AC.destination);src.start();
+  ambNodes={src,flt,g};
+ }catch(e){}
+}
+function stopAmbient(){if(ambNodes){try{ambNodes.src.stop();}catch(e){}ambNodes=null;}}
+function ambientTick(){
+ if(!ambNodes)return;
+ const z=zoneAt(S.p.x);
+ const f={snow:300,dust:520,wind:900,ember:180}[z.weather]||420;
+ try{ambNodes.flt.frequency.setTargetAtTime(f,AC.currentTime,.6);
+  ambNodes.g.gain.setTargetAtTime(S.phase==='fight'?.014:.028,AC.currentTime,.6);}catch(e){}
+}
+function compVoice(name){
+ if(!S.sound||!S.compVoice)return;
+ if(name==='ليان'){beep(880,.16,'sine',.045,240);setTimeout(()=>beep(1174,.14,'sine',.035,120),120);}
+ else if(name==='رعد'){beep(196,.2,'triangle',.06,-40);setTimeout(()=>beep(147,.18,'triangle',.05,-20),130);}
 }
 function sfx(kind){
  if(kind==='air')beep(700,.18,'sine',.05,-420);
@@ -338,7 +411,9 @@ function floatText(x,y,t,color){S.floats.push({x,y,t,color:color||'#ffd76a',life
 function spawnEnemy(type,x){
  const t=ETYPES[type];
  const e={type,x,y:0,vy:0,face:x>S.p.x?-1:1,hp:t.hp,maxhp:t.hp,dmg:t.dmg,speed:t.speed,robe:t.robe,color:t.color,
-  elem:t.elem,range:t.range,atkCd:rnd(.6,1.6),hurtT:0,anim:rnd(0,9),slow:0,burn:0,boss:type==='boss',phase:1,castT:0};
+  elem:t.elem,range:t.range,atkCd:rnd(.6,1.6),hurtT:0,anim:rnd(0,9),slow:0,burn:0,boss:type==='boss',phase:1,castT:0,kx:0,
+  resist:(!S.tactic||type==='boss')?null:S.tactic.fav};
+ if(e.resist){e.hp=Math.round(e.hp*1.12);e.maxhp=e.hp;}
  S.enemies.push(e);if(e.boss)S.bossRef=e;return e;
 }
 function nearestEnemy(maxD){
@@ -350,7 +425,7 @@ function attack(){
  const p=S.p;if(S.mode!=='play'||p.atkCd>0)return;
  const el=ELEMS[S.elem],cost=S.avatarT>0?0:7;
  if(p.en<cost){toast('⚡ الطاقة منخفضة!');return;}
- p.en-=cost;p.atkCd=el.cd*(S.avatarT>0?.45:1);p.castT=.28;
+ p.en-=cost;p.atkCd=el.cd*(S.avatarT>0?.45:1);p.castT=.28;S.elemUse[S.elem]=(S.elemUse[S.elem]||0)+1;
  const tgt=nearestEnemy(560);
  if(tgt)p.face=tgt.x>=p.x?1:-1;
  const dmgMul=(1+S.skills.dmg*.18)*(S.avatarT>0?1.7:1)*(1+Math.min(S.combo,20)*.02);
@@ -385,7 +460,8 @@ function hurtPlayer(dmg,fromX){
  if(p.hp<=0)die();
 }
 function die(){
- S.deaths++;S.mode='dead';
+ S.deaths++;S.mode='dead';S.trialActive=false;
+ $('endScene').innerHTML=sceneSVG('death');$('btnTrial').classList.add('hidden');
  $('endEmoji').textContent='🌑';$('endTitle').textContent='سقط الحارس...';
  $('endText').textContent='لكن التوازن لا يموت. استيقظ عند آخر نقطة أمان وحاول مجددًا، فالأمم تنتظرك.';
  $('endStats').textContent='المهام المنجزة: '+S.quest+' / '+QUESTS.length+' • الأعداء المهزومون: '+S.kills;
@@ -396,7 +472,7 @@ function respawn(){
  $('endScr').classList.add('hidden');
  const q=QUESTS[Math.min(S.quest,QUESTS.length-1)];
  S.p.x=S.free?S.p.x:Math.max(120,(q?q.x:300)-420);S.p.hp=S.p.maxhp;S.p.en=S.p.maxen;
- S.enemies=[];S.projs=[];S.phase=S.free?'free':'go';S.mode='play';updateQuestUI();
+ S.enemies=[];S.projs=[];S.dying=[];S.trialActive=false;S.phase=S.free?'free':'go';S.mode='play';updateQuestUI();updateHudSummary();
  toast('🌅 نهض الحارس من جديد');
 }
 function activateAvatar(){
@@ -426,6 +502,8 @@ function updateQuestUI(){
 }
 function startDialogue(lines,cb){
  S.dlg={lines,i:0};S.dlgCb=cb;S.mode='dlg';
+ const q=QUESTS[Math.min(S.quest,QUESTS.length-1)];
+ $('dlgScene').innerHTML=sceneSVG(q&&q.boss?'boss':zoneAt(q?q.x:S.p.x).weather);
  $('dlgName').textContent=lines[0][0];$('dlgText').textContent=lines[0][1];
  $('dlgScr').classList.remove('hidden');
 }
@@ -439,8 +517,9 @@ $('dlgNext').onclick=()=>{
 function triggerQuest(){
  const q=QUESTS[S.quest];if(!q)return;
  S.phase='dlg';
+ if(q.fight||q.boss)planTactic();
  let lines=q.dlg;
- if(q.boss)lines=lines.concat([['الإمبراطور جمر','سمعت عن قراراتك يا حارس: '+decisionSummary()+'. هل تظن أن الرحمة والعدل يهزمان النار؟'],['ليان','قراراتك جمعت الأمم خلفك يا سليم. نحن معك حتى النهاية.']]);
+ if(q.boss)lines=lines.concat([['الإمبراطور جمر','سمعت عن قراراتك يا حارس: '+decisionSummary()+'. هل تظن أن الرحمة والعدل يهزمان النار؟'],['الإمبراطور جمر','وأعرف عنصرك المفضل: '+ELEMS[S.tactic?S.tactic.fav:S.elem].name+'. جنودي مدرّعون ضده، فبدّل تسخيرك إن استطعت!'],['ليان','قراراتك جمعت الأمم خلفك يا سليم. نحن معك حتى النهاية.']]);
  startDialogue(lines,()=>{
   if(q.learn&&!S.learned[q.learn]){
    S.learned[q.learn]=true;S.elem=q.learn;sfx('learn');compSay('learn');
@@ -485,7 +564,9 @@ function legacyText(){
   +' • وقت اللعب '+Math.floor(S.playSec/60)+' دقيقة';
 }
 function winGame(){
- S.ended=true;S.mode='end';sfx('win');
+ S.ended=true;S.mode='end';sfx('win');checkAch();
+ $('endScene').innerHTML=sceneSVG(S.ending==='exile'?'exile':'mercy');
+ $('btnTrial').classList.remove('hidden');
  $('endEmoji').textContent='🌅💧🪨🔥🌪️';
  $('endTitle').textContent='عاد التوازن إلى العالم';
  $('endText').textContent=S.ending==='exile'
@@ -493,6 +574,7 @@ function winGame(){
   :'سقطت إمبراطورية اللهب الأسود، وتحررت أمم الماء والأرض والهواء. اخترت الرحمة فصار جمر سجينًا بلا تسخير، وصار اسم «سليم حارس العناصر» أسطورة تُروى للأجيال.';
  $('endStats').textContent='الأعداء المهزومون: '+S.kills+' • مرات السقوط: '+S.deaths+' • نقاط الروح: '+S.pts+'\n🏛️ إرث الحارس: '+legacyText();
  $('btnFree').classList.remove('hidden');$('btnAgain').textContent='🔁 العب من جديد';
+ $('endStats').textContent+='\n🏆 إنجازات: '+Object.keys(S.ach).length+' / '+ACH_DEFS.length+' • علاقة ليان ورعد: '+Math.round(S.bond)+'٪';
  $('endScr').classList.remove('hidden');saveGame(true);
 }
 
@@ -509,7 +591,7 @@ function bubble(name,text,force){
  if(S.bubbleCd>0&&!force)return;
  S.bubbleCd=7;
  const el=$('bubbleInner');
- el.innerHTML='<b>'+esc(name)+':</b> '+esc(text);
+ el.innerHTML='<b>'+esc(name)+':</b> '+esc(text);compVoice(name);
  el.style.opacity=1;clearTimeout(el._t);
  el._t=setTimeout(()=>el.style.opacity=0,4200);
 }
@@ -550,26 +632,49 @@ function portraitSVG(c,trust){
 }
 function renderCompanions(){
  const list=$('compList');list.innerHTML='';
- const defs=[{c:COMPANIONS[0],key:'layan',role:'معالجة الماء 💧 — تشفيك وتطلق الماء',pow:()=>Math.round(12+S.trust.layan*.12)},
-             {c:COMPANIONS[1],key:'raad',role:'مقاتل الأرض 🪨 — صخور ثقيلة على الأعداء',pow:()=>Math.round(10+S.trust.raad*.14)}];
+ const defs=[{c:COMPANIONS[0],key:'layan',role:'معالجة الماء 💧 — تشفيك وتطلق الماء',pow:()=>Math.round(12+S.trust.layan*.12+Math.max(0,S.bond-50)*.08)},
+             {c:COMPANIONS[1],key:'raad',role:'مقاتل الأرض 🪨 — صخور ثقيلة على الأعداء',pow:()=>Math.round(10+S.trust.raad*.14+Math.max(0,S.bond-50)*.08)}];
  for(const d of defs){
   const t=Math.round(S.trust[d.key]);
   const row=document.createElement('div');row.className='comprow';
   row.innerHTML=portraitSVG(d.c,t)+'<div style="flex:1"><b style="font-size:17px">'+esc(d.c.name)+'</b> — الثقة '+t+'٪ ('+esc(trustWord(t))+')'
    +'<div class="trustbar"><i style="width:'+t+'%"></i></div>'
-   +'<small>'+esc(d.role)+' • القوة الحالية: '+d.pow()+'</small></div>';
+   +'<small>'+esc(d.role)+' • القوة الحالية: '+d.pow()+'</small>'
+   +'<div class="talkrow">'
+   +'<button class="talkbtn" data-talk="'+d.key+':plan">🗺️ اطلب خطة</button>'
+   +'<button class="talkbtn" data-talk="'+d.key+':private">🤫 على انفراد</button>'
+   +'<button class="talkbtn" data-talk="'+d.key+':boost">💪 شدّ حيله</button></div></div>';
   list.appendChild(row);
  }
+ list.querySelectorAll('[data-talk]').forEach(b=>{
+  const [k,kind]=b.dataset.talk.split(':');
+  b.disabled=S.playSec<(S.talkCd[k]||0);
+  b.onclick=()=>talkCompanion(k,kind);
+ });
  const box=$('sideBox');
- let html='';
+ let html='<div class="siderow">💞 <b>علاقة ليان ورعد ببعضهما:</b> '+Math.round(S.bond)+'٪ '
+  +(S.bond>=75?'(قلبان وجبل ونهر — قوة الفريق في ذروتها)':S.bond>=50?'(ودّ ينمو مع الحوارات والمهام)':'(توتر يحتاج حوارًا على انفراد)')
+  +'<div class="bondbar"><i style="width:'+Math.round(S.bond)+'%"></i></div>'
+  +'<small>العلاقة فوق 50 تقوّي علاج ليان وضربات رعد.</small></div>';
+ html+='<div class="siderow">'+esc(tacticText())+'<br><small>عنصرك المفضل: '+ELEMS[favoriteElem()].icon+' '+ELEMS[favoriteElem()].name+' — الأعداء يدرّعون ضده، فنوّع تسخيرك.</small></div>';
  if(S.side){
   const sd=SIDE_DEFS[S.side.kind];
   html+='<div class="siderow"><b>🎯 مهمة جانبية:</b> '+esc(sd.label(S.side))+'<br>التقدم: '+sideProgress()+' / '+S.side.goal
    +' • المهلة المتبقية: '+Math.ceil(S.side.t)+' ثانية • المكافأة: '+S.side.reward+'⭐</div>';
  }else html+='<div class="siderow">🎯 لا مهمة جانبية الآن — ستظهر واحدة قريبًا أثناء اللعب.</div>';
+ if(S.special){const sd2=specialDef(S.special.id);
+  html+='<div class="siderow"><b>'+(sd2?sd2.icon+' '+esc(sd2.title):'🏅 مهمة خاصة')+':</b> '+(sd2?esc(sd2.label(S.special)):'')
+   +'<br>التقدم: '+specialProgress()+' / '+S.special.goal+' • المهلة: '+Math.ceil(S.special.t)+' ثانية • المكافأة: '+S.special.reward+'⭐</div>';
+ }
+ html+='<div class="siderow">🏅 مهام خاصة منجزة: '+S.specialDone+' • فاشلة: '+S.specialFailed
+  +(S.ending?' • 🏟️ تحديات ما بعد النهاية: '+S.stats.trials:'')+'</div>';
  html+='<div class="siderow">🏆 مهام جانبية منجزة: '+S.sideDone+' • فاشلة: '+S.sideFailed
   +'<br>📜 ذاكرة الرفقاء: '+(S.memory.length?esc(S.memory[S.memory.length-1]):'لا قرارات بعد')+'</div>';
  box.innerHTML=html;
+ const ab=$('achBox');
+ if(ab){let ah='<h3 style="color:#ffd76a;margin:12px 0 4px">🏆 الإنجازات '+Object.keys(S.ach).length+' / '+ACH_DEFS.length+'</h3><div class="achgrid">';
+  for(const a of ACH_DEFS)ah+='<div class="ach'+(S.ach[a.id]?' on':'')+'"><b>'+a.icon+' '+esc(a.name)+(S.ach[a.id]?' ✅':'')+'</b>'+esc(a.desc)+'</div>';
+  ab.innerHTML=ah+'</div>';}
 }
 // ---------- مهام جانبية بمهل ----------
 const SIDE_DEFS={
@@ -586,7 +691,7 @@ function rollSide(){
  const kind=kinds[Math.floor(Math.random()*kinds.length)];
  const def=SIDE_DEFS[kind];
  S.side={kind,goal:def.goal(),t:def.time,reward:def.reward,base:def.val()};
- updateSideChip();
+ updateSideChip();updateHudSummary();
 }
 function sideProgress(){
  if(!S.side)return 0;
@@ -596,7 +701,8 @@ function updateSideChip(){
  const el=$('sideChip');if(!el)return;
  if(S.side){
   el.innerHTML='🎯 <b>مهمة جانبية:</b> '+esc(SIDE_DEFS[S.side.kind].label(S.side))
-   +' — '+sideProgress()+'/'+S.side.goal+' • ⏳'+Math.ceil(S.side.t)+'ث • '+S.side.reward+'⭐';
+   +' — '+sideProgress()+'/'+S.side.goal+' • ⏳'+Math.ceil(S.side.t)+'ث • '+S.side.reward+'⭐'
+   +(S.special?' • 🏅 <b>خاصة:</b> '+specialProgress()+'/'+S.special.goal+' • ⏳'+Math.ceil(S.special.t)+'ث':'');
  }else el.innerHTML='🎯 <b>مهام جانبية:</b> أنجزت '+S.sideDone+' — اضغط 👥 لعرض الرفقاء والمهام';
 }
 function tickSide(dt){
@@ -613,7 +719,7 @@ function tickSide(dt){
   toast('⏳ فاتت مهلة المهمة الجانبية');compSay('sideFail');
   S.side=null;rollSide();saveGame(true);
  }
- updateSideChip();
+ updateSideChip();updateHudSummary();
 }
 // ---------- قرارات مصيرية متسلسلة ----------
 const DECISIONS={
@@ -668,6 +774,7 @@ function decisionSummary(){
 const MUSIC_SCALES={snow:[261.6,293.7,329.6,392,440],dust:[220,261.6,293.7,349.2,392],wind:[293.7,329.6,392,440,523.3],ember:[196,220,261.6,311.1,392]};
 let musicTimer=null,musicStep=0;
 function musicTick(){
+ ensureAmbient();ambientTick();
  if(!S.sound||!S.music||S.mode==='start')return;
  try{
   AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -702,7 +809,7 @@ const input={x:0,jump:false};
 function update(dt){
  S.time+=dt;S.dayT=(S.dayT+dt/240)%1;
  if(S.mode==='play'){
-  S.playSec+=dt;S.bubbleCd=Math.max(0,S.bubbleCd-dt);
+  S.playSec+=dt;S.bubbleCd=Math.max(0,S.bubbleCd-dt);S.compBoostT=Math.max(0,S.compBoostT-dt);tickSpecial(dt);checkAch();
   S.stats.dist+=Math.abs(S.p.x-S.lastX);S.lastX=S.p.x;
   tickSide(dt);
   const zn=zoneAt(S.p.x).name;
@@ -757,15 +864,15 @@ function update(dt){
   if(Math.abs(tx-c.x)>8)c.x+=clamp(tx-c.x,-1,1)*Math.min(Math.abs(tx-c.x),330*dt);
   c.anim+=dt*(Math.abs(tx-c.x)>30?10:2);c.castT-=dt;
   if(S.mode==='play'){
-   c.atkCd-=dt;
+   c.atkCd-=dt*(S.compBoostT>0?1.7:1);
    if(c.atkCd<=0){
-    if(c.heal&&p.hp<p.maxhp*.72){const healAmt=Math.round(12+S.trust.layan*.12);p.hp=clamp(p.hp+healAmt,0,p.maxhp);S.stats.healed+=healAmt;c.atkCd=5;c.castT=.3;
+    if(c.heal&&p.hp<p.maxhp*.72){const healAmt=Math.round(12+S.trust.layan*.12+Math.max(0,S.bond-50)*.08);p.hp=clamp(p.hp+healAmt,0,p.maxhp);S.stats.healed+=healAmt;c.atkCd=5;c.castT=.3;
      burst(p.x,gy-80+p.y,'#38bdf8',22,150,.8,6,-140);floatText(p.x,gy-150+p.y,'+'+healAmt+' 💧','#7dd3fc');}
     else{
      let best=null,bd=460;
      for(const e of S.enemies){const d=Math.abs(e.x-c.x);if(d<bd){bd=d;best=e;}}
      if(best){c.atkCd=c.heal?2.4:2;c.castT=.3;c.face=best.x>=c.x?1:-1;
-      S.projs.push({x:c.x+c.face*24,y:gy-76,vx:c.face*500,vy:-20,elem:c.elem,dmg:c.heal?9:Math.round(10+S.trust.raad*.14),friendly:true,life:1.1,r:11,comp:true});}
+      S.projs.push({x:c.x+c.face*24,y:gy-76,vx:c.face*500,vy:-20,elem:c.elem,dmg:c.heal?9+Math.round(Math.max(0,S.bond-50)*.05):Math.round(10+S.trust.raad*.14+Math.max(0,S.bond-50)*.08),friendly:true,life:1.1,r:11,comp:true});}
      else c.atkCd=.6;
     }
    }
@@ -774,6 +881,7 @@ function update(dt){
  // الأعداء
  for(const e of S.enemies){
   e.anim+=dt*8;e.hurtT-=dt;e.castT-=dt;e.atkCd-=dt;
+  if(e.kx){e.x=clamp(e.x+e.kx*dt,40,WORLD-40);e.kx*=Math.pow(.001,dt);if(Math.abs(e.kx)<6)e.kx=0;}
   if(e.burn>0){e.burn-=dt;e.hp-=dt*7;if(Math.random()<.4)burst(e.x+rnd(-14,14),gy-70+e.y,'#fb923c',2,70,.4,6,-120);}
   if(e.slow>0)e.slow-=dt;
   if(S.mode==='play'){
@@ -786,6 +894,7 @@ function update(dt){
     const ph=frac<.33?3:frac<.66?2:1;
     if(ph!==e.phase){e.phase=ph;S.shake=12;toast(ph===2?'🌋 جمر يشتعل غضبًا!':'☄️ جمر يستدعي عاصفة النار!');
      burst(e.x,gy-110,'#fb923c',70,420,1,8,-60);
+     if(ph===2){const ct=S.tactic?({water:'earth',earth:'water',fire:'water',air:'earth'})[S.tactic.fav]:'fire';spawnEnemy(ct,e.x-280);toast('🛡️ جمر يستدعي مسخّرًا مضادًا لعنصرك المفضل!');}
      if(ph===3){spawnEnemy('elite',e.x-260);spawnEnemy('fire',e.x+260);}}
    }
    if(e.atkCd<=0&&ad<e.range+40&&Math.abs(p.y-e.y)<130){
@@ -795,6 +904,8 @@ function update(dt){
  }
  S.enemies=S.enemies.filter(e=>{
   if(e.hp>0)return true;
+  S.dying.push({type:e.type,x:e.x,face:e.face,t:0,robe:e.robe,color:e.color,elem:e.elem,boss:e.boss,anim:e.anim});
+  if(S.dying.length>14)S.dying.shift();
   S.kills++;S.pts+=ETYPES[e.type].score;
   S.avatarMeter=clamp(S.avatarMeter+(e.boss?100:14),0,100);
   burst(e.x,gy-76+e.y,ELEMS[e.elem].color,e.boss?130:36,e.boss?520:300,1,e.boss?9:6,300);
@@ -802,6 +913,8 @@ function update(dt){
   if(e.boss){S.shake=16;S.bossRef=null;}
   updateQuestUI();return false;
  });
+ for(const d of S.dying)d.t+=dt;
+ S.dying=S.dying.filter(d=>d.t<.95);
  // المقذوفات
  for(const pr of S.projs){
   pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.life-=dt;
@@ -811,8 +924,11 @@ function update(dt){
    for(const e of S.enemies){
     if(Math.abs(pr.x-e.x)<(e.boss?52:34)&&Math.abs(pr.y-(gy-76+e.y))<(e.boss?96:66)){
      let dmg=pr.dmg;
+     const resisted=e.resist&&pr.elem===e.resist&&!pr.comp;
+     if(resisted)dmg*=.45;
      if(pr.comp)dmg=Math.max(0,Math.min(dmg,e.hp-e.maxhp*.22));
-     e.hp-=dmg;e.hurtT=.22;pr.life=0;
+     e.hp-=dmg;e.hurtT=.3;e.kx=Math.sign(pr.vx||1)*(pr.elem==='earth'?260:pr.elem==='air'?340:150);pr.life=0;
+     if(resisted)floatText(e.x,gy-176+e.y,'🛡️ مقاومة '+ELEMS[e.resist].name,'#fca5a5');
      if(!pr.comp){S.combo++;S.comboT=2.2;S.stats.maxCombo=Math.max(S.stats.maxCombo,S.combo);S.avatarMeter=clamp(S.avatarMeter+3.2,0,100);}
      if(pr.elem==='water'){e.slow=1.6;if(!pr.comp){p.hp=clamp(p.hp+1.2,0,p.maxhp);S.stats.healed+=1.2;}}
      if(pr.elem==='fire')e.burn=2.2;
@@ -856,6 +972,7 @@ function update(dt){
  $('avFill').style.width=(S.avatarT>0?100:S.avatarMeter)+'%';
  $('avTxt').textContent=S.avatarT>0?'✨ حالة الحارس '+S.avatarT.toFixed(0):(S.avatarUnlocked?'✨ حالة الحارس '+Math.floor(S.avatarMeter)+'%':'🔒 حالة الحارس');
  $('btnAvatar').disabled=!(S.avatarUnlocked&&S.avatarMeter>=100&&S.avatarT<=0);
+ tickTrial();updateHudSummary();
  const cb=$('combo');
  if(S.combo>=3){cb.textContent='🔥 كومبو ×'+S.combo;cb.style.opacity=1;}else cb.style.opacity=0;
 }
@@ -984,6 +1101,7 @@ function drawWorld(){
  const actors=[];
  for(const c of COMPANIONS)actors.push({y:0,fn:()=>drawPerson(c.x,gy,c.face,c.anim,{robe:c.robe,skin:c.skin,hair:c.hair,cast:c.castT,elem:c.elem,scale:.96})});
  for(const e of S.enemies)actors.push({y:e.y,fn:()=>drawEnemy(e,gy)});
+ for(const d of S.dying)actors.push({y:1,fn:()=>drawDying(d,gy)});
  actors.push({y:S.p.y,fn:()=>drawHero(gy)});
  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.fn());
  // المقذوفات
@@ -1091,6 +1209,58 @@ function drawStructures(gy,night){
  }
  // قصر الإمبراطور
  if(vis(5250))pagoda(5250,gy,1.55,'#2b1620','#7c2d12',night);
+ // معالم أغنى لكل أمة
+ if(vis(420)){ // منارة الماء وشلال متجمد وقارب
+  ctx.fillStyle=mix('#e0f2fe','#0d1526',night*.5);ctx.fillRect(408,gy-210,24,210);
+  ctx.fillStyle='#0369a1';ctx.fillRect(404,gy-226,32,18);
+  const lg2=ctx.createRadialGradient(420,gy-232,2,420,gy-232,66);
+  lg2.addColorStop(0,'rgba(255,240,180,.9)');lg2.addColorStop(1,'rgba(255,240,180,0)');
+  ctx.fillStyle=lg2;ctx.beginPath();ctx.arc(420,gy-232,66,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(186,230,253,.9)';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(1010,gy-150);ctx.quadraticCurveTo(1030,gy-70,1016,gy);ctx.stroke();
+  ctx.fillStyle='#7c4a21';ctx.beginPath();ctx.moveTo(560,gy+22);ctx.lineTo(640,gy+22);ctx.lineTo(618,gy+40);ctx.lineTo(582,gy+40);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#3f2a18';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(600,gy+22);ctx.lineTo(600,gy-38);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.moveTo(600,gy-38);ctx.lineTo(632,gy+14);ctx.lineTo(600,gy+14);ctx.closePath();ctx.fill();
+ }
+ if(vis(1700)){ // مدخل منجم ورافعة وعربة
+  ctx.fillStyle=mix('#57534e','#0d1526',night*.5);
+  ctx.beginPath();ctx.moveTo(1620,gy);ctx.lineTo(1660,gy-130);ctx.lineTo(1760,gy-130);ctx.lineTo(1800,gy);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#171210';ctx.beginPath();ctx.ellipse(1710,gy-8,42,62,0,Math.PI,0);ctx.fill();
+  ctx.strokeStyle='#3f2a18';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(1960,gy);ctx.lineTo(1960,gy-190);ctx.lineTo(2080,gy-190);ctx.stroke();
+  ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(2060,gy-190);ctx.lineTo(2060,gy-120);ctx.stroke();
+  ctx.fillStyle='#92400e';ctx.fillRect(2036,gy-120,48,34);
+  ctx.fillStyle='#44403c';ctx.fillRect(1820,gy-30,64,30);
+  ctx.fillStyle='#1c1917';for(const wx of[1836,1868]){ctx.beginPath();ctx.arc(wx,gy-2,10,0,7);ctx.fill();}
+  ctx.fillStyle='#d6a35c';ctx.beginPath();ctx.ellipse(1852,gy-34,26,12,0,Math.PI,0);ctx.fill();
+ }
+ for(const wx of[2750,3350])if(vis(wx)){ // طواحين هواء دوارة وأجراس
+  ctx.fillStyle=mix('#ecfdf5','#0d1526',night*.5);
+  ctx.beginPath();ctx.moveTo(wx-22,gy);ctx.lineTo(wx-10,gy-170);ctx.lineTo(wx+10,gy-170);ctx.lineTo(wx+22,gy);ctx.closePath();ctx.fill();
+  ctx.save();ctx.translate(wx,gy-178);ctx.rotate(S.time*.9+wx);
+  ctx.fillStyle='rgba(255,255,255,.92)';
+  for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.ellipse(0,-42,11,42,0,0,7);ctx.fill();}
+  ctx.restore();
+  ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(wx,gy-178,8,0,7);ctx.fill();
+ }
+ if(vis(4000)){ // مداخن مصهر ورايات لهب
+  for(const cx of[3920,4040]){ctx.fillStyle=mix('#431407','#0d1526',night*.4);ctx.fillRect(cx-16,gy-190,32,190);
+   ctx.fillStyle='rgba(200,200,200,.5)';
+   for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(cx+Math.sin(S.time*2+i)*10,gy-210-i*30,13+i*6,0,7);ctx.fill();}}
+  for(const bx of[3720,4320]){ctx.strokeStyle='#2f2015';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx,gy);ctx.lineTo(bx,gy-170);ctx.stroke();
+   ctx.fillStyle='#b91c1c';ctx.beginPath();ctx.moveTo(bx,gy-170);
+   ctx.quadraticCurveTo(bx+52,gy-158+Math.sin(S.time*5+bx)*6,bx+58,gy-138);
+   ctx.quadraticCurveTo(bx+28,gy-146,bx,gy-132);ctx.closePath();ctx.fill();
+   ctx.font='17px system-ui';ctx.textAlign='center';ctx.fillText('🔥',bx+24,gy-142);}
+ }
+ if(vis(4900)){ // بوابة قصر وتمثالا حارس
+  ctx.fillStyle=mix('#2b1620','#0d1526',night*.35);
+  ctx.fillRect(4780,gy-240,34,240);ctx.fillRect(4986,gy-240,34,240);
+  ctx.fillStyle='#7c2d12';ctx.beginPath();ctx.moveTo(4740,gy-238);ctx.quadraticCurveTo(4900,gy-292,5060,gy-238);
+  ctx.quadraticCurveTo(4900,gy-262,4740,gy-238);ctx.fill();
+  for(const sx of[4700,5100]){ctx.fillStyle=mix('#44403c','#0d1526',night*.4);
+   ctx.fillRect(sx-16,gy-96,32,96);ctx.beginPath();ctx.arc(sx,gy-112,17,0,7);ctx.fill();
+   ctx.strokeStyle='#ffd76a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(sx+20,gy-150);ctx.lineTo(sx+20,gy-10);ctx.stroke();}
+ }
  // فوانيس على الطريق
  for(let x=140;x<WORLD;x+=340){
   if(!vis(x))continue;
@@ -1288,16 +1458,21 @@ function drawHero(gy){
   ctx.beginPath();ctx.ellipse(p.x,gy-76+p.y,32,62,0,0,7);ctx.fill();}
 }
 function drawEnemy(e,gy){
+ const tilt=e.hurtT>0?Math.sin(e.hurtT*22)*.14:0;
  const boss=e.boss;
  if(boss){
   const g=ctx.createRadialGradient(e.x,gy-110,10,e.x,gy-110,170);
   g.addColorStop(0,'rgba(255,110,30,.5)');g.addColorStop(1,'rgba(255,110,30,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(e.x,gy-110,170,0,7);ctx.fill();
  }
+ ctx.save();ctx.translate(e.x,gy-60+e.y);ctx.rotate(tilt);ctx.translate(-e.x,-(gy-60+e.y));
  drawPerson(e.x,gy,e.face,e.anim,{y:e.y,run:.75,robe:e.robe,trim:boss?'#ffd76a':'#9ca3af',
   skin:boss?'#d99a5b':'#c98d5a',hair:'#111827',helmet:e.type==='soldier'||e.type==='elite'||boss?e.color:null,
   cast:e.castT,elem:e.elem,angry:true,scale:boss?1.62:e.type==='elite'?1.16:1.02,
   pants:'#292524',eye:'#dc2626',bun:e.type==='water'});
+ ctx.restore();
+ if(e.resist){ctx.font='17px system-ui';ctx.textAlign='center';
+  ctx.fillText('🛡️'+ELEMS[e.resist].icon,e.x,gy-(boss?262:182)+e.y);}
  if(e.hurtT>0){ctx.fillStyle='rgba(255,255,255,.4)';
   ctx.beginPath();ctx.ellipse(e.x,gy-76+e.y,boss?54:32,boss?100:62,0,0,7);ctx.fill();}
  if(e.slow>0){ctx.strokeStyle='rgba(125,211,252,.9)';ctx.lineWidth=3;
@@ -1330,6 +1505,199 @@ function drawProj(pr){
   ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.lineCap='round';
   for(const dy of[-7,0,7]){ctx.beginPath();ctx.arc(0,dy,pr.r*.85,-.7,.9);ctx.stroke();}
  }
+ ctx.restore();
+}
+
+
+// ---------- مشاهد مرسومة SVG أصلية ----------
+function sceneSVG(kind){
+ const P={snow:['#7dd3fc','#e0f2fe','#0369a1','#ffffff','❄️'],dust:['#fcd9a0','#fef3c7','#92400e','#d6a35c','⛰️'],
+  wind:['#a5f3fc','#ecfdf5','#0f766e','#6ee7b7','🌪️'],ember:['#7c2d12','#f59e0b','#431407','#fb923c','🔥'],
+  boss:['#1a0b2e','#7c2d12','#2b1620','#fb923c','🌋'],mercy:['#7dd3fc','#fef9c3','#0f766e','#ffd76a','🕊️'],
+  exile:['#334155','#94a3b8','#1e293b','#cbd5e1','🌋'],death:['#0b1026','#1e2a4a','#111827','#94a3b8','🌑']}[kind]||['#7dd3fc','#e0f2fe','#0369a1','#fff','✨'];
+ const fig=(x,robe,skin)=>'<g transform="translate('+x+',118)"><ellipse cx="0" cy="34" rx="17" ry="5" fill="rgba(0,0,0,.3)"/>'
+  +'<path d="M-13,32 L-9,-16 Q0,-24 9,-16 L13,32 Z" fill="'+robe+'"/><circle cx="0" cy="-30" r="12" fill="'+skin+'"/>'
+  +'<path d="M-12,-32 Q0,-48 12,-32 Q4,-40 0,-39 Q-6,-40 -12,-32Z" fill="#292524"/>'
+  +'<path d="M8,-12 L26,-20" stroke="'+robe+'" stroke-width="7" stroke-linecap="round"/></g>';
+ return '<svg viewBox="0 0 480 190" role="img" aria-label="مشهد مرسوم">'
+  +'<defs><linearGradient id="sg'+kind+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P[0]+'"/><stop offset="1" stop-color="'+P[1]+'"/></linearGradient></defs>'
+  +'<rect width="480" height="190" fill="url(#sg'+kind+')"/>'
+  +'<circle cx="398" cy="42" r="26" fill="'+(kind==='death'||kind==='boss'?'#e2e8f0':'#fff3c4')+'"/>'
+  +'<path d="M0,150 L90,72 L160,132 L245,58 L330,136 L410,84 L480,142 L480,190 L0,190Z" fill="'+P[2]+'" opacity=".75"/>'
+  +'<path d="M0,164 L120,104 L230,156 L350,100 L480,158 L480,190 L0,190Z" fill="'+P[2]+'"/>'
+  +'<g transform="translate(240,150)"><rect x="-34" y="-58" width="68" height="58" fill="#f8fafc" opacity=".92"/>'
+  +'<path d="M-52,-56 Q0,-92 52,-56 Q0,-70 -52,-56Z" fill="'+P[2]+'"/><rect x="-24" y="-104" width="48" height="40" fill="#f8fafc" opacity=".92"/>'
+  +'<path d="M-40,-102 Q0,-132 40,-102 Q0,-114 -40,-102Z" fill="'+P[2]+'"/>'
+  +'<rect x="-8" y="-34" width="16" height="34" fill="#3f2a18"/><rect x="-26" y="-48" width="13" height="17" fill="#ffd76a"/><rect x="13" y="-48" width="13" height="17" fill="#ffd76a"/></g>'
+  +fig(150,'#0f766e','#e8b07d')+fig(196,'#0e7490','#c68642')+fig(318,'#65a30d','#8d5524')
+  +(kind==='boss'?fig(392,'#1c0a0a','#d99a5b'):'')
+  +'<text x="36" y="52" font-size="34">'+P[4]+'</text>'
+  +'<circle cx="150" cy="86" r="9" fill="'+P[3]+'"/><circle cx="196" cy="80" r="7" fill="#38bdf8"/><circle cx="318" cy="84" r="8" fill="#d6a35c"/>'
+  +'</svg>';
+}
+// ---------- تكتيك مضاد لعنصرك المفضل ----------
+function favoriteElem(){
+ let best=S.elem,bv=-1;
+ for(const k of EORDER){const v=S.elemUse[k]||0;if(v>bv){bv=v;best=k;}}
+ return bv>0?best:S.elem;
+}
+function planTactic(){
+ const fav=favoriteElem();
+ const counter={fire:'water',water:'earth',earth:'air',air:'earth'}[fav];
+ S.tactic={counter,fav,quest:S.quest};
+ toast('🛡️ تكتيك العدو: دروع ضد '+ELEMS[fav].icon+' '+ELEMS[fav].name+' — بدّل عنصرك!');
+ bubble('رعد','انتبه! دروعهم مضادة ل'+ELEMS[fav].name+'، عنصرك المفضل. نوّع تسخيرك!',true);
+ updateHudSummary();
+}
+function tacticText(){
+ return S.tactic?('🛡️ دروع ضد '+ELEMS[S.tactic.fav].name+' — بدّل العنصر'):'🛡️ لا تكتيك مضاد بعد';
+}
+// ---------- حوارات رفقاء متفرعة + علاقة بينهما ----------
+const TALK={
+ layan:{plan:'ليان ترسم خطة ماء: «أشفيك الآن وأعيد طاقتك، ثم اضرب وأنت ثابت».',private:'ليان تهمس: «رعد يبدو صلبًا، لكنه يخاف أن يفقد أحدًا آخر. لا تخبره أنني قلت هذا».',boost:'ليان تبتسم: «كلماتك تصلني كالمطر. لن أتأخر عنك».'},
+ raad:{plan:'رعد يضرب الأرض: «أجمع لك روح العناصر، فعّل حالة الحارس في اللحظة الحاسمة».',private:'رعد يخفض صوته: «ليان أنقذت قريتي مرة. أثق بها أكثر مما أثق بالجبال».',boost:'رعد يضحك: «ها! الآن تسمع الأرض خطواتنا أسرع».'}
+};
+function talkCompanion(key,kind){
+ const name=key==='layan'?'ليان':'رعد';
+ if(S.playSec<(S.talkCd[key]||0)){toast('💬 '+name+' يحتاج لحظة — حاول بعد '+Math.ceil(S.talkCd[key]-S.playSec)+' ثانية');return false;}
+ S.talkCd[key]=S.playSec+60;S.stats.dialogues++;
+ let extra='';
+ if(kind==='plan'){
+  if(key==='layan'){const h=Math.round(34+S.trust.layan*.2);S.p.hp=clamp(S.p.hp+h,0,S.p.maxhp);S.p.en=S.p.maxen;extra=' +'+h+' صحة وطاقة كاملة.';}
+  else{S.avatarMeter=clamp(S.avatarMeter+35,0,100);extra=' شريط حالة الحارس +35٪.';}
+  addTrust(key,4,'طلبت خطة من '+name);
+ }else if(kind==='private'){
+  S.bond=clamp(S.bond+5,0,100);addTrust(key,6,'سمعت '+name+' على انفراد');
+  extra=' علاقة ليان ورعد +5 (الآن '+Math.round(S.bond)+'٪) وثقة '+name+' ارتفعت.';
+ }else{
+  S.compBoostT=22;S.bond=clamp(S.bond+2,0,100);addTrust(key,3,'شدّدت حيل '+name);
+  extra=' الرفقاء أسرع إطلاقًا وعلاجًا لمدة 22 ثانية.';
+ }
+ const txt=TALK[key][kind]+extra;
+ const box=$('talkBox');if(box)box.innerHTML='<b style="color:#7dd3fc">'+esc(name)+':</b> '+esc(txt);
+ bubble(name,TALK[key][kind],true);
+ renderCompanions();checkAch();saveGame(true);
+ return true;
+}
+// ---------- مهام أمم خاصة ورفقاء شخصية ----------
+const SPECIAL_DEFS=[
+ {id:'nation_water',icon:'❄️',title:'مهمة أمة الماء: كرات الشفاء',goal:3,reward:6,label:s=>'اجمع '+s.goal+' كرات روح لأمة الماء',val:()=>S.stats.orbs||0},
+ {id:'nation_earth',icon:'⛰️',title:'مهمة أمة الأرض: طريق المناجم',goal:1200,reward:6,label:s=>'سافر '+s.goal+' خطوة في طريق الأرض',val:()=>Math.round(S.stats.dist)},
+ {id:'nation_air',icon:'🌪️',title:'مهمة معبد الهواء: رقصة الريح',goal:6,reward:6,label:s=>'تفادَ '+s.goal+' مرات كرهبان الهواء',val:()=>S.stats.dodges},
+ {id:'nation_fire',icon:'🔥',title:'مهمة أراضي اللهب: إطفاء الحراس',goal:4,reward:7,label:s=>'اهزم '+s.goal+' أعداء في أراضي اللهب',val:()=>S.kills},
+ {id:'comp_layan',icon:'💧',title:'مهمة ليان الشخصية: يد الشفاء',goal:70,reward:6,comp:'layan',label:s=>'اشفِ '+s.goal+' نقطة صحة بمساعدة ليان',val:()=>Math.round(S.stats.healed)},
+ {id:'comp_raad',icon:'🪨',title:'مهمة رعد الشخصية: ثأر الجبل',goal:5,reward:7,comp:'raad',label:s=>'اهزم '+s.goal+' أعداء مع رعد',val:()=>S.kills}
+];
+function specialDef(id){return SPECIAL_DEFS.find(d=>d.id===id)||null;}
+function rollSpecial(){
+ if(S.special)return;
+ const pool=SPECIAL_DEFS.filter(d=>!S.quest||true);
+ const def=pool[Math.floor(Math.random()*pool.length)];
+ S.special={id:def.id,goal:def.goal,t:260,reward:def.reward,base:def.val()};
+ updateHudSummary();
+}
+function specialProgress(){
+ if(!S.special)return 0;const d=specialDef(S.special.id);if(!d)return 0;
+ return clamp(d.val()-S.special.base,0,S.special.goal);
+}
+function tickSpecial(dt){
+ if(S.mode!=='play')return;
+ if(!S.special){rollSpecial();return;}
+ S.special.t-=dt;
+ const d=specialDef(S.special.id);
+ if(specialProgress()>=S.special.goal){
+  S.pts+=S.special.reward;S.specialDone++;
+  S.bond=clamp(S.bond+3,0,100);
+  if(d&&d.comp)addTrust(d.comp,8,'أنجزت مهمة '+(d.comp==='layan'?'ليان':'رعد')+' الشخصية');
+  else{addTrust('layan',3,'أنجزت مهمة أمة خاصة');addTrust('raad',3);}
+  toast('🏅 اكتملت '+(d?d.title:'مهمة خاصة')+'! +'+S.special.reward+'⭐');sfx('learn');
+  S.special=null;rollSpecial();checkAch();saveGame(true);
+ }else if(S.special.t<=0){
+  S.specialFailed++;S.bond=clamp(S.bond-3,0,100);
+  toast('⏳ فاتت مهلة '+(d?d.title:'المهمة الخاصة'));
+  S.special=null;rollSpecial();saveGame(true);
+ }
+}
+// ---------- إنجازات ----------
+const ACH_DEFS=[
+ {id:'first_kill',icon:'⚔️',name:'أول نصر',desc:'اهزم أول عدو',test:()=>S.kills>=1},
+ {id:'combo10',icon:'🔥',name:'كومبو العاصفة',desc:'كومبو ×10',test:()=>S.stats.maxCombo>=10},
+ {id:'quest4',icon:'📜',name:'نصف الطريق',desc:'أكمل 4 مهام قصة',test:()=>S.quest>=4},
+ {id:'side5',icon:'🎯',name:'يد الأمم',desc:'5 مهام جانبية',test:()=>S.sideDone>=5},
+ {id:'special3',icon:'🏅',name:'بطل الأمم والرفقاء',desc:'3 مهام خاصة',test:()=>S.specialDone>=3},
+ {id:'bond75',icon:'💞',name:'قلبان وجبل ونهر',desc:'علاقة الرفيقين 75٪',test:()=>S.bond>=75},
+ {id:'trust75',icon:'🤝',name:'ثقة كاملة',desc:'ثقة الرفيقين 75٪',test:()=>S.trust.layan>=75&&S.trust.raad>=75},
+ {id:'talk6',icon:'💬',name:'حكواتي الرفقاء',desc:'6 حوارات متفرعة',test:()=>S.stats.dialogues>=6},
+ {id:'avatar3',icon:'✨',name:'روح التوازن',desc:'فعّل حالة الحارس 3 مرات',test:()=>S.stats.avatarUses>=3},
+ {id:'orbs20',icon:'🌟',name:'جامع الأرواح',desc:'20 كرة روح',test:()=>S.stats.orbs>=20},
+ {id:'blocks20',icon:'🛡️',name:'جدار الحارس',desc:'اصدّ 20 ضربة',test:()=>S.stats.blocks>=20},
+ {id:'ending',icon:'🌅',name:'عاد التوازن',desc:'أنهِ القصة',test:()=>!!S.ending},
+ {id:'trial1',icon:'🏟️',name:'حارس ما بعد الأسطورة',desc:'أكمل تحدي ما بعد النهاية',test:()=>S.stats.trials>=1},
+ {id:'all_elems',icon:'🌈',name:'العناصر الأربعة',desc:'تعلّم العناصر كلها',test:()=>EORDER.every(e=>S.learned[e])}
+];
+function checkAch(){
+ for(const a of ACH_DEFS){
+  if(!S.ach[a.id]&&a.test()){S.ach[a.id]=true;toast('🏆 إنجاز: '+a.icon+' '+a.name);sfx('learn');}
+ }
+}
+// ---------- ما بعد النهاية ----------
+function startTrial(){
+ if(!S.ending&&!S.free){toast('🏟️ تحديات ما بعد النهاية تُفتح بعد إنهاء القصة');return false;}
+ S.trial++;S.trialActive=true;S.free=true;S.phase='trial';S.mode='play';
+ $('endScr').classList.add('hidden');$('pauseScr').classList.add('hidden');$('compScr').classList.add('hidden');
+ S.p.hp=S.p.maxhp;S.p.en=S.p.maxen;S.enemies=[];S.projs=[];
+ planTactic();
+ const types=['soldier','fire','earth','water','elite'];
+ const n=3+Math.min(6,S.trial);
+ for(let i=0;i<n;i++)spawnEnemy(types[i%types.length],S.p.x+(i%2?1:-1)*(300+i*95));
+ toast('🏟️ تحدي ما بعد النهاية '+S.trial+': اهزم موجة الحراس ('+n+')');
+ bubble('ليان','حتى بعد الأسطورة، التوازن يحتاج حارسه!',true);
+ updateQuestUI();updateHudSummary();saveGame(true);
+ return true;
+}
+function tickTrial(){
+ if(!S.trialActive||S.mode!=='play')return;
+ if(S.enemies.length===0){
+  S.trialActive=false;S.phase='free';S.stats.trials++;
+  const reward=5+S.trial*2;S.pts+=reward;
+  S.bond=clamp(S.bond+4,0,100);
+  toast('🏟️ اكتمل التحدي! +'+reward+'⭐ — افتح 👥 أو الإيقاف لتحدٍّ أصعب');
+  sfx('win');checkAch();updateQuestUI();saveGame(true);
+ }
+}
+// ---------- HUD قابل للطي بملخص دائم ----------
+function applyHud(){
+ if(S.hudCollapsed===null)S.hudCollapsed=innerWidth<=430;
+ $('topbar').classList.toggle('collapsed',!!S.hudCollapsed);
+ const b=$('btnHudToggle');b.textContent=S.hudCollapsed?'▴':'▾';
+ b.setAttribute('aria-expanded',S.hudCollapsed?'false':'true');
+ updateHudSummary();
+}
+function updateHudSummary(){
+ const el=$('hudSummary');if(!el)return;
+ const q=S.trialActive?'🏟️ تحدي '+S.trial+' — أعداء: '+S.enemies.length
+  :(S.free||S.quest>=QUESTS.length?'🌍 التجول الحر':'📜 '+(S.quest+1)+'/'+QUESTS.length+' '+QUESTS[S.quest].title);
+ const side=S.side?('🎯 '+sideProgress()+'/'+S.side.goal):'🎯 —';
+ const sp=S.special?('🏅 '+specialProgress()+'/'+S.special.goal):'🏅 —';
+ el.innerHTML='❤️ <b>'+Math.ceil(S.p.hp)+'</b> • '+esc(q)+' • '+side+' • '+sp+' • '+esc(tacticText());
+}
+// ---------- موت مميز لكل نوع ----------
+function drawDying(d,gy){
+ const t=d.t,k=Math.min(1,t/.9);
+ ctx.save();ctx.globalAlpha=1-k*.85;
+ let y=0,rot=0,sx=1,sy=1;
+ if(d.type==='soldier'){rot=-k*1.35*(d.face||1);y=k*8;}
+ else if(d.type==='fire'){y=-k*70;sy=1-k*.55;sx=1-k*.3;}
+ else if(d.type==='earth'){y=k*46;sy=1-k*.35;}
+ else if(d.type==='water'){y=k*20;sy=1-k*.72;sx=1+k*.55;}
+ else if(d.type==='elite'){rot=k*Math.PI*2*(d.face||1);y=-Math.sin(k*Math.PI)*36;}
+ else if(d.boss){rot=-k*.9*(d.face||1);y=k*14;
+  ctx.strokeStyle='rgba(255,150,50,'+(1-k)+')';ctx.lineWidth=6;
+  ctx.beginPath();ctx.arc(d.x,gy-90,30+k*150,0,7);ctx.stroke();}
+ ctx.translate(d.x,gy+y);ctx.rotate(rot);ctx.scale(sx,sy);ctx.translate(-d.x,-gy);
+ drawPerson(d.x,gy,d.face,d.anim,{robe:d.robe,trim:d.boss?'#ffd76a':'#9ca3af',skin:'#c98d5a',hair:'#111827',
+  helmet:(d.type==='soldier'||d.type==='elite'||d.boss)?d.color:null,elem:d.elem,angry:true,
+  scale:d.boss?1.62:d.type==='elite'?1.16:1.02,pants:'#292524',eye:'#dc2626',bun:d.type==='water'});
  ctx.restore();
 }
 
@@ -1404,8 +1772,15 @@ $('decB').onclick=()=>chooseDecision('b');
 function refreshPauseLabels(){
  $('btnMusic').textContent=S.music?'🎵 الموسيقى: تعمل':'🎵 الموسيقى: صامتة';
  $('btnFont').textContent=S.bigFont?'🔠 خط كبير: نعم':'🔠 خط كبير: لا';
+ $('btnAmbient').textContent=S.ambient?'🌿 الصوت البيئي: يعمل':'🌿 الصوت البيئي: صامت';
+ $('btnVoice').textContent=S.compVoice?'🗣️ أصوات الرفقاء: تعمل':'🗣️ أصوات الرفقاء: صامتة';
 }
 $('btnMusic').onclick=()=>{S.music=!S.music;refreshPauseLabels();saveGame(true);};
+$('btnAmbient').onclick=()=>{S.ambient=!S.ambient;if(S.ambient)ensureAmbient();else stopAmbient();refreshPauseLabels();saveGame(true);};
+$('btnVoice').onclick=()=>{S.compVoice=!S.compVoice;refreshPauseLabels();saveGame(true);if(S.compVoice)compVoice('ليان');};
+$('btnTrialPause').onclick=()=>startTrial();
+$('btnTrial').onclick=()=>startTrial();
+$('btnHudToggle').onclick=()=>{S.hudCollapsed=!S.hudCollapsed;applyHud();saveGame(true);};
 $('btnFont').onclick=()=>{S.bigFont=!S.bigFont;document.body.classList.toggle('bigfont',S.bigFont);refreshPauseLabels();saveGame(true);};
 $('btnExport').onclick=()=>{$('saveCode').value=exportSave();$('saveCode').select();toast('📤 انسخ كود الحفظ واحتفظ به');};
 $('btnImport').onclick=()=>{
@@ -1420,17 +1795,17 @@ addEventListener('keydown',e=>{
   }
  }
 });
-$('btnSound').onclick=()=>{S.sound=!S.sound;$('btnSound').textContent=S.sound?'🔊':'🔇';toast(S.sound?'🔊 الصوت يعمل':'🔇 الصوت صامت');saveGame(true);};
+$('btnSound').onclick=()=>{S.sound=!S.sound;if(!S.sound)stopAmbient();else ensureAmbient();$('btnSound').textContent=S.sound?'🔊':'🔇';toast(S.sound?'🔊 الصوت يعمل':'🔇 الصوت صامت');saveGame(true);};
 function startGame(continueSave){
- const keepSound=S.sound;
- S=newState();S.sound=keepSound;
+ const keepSound=S.sound,keepAmb=S.ambient,keepVoice=S.compVoice;
+ S=newState();S.sound=keepSound;S.ambient=keepAmb;S.compVoice=keepVoice;
  for(const c of COMPANIONS){c.x=120;c.atkCd=2;}
  if(continueSave)loadSave();
  applySkills(true);
  S.mode='play';S.phase=S.free?'free':'go';
  for(const c of COMPANIONS)c.x=S.p.x+c.off;
  document.body.classList.toggle('bigfont',S.bigFont);
- S.side=null;rollSide();startMusic();
+ S.side=null;S.special=null;rollSide();rollSpecial();applyHud();startMusic();ensureAmbient();checkAch();
  $('startScr').classList.add('hidden');$('endScr').classList.add('hidden');
  $('btnSound').textContent=S.sound?'🔊':'🔇';
  updateQuestUI();
@@ -1511,7 +1886,7 @@ function frame(now){
  if(S.mode!=='pause')update(dt);
  drawWorld();
 }
-updateQuestUI();
+applyHud();updateQuestUI();updateHudSummary();
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator){
  let swReloaded=false;
@@ -1522,7 +1897,7 @@ if('serviceWorker' in navigator){
 }
 window.__game={get S(){return S;},attack,switchElem,activateAvatar,startGame,saveGame,loadSave,QUESTS,ELEMS,
  COMPANIONS,DECISIONS,SIDE_DEFS,rollSide,sideProgress,exportSave,importSave,showDecision,chooseDecision,
- renderCompanions,decisionSummary,legacyText,completeQuest,triggerQuest,spawnEnemy,
+ renderCompanions,decisionSummary,legacyText,completeQuest,triggerQuest,spawnEnemy,talkCompanion,rollSpecial,specialProgress,SPECIAL_DEFS,ACH_DEFS,checkAch,startTrial,sceneSVG,favoriteElem,planTactic,tacticText,applyHud,updateHudSummary,
  get fps(){return fps;},teleport:x=>{S.p.x=x;S.lastX=x;},hurt:hurtPlayer};
 </script>
 </body>
