@@ -27,6 +27,17 @@ h1{font-size:30px;margin:6px 0 2px}
 .modeBtn .d{font-size:13px;color:var(--mut);line-height:1.6;display:block}
 .modeBtn.sel{border-color:var(--acc);background:#123a34;box-shadow:0 0 0 2px rgba(46,230,168,.35)}
 .modeBtn.sel.red{border-color:var(--red);background:#3a1a28;box-shadow:0 0 0 2px rgba(255,84,112,.35)}
+.modeBtn .goal{font-size:12.5px;line-height:1.6;display:block;margin-top:6px;color:#ffd166;font-weight:800}
+.modeBtn .lose{font-size:12.5px;line-height:1.6;display:block;margin-top:3px;color:#ffb3c1;font-weight:700}
+.modeBtn .first{font-size:12.5px;line-height:1.6;display:block;margin-top:3px;color:var(--acc);font-weight:800}
+#quickBtn{width:100%;padding:18px;border:3px solid #fff;border-radius:18px;font-size:23px;font-weight:900;background:linear-gradient(145deg,#2ee6a8,#0ea5e9);color:#03251b;min-height:66px;margin-top:12px;box-shadow:0 10px 26px rgba(46,230,168,.45)}
+#quickBtn:active{transform:scale(.98)}
+#quickHint{text-align:center;margin:7px 0 0}
+#modeSummary{background:#0e2739;border:1.5px dashed var(--amber);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:14px;font-weight:800;line-height:1.65}
+details.foldBox{border:1.5px solid var(--line);border-radius:14px;padding:4px 12px;margin-top:12px;background:#0e2739}
+details.foldBox>summary{cursor:pointer;font-weight:900;font-size:15px;padding:11px 2px;min-height:46px;list-style:none}
+details.foldBox>summary::-webkit-details-marker{display:none}
+.loopLine{text-align:center;font-weight:800;font-size:14px;line-height:1.8;margin:12px 0 0;color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{border:1.5px solid var(--line);background:#0e2739;color:var(--ink);border-radius:999px;padding:9px 13px;font-size:14.5px;font-weight:700;min-height:44px}
 .chip.sel{background:var(--acc);color:#04241a;border-color:var(--acc)}
@@ -174,14 +185,21 @@ body.large #bottomBar .in{zoom:1.08}
   <section id="startScreen">
     <div style="text-align:center;font-size:64px;line-height:1">🦠</div>
     <h1 style="text-align:center">موجة الفيروس</h1>
-    <p class="sub" style="text-align:center">محاكاة خيالية تعليمية لانتشار فيروس واحتوائه عبر 24 مدينة بمطاراتها وموانئها ومستشفياتها.<br>طوّر خصائص مجردة بمقايضات، واجه الحكومات والإعلام والاقتصاد، أو قُد الصحة العامة بميزانية وفرق وأبحاث ولقاح.</p>
+    <p class="sub" style="text-align:center">محاكاة خيالية تعليمية: انشر موجة فيروس عبر 24 مدينة… أو احتوِها قبل أن تخرج عن السيطرة.</p>
     <a id="apkBtn" href="apk/virus-spread-ar.apk" download>⬇️ ثبّت اللعبة على هاتفك (APK)</a>
+    <button id="quickBtn">▶️ العب الآن — بدء سريع</button>
+    <p class="small" id="quickHint">ضغطة واحدة بالإعدادات الافتراضية: قيادة الانتشار • مدينة ساحلية • صعوبة عادية — بلا أي اختيار إضافي.</p>
+    <button class="ghostBtn hidden" id="continueBtn" style="width:100%;margin-top:9px">💾 أكمل الجولة المحفوظة</button>
+    <p class="loopLine">الحلقة الأساسية: ① اختر طورك &nbsp;② طوّر أو تدخّل بنقاطك &nbsp;③ راقب الخريطة والمؤشرات وكرّر حتى الحسم</p>
     <div class="card">
       <b style="font-size:17px">اختر طور اللعب</b>
       <div class="modeGrid" style="margin-top:10px">
-        <button class="modeBtn sel red" id="modeSpread"><span class="t">🌍 قيادة الانتشار</span><span class="d">فيروس خيالي ينتشر بين المدن. طوّره بنقاط التطور وأصِب 70٪ من العالم قبل اكتمال العلاج واللقاح.</span></button>
-        <button class="modeBtn" id="modeContain"><span class="t">🛡️ قيادة الاحتواء</span><span class="d">أنت الصحة العامة: ميزانية وفرق ميدانية ومستشفيات وأبحاث على مراحل حتى اللقاح. احتوِ الموجة.</span></button>
+        <button class="modeBtn sel red" id="modeSpread" aria-pressed="true"><span class="t">🌍 قيادة الانتشار</span><span class="d">أنت الموجة: فيروس خيالي يبدأ في مدينة واحدة، وتطوّره بنقاط التطور (انتقال/شدة/تخفٍّ) — ولكل تطوير مقايضة تنبّه الحكومات والإعلام.</span><span class="goal">🎯 الفوز: إصابة 70٪ من العالم</span><span class="lose">💀 الخسارة: اكتمال العلاج واللقاح قبلك</span><span class="first">👆 أول خطوة: اشترِ تطوير انتقال</span></button>
+        <button class="modeBtn" id="modeContain" aria-pressed="false"><span class="t">🛡️ قيادة الاحتواء</span><span class="d">أنت الصحة العامة ضد الموجة: ميزانية يومية وفرق ميدانية ومستشفيات، وأبحاث على 5 مراحل حتى إنتاج اللقاح وتوزيعه.</span><span class="goal">🎯 الفوز: إطفاء الموجة أو لقاح كامل والموجة تحت 10٪</span><span class="lose">💀 الخسارة: تجاوز الإصابة 45٪ من العالم</span><span class="first">👆 أول خطوة: أنفق الميزانية على الوقاية</span></button>
       </div>
+      <div id="modeSummary" aria-live="polite">اخترت: 🌍 قيادة الانتشار — أصِب 70٪ من العالم قبل اكتمال العلاج. أو اضغط «العب الآن» للبدء فورًا بالافتراضي.</div>
+      <details class="foldBox" id="advOpts">
+      <summary>⚙️ خيارات إضافية (اختياري) — السيناريو والتحدي والصعوبة والاسم ▾</summary>
       <label>السيناريو (مرحلة البداية)</label>
       <div class="row" id="scenarioRow">
         <button class="chip sel" data-sc="coast">🏖️ مدينة ساحلية</button>
@@ -207,16 +225,19 @@ body.large #bottomBar .in{zoom:1.08}
       </div>
       <label>اسم الفيروس الخيالي</label>
       <input type="text" id="virusName" maxlength="24" value="موجة-٧">
-      <div style="height:14px"></div>
-      <button class="bigBtn" id="newGameBtn">▶️ ابدأ المحاكاة</button>
-      <div style="height:9px"></div>
-      <button class="ghostBtn hidden" id="continueBtn" style="width:100%">💾 أكمل الجولة المحفوظة</button>
+      <div style="height:12px"></div>
+      </details>
+      <div style="height:12px"></div>
+      <button class="bigBtn" id="newGameBtn">▶️ ابدأ بالطور المختار</button>
       <div class="row" style="margin-top:10px">
         <button class="ghostBtn" id="howBtn">❓ كيف تلعب؟</button>
         <button class="ghostBtn" id="achBtnStart">🏆 الإنجازات</button>
         <button class="ghostBtn" id="soundBtnStart">🔊 الصوت: يعمل</button>
       </div>
-      <p class="small">الإصدار السادس: ثلاث فتحات حفظ وكود VS6، علاقات متغيرة بين المستشارين أنفسهم (تحالف وودّ وتوتر يؤثر فعليًا)، خصم «المُهمِس» يتعلّم أسلوب لعبك ويكيّف هجماته ضده، شخصيات كاملة الجسم تلوّح في الحوارات والمشاهد، خاتمة تفاعلية بعد النهاية، بحث عربي واختصارات ذكية، ومهام عالمية متزامنة بعد اليوم 200، فوق مشاهد الفصول والتحالف السري وسلاسل المستشارين. لعبة خيالية تعليمية بالكامل: لا أسماء ممرضات حقيقية ولا تفاصيل بيولوجية، فقط أرقام مجردة (انتقال/شدة/تخفي) لتجربة قرارات الانتشار والاحتواء. تعمل دون إنترنت بعد أول فتح، وتُحفظ الجولة تلقائيًا.</p>
+      <details class="foldBox" id="whatsNew">
+      <summary>✨ ما الجديد في الإصدار السادس؟ ▾</summary>
+      <p class="small" style="margin-top:2px">الإصدار السادس: ثلاث فتحات حفظ وكود VS6، علاقات متغيرة بين المستشارين أنفسهم (تحالف وودّ وتوتر يؤثر فعليًا)، خصم «المُهمِس» يتعلّم أسلوب لعبك ويكيّف هجماته ضده، شخصيات كاملة الجسم تلوّح في الحوارات والمشاهد، خاتمة تفاعلية بعد النهاية، بحث عربي واختصارات ذكية، ومهام عالمية متزامنة بعد اليوم 200، فوق مشاهد الفصول والتحالف السري وسلاسل المستشارين. لعبة خيالية تعليمية بالكامل: لا أسماء ممرضات حقيقية ولا تفاصيل بيولوجية، فقط أرقام مجردة (انتقال/شدة/تخفي) لتجربة قرارات الانتشار والاحتواء. تعمل دون إنترنت بعد أول فتح، وتُحفظ الجولة تلقائيًا.</p>
+      </details>
     </div>
   </section>
 
@@ -2299,8 +2320,8 @@ function renderHUD(){
     (G.rival&&G.rival.alliance?(G.rival.alliance.exposed?' • 🕵️ <b>تحالف مكشوف — افضحه!</b>':' • 🎭 همسات من داخل المجلس'):'');
   $('objective').textContent=G.over?(G.won?'🏆 انتهت الجولة بالفوز':'💀 انتهت الجولة')
     :G.mode==='spread'
-      ?'🎯 الهدف: إصابة 70٪ من العالم قبل اكتمال العلاج — الآن '+wf.toFixed(1)+'٪ • '+containPhase()
-      :'🎯 '+containPhase()+' — أطفئ الموجة أو أكمل اللقاح والموجة تحت 10٪ (الآن '+wf.toFixed(1)+'٪) • فرق متاحة: '+(G.teams-G.cities.filter(c=>c.teamDays>0).length)+'/'+G.teams;
+      ?'🎯 الهدف: إصابة 70٪ من العالم قبل اكتمال العلاج — الآن '+wf.toFixed(1)+'٪ • '+containPhase()+(G.day<=3?' • 👆 أول خطوة: من تبويب «التطوير» اشترِ تطوير انتقال بنقاطك':'')
+      :'🎯 '+containPhase()+' — أطفئ الموجة أو أكمل اللقاح والموجة تحت 10٪ (الآن '+wf.toFixed(1)+'٪) • فرق متاحة: '+(G.teams-G.cities.filter(c=>c.teamDays>0).length)+'/'+G.teams+(G.day<=3?' • 👆 أول خطوة: من تبويب «التدخلات» أنفق الميزانية على الوقاية':'');
 }
 function drawMap(){
   const cv=$('map'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
@@ -2774,8 +2795,27 @@ function pickRow(rowId,attr,fn){$(rowId).querySelectorAll('.chip').forEach(b=>b.
 pickRow('scenarioRow','sc',v=>selScenario=v);
 pickRow('challengeRow','ch',v=>selChallenge=v);
 pickRow('diffRow','df',v=>selDiff=v);
-$('modeSpread').onclick=()=>{selMode='spread';$('modeSpread').classList.add('sel');$('modeContain').classList.remove('sel');beep(520,.1);};
-$('modeContain').onclick=()=>{selMode='contain';$('modeContain').classList.add('sel');$('modeSpread').classList.remove('sel');beep(760,.1);};
+function syncModeCards(){
+  $('modeSpread').classList.toggle('sel',selMode==='spread');
+  $('modeSpread').classList.toggle('red',selMode==='spread');
+  $('modeContain').classList.toggle('sel',selMode==='contain');
+  $('modeSpread').setAttribute('aria-pressed',selMode==='spread'?'true':'false');
+  $('modeContain').setAttribute('aria-pressed',selMode==='contain'?'true':'false');
+  $('modeSummary').textContent=selMode==='spread'
+    ?'اخترت: 🌍 قيادة الانتشار — أصِب 70٪ من العالم قبل اكتمال العلاج، وابدأ بتطوير الانتقال.'
+    :'اخترت: 🛡️ قيادة الاحتواء — أطفئ الموجة أو أكمل اللقاح والموجة تحت 10٪، وابدأ بالوقاية.';
+}
+$('modeSpread').onclick=()=>{selMode='spread';syncModeCards();beep(520,.1);};
+$('modeContain').onclick=()=>{selMode='contain';syncModeCards();beep(760,.1);};
+function quickStart(){
+  selMode='spread';selScenario='coast';selChallenge='none';selDiff='normal';
+  $('virusName').value='موجة-٧';
+  syncModeCards();
+  [['scenarioRow','sc','coast'],['challengeRow','ch','none'],['diffRow','df','normal']].forEach(([row,attr,val])=>{
+    $(row).querySelectorAll('.chip').forEach(b=>b.classList.toggle('sel',b.dataset[attr]===val));});
+  newGame();
+}
+$('quickBtn').onclick=quickStart;
 $('newGameBtn').onclick=newGame;
 $('continueBtn').onclick=()=>{if(!loadGame())toast('لا توجد جولة محفوظة');};
 $('howBtn').onclick=howTo;$('howBtn2').onclick=howTo;
@@ -2877,15 +2917,15 @@ if('serviceWorker' in navigator){
   let swReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(swReloaded)return;swReloaded=true;
-    if(sessionStorage.getItem('virusSwV6'))return;
-    sessionStorage.setItem('virusSwV6','1');location.reload();
+    if(sessionStorage.getItem('virusSwV61'))return;
+    sessionStorage.setItem('virusSwV61','1');location.reload();
   });
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 window.__game={get G(){return G},tick,newGame,buyUpgrade,cityAction,runPolicy,resolveEvent,setSpeed,normalizeSave,
   setMode:m=>{selMode=m},setScenario:s=>{selScenario=s},setDiff:d=>{selDiff=d},setChallenge:c=>{selChallenge=c},
   worldFrac,totalInf,globalOccupancy,researchPhase,UPGRADES,ACHIEVEMENTS,EVENTS,POLICIES,ADVISORS,MISSIONS,CHAPTERS,advisorAdvice,computeScore,exportSave,importSave,portraitSVG,RIVAL_PLANS,FATES,chooseRivalPlan,rebutRival,advisorTalk,resolveFate,sceneSVG,endSceneSVG,cityMissionProgress,seedCityMissions,chapterSceneSVG,panelSceneSVG,ADV_QUESTS,advQuestState,supportAdvQuest,checkAdvQuests,exposeAlliance,allianceTick,rivalTalk,rivalTalkStage,rivalTalkEnd,resolveTalkStage,crowdSound,applyFolds,bodySVG,rivalBodySVG,bodiesRow,pairVal,pairAvg,pairAllAvg,pairLabel,
-  dominantStyle,rivalLearn,saveSlot,loadSlot,deleteSlot,slotMeta,renderSlots,
+  dominantStyle,rivalLearn,quickStart,syncModeCards,saveSlot,loadSlot,deleteSlot,slotMeta,renderSlots,
   checkGlobalMissions,GLOBAL_DEFS,showEpilogue,resolveEpilogue,normAr,renderAll};
 </script>
 </body>
