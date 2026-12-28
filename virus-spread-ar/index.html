@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>موجة الفيروس — محاكاة الانتشار والاحتواء</title>
-<meta name="description" content="لعبة محاكاة عربية خيالية لانتشار فيروس واحتوائه: خريطة مدن، تطويرات، أخبار، وطور صحة عامة.">
+<meta name="description" content="لعبة محاكاة عربية خيالية تعليمية لانتشار فيروس واحتوائه: خريطة مدن ومطارات وموانئ، مستشفيات وفئات عمرية، حكومات وإعلام واقتصاد، أبحاث ولقاحات وقرارات.">
 <meta name="theme-color" content="#0b1e2d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100%}
 button{font-family:inherit;cursor:pointer}
 .hidden{display:none!important}
-#app{max-width:560px;margin:0 auto;padding:10px 10px 90px}
+#app{max-width:560px;margin:0 auto;padding:10px 10px 96px}
 h1{font-size:30px;margin:6px 0 2px}
 .sub{color:var(--mut);font-size:14px;line-height:1.7}
 .card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -28,38 +28,48 @@ h1{font-size:30px;margin:6px 0 2px}
 .modeBtn.sel{border-color:var(--acc);background:#123a34;box-shadow:0 0 0 2px rgba(46,230,168,.35)}
 .modeBtn.sel.red{border-color:var(--red);background:#3a1a28;box-shadow:0 0 0 2px rgba(255,84,112,.35)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chip{border:1.5px solid var(--line);background:#0e2739;color:var(--ink);border-radius:999px;padding:9px 14px;font-size:15px;font-weight:700;min-height:44px}
+.chip{border:1.5px solid var(--line);background:#0e2739;color:var(--ink);border-radius:999px;padding:9px 13px;font-size:14.5px;font-weight:700;min-height:44px}
 .chip.sel{background:var(--acc);color:#04241a;border-color:var(--acc)}
 .bigBtn{width:100%;padding:16px;border:none;border-radius:16px;font-size:20px;font-weight:900;background:linear-gradient(145deg,#2ee6a8,#12b981);color:#03251b;min-height:58px}
 .bigBtn:active{transform:scale(.98)}
 .ghostBtn{padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:#0e2739;color:var(--ink);font-weight:800;min-height:46px;font-size:15px}
-label{font-size:14px;color:var(--mut);display:block;margin:10px 0 6px;font-weight:700}
+.ghostBtn:disabled{opacity:.45}
+label{font-size:14px;color:var(--mut);display:block;margin:12px 0 6px;font-weight:700}
 select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px solid var(--line);background:#0e2739;color:var(--ink);font-size:16px;min-height:50px}
-/* HUD */
 #hud{position:sticky;top:0;z-index:20;background:rgba(11,30,45,.96);backdrop-filter:blur(6px);padding:8px 2px;border-bottom:1px solid var(--line)}
 #hudTop{display:flex;justify-content:space-between;align-items:center;gap:6px}
-#dayPill{font-weight:900;font-size:17px}
+#dayPill{font-weight:900;font-size:16px}
 .speedBtns{display:flex;gap:5px}
 .speedBtns button{min-width:46px;min-height:44px;border-radius:11px;border:1.5px solid var(--line);background:#0e2739;color:var(--ink);font-weight:900;font-size:15px}
 .speedBtns button.sel{background:var(--amber);color:#231400;border-color:var(--amber)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .stat{background:#0e2739;border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center}
-.stat .v{font-weight:900;font-size:16px;display:block}
+.stat .v{font-weight:900;font-size:15.5px;display:block}
 .stat .k{font-size:11px;color:var(--mut)}
+#objective{background:linear-gradient(145deg,#123a34,#0e2739);border:1.5px solid var(--acc);border-radius:13px;padding:9px 12px;margin:10px 0 0;font-size:14.5px;font-weight:800;line-height:1.6}
 #newsBar{background:#071522;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:10px 0;font-size:14px;line-height:1.6;min-height:46px}
 #newsBar b{color:var(--amber)}
-#mapWrap{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%,#14405e,#081c2c)}
+#mapWrap{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%,#17506e,#081c2c)}
 #map{display:block;width:100%;height:auto;touch-action:manipulation}
-#mapHint{position:absolute;bottom:6px;right:8px;left:8px;font-size:12px;color:#cfeaff;text-shadow:0 1px 3px #000;pointer-events:none}
+#mapHint{position:absolute;bottom:6px;right:8px;left:8px;font-size:12px;color:#dff2ff;text-shadow:0 1px 3px #000;pointer-events:none;text-align:center}
+#mapTools{display:flex;gap:6px;margin:8px 0 0}
+#mapTools button{flex:1;min-height:44px;border-radius:11px;border:1.5px solid var(--line);background:#0e2739;color:var(--mut);font-weight:900;font-size:13.5px}
+#mapTools button.sel{background:var(--blue);color:#03202e;border-color:var(--blue)}
+#legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:8px 2px 0}
 .bar{height:14px;background:#071522;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
 .bar>i{display:block;height:100%;border-radius:999px;transition:width .4s}
+.miniGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{background:#0e2739;border:1px solid var(--line);border-radius:13px;padding:9px 11px}
+.mini .k{font-size:12px;color:var(--mut);display:block}
+.mini .v{font-weight:900;font-size:17px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}
-.tabBtn{padding:12px 2px;border-radius:13px;border:1.5px solid var(--line);background:#0e2739;color:var(--mut);font-weight:900;font-size:14px;min-height:48px}
+.tabBtn{padding:12px 2px;border-radius:13px;border:1.5px solid var(--line);background:#0e2739;color:var(--mut);font-weight:900;font-size:13.5px;min-height:48px}
 .tabBtn.sel{background:var(--blue);color:#03202e;border-color:var(--blue)}
 .upGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.upBtn{text-align:right;border:1.5px solid var(--line);background:#0e2739;color:var(--ink);border-radius:15px;padding:11px;min-height:104px}
+.upBtn{text-align:right;border:1.5px solid var(--line);background:#0e2739;color:var(--ink);border-radius:15px;padding:11px;min-height:118px}
 .upBtn .t{font-weight:900;font-size:15px;display:block}
 .upBtn .d{font-size:12px;color:var(--mut);line-height:1.55;display:block;margin:4px 0}
+.upBtn .trade{font-size:11.5px;color:#ffd166;line-height:1.5;display:block;margin:2px 0}
 .upBtn .c{font-weight:900;color:var(--amber);font-size:14px}
 .upBtn .lvl{color:var(--acc);font-size:12px;font-weight:800}
 .upBtn:disabled{opacity:.45}
@@ -67,41 +77,59 @@ select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px 
 .cityRow{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:right;border:1px solid var(--line);background:#0e2739;color:var(--ink);border-radius:13px;padding:11px;margin:6px 0;min-height:52px;align-items:center}
 .cityRow .pct{font-weight:900}
 #chart{width:100%;height:auto;display:block}
-.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
-.kv b{font-weight:900}
+.chartLegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin:6px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.kv b{font-weight:900;text-align:left}
 .ach{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
 .ach .ic{font-size:24px}
 .ach.locked{opacity:.45}
-#toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#fff;color:#123;padding:12px 18px;border-radius:14px;font-weight:900;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.newsItem{border-right:4px solid var(--amber);background:#0e2739;border-radius:10px;padding:9px 11px;margin:8px 0;font-size:14px;line-height:1.65}
+.newsItem .d{color:var(--mut);font-size:12px;font-weight:800}
+.phaseSteps{display:flex;gap:4px;margin:8px 0}
+.phaseSteps span{flex:1;text-align:center;font-size:11.5px;font-weight:800;padding:7px 2px;border-radius:9px;background:#0e2739;color:var(--mut);border:1px solid var(--line)}
+.phaseSteps span.on{background:var(--acc);color:#04241a;border-color:var(--acc)}
+#toast{position:fixed;bottom:100px;right:50%;transform:translateX(50%);background:#fff;color:#123;padding:12px 18px;border-radius:14px;font-weight:900;z-index:70;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
 #bottomBar{position:fixed;bottom:0;right:0;left:0;background:rgba(8,24,38,.97);border-top:1px solid var(--line);z-index:30}
-#bottomBar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-#bottomBar button{min-height:52px;border-radius:13px;border:1.5px solid var(--line);background:#0e2739;color:var(--ink);font-weight:900;font-size:14px}
+#bottomBar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+#bottomBar button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:#0e2739;color:var(--ink);font-weight:900;font-size:12.5px;padding:4px 1px}
 #bottomBar button.sel{background:var(--acc);color:#04241a;border-color:var(--acc)}
 .modal{position:fixed;inset:0;background:rgba(3,12,20,.78);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.modal .sheet{background:var(--panel);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;border-top:3px solid var(--acc)}
-.endTitle{font-size:28px;font-weight:900;margin:4px 0}
+.modal .sheet{background:var(--panel);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;border-top:3px solid var(--acc)}
+.endTitle{font-size:26px;font-weight:900;margin:4px 0;line-height:1.35}
 .small{font-size:13px;color:var(--mut);line-height:1.7}
+.choiceBtn{width:100%;text-align:right;margin:6px 0;padding:13px;border-radius:14px;border:1.5px solid var(--blue);background:#0e2f45;color:var(--ink);font-weight:800;font-size:15px;line-height:1.6;min-height:54px}
+.choiceBtn .e{display:block;font-size:12.5px;color:var(--mut);font-weight:700}
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- شاشة البداية -->
   <section id="startScreen">
     <div style="text-align:center;font-size:64px;line-height:1">🦠</div>
     <h1 style="text-align:center">موجة الفيروس</h1>
-    <p class="sub" style="text-align:center">محاكاة خيالية تعليمية لانتشار فيروس واحتوائه عبر مدن العالم.<br>طوّر خصائص مجردة، تابع الأخبار والاقتصاد، أو قُد الصحة العامة وأوقف الموجة قبل اكتمال اللقاح.</p>
+    <p class="sub" style="text-align:center">محاكاة خيالية تعليمية لانتشار فيروس واحتوائه عبر 24 مدينة بمطاراتها وموانئها ومستشفياتها.<br>طوّر خصائص مجردة بمقايضات، واجه الحكومات والإعلام والاقتصاد، أو قُد الصحة العامة بميزانية وفرق وأبحاث ولقاح.</p>
     <a id="apkBtn" href="apk/virus-spread-ar.apk" download>⬇️ ثبّت اللعبة على هاتفك (APK)</a>
     <div class="card">
       <b style="font-size:17px">اختر طور اللعب</b>
       <div class="modeGrid" style="margin-top:10px">
-        <button class="modeBtn sel red" id="modeSpread"><span class="t">🌍 قيادة الانتشار</span><span class="d">فيروس خيالي ينتشر بين المدن. طوّره بنقاط التطور وأصِب 70٪ من العالم قبل اكتمال العلاج.</span></button>
-        <button class="modeBtn" id="modeContain"><span class="t">🛡️ قيادة الاحتواء</span><span class="d">أنت الصحة العامة. أنفق الميزانية على الفحص والتوعية والعلاج واللقاح واحتوِ الموجة.</span></button>
+        <button class="modeBtn sel red" id="modeSpread"><span class="t">🌍 قيادة الانتشار</span><span class="d">فيروس خيالي ينتشر بين المدن. طوّره بنقاط التطور وأصِب 70٪ من العالم قبل اكتمال العلاج واللقاح.</span></button>
+        <button class="modeBtn" id="modeContain"><span class="t">🛡️ قيادة الاحتواء</span><span class="d">أنت الصحة العامة: ميزانية وفرق ميدانية ومستشفيات وأبحاث على مراحل حتى اللقاح. احتوِ الموجة.</span></button>
       </div>
       <label>السيناريو (مرحلة البداية)</label>
       <div class="row" id="scenarioRow">
         <button class="chip sel" data-sc="coast">🏖️ مدينة ساحلية</button>
         <button class="chip" data-sc="capital">🏙️ عاصمة مزدحمة</button>
         <button class="chip" data-sc="hub">✈️ مركز سفر عالمي</button>
+        <button class="chip" data-sc="island">🏝️ جزيرة نائية</button>
+        <button class="chip" data-sc="desert">🏜️ واحة صحراوية</button>
+        <button class="chip" data-sc="festival">🎪 مهرجان الأسواق</button>
+      </div>
+      <label>التحدي الإضافي</label>
+      <div class="row" id="challengeRow">
+        <button class="chip sel" data-ch="none">بلا تحدي</button>
+        <button class="chip" data-ch="tight">💸 موارد ضيقة</button>
+        <button class="chip" data-ch="fast">⚡ موجة سريعة</button>
+        <button class="chip" data-ch="distrust">😤 ثقة منخفضة</button>
+        <button class="chip" data-ch="strained">🏥 مستشفيات مضغوطة</button>
       </div>
       <label>الصعوبة</label>
       <div class="row" id="diffRow">
@@ -120,11 +148,10 @@ select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px 
         <button class="ghostBtn" id="achBtnStart">🏆 الإنجازات</button>
         <button class="ghostBtn" id="soundBtnStart">🔊 الصوت: يعمل</button>
       </div>
-      <p class="small">لعبة خيالية تعليمية بالكامل: لا أسماء ممرضات حقيقية ولا تفاصيل بيولوجية، فقط أرقام مجردة (انتقال/شدة/تخفي) لتجربة قرارات الانتشار والاحتواء. تعمل دون إنترنت بعد أول فتح.</p>
+      <p class="small">لعبة خيالية تعليمية بالكامل: لا أسماء ممرضات حقيقية ولا تفاصيل بيولوجية، فقط أرقام مجردة (انتقال/شدة/تخفي) لتجربة قرارات الانتشار والاحتواء. تعمل دون إنترنت بعد أول فتح، وتُحفظ الجولة تلقائيًا.</p>
     </div>
   </section>
 
-  <!-- شاشة اللعب -->
   <section id="gameScreen" class="hidden">
     <div id="hud">
       <div id="hudTop">
@@ -139,23 +166,39 @@ select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px 
         <div class="stat"><span class="v" id="stInfected">0</span><span class="k">مصابون</span></div>
         <div class="stat"><span class="v" id="stCities">0/24</span><span class="k">مدن مصابة</span></div>
         <div class="stat"><span class="v" id="stPoints">0</span><span class="k" id="stPointsK">نقاط التطور</span></div>
-        <div class="stat"><span class="v" id="stCure">0٪</span><span class="k">تقدم العلاج</span></div>
+        <div class="stat"><span class="v" id="stCure">0٪</span><span class="k">أبحاث العلاج</span></div>
       </div>
     </div>
+    <div id="objective">🎯 الهدف</div>
     <div id="newsBar">📰 <b>عاجل:</b> <span id="newsText">رُصدت أول حالة غامضة…</span></div>
     <div id="mapWrap">
-      <canvas id="map" width="1040" height="780"></canvas>
-      <div id="mapHint">المس أي مدينة لعرض تفاصيلها والتصرف فيها 👆</div>
+      <canvas id="map" width="1040" height="800"></canvas>
+      <div id="mapHint">المس أي مدينة لتفاصيلها ومستشفاها والتصرف فيها 👆</div>
     </div>
+    <div id="mapTools">
+      <button id="mapRoutes" class="sel">✈️ المسارات</button>
+      <button id="mapLabels" class="sel">🏷️ الأسماء</button>
+      <button id="mapPorts" class="sel">⚓ المطارات والموانئ</button>
+    </div>
+    <div id="legend"><span>✈️ مطار</span><span>⚓ ميناء</span><span>🏥 مستشفى مضغوط</span><span>🚧 مدينة مغلقة</span><span>— بري</span><span style="color:#7fd8ff">┄ جوي</span><span style="color:#2ee6a8">≈ بحري</span></div>
     <div class="card" style="padding:11px 14px">
       <div class="kv"><span>🌍 نسبة إصابة العالم</span><b id="worldPct">0٪</b></div>
       <div class="bar"><i id="worldBar" style="width:0%;background:linear-gradient(90deg,#ffb703,#ff5470)"></i></div>
       <div class="kv"><span>💉 أبحاث العلاج واللقاح</span><b id="curePct">0٪</b></div>
       <div class="bar"><i id="cureBar" style="width:0%;background:linear-gradient(90deg,#38b6ff,#2ee6a8)"></i></div>
+      <div id="phaseSteps" class="phaseSteps"></div>
       <div class="kv"><span>😨 خوف الجمهور</span><b id="fearPct">0٪</b></div>
       <div class="bar"><i id="fearBar" style="width:0%;background:linear-gradient(90deg,#b388ff,#ff5470)"></i></div>
       <div class="kv" style="border:none"><span>📉 الاقتصاد العالمي</span><b id="econPct">100٪</b></div>
       <div class="bar"><i id="econBar" style="width:100%;background:linear-gradient(90deg,#2ee6a8,#38b6ff)"></i></div>
+      <div class="miniGrid" style="margin-top:8px">
+        <div class="mini"><span class="k">🤝 ثقة الجمهور</span><span class="v" id="mTrust">–</span></div>
+        <div class="mini"><span class="k">✅ الامتثال للإجراءات</span><span class="v" id="mComply">–</span></div>
+        <div class="mini"><span class="k">📺 اهتمام الإعلام</span><span class="v" id="mMedia">–</span></div>
+        <div class="mini"><span class="k">🏛️ رضا سياسي</span><span class="v" id="mApproval">–</span></div>
+        <div class="mini"><span class="k">🏥 إشغال المستشفيات</span><span class="v" id="mHosp">–</span></div>
+        <div class="mini"><span class="k">💉 تغطية اللقاح</span><span class="v" id="mVax">–</span></div>
+      </div>
     </div>
 
     <div id="panelUpgrades">
@@ -170,17 +213,34 @@ select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px 
 
     <div id="panelCities" class="hidden">
       <div class="card">
-        <b style="font-size:17px">🏙️ المدن</b>
-        <p class="small">مرتبة حسب نسبة الإصابة. المس مدينة للتصرف فيها.</p>
+        <b style="font-size:17px">🏙️ المدن والمستشفيات</b>
+        <p class="small">مرتبة حسب نسبة الإصابة. المس مدينة للتصرف فيها (فحص/علاج/إغلاق/فرق/توسعة أسِرّة).</p>
         <div id="cityList"></div>
+      </div>
+    </div>
+
+    <div id="panelNews" class="hidden">
+      <div class="card">
+        <b style="font-size:17px">🗞️ قرارات سريعة</b>
+        <p class="small" id="policyHint"></p>
+        <div id="policyBtns"></div>
+      </div>
+      <div class="card">
+        <b style="font-size:17px">📰 سجل الأخبار</b>
+        <div id="newsFeed"></div>
       </div>
     </div>
 
     <div id="panelStats" class="hidden">
       <div class="card">
-        <b style="font-size:17px">📈 منحنى الإصابات</b>
-        <canvas id="chart" width="1000" height="420"></canvas>
+        <b style="font-size:17px">📈 منحنيات المحاكاة</b>
+        <div class="chartLegend"><span style="color:#ff5470">● إصابة العالم ٪</span><span style="color:#2ee6a8">● العلاج ٪</span><span style="color:#b388ff">● الخوف ٪</span><span style="color:#38b6ff">● الاقتصاد ٪</span></div>
+        <canvas id="chart" width="1000" height="430"></canvas>
         <div id="statRows"></div>
+      </div>
+      <div class="card">
+        <b style="font-size:17px">👥 الفئات العمرية والمستشفيات</b>
+        <div id="ageRows"></div>
       </div>
       <div class="card">
         <b style="font-size:17px">🏆 الإنجازات</b>
@@ -196,6 +256,8 @@ select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px 
         <div style="height:8px"></div>
         <button class="ghostBtn" id="soundBtn" style="width:100%">🔊 الصوت: يعمل</button>
         <div style="height:8px"></div>
+        <button class="ghostBtn" id="volumeBtn" style="width:100%">🔉 مستوى الصوت: متوسط</button>
+        <div style="height:8px"></div>
         <button class="ghostBtn" id="howBtn2" style="width:100%">❓ كيف تلعب؟</button>
         <div style="height:8px"></div>
         <button class="ghostBtn" id="restartBtn" style="width:100%">🔄 جولة جديدة</button>
@@ -210,11 +272,13 @@ select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px 
 <div id="bottomBar" class="hidden"><div class="in">
   <button data-panel="Upgrades" class="sel">🧬 التطوير</button>
   <button data-panel="Cities">🏙️ المدن</button>
+  <button data-panel="News">📰 الأخبار</button>
   <button data-panel="Stats">📈 الإحصاء</button>
   <button data-panel="Menu">⚙️ القائمة</button>
 </div></div>
 
 <div id="cityModal" class="modal hidden"><div class="sheet" id="citySheet"></div></div>
+<div id="eventModal" class="modal hidden"><div class="sheet" id="eventSheet"></div></div>
 <div id="infoModal" class="modal hidden"><div class="sheet" id="infoSheet"></div></div>
 <div id="toast" class="hidden"></div>
 
@@ -222,45 +286,53 @@ select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px 
 'use strict';
 const $=id=>document.getElementById(id);
 const fmt=n=>{n=Math.round(n);if(n>=1e9)return (n/1e9).toFixed(2)+' مليار';if(n>=1e6)return (n/1e6).toFixed(1)+' مليون';if(n>=1e3)return (n/1e3).toFixed(1)+' ألف';return ''+n};
-const pct=(a,b)=>b?Math.min(100,a/b*100):0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let seed=1234567; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
 
-/* ===== المدن الخيالية ===== */
+/* ===== المدن الخيالية: موقع، سكان(مليون)، مناخ، نوع ===== */
 const CITY_DEFS=[
- ['ميناء النور',18,30,9,'hot','coast'],['واحة الرمال',30,38,6,'hot','desert'],['عاصمة الزجاج',45,20,22,'mild','capital'],
- ['مدينة المطر',38,13,12,'cold','coast'],['هضبة الرياح',57,24,8,'cold','mountain'],['ساحل المرجان',66,41,11,'hot','coast'],
- ['مدينة الضباب',31,8,14,'cold','coast'],['وادي الأنهار',50,43,16,'mild','river'],['جزيرة النخيل',76,51,5,'hot','island'],
- ['ميناء الجليد',19,8,7,'cold','coast'],['مدينة الأسواق',39,35,18,'mild','trade'],['قمة السحاب',60,16,6,'cold','mountain'],
- ['دلتا الخضرة',71,31,15,'humid','river'],['مدينة الفجر',80,28,13,'mild','trade'],['خليج اللؤلؤ',86,44,9,'hot','coast'],
- ['سهول القمح',28,52,10,'mild','plain'],['مدينة الحديد',38,58,12,'mild','industry'],['غابة الأمطار',50,64,8,'humid','forest'],
- ['مدينة النجوم',63,65,14,'mild','capital'],['ساحل العواصف',78,66,7,'humid','coast'],['واحة الثلج',90,18,5,'cold','mountain'],
- ['مدينة العبور',59,53,17,'mild','hub'],['ميناء الشمس',14,66,8,'hot','coast'],['جزيرة الغروب',92,72,4,'hot','island']
+ ['ميناء النور',16,28,9,'hot','coast'],['واحة الرمال',29,37,6,'hot','desert'],['عاصمة الزجاج',44,19,22,'mild','capital'],
+ ['مدينة المطر',36,11,12,'cold','coast'],['هضبة الرياح',56,23,8,'cold','mountain'],['ساحل المرجان',65,40,11,'hot','coast'],
+ ['مدينة الضباب',29,7,14,'cold','coast'],['وادي الأنهار',49,42,16,'mild','river'],['جزيرة النخيل',76,50,5,'hot','island'],
+ ['ميناء الجليد',15,8,7,'cold','coast'],['مدينة الأسواق',38,34,18,'mild','trade'],['قمة السحاب',60,14,6,'cold','mountain'],
+ ['دلتا الخضرة',71,30,15,'humid','river'],['مدينة الفجر',81,26,13,'mild','trade'],['خليج اللؤلؤ',88,42,9,'hot','coast'],
+ ['سهول القمح',26,52,10,'mild','plain'],['مدينة الحديد',37,58,12,'mild','industry'],['غابة الأمطار',50,64,8,'humid','forest'],
+ ['مدينة النجوم',63,64,14,'mild','capital'],['ساحل العواصف',79,66,7,'humid','coast'],['واحة الثلج',91,15,5,'cold','mountain'],
+ ['مدينة العبور',58,52,17,'mild','hub'],['ميناء الشمس',12,66,8,'hot','coast'],['جزيرة الغروب',92,72,4,'hot','island']
 ];
-const LINKS=[[0,1],[0,9],[1,10],[10,2],[2,6],[6,9],[2,4],[4,11],[11,20],[2,7],[7,12],[12,13],[13,20],[13,14],[5,8],[8,14],[5,12],[7,21],[21,18],[18,19],[19,23],[3,6],[3,2],[15,16],[16,17],[17,18],[15,22],[22,16],[0,15],[1,15],[10,7],[21,5],[18,5],[12,21],[4,7]];
+/* روابط: [أ، ب، نوع: land/air/sea] */
+const LINKS=[[0,1,'land'],[0,9,'sea'],[1,10,'land'],[10,2,'air'],[2,6,'air'],[6,9,'sea'],[2,4,'land'],[4,11,'land'],[11,20,'air'],[2,7,'land'],[7,12,'land'],[12,13,'air'],[13,20,'air'],[13,14,'sea'],[5,8,'sea'],[8,14,'sea'],[5,12,'land'],[7,21,'air'],[21,18,'land'],[18,19,'sea'],[19,23,'sea'],[3,6,'land'],[3,2,'air'],[15,16,'land'],[16,17,'land'],[17,18,'air'],[15,22,'sea'],[22,16,'land'],[0,15,'land'],[1,15,'land'],[10,7,'land'],[21,5,'air'],[18,5,'air'],[12,21,'land'],[4,7,'land'],[9,3,'sea'],[22,19,'sea'],[8,23,'sea'],[14,20,'air'],[6,10,'air']];
 const CLIMATE_AR={hot:'حار',cold:'بارد',mild:'معتدل',humid:'رطب'};
 const TYPE_AR={coast:'ساحلية',desert:'صحراوية',capital:'عاصمة',mountain:'جبلية',river:'نهرية',island:'جزيرة',trade:'تجارية',plain:'سهول',industry:'صناعية',forest:'غابات',hub:'مركز سفر'};
+const AGE_NAMES=['أطفال (٠–١٧)','بالغون (١٨–٦٤)','كبار سن (٦٥+)'];
+const PHASES=['الرصد','العزل والدراسة','التجارب','الإنتاج','التوزيع والتحصين'];
+const SCENARIOS={coast:{idx:0,label:'مدينة ساحلية'},capital:{idx:2,label:'عاصمة مزدحمة'},hub:{idx:21,label:'مركز سفر عالمي'},
+ island:{idx:8,label:'جزيرة نائية'},desert:{idx:1,label:'واحة صحراوية'},festival:{idx:10,label:'مهرجان الأسواق'}};
 
-/* ===== التطويرات / التدخلات ===== */
+/* ===== التطويرات / التدخلات: [الاسم، الوصف، التكلفة، المفتاح، القيمة، المقايضة] ===== */
 const UPGRADES={
  spread:{
-  trans:[['انتقال أسرع','يزيد معدل الانتقال داخل المدينة',6,'trans',.35],['مقاومة المناخ الحار','انتشار أفضل في المدن الحارة والصحراوية',5,'hot',1],['مقاومة المناخ البارد','انتشار أفضل في المدن الباردة والجبلية',5,'cold',1],['تحمل الرطوبة','انتشار أفضل في المدن الرطبة والغابات',5,'humid',1],['انتقال عبر السفر','فرصة أكبر للقفز بين المدن عبر الرحلات',7,'travel',.6],['كثافة سكانية','استغلال الازدحام لانتقال أسرع',8,'density',.3]],
-  sev:[['أعراض أوضح','شدة أعلى ونقاط تطور أكثر، لكن الحكومات تنتبه أسرع',5,'sev',.4],['إجهاد عام','حالات شديدة أكثر وخوف جمهوري أكبر',7,'sev',.5],['موجة قاسية','شدة كبيرة تهز الاقتصاد والثقة',10,'sev',.7],['ضغط على المستشفيات','يبطئ أبحاث العلاج تحت الضغط',9,'hosp',.4]],
-  stealth:[['تخفي مبكر','تأخير اكتشاف الحكومات للموجة',6,'stealth',.5],['فترة صامتة','انتشار هادئ قبل ظهور الأعراض',7,'stealth',.5],['مراوغة الفحص','تقليل فعالية إغلاق المدن والفحص',8,'evade',.4],['هدوء مضلل','خوف أقل واكتشاف أبطأ رغم الانتشار',8,'stealth',.6]],
-  ability:[['طفرة مفاجئة','نقاط تطور إضافية فورية +12',4,'burst',12],['تكيف سريع','كل الخصائص +15٪',9,'adapt',.15],['مقاومة العلاج','إبطاء تقدم أبحاث العلاج',11,'resist',.35],['موجة ثانية','دفعة انتشار في كل مدينة مصابة',12,'wave',.25]]
+  trans:[['انتقال أسرع','يزيد معدل الانتقال داخل المدينة',6,'trans',.35,''],['مقاومة المناخ الحار','انتشار أفضل في المدن الحارة والصحراوية',5,'hot',1,''],['مقاومة المناخ البارد','انتشار أفضل في المدن الباردة والجبلية',5,'cold',1,''],['تحمل الرطوبة','انتشار أفضل في المدن الرطبة والغابات',5,'humid',1,''],['انتقال عبر السفر','قفز أكبر بين المدن عبر الطيران والبحر',7,'travel',.6,'المطارات والموانئ تُراقَب أكثر'],['استغلال الازدحام','انتقال أسرع في المدن الكثيفة والمهرجانات',8,'density',.3,'']],
+  sev:[['أعراض أوضح','شدة أعلى ونقاط تطور أكثر',5,'sev',.4,'الحكومات والإعلام ينتبهان أسرع'],['إجهاد عام','حالات شديدة أكثر وخوف أكبر',7,'sev',.5,'اكتشاف أبكر للموجة'],['موجة قاسية','شدة كبيرة تهز الاقتصاد والثقة',10,'sev',.7,'أبحاث العلاج تتسارع بالضغط'],['ضغط على المستشفيات','يقلل السعة الفعالة للأسِرّة والطواقم',9,'hosp',.4,''],['عبء على كبار السن','حالات شديدة أكثر بين كبار السن',8,'elder',.5,'خوف واهتمام إعلامي أكبر'],['إصابة أطول','تعافٍ أبطأ وبقاء أطول للحالات',8,'duration',.35,'انتقال أبطأ قليلًا']],
+  stealth:[['تخفي مبكر','تأخير اكتشاف الحكومات للموجة',6,'stealth',.5,''],['فترة صامتة','انتشار هادئ قبل ظهور الأعراض',7,'stealth',.5,'نقاط تطور أقل أثناء الصمت'],['مراوغة الفحص','تقليل فعالية الإغلاق والفحص',8,'evade',.4,''],['هدوء مضلل','خوف أقل واكتشاف أبطأ رغم الانتشار',8,'stealth',.6,''],['تشويش إعلامي','اهتمام إعلامي وخوف أقل، امتثال أضعف',7,'mediaCut',.4,'ثقة الجمهور بالحكومات تهتز'],['ملف منخفض','شدة أقل مقابل تخفٍّ كبير',6,'lowProfile',1,'حالات شديدة ونقاط أقل']],
+  ability:[['طفرة مفاجئة','نقاط تطور إضافية فورية +12',4,'burst',12,''],['تكيف سريع','كل الخصائص الأساسية +15٪',9,'adapt',.15,''],['مقاومة العلاج','إبطاء تقدم أبحاث العلاج واللقاح',11,'resist',.35,'انتقال أبطأ قليلًا'],['موجة ثانية','دفعة انتشار في كل مدينة مصابة',12,'wave',.25,'خوف يقفز فجأة'],['طفرة عشوائية','خاصية عشوائية تقوى… أو تضعف',6,'gamble',1,'مقامرة: قد تخسر خاصية'],['كمون وإشعال','إعادة إشعال دورية في مدن انحسرت',11,'dormant',1,'اكتشاف أسرع عند الإشعال']]
  },
  contain:{
-  trans:[['فحص واسع','اكتشاف مبكر وخفض الانتقال في كل المدن',8,'screen',.10],['توعية جماهيرية','سلوك وقائي يخفض الانتقال ويهدئ الخوف',7,'aware',.08],['تتبع المخالطين','عزل أسرع للحالات الجديدة',9,'trace',.09],['قيود سفر ذكية','تقليل القفز بين المدن دون شلل اقتصادي',9,'travelCut',.3]],
-  sev:[['دعم المستشفيات','حالات شديدة أقل وثقة أعلى',8,'hospCare',.3],['فرق علاج متنقلة','تعافٍ أسرع في المدن المصابة',9,'recover',.15],['أدوية داعمة','تخفيف الشدة والخوف',8,'sevCut',.25],['خطط طوارئ','استجابة أسرع عند انفجار مدينة جديدة',10,'emergency',.3]],
-  stealth:[['مختبرات مراقبة','رصد المدن المصابة مبكرًا',7,'detect',1],['بيانات لحظية','قرارات أدق وميزانية إضافية دورية',8,'data',1],['شفافية إعلامية','خوف أقل وامتثال أعلى للإجراءات',7,'trust',.2],['تنسيق دولي','دعم خارجي يسرّع الأبحاث',10,'coop',.25]],
-  ability:[['تمويل طارئ','ميزانية إضافية فورية +40',5,'funds',40],['تسريع اللقاح','تقدم أبحاث العلاج +8٪ فورًا',12,'vaccine',8],['حملة تطعيم','عند اكتمال اللقاح: تحصين واسع سريع',12,'campaign',1],['إعادة فتح آمنة','اقتصاد يتعافى أسرع بعد الانحسار',9,'reopen',.4]]
+  trans:[['فحص واسع','اكتشاف مبكر وخفض الانتقال في كل المدن',8,'screen',.10,'كلفة اقتصادية بسيطة'],['توعية جماهيرية','سلوك وقائي يخفض الانتقال ويهدئ الخوف',7,'aware',.08,''],['تتبع المخالطين','عزل أسرع للحالات الجديدة',9,'trace',.09,'يحتاج ثقة الجمهور'],['قيود سفر ذكية','تقليل القفز جويًا وبحريًا دون شلل',9,'travelCut',.3,'ضغط على الاقتصاد والسفر'],['وقاية الأماكن المزدحمة','خفض انتقال الأسواق والمواصلات',8,'crowd',.08,'رضا سياسي أقل مؤقتًا'],['تهوية المدارس والعمل','انتقال أقل في التجمعات اليومية',7,'vent',.07,'']],
+  sev:[['دعم المستشفيات','سعة وطواقم أقوى وحالات شديدة أقل',8,'hospCare',.3,''],['فرق علاج متنقلة','فريق ميداني إضافي + تعافٍ أسرع',10,'teams',1,'رواتب يومية من الميزانية'],['أدوية داعمة','تخفيف الشدة والخوف',8,'sevCut',.25,''],['خطط طوارئ','استجابة أسرع عند انفجار مدينة',10,'emergency',.3,''],['توسعة العناية المركزة','أسِرّة عناية أكثر في كل المدن',11,'icu',.35,'كلفة تشغيل يومية'],['رعاية الطواقم','إرهاق أقل للطواقم تحت الضغط',8,'staffCare',.4,'']],
+  stealth:[['مختبرات مراقبة','رصد المدن المصابة مبكرًا',7,'detect',1,''],['بيانات لحظية','قرارات أدق وميزانية إضافية دورية',8,'data',1,''],['شفافية إعلامية','ثقة وامتثال أعلى على المدى الطويل',7,'trust',.2,'خوف يرتفع قليلًا أولًا'],['تنسيق دولي','دعم خارجي يسرّع الأبحاث والإنتاج',10,'coop',.25,''],['رصد الطفرات','تنبيه مبكر عند تغير سلوك الموجة',9,'mutWatch',1,''],['وحدة مكافحة الشائعات','معلومات مضللة وخوف أقل',8,'antiRumor',.4,'']],
+  ability:[['تمويل طارئ','ميزانية إضافية فورية +40',5,'funds',40,'رضا سياسي أقل قليلًا'],['تسريع الأبحاث','تقدم أبحاث العلاج +8٪ فورًا',12,'vaccine',8,''],['حملة تطعيم','تحصين أسرع عند توفر الجرعات',12,'campaign',1,''],['إعادة فتح آمنة','اقتصاد يتعافى أسرع بعد الانحسار',9,'reopen',.4,'انتقال يرتفع قليلًا إن بُكّر بها'],['خطوط إنتاج اللقاح','جرعات يومية أكثر في مرحلة الإنتاج',11,'production',1,''],['سلسلة توزيع باردة','وصول الجرعات للجزر والمدن البعيدة',10,'coldChain',1,'']]
  }
 };
 const ACHIEVEMENTS=[
- ['first10','🌱','أول عشر مدن','تصل الموجة إلى 10 مدن'],['half','🌍','نصف العالم','إصابة 50٪ من سكان العالم'],
- ['fast','⚡','موجة خاطفة','إصابة 25٪ قبل اليوم 60'],['rich','🧬','مختبر نشط','جمع 60 نقطة/ميزانية في جولة'],
- ['shield','🛡️','جدار الاحتواء','احتواء الموجة دون تجاوز 5٪ إصابة'],['cure','💉','سباق العلاج','اكتمال أبحاث العلاج'],
- ['calm','😌','هدوء الجمهور','إنهاء جولة والخوف أقل من 30٪'],['win','🏆','انتصار كامل','الفوز في أي طور']
+ ['first10','🌱','أول عشر مدن','تصل الموجة إلى 10 مدن'],['allCities','🗺️','كل الخريطة','تصل الموجة إلى المدن الـ24'],
+ ['half','🌍','نصف العالم','إصابة 50٪ من سكان العالم'],['fast','⚡','موجة خاطفة','إصابة 25٪ قبل اليوم 60'],
+ ['rich','🧬','مختبر/ميزانية نشطة','جمع 60 نقطة/ميزانية في جولة'],['shield','🛡️','جدار الاحتواء','احتواء الموجة دون تجاوز 5٪ إصابة'],
+ ['cure','💉','سباق العلاج','اكتمال أبحاث العلاج'],['vax50','🩹','نصف محصّن','تغطية لقاح 50٪ من العالم'],
+ ['calm','😌','هدوء الجمهور','إنهاء جولة والخوف أقل من 30٪'],['trusted','🤝','ثقة راسخة','إنهاء احتواء والثقة فوق 70٪'],
+ ['econ','📈','اقتصاد صامد','إنهاء جولة والاقتصاد فوق 75٪'],['decider','🧭','صانع قرار','اتخاذ 5 قرارات في الأحداث'],
+ ['hospHero','🏥','مستشفيات صامدة','احتواء دون فيض مستشفيات فوق 120٪'],['island','🏝️','قفزة الجزيرة','وصول الموجة إلى جزيرة'],
+ ['challenge','🎯','متحدٍّ','الفوز مع تحدي إضافي مفعّل'],['win','🏆','انتصار كامل','الفوز في أي طور']
 ];
 const NEWS={
  start:['رُصدت أول حالة غامضة والأطباء يراقبون الوضع.','تقارير عن أعراض غير مفسرة في مدينة واحدة.'],
@@ -269,133 +341,322 @@ const NEWS={
  cure:['تقدم ملحوظ في أبحاث العلاج واللقاح.','مختبرات العالم تتسابق لإنهاء العلاج.'],
  fear:['قلق واسع في الشوارع والأسواق.','الجمهور يطالب بخطة واضحة.'],
  econ:['الأسواق تتراجع مع اتساع الموجة.','السياحة والسفر في أدنى مستوياتهما.'],
+ hosp:['المستشفيات تحت ضغط شديد والطواقم مرهقة.','طوابير أمام المستشفيات في المدن المصابة.'],
  calm:['الوضع مستقر نسبيًا اليوم.','لا تطورات كبيرة، والمراقبة مستمرة.']
 };
+/* أحداث تفاعلية: اختيارات بتأثيرات مجردة على المؤشرات فقط */
+const EVENTS=[
+ {id:'rumor',t:'📱 شائعة تنتشر بسرعة',d:'منشورات مضللة تدّعي أن الإجراءات بلا فائدة، والامتثال يهتز.',choices:[
+   ['حملة توضيح رسمية','ثقة +6، شائعات −، كلفة 6',g=>{g.trust+=6;g.misinfo=Math.max(0,g.misinfo-25);g.points=Math.max(0,g.points-6);}],
+   ['تجاهل الشائعة','خوف +5، امتثال −5',g=>{g.fear+=5;g.compliance-=5;g.misinfo+=15;}]]},
+ {id:'festival',t:'🎪 مهرجان كبير يقترب',d:'مدينة الأسواق تستعد لمهرجان يجذب ملايين الزوار.',choices:[
+   ['إقامته بإجراءات وقائية','اقتصاد +5، انتقال مؤقت +',g=>{g.econ+=5;g.festivalDays=6;}],
+   ['تأجيله احترازيًا','انتقال −، اقتصاد −4، رضا −4',g=>{g.econ-=4;g.approval-=4;g.compliance+=4;}]]},
+ {id:'staff',t:'🩺 إرهاق الطواقم الطبية',d:'الطواقم في المدن المضغوطة تطلب دعمًا وراحة.',choices:[
+   ['تمويل دعم وراحة','إرهاق −، ثقة +4، كلفة 8',g=>{g.staffFatigue=Math.max(0,g.staffFatigue-30);g.trust+=4;g.points=Math.max(0,g.points-8);}],
+   ['مطالبة بجهد إضافي','سعة مؤقتة +، إرهاق ++',g=>{g.staffFatigue+=25;g.approval-=3;}]]},
+ {id:'media',t:'📺 مؤتمر صحفي عاجل',d:'الإعلام يطلب أرقامًا واضحة وخطة معلنة.',choices:[
+   ['شفافية كاملة بالأرقام','ثقة +7، خوف +3 مؤقتًا',g=>{g.trust+=7;g.fear+=3;g.media+=10;}],
+   ['بيان مقتضب مطمئن','خوف −4، ثقة −5',g=>{g.fear-=4;g.trust-=5;}]]},
+ {id:'trade',t:'⚓ ازدحام الموانئ',d:'سلاسل الإمداد تتباطأ والأسعار ترتفع.',choices:[
+   ['ممرات إمداد سريعة','اقتصاد +6، قفز بحري + قليلًا',g=>{g.econ+=6;g.portBoost=8;}],
+   ['فحص مشدد للسفن','قفز بحري −، اقتصاد −3',g=>{g.econ-=3;g.portBoost=-8;}]]},
+ {id:'school',t:'🏫 نقاش المدارس',d:'أولياء الأمور منقسمون حول استمرار الدراسة الحضورية.',choices:[
+   ['استمرار مع تهوية وفحص','رضا +4، انتقال + قليلًا',g=>{g.approval+=4;g.schoolDays=8;}],
+   ['تعليم عن بُعد مؤقتًا','انتقال −، اقتصاد/رضا −3',g=>{g.approval-=3;g.schoolDays=-8;}]]},
+ {id:'donor',t:'🌐 دعم دولي معروض',d:'منظمات دولية تعرض تمويلًا وفرقًا مقابل بيانات شفافة.',choices:[
+   ['قبول الدعم والشفافية','ميزانية/نقاط +25، ثقة +3',g=>{g.points+=25;g.trust+=3;}],
+   ['رفض التدخل الخارجي','رضا +4، لا دعم',g=>{g.approval+=4;}]]},
+ {id:'panic',t:'🛒 شراء مذعور',d:'ازدحام على المتاجر ونقص مؤقت في السلع.',choices:[
+   ['تطمين وضخ سلع','خوف −7، كلفة 5',g=>{g.fear-=7;g.points=Math.max(0,g.points-5);}],
+   ['ترك السوق يتوازن','خوف +4، اقتصاد −3',g=>{g.fear+=4;g.econ-=3;}]]},
+ {id:'mutation',t:'🧬 تغير مفاجئ في سلوك الموجة',d:'المراقبة ترصد تغيرًا مجردًا في سرعة الانتشار.',choices:[
+   ['تكثيف الرصد والفحص','معرفة أبكر، كلفة 6',g=>{g.points=Math.max(0,g.points-6);g.traits.screen=(g.traits.screen||0)+.02;g.traits.stealth=Math.max(0,(g.traits.stealth||0)-.2);}],
+   ['الانتظار والمراقبة','لا كلفة، مفاجآت محتملة',g=>{g.traits.trans*=1.06;}]]},
+ {id:'election',t:'🗳️ ضغط سياسي متصاعد',d:'المعارضة تطالب بتخفيف الإجراءات فورًا.',choices:[
+   ['التمسك بالخطة العلمية','امتثال +، رضا −5',g=>{g.compliance+=5;g.approval-=5;}],
+   ['تخفيف جزئي للإجراءات','رضا +6، انتقال + قليلًا',g=>{g.approval+=6;g.relaxDays=8;}]]}
+];
 
-let G=null, speed=1, timer=null, selMode='spread', selScenario='coast', selDiff='normal', curTab='trans', soundOn=true, audioCtx=null;
+let G=null, speed=1, timer=null, selMode='spread', selScenario='coast', selDiff='normal', selChallenge='none';
+let curTab='trans', curPanel='Upgrades', mapOpts={routes:true,labels:true,ports:true};
+let soundOn=true, volume=.08, audioCtx=null;
+try{const s=JSON.parse(localStorage.getItem('virusSpreadArSettings')||'{}');if(typeof s.soundOn==='boolean')soundOn=s.soundOn;if(s.volume)volume=s.volume;}catch(e){}
+function saveSettings(){try{localStorage.setItem('virusSpreadArSettings',JSON.stringify({soundOn,volume}));}catch(e){}}
 const SAVE_KEY='virusSpreadArV1', ACH_KEY='virusSpreadArAch';
-function beep(f,d){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f||660;o.type='sine';g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.15));o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.15));}catch(e){}}
+function beep(f,d,type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f||660;o.type=type||'sine';
+  g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.15));
+  o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.15));}catch(e){}}
+function chime(ok){beep(ok?740:220,.14);setTimeout(()=>beep(ok?990:180,.18),110);}
 let toastT=null;
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),2600);}
-function news(kind,extra){const arr=NEWS[kind]||NEWS.calm;$('newsText').textContent=(extra?extra+' — ':'')+arr[Math.floor(rnd()*arr.length)];}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),2800);}
+function pushNews(kind,extra){
+  const arr=NEWS[kind]||NEWS.calm;const text=(extra?extra+' — ':'')+arr[Math.floor(rnd()*arr.length)];
+  $('newsText').textContent=text;
+  if(G){G.newsFeed.unshift({day:G.day,text});G.newsFeed=G.newsFeed.slice(0,40);}
+}
 
-function newGame(){
-  seed=(Date.now()%2147483647)||12345;
-  const diffMul={easy:.75,normal:1,hard:1.35}[selDiff];
-  const startIdx=selScenario==='coast'?0:selScenario==='capital'?2:21;
-  G={mode:selMode,scenario:selScenario,diff:selDiff,name:($('virusName').value||'موجة-٧').trim().slice(0,24)||'موجة-٧',
-    day:1,points:selMode==='spread'?10:60,totalPoints:0,cure:0,fear:5,econ:100,over:false,won:false,
-    traits:{trans:1,sev:.6,stealth:0,travel:1,hot:0,cold:0,humid:0,density:0,evade:0,hosp:0,resist:0,
-      screen:0,aware:0,trace:0,travelCut:0,hospCare:0,recover:0,sevCut:0,emergency:0,detect:0,data:0,trust:0,coop:0,campaign:0,reopen:0},
-    owned:{},history:[],peak:0,ach:{},govLevel:0,detected:false,
-    cities:CITY_DEFS.map((c,i)=>({id:i,name:c[0],x:c[1],y:c[2],pop:c[3]*1e6,climate:c[4],type:c[5],inf:0,rec:0,severe:0,closed:0,known:false}))};
-  if(selMode==='contain'){G.traits.trans=1.55*diffMul;G.traits.sev=.8;}
-  else{G.traits.trans=1/diffMul;}
-  const s=G.cities[startIdx];s.inf=selMode==='contain'?2600:120;s.known=selMode==='contain';
-  G.history.push(totalInf());
-  $('startScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('bottomBar').classList.remove('hidden');
-  $('stPointsK').textContent=selMode==='spread'?'نقاط التطور':'الميزانية';
-  document.querySelector('#bottomBar [data-panel="Upgrades"]').textContent=selMode==='spread'?'🧬 التطوير':'🛡️ التدخلات';
-  news('start',s.name);renderAll();window.scrollTo(0,0);setSpeed(1);beep(520,.2);
-  toast(selMode==='spread'?'ابدأ الانتشار من '+s.name:'احتوِ الموجة انطلاقًا من '+s.name);
+/* ===== بناء مدينة بفئات عمرية ومستشفى ومطار/ميناء ===== */
+function makeCity(c,i){
+  const pop=c[3]*1e6, type=c[5];
+  const airport=['hub','capital','trade'].includes(type)||c[3]>=14;
+  const port=['coast','island'].includes(type);
+  const elderShare=clamp(.11+((i*7)%5)*.015+(type==='plain'?.03:0),.09,.20);
+  const childShare=clamp(.30-((i*5)%4)*.02+(type==='desert'?.04:0),.22,.36);
+  const beds=Math.round(pop*(.0011+((i*3)%4)*.00018+(type==='capital'?.0004:0)));
+  return {id:i,name:c[0],x:c[1],y:c[2],pop,climate:c[4],type,airport,port,
+    ageShare:[childShare,1-childShare-elderShare,elderShare],
+    beds,staff:Math.round(beds*.85),bedBonus:0,teamDays:0,
+    inf:0,rec:0,severe:0,closed:0,known:false,ageInf:[0,0,0],ageSevere:[0,0,0],occupancy:0};
+}
+const TRAIT_DEFAULTS={trans:1,sev:.6,stealth:0,travel:1,hot:0,cold:0,humid:0,density:0,evade:0,hosp:0,resist:0,
+  elder:0,duration:0,mediaCut:0,lowProfile:0,dormant:0,screen:0,aware:0,trace:0,travelCut:0,crowd:0,vent:0,
+  hospCare:0,recover:0,sevCut:0,emergency:0,icu:0,staffCare:0,detect:0,data:0,trust:0,coop:0,mutWatch:0,
+  antiRumor:0,campaign:0,reopen:0,production:0,coldChain:0};
+function defaultState(){
+  return {version:2,mode:'spread',scenario:'coast',diff:'normal',challenge:'none',name:'موجة-٧',day:1,points:10,
+    totalPoints:0,spent:0,cure:0,fear:5,econ:100,trust:62,compliance:55,media:20,misinfo:10,approval:60,
+    staffFatigue:10,vaxCoverage:0,vaxStock:0,teams:3,decisions:0,maxOccupancy:0,over:false,won:false,
+    traits:{...TRAIT_DEFAULTS},owned:{},history:[],peak:0,ach:{},govLevel:0,detected:false,newsFeed:[],
+    pendingEvent:null,nextEventDay:12,policyCd:{},festivalDays:0,portBoost:0,schoolDays:0,relaxDays:0,cities:[]};
+}
+/* ترحيل آمن: يحافظ على مفاتيح الحفظ القديمة ويكمل الحقول الجديدة دون مسح التقدم */
+function normalizeSave(raw){
+  const d=defaultState(), g=Object.assign(d,raw||{});
+  g.version=2;g.traits=Object.assign({...TRAIT_DEFAULTS},raw&&raw.traits||{});
+  g.owned=raw&&raw.owned||{};g.ach=raw&&raw.ach||{};g.policyCd=raw&&raw.policyCd||{};
+  g.newsFeed=Array.isArray(raw&&raw.newsFeed)?raw.newsFeed:[];
+  if(!g.challenge)g.challenge='none';
+  const oldCities=Array.isArray(raw&&raw.cities)?raw.cities:[];
+  g.cities=CITY_DEFS.map((c,i)=>{const fresh=makeCity(c,i),old=oldCities[i]||{};
+    return Object.assign(fresh,old,{id:i,name:fresh.name,x:fresh.x,y:fresh.y,pop:old.pop||fresh.pop,
+      climate:fresh.climate,type:fresh.type,airport:fresh.airport,port:fresh.port,
+      ageShare:old.ageShare||fresh.ageShare,beds:old.beds||fresh.beds,staff:old.staff||fresh.staff,
+      ageInf:old.ageInf||[0,0,0],ageSevere:old.ageSevere||[0,0,0]});});
+  const oldHist=Array.isArray(raw&&raw.history)?raw.history:[];
+  g.history=oldHist.map(h=>typeof h==='number'?{inf:h,severe:0,cure:g.cure,fear:g.fear,econ:g.econ}:h);
+  ['trust','compliance','media','misinfo','approval','staffFatigue','vaxCoverage','vaxStock','teams','decisions','maxOccupancy','spent'].forEach(k=>{
+    if(typeof g[k]!=='number'||isNaN(g[k]))g[k]=d[k];});
+  if(!g.nextEventDay||g.nextEventDay<=g.day)g.nextEventDay=g.day+10;
+  return g;
 }
 function totalPop(){return G.cities.reduce((a,c)=>a+c.pop,0)}
 function totalInf(){return G.cities.reduce((a,c)=>a+c.inf,0)}
 function infectedCities(){return G.cities.filter(c=>c.inf>10).length}
 function worldFrac(){return totalInf()/totalPop()}
+function totalSevere(){return G.cities.reduce((a,c)=>a+c.severe,0)}
+function cityCapacity(c){
+  const teamBoost=c.teamDays>0?1.35:1;
+  return Math.max(50,c.beds*(1+c.bedBonus+G.traits.icu*.5)*teamBoost*(1-G.traits.hosp*.35)*(1-G.staffFatigue/100*.35));
+}
+function globalOccupancy(){
+  const cap=G.cities.reduce((a,c)=>a+cityCapacity(c),0);
+  return cap?totalSevere()/cap:0;
+}
+function researchPhase(){return G.cure>=100?4:G.cure>=75?3:G.cure>=50?2:G.cure>=25?1:0}
+function containPhase(){
+  const wf=worldFrac();
+  if(G.mode!=='contain')return G.detected?'موجة مكتشفة — الحكومات تتحرك':'موجة صامتة — لم تُكتشف بعد';
+  if(totalInf()<50&&G.day>15)return 'مرحلة التعافي';
+  if(wf<.01)return 'احتواء مبكر'; if(wf<.08)return 'تخفيف وسيطرة'; if(wf<.25)return 'قمع الموجة'; return 'أزمة واسعة';
+}
+
+function newGame(){
+  seed=(Date.now()%2147483647)||12345;
+  const diffMul={easy:.75,normal:1,hard:1.35}[selDiff];
+  const sc=SCENARIOS[selScenario]||SCENARIOS.coast;
+  G=defaultState();
+  G.mode=selMode;G.scenario=selScenario;G.diff=selDiff;G.challenge=selChallenge;
+  G.name=($('virusName').value||'موجة-٧').trim().slice(0,24)||'موجة-٧';
+  G.points=selMode==='spread'?10:60;
+  G.cities=CITY_DEFS.map(makeCity);
+  if(selMode==='contain'){G.traits.trans=1.55*diffMul;G.traits.sev=.8;}
+  else{G.traits.trans=1/diffMul;}
+  if(selChallenge==='tight')G.points=Math.round(G.points*.45);
+  if(selChallenge==='fast')G.traits.trans*=1.35;
+  if(selChallenge==='distrust'){G.trust=34;G.compliance=32;G.misinfo=35;}
+  if(selChallenge==='strained'){G.cities.forEach(c=>{c.beds=Math.round(c.beds*.55);c.staff=Math.round(c.staff*.6);});G.staffFatigue=45;}
+  if(selScenario==='festival'){G.festivalDays=10;G.fear=10;G.econ=104;}
+  if(selScenario==='island')G.traits.travel*=.55;
+  const s=G.cities[sc.idx];
+  s.inf=selMode==='contain'?2600:120;s.known=selMode==='contain';
+  updateAge(s);
+  G.history.push(histPoint());
+  $('cityModal').classList.add('hidden');$('eventModal').classList.add('hidden');hideInfo();
+  $('startScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('bottomBar').classList.remove('hidden');
+  syncModeLabels();showPanel('Upgrades');pushNews('start',s.name);renderAll();window.scrollTo(0,0);setSpeed(1);beep(520,.2);
+  toast(selMode==='spread'?'ابدأ الانتشار من '+s.name:'احتوِ الموجة انطلاقًا من '+s.name);
+}
+function showPanel(p){
+  curPanel=p;
+  document.querySelectorAll('#bottomBar button').forEach(x=>x.classList.toggle('sel',x.dataset.panel===p));
+  ['Upgrades','Cities','News','Stats','Menu'].forEach(q=>$('panel'+q).classList.toggle('hidden',q!==p));
+}
+function syncModeLabels(){
+  $('stPointsK').textContent=G.mode==='spread'?'نقاط التطور':'الميزانية';
+  document.querySelector('#bottomBar [data-panel="Upgrades"]').textContent=G.mode==='spread'?'🧬 التطوير':'🛡️ التدخلات';
+  $('policyHint').textContent=G.mode==='spread'
+    ?'قرارات تؤثر في الإعلام والثقة والاقتصاد أثناء انتشار الموجة. لكل قرار فترة انتظار.'
+    :'قرارات حكومية وإعلامية بكلفة من الميزانية وفترة انتظار، تؤثر فعليًا في الامتثال والاقتصاد والثقة.';
+}
+function histPoint(){return {inf:totalInf(),severe:totalSevere(),cure:G.cure,fear:G.fear,econ:G.econ};}
+/* توزيع الإصابات/الشدة على الفئات العمرية: كبار السن أشد تأثرًا */
+function updateAge(c){
+  const susc=[.75,1,1.15], sevRate=[.0007,.003,.011+G.traits.elder*.006];
+  const w=c.ageShare.map((s,i)=>s*susc[i]), sum=w.reduce((a,b)=>a+b,0)||1;
+  c.ageInf=w.map(x=>c.inf*x/sum);
+  const care=(1-G.traits.hospCare*.5)*(1-G.traits.sevCut*.5);
+  c.ageSevere=c.ageInf.map((v,i)=>v*Math.min(.6,sevRate[i]*G.traits.sev*care));
+  c.severe=c.ageSevere.reduce((a,b)=>a+b,0);
+  c.occupancy=c.severe/cityCapacity(c);
+}
 
 function tick(){
   if(!G||G.over)return;
   G.day++;
   const T=G.traits, season=Math.sin(G.day/30)*.12;
   let newCities=[];
+  const complyMul=G.mode==='contain'?clamp(1.25-G.compliance/100*.5,.7,1.2):1;
   for(const c of G.cities){
-    if(c.inf<=0)continue;
+    if(c.inf<=0){c.severe=0;c.occupancy=0;continue;}
     const frac=c.inf/c.pop;
     let climateMul=1+season*(c.climate==='cold'?1:-.5);
-    if(c.climate==='hot')climateMul*= .72+T.hot*.28;
-    if(c.climate==='cold')climateMul*= .72+T.cold*.28;
-    if(c.climate==='humid')climateMul*= 1.12+T.humid*.15;
-    const densityMul=1+ (c.pop/22e6)*(.25+T.density);
-    const govCut=1-Math.min(.55,G.govLevel*.09*(1-T.evade*.5));
-    const containCut=1-Math.min(.7,T.screen+T.aware+T.trace);
+    if(c.climate==='hot')climateMul*=.72+T.hot*.28;
+    if(c.climate==='cold')climateMul*=.72+T.cold*.28;
+    if(c.climate==='humid')climateMul*=1.12+T.humid*.15;
+    const densityMul=1+(c.pop/22e6)*(.25+T.density);
+    const govCut=1-Math.min(.55,G.govLevel*.09*(1-T.evade*.5)*(0.6+G.compliance/100*.6));
+    const containCut=1-Math.min(.72,(T.screen+T.aware+T.trace+T.crowd+T.vent)*complyMul);
     const closedCut=c.closed>0?.45:1;
-    const beta=.16*T.trans*climateMul*densityMul*govCut*containCut*closedCut;
-    const growth=c.inf*beta*(1-frac);
-    const recRate=.028*(1+T.recover)*(G.cure>=100?3:1);
-    const recovered=c.inf*recRate;
+    const festMul=(G.festivalDays>0&&c.id===10)?1.5:1;
+    const schoolMul=G.schoolDays>0?1.06:G.schoolDays<0?.94:1;
+    const relaxMul=G.relaxDays>0?1.1:1;
+    const vaxMul=1-G.vaxCoverage/100*.85;
+    const beta=.16*T.trans*climateMul*densityMul*govCut*containCut*closedCut*festMul*schoolMul*relaxMul*vaxMul*(T.duration?1-T.duration*.12:1);
+    const growth=c.inf*beta*(1-frac-G.vaxCoverage/100*.5);
+    const overflow=clamp(c.occupancy-1,0,2);
+    const teamMul=c.teamDays>0?1.45:1;
+    const recRate=.028*(1+T.recover)*teamMul*(G.cure>=100?3:1)*(1-overflow*.35)*(1-T.duration*.25);
+    const recovered=c.inf*clamp(recRate,.004,.2);
     c.inf=clamp(c.inf+growth-recovered,0,c.pop*.97);
     c.rec+=recovered;
-    c.severe=c.inf*Math.min(.5,.05*T.sev*(1-T.hospCare)*(1-T.sevCut));
     if(c.closed>0)c.closed--;
+    if(c.teamDays>0)c.teamDays--;
+    updateAge(c);
     if(c.inf>50&&!c.known){c.known=true;newCities.push(c);}
   }
-  // travel spread
-  for(const [a,b] of LINKS){
+  /* قفزات السفر: جوي أسرع، بحري للموانئ، بري للجيران */
+  for(const [a,b,kind] of LINKS){
     for(const [src,dst] of [[a,b],[b,a]]){
       const s=G.cities[src],d=G.cities[dst];
       if(s.inf>200&&d.inf<20){
-        const p=.012*T.travel*(1-T.travelCut)*(s.closed>0?.3:1)*Math.min(3,s.inf/200000);
-        if(rnd()<p){d.inf=Math.max(d.inf,60+rnd()*200);if(!d.known){d.known=true;newCities.push(d);}}
+        let p=.012*T.travel*(1-T.travelCut)*(s.closed>0?.3:1)*(d.closed>0?.4:1)*Math.min(3,s.inf/200000);
+        if(kind==='air')p*=1.7; if(kind==='sea')p*=(G.portBoost>0?1.5:G.portBoost<0?.45:.85);
+        if(rnd()<p){d.inf=Math.max(d.inf,60+rnd()*200);updateAge(d);
+          if(!d.known){d.known=true;newCities.push(d);}}
       }
     }
   }
-  // detection & governments
-  const wf=worldFrac();
-  if(!G.detected&&(wf>.0002||G.traits.sev>1.4||G.day>45-T.stealth*12)){G.detected=true;G.govLevel=1;news('gov');toast('⚠️ الحكومات اكتشفت الموجة!');beep(220,.3);}
-  if(G.detected){
-    const target=clamp(Math.floor(wf*14)+ (G.traits.sev>1.6?1:0),1,5);
-    if(target>G.govLevel){G.govLevel=target;news('gov');}
-    const cureRate=(.30+G.govLevel*.22)*(1-T.resist*.6)*(1+T.coop)*(1-Math.min(.4,T.hosp*.2));
-    const before=G.cure;G.cure=clamp(G.cure+cureRate*(G.mode==='contain'?1.15:1),0,100);
-    if(before<50&&G.cure>=50)news('cure');
-    // governments close worst cities (spread mode pressure / contain auto help)
-    if(G.day%9===0){const worst=[...G.cities].sort((x,y)=>y.inf/y.pop-x.inf/x.pop)[0];
-      if(worst&&worst.inf/worst.pop>.03&&worst.closed===0){worst.closed=12;news('gov','إغلاق مؤقت في '+worst.name);}}
+  /* كمون وإعادة إشعال */
+  if(T.dormant&&G.day%21===0){
+    const quiet=G.cities.filter(c=>c.rec>5000&&c.inf<100);
+    if(quiet.length){const c=quiet[Math.floor(rnd()*quiet.length)];c.inf=Math.max(c.inf,400);updateAge(c);
+      pushNews('newCity','إشعال جديد في '+c.name);G.media+=6;}
   }
-  // points / budget
+  const wf=worldFrac(), occ=globalOccupancy();
+  G.maxOccupancy=Math.max(G.maxOccupancy,occ);
+  /* اكتشاف وحكومات وأبحاث على مراحل */
+  if(!G.detected&&(wf>.0002||T.sev>1.4||G.day>45-T.stealth*12)){
+    G.detected=true;G.govLevel=1;pushNews('gov');toast('⚠️ الحكومات اكتشفت الموجة!');beep(220,.3);
+  }
+  if(G.detected){
+    const target=clamp(Math.floor(wf*14)+(T.sev>1.6?1:0)+(G.media>70?1:0),1,5);
+    if(target>G.govLevel){G.govLevel=target;pushNews('gov');}
+    const phaseBoost=[.8,1,1.15,1.3,1][researchPhase()];
+    const cureRate=(.30+G.govLevel*.22)*(1-T.resist*.6)*(1+T.coop)*phaseBoost*(1-Math.min(.4,T.hosp*.2))*(occ>1.2?.8:1);
+    const before=G.cure;G.cure=clamp(G.cure+cureRate*(G.mode==='contain'?1.15:1),0,100);
+    [25,50,75,100].forEach(th=>{if(before<th&&G.cure>=th){pushNews('cure','مرحلة: '+PHASES[researchPhase()]);toast('💉 '+PHASES[researchPhase()]);chime(true);}});
+    if(G.day%9===0){const worst=[...G.cities].sort((x,y)=>y.inf/y.pop-x.inf/x.pop)[0];
+      if(worst&&worst.inf/worst.pop>.03&&worst.closed===0){worst.closed=12;pushNews('gov','إغلاق مؤقت في '+worst.name);}}
+  }
+  /* إنتاج وتوزيع اللقاح */
+  if(G.cure>=75){
+    const produced=totalPop()*(.0015+T.production*.0012)*(1+T.coop*.5);
+    G.vaxStock+=produced;
+    if(G.cure>=100||T.campaign){
+      const reach=T.coldChain?1:.75;
+      const doses=Math.min(G.vaxStock,totalPop()*(.004+T.campaign*.004)*reach);
+      G.vaxStock-=doses;G.vaxCoverage=clamp(G.vaxCoverage+doses/totalPop()*100,0,95);
+    }
+  }
+  /* نقاط / ميزانية مع دخل وتشغيل */
   if(G.mode==='spread'){
-    const gain=wf*240*(0.6+T.sev*.5)+infectedCities()*.03;
+    const gain=wf*240*(0.6+T.sev*.5)*(T.stealth>1?.85:1)+infectedCities()*.03;
     G.points+=gain;G.totalPoints+=gain;
   }else{
-    const gain=1.5+(T.data?.9:0)+G.govLevel*.4;
-    G.points+=gain;G.totalPoints+=gain;
+    const income=1.5+(T.data?.9:0)+G.govLevel*.4+G.approval/100*.8+G.econ/100*.6;
+    const upkeep=G.teams*.12+T.icu*.25+G.cities.filter(c=>c.closed>0).length*.15;
+    G.points=Math.max(0,G.points+income-upkeep);G.totalPoints+=income;
   }
-  // fear & economy
-  const severeFrac=G.cities.reduce((a,c)=>a+c.severe,0)/totalPop();
-  G.fear=clamp(G.fear+ (wf*260+severeFrac*900 - G.fear)*.06 - T.trust*.4 - T.aware*1.2,0,100);
-  const econTarget=clamp(100-wf*130-G.fear*.35-G.cities.filter(c=>c.closed>0).length*1.6+(T.reopen&&wf<.05?12:0),8,100);
+  /* إرهاق الطواقم */
+  G.staffFatigue=clamp(G.staffFatigue+(occ>.85?2.2:occ>.5?.7:-1.6)*(1-T.staffCare*.6),0,100);
+  /* إعلام وشائعات وثقة وامتثال ورضا سياسي */
+  const mediaTarget=clamp(15+wf*420+T.sev*8-G.traits.mediaCut*22+(newCities.length?12:0),0,100);
+  G.media+=(mediaTarget-G.media)*.08;
+  G.misinfo=clamp(G.misinfo+(G.media>65?.7:-.4)-T.antiRumor*1.6,0,100);
+  const trustTarget=clamp(68-wf*90-occ*14-G.misinfo*.25+T.trust*30+(G.cure>50?8:0),5,95);
+  G.trust+=(trustTarget-G.trust)*.04;
+  const complyTarget=clamp(30+G.trust*.55+G.fear*.18-G.misinfo*.3,5,96);
+  G.compliance+=(complyTarget-G.compliance)*.05;
+  const approvalTarget=clamp(35+G.trust*.4+G.econ*.25-wf*70-G.fear*.15,3,96);
+  G.approval+=(approvalTarget-G.approval)*.04;
+  /* خوف واقتصاد */
+  const severeFrac=totalSevere()/totalPop();
+  G.fear=clamp(G.fear+(wf*260+severeFrac*900+occ*18-G.fear)*.06-T.trust*.4-T.aware*1.2+G.misinfo*.02,0,100);
+  const econTarget=clamp(100-wf*130-G.fear*.35-G.cities.filter(c=>c.closed>0).length*1.6
+    -T.travelCut*6+(T.reopen&&wf<.05?12:0)+(G.festivalDays>0?4:0),8,105);
   G.econ+=(econTarget-G.econ)*.05;
-  if(newCities.length){news('newCity',newCities[0].name);beep(880,.12);}
-  else if(G.day%14===0)news(G.fear>55?'fear':G.econ<60?'econ':'calm');
+  if(G.festivalDays>0)G.festivalDays--;
+  if(G.portBoost>0)G.portBoost--;else if(G.portBoost<0)G.portBoost++;
+  if(G.schoolDays>0)G.schoolDays--;else if(G.schoolDays<0)G.schoolDays++;
+  if(G.relaxDays>0)G.relaxDays--;
+  if(newCities.length){pushNews('newCity',newCities[0].name);beep(880,.12);}
+  else if(occ>1.15&&G.day%6===0)pushNews('hosp');
+  else if(G.day%14===0)pushNews(G.fear>55?'fear':G.econ<60?'econ':'calm');
   G.peak=Math.max(G.peak,wf);
-  G.history.push(totalInf());if(G.history.length>400)G.history.shift();
-  checkAch();checkEnd();renderAll();
+  G.history.push(histPoint());if(G.history.length>400)G.history.shift();
+  checkAch();checkEnd();
+  if(!G.over&&G.day>=G.nextEventDay&&!G.pendingEvent)triggerEvent();
+  renderAll();
   if(G.day%5===0)saveGame(true);
 }
 function checkEnd(){
   const wf=worldFrac();
   if(G.mode==='spread'){
     if(wf>=.70)return endGame(true,'🌍 الموجة غطت العالم','أصاب «'+G.name+'» أكثر من 70٪ من سكان العالم قبل اكتمال العلاج. نهاية محاكاة خيالية — في الواقع، الوقاية واللقاح ينقذان الأرواح.');
-    if(G.cure>=100)return endGame(false,'💉 العلاج اكتمل أولًا','أنهت مختبرات العالم العلاج واللقاح قبل أن تصل الموجة إلى هدفها، وبدأت الإصابات بالانحسار.');
+    if(G.cure>=100)return endGame(false,'💉 العلاج اكتمل أولًا','أنهت مختبرات العالم العلاج واللقاح قبل أن تصل الموجة إلى هدفها، وبدأت الإصابات والتحصين بالحسم.');
     if(totalInf()<10&&G.day>20)return endGame(false,'🌱 الموجة انطفأت','انحسرت الإصابات قبل أن تنتشر بما يكفي.');
   }else{
-    if(totalInf()<50&&G.day>15)return endGame(true,'🛡️ احتواء ناجح','انطفأت الموجة بفضل الفحص والتوعية والعلاج. الصحة العامة انتصرت.');
+    if(totalInf()<50&&G.day>15)return endGame(true,'🛡️ احتواء ناجح','انطفأت الموجة بفضل الفحص والتوعية والعلاج والفرق الميدانية. الصحة العامة انتصرت.');
     if(G.cure>=100&&wf<.25)return endGame(true,'💉 اللقاح حسم المعركة','اكتمل اللقاح وبدأ التحصين الواسع قبل أن تتجاوز الموجة ربع العالم.');
+    if(G.vaxCoverage>=60&&wf<.1)return endGame(true,'🩹 تحصين جماعي','غطى اللقاح أغلب السكان وانكسرت الموجة.');
     if(wf>=.45)return endGame(false,'🌊 الموجة خرجت عن السيطرة','تجاوزت الإصابات 45٪ من العالم وانهارت قدرة الاحتواء.');
     if(G.econ<=10&&G.fear>=95)return endGame(false,'📉 انهيار الثقة والاقتصاد','الخوف والشلل الاقتصادي أسقطا خطة الاحتواء.');
   }
   if(G.day>=365)return endGame(G.mode==='contain'?wf<.2:wf>=.5,'📅 نهاية عام كامل','انتهت سنة المحاكاة. نسبة إصابة العالم: '+(wf*100).toFixed(1)+'٪.');
 }
 function endGame(won,title,text){
-  G.over=true;G.won=won;setSpeed(0);checkAch();saveGame(true);
-  beep(won?880:220,.4);
+  G.over=true;G.won=won;G.pendingEvent=null;$('eventModal').classList.add('hidden');$('cityModal').classList.add('hidden');setSpeed(0);checkAch();saveGame(true);chime(won);
   showInfo('<div class="endTitle">'+title+'</div><p class="sub">'+text+'</p>'+
    '<div class="kv"><span>الأيام</span><b>'+G.day+'</b></div>'+
    '<div class="kv"><span>ذروة إصابة العالم</span><b>'+(G.peak*100).toFixed(1)+'٪</b></div>'+
    '<div class="kv"><span>مدن وصلتها الموجة</span><b>'+infectedCities()+'/24</b></div>'+
-   '<div class="kv"><span>تقدم العلاج</span><b>'+G.cure.toFixed(0)+'٪</b></div>'+
-   '<div class="kv"><span>الاقتصاد</span><b>'+G.econ.toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>مرحلة الأبحاث</span><b>'+PHASES[researchPhase()]+' ('+G.cure.toFixed(0)+'٪)</b></div>'+
+   '<div class="kv"><span>تغطية اللقاح</span><b>'+G.vaxCoverage.toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>أعلى إشغال مستشفيات</span><b>'+(G.maxOccupancy*100).toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>قرارات اتخذتها</span><b>'+G.decisions+'</b></div>'+
+   '<div class="kv"><span>الثقة / الاقتصاد</span><b>'+G.trust.toFixed(0)+'٪ / '+G.econ.toFixed(0)+'٪</b></div>'+
    '<div style="height:14px"></div><button class="bigBtn" id="againBtn">🔄 العب جولة جديدة</button>'+
    '<div style="height:8px"></div><button class="ghostBtn" id="endHomeBtn" style="width:100%">🏠 الشاشة الرئيسية</button>');
   $('againBtn').onclick=()=>{hideInfo();goHome();};
@@ -404,49 +665,133 @@ function endGame(won,title,text){
 }
 function unlockAch(id){
   let all={};try{all=JSON.parse(localStorage.getItem(ACH_KEY)||'{}')}catch(e){}
-  if(!all[id]){all[id]=Date.now();localStorage.setItem(ACH_KEY,JSON.stringify(all));
+  if(!all[id]){all[id]=Date.now();try{localStorage.setItem(ACH_KEY,JSON.stringify(all));}catch(e){}
     const a=ACHIEVEMENTS.find(x=>x[0]===id);if(a)toast('🏆 إنجاز: '+a[2]);beep(1040,.2);}
   if(G)G.ach[id]=true;
 }
 function checkAch(){
   if(!G)return;
   if(infectedCities()>=10)unlockAch('first10');
+  if(infectedCities()>=24)unlockAch('allCities');
+  if(G.cities.some(c=>c.type==='island'&&c.inf>10))unlockAch('island');
   if(worldFrac()>=.5)unlockAch('half');
   if(worldFrac()>=.25&&G.day<=60)unlockAch('fast');
   if(G.totalPoints>=60)unlockAch('rich');
   if(G.cure>=100)unlockAch('cure');
-  if(G.over&&G.won){unlockAch('win');if(G.mode==='contain'&&G.peak<.05)unlockAch('shield');if(G.fear<30)unlockAch('calm');}
+  if(G.vaxCoverage>=50)unlockAch('vax50');
+  if(G.decisions>=5)unlockAch('decider');
+  if(G.over&&G.won){unlockAch('win');
+    if(G.mode==='contain'&&G.peak<.05)unlockAch('shield');
+    if(G.mode==='contain'&&G.maxOccupancy<1.2)unlockAch('hospHero');
+    if(G.fear<30)unlockAch('calm');
+    if(G.mode==='contain'&&G.trust>70)unlockAch('trusted');
+    if(G.econ>75)unlockAch('econ');
+    if(G.challenge&&G.challenge!=='none')unlockAch('challenge');}
 }
 
-/* ===== الشراء ===== */
+/* ===== الشراء والقرارات ===== */
 function buyUpgrade(tab,idx){
-  const u=UPGRADES[G.mode][tab][idx];const key=tab+idx;
-  const lvl=G.owned[key]||0;const cost=Math.round(u[2]*(1+lvl*1.1));
+  if(!G||G.over)return;
+  const u=UPGRADES[G.mode][tab][idx];if(!u)return;
+  const key=tab+idx,lvl=G.owned[key]||0,cost=Math.round(u[2]*(1+lvl*1.1));
   if(G.points<cost){toast('لا تكفي النقاط/الميزانية');beep(180,.15);return;}
-  G.points-=cost;G.owned[key]=lvl+1;
-  const k=u[3],v=u[4];
-  if(k==='burst')G.points+=v;
-  else if(k==='funds')G.points+=v;
+  G.points-=cost;G.spent+=cost;G.owned[key]=lvl+1;
+  const k=u[3],v=u[4],T=G.traits;
+  if(k==='burst'||k==='funds'){G.points+=v;if(k==='funds')G.approval-=3;}
   else if(k==='vaccine')G.cure=clamp(G.cure+v,0,100);
-  else if(k==='adapt'){G.traits.trans*=1+v;G.traits.sev*=1+v*.6;G.traits.stealth+=v;}
-  else if(k==='wave'){for(const c of G.cities)if(c.inf>0)c.inf=clamp(c.inf*(1+v),0,c.pop*.97);}
-  else G.traits[k]=(G.traits[k]||0)+v;
+  else if(k==='adapt'){T.trans*=1+v;T.sev*=1+v*.6;T.stealth+=v;}
+  else if(k==='wave'){for(const c of G.cities)if(c.inf>0){c.inf=clamp(c.inf*(1+v),0,c.pop*.97);updateAge(c);}G.fear+=6;G.media+=8;}
+  else if(k==='gamble'){
+    const keys=['trans','sev','stealth','travel'],pick=keys[Math.floor(rnd()*keys.length)];
+    if(rnd()<.62){T[pick]+=pick==='trans'?.3:.35;toast('🎲 طفرة نافعة: تقوّت خاصية!');}
+    else{T[pick]=Math.max(.1,T[pick]-.25);toast('🎲 طفرة ضارة: ضعفت خاصية!');}
+  }
+  else if(k==='lowProfile'){T.stealth+=.7;T.sev=Math.max(.2,T.sev-.25);}
+  else if(k==='teams'){G.teams+=1;T.recover+=.06;}
+  else if(k==='mediaCut'){T.mediaCut+=v;G.trust-=4;G.compliance-=4;}
+  else if(k==='elder'){T.elder+=v;G.fear+=4;G.media+=6;}
+  else if(k==='resist'){T.resist+=v;T.trans*=.96;}
+  else if(k==='screen'){T.screen+=v;G.econ-=1.5;}
+  else if(k==='travelCut'){T.travelCut+=v;G.econ-=2;}
+  else if(k==='crowd'){T.crowd+=v;G.approval-=2;}
+  else if(k==='trust'){T.trust+=v;G.fear+=2;G.trust+=3;}
+  else if(k==='reopen'){T.reopen+=v;T.trans*=1.03;}
+  else T[k]=(T[k]||0)+v;
+  if(k==='sev'&&G.mode==='spread'){G.media+=5;if(T.sev>1.4&&!G.detected){G.detected=true;G.govLevel=Math.max(1,G.govLevel);}}
   beep(740,.15);toast('✅ '+u[0]);renderAll();saveGame(true);
 }
+const CITY_COSTS={close:10,screen:8,treat:12,seed:9,boost:9,beds:14,team:6,staff:10};
 function cityAction(id,act){
-  const c=G.cities[id];const cost={close:10,screen:8,treat:12,seed:9,boost:9}[act];
-  if(G.points<cost){toast('لا تكفي النقاط/الميزانية');return;}
-  G.points-=cost;
-  if(act==='close'){c.closed=16;toast('🚧 أُغلقت '+c.name+' مؤقتًا');}
+  const c=G.cities[id],cost=CITY_COSTS[act];
+  if(cost===undefined)return;
+  if(G.points<cost){toast('لا تكفي النقاط/الميزانية');beep(180,.15);return;}
+  if(act==='team'){
+    const deployed=G.cities.filter(x=>x.teamDays>0).length;
+    if(c.teamDays>0){toast('فريق منشور هنا بالفعل');return;}
+    if(deployed>=G.teams){toast('كل الفرق ('+G.teams+') منشورة — اشترِ فرقًا إضافية');return;}
+  }
+  G.points-=cost;G.spent+=cost;
+  if(act==='close'){c.closed=16;G.econ-=1;toast('🚧 أُغلقت '+c.name+' مؤقتًا');}
   if(act==='screen'){c.inf*=.80;toast('🔬 فحص واسع في '+c.name);}
   if(act==='treat'){const r=c.inf*.22;c.inf-=r;c.rec+=r;toast('🏥 علاج مكثف في '+c.name);}
+  if(act==='beds'){c.bedBonus+=.30;c.beds=Math.round(c.beds*1.12);toast('🛏️ توسعة أسِرّة '+c.name);}
+  if(act==='staff'){c.staff=Math.round(c.staff*1.25);G.staffFatigue=Math.max(0,G.staffFatigue-12);toast('🩺 طواقم إضافية في '+c.name);}
+  if(act==='team'){c.teamDays=21;toast('🚑 فريق ميداني إلى '+c.name+' (21 يومًا)');}
   if(act==='seed'){c.inf=Math.max(c.inf,300);c.known=false;toast('✈️ وصلت الموجة إلى '+c.name);}
   if(act==='boost'){c.inf=clamp(c.inf*1.5+500,0,c.pop*.97);toast('🔥 دفعة انتشار في '+c.name);}
-  beep(660,.15);openCity(id);renderAll();saveGame(true);
+  updateAge(c);beep(660,.15);openCity(id);renderAll();saveGame(true);
+}
+/* قرارات سريعة (سياسات) بفترة انتظار */
+const POLICIES=[
+ {id:'brief',t:'📺 مؤتمر صحفي شفاف',d:'ثقة وامتثال أعلى، خوف لحظي بسيط',cost:4,cd:10,fn:g=>{g.trust+=6;g.compliance+=5;g.fear+=2;g.media+=6;g.misinfo=Math.max(0,g.misinfo-12);}},
+ {id:'support',t:'💼 دعم اقتصادي للمدن المغلقة',d:'اقتصاد ورضا أعلى',cost:10,cd:14,fn:g=>{g.econ+=7;g.approval+=6;g.fear-=3;}},
+ {id:'decree',t:'🏛️ إجراءات مشددة مؤقتة',d:'انتقال أقل 8 أيام، رضا أقل',cost:6,cd:16,fn:g=>{g.relaxDays=-0;g.schoolDays=-8;g.approval-=5;g.compliance+=6;g.econ-=3;}},
+ {id:'rumorWar',t:'🛡️ حملة ضد الشائعات',d:'شائعات وخوف أقل، ثقة أعلى',cost:5,cd:12,fn:g=>{g.misinfo=Math.max(0,g.misinfo-30);g.fear-=5;g.trust+=4;}}
+];
+function runPolicy(id){
+  const p=POLICIES.find(x=>x.id===id);if(!p||G.over)return;
+  const ready=G.policyCd[id]||0;
+  if(G.day<ready){toast('متاح مجددًا في اليوم '+ready);return;}
+  if(G.points<p.cost){toast('لا تكفي النقاط/الميزانية');return;}
+  G.points-=p.cost;G.spent+=p.cost;G.policyCd[id]=G.day+p.cd;G.decisions++;
+  p.fn(G);clampMetrics();pushNews('gov',p.t.replace(/^\S+\s/,''));
+  toast('✅ '+p.t);chime(true);checkAch();renderAll();saveGame(true);
+}
+function clampMetrics(){
+  ['fear','trust','compliance','media','misinfo','approval'].forEach(k=>G[k]=clamp(G[k],0,100));
+  G.econ=clamp(G.econ,0,110);G.staffFatigue=clamp(G.staffFatigue,0,100);G.points=Math.max(0,G.points);
+}
+/* أحداث تفاعلية توقف الوقت حتى القرار */
+let speedBeforeEvent=1;
+function triggerEvent(){
+  const ev=EVENTS[Math.floor(rnd()*EVENTS.length)];
+  G.pendingEvent=ev.id;G.nextEventDay=G.day+11+Math.floor(rnd()*7);
+  speedBeforeEvent=speed||1;setSpeed(0);
+  $('eventSheet').innerHTML='<div class="endTitle">'+ev.t+'</div><p class="sub">'+ev.d+'</p>'+
+    '<p class="small">⏸️ توقف الوقت حتى تتخذ قرارك. اليوم '+G.day+' • '+(G.mode==='spread'?'نقاطك':'ميزانيتك')+': '+Math.floor(G.points)+'</p>'+
+    ev.choices.map((ch,i)=>'<button class="choiceBtn" data-choice="'+i+'">'+ch[0]+'<span class="e">'+ch[1]+'</span></button>').join('');
+  $('eventModal').classList.remove('hidden');
+  $('eventSheet').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>resolveEvent(+b.dataset.choice));
+  beep(440,.25,'triangle');
+}
+function resolveEvent(idx){
+  if(!G.pendingEvent)return;
+  const ev=EVENTS.find(e=>e.id===G.pendingEvent);if(!ev)return;
+  const ch=ev.choices[idx]||ev.choices[0];
+  ch[2](G);clampMetrics();G.decisions++;G.pendingEvent=null;
+  $('eventModal').classList.add('hidden');
+  pushNews('gov','قرار: '+ch[0]);toast('🧭 '+ch[0]);chime(true);
+  checkAch();renderAll();saveGame(true);
+  if(!G.over)setSpeed(speedBeforeEvent||1);
 }
 
 /* ===== العرض ===== */
-function renderAll(){if(!G)return;renderHUD();drawMap();renderUpgrades();renderCities();renderStats();}
+function renderAll(){if(!G)return;renderHUD();drawMap();
+  if(curPanel==='Upgrades')renderUpgrades();
+  if(curPanel==='Cities')renderCities();
+  if(curPanel==='News')renderNews();
+  if(curPanel==='Stats')renderStats();
+}
 function renderHUD(){
   $('dayPill').textContent='📅 اليوم '+G.day+' • '+G.name;
   $('stInfected').textContent=fmt(totalInf());
@@ -455,33 +800,84 @@ function renderHUD(){
   $('stCure').textContent=G.cure.toFixed(0)+'٪';
   const wf=worldFrac()*100;
   $('worldPct').textContent=wf.toFixed(wf<1?2:1)+'٪';$('worldBar').style.width=clamp(wf,0,100)+'%';
-  $('curePct').textContent=G.cure.toFixed(0)+'٪';$('cureBar').style.width=G.cure+'%';
+  $('curePct').textContent=G.cure.toFixed(0)+'٪ — '+PHASES[researchPhase()];$('cureBar').style.width=G.cure+'%';
+  $('phaseSteps').innerHTML=PHASES.map((p,i)=>'<span class="'+(i<=researchPhase()?'on':'')+'">'+p+'</span>').join('');
   $('fearPct').textContent=G.fear.toFixed(0)+'٪';$('fearBar').style.width=G.fear+'%';
-  $('econPct').textContent=G.econ.toFixed(0)+'٪';$('econBar').style.width=G.econ+'%';
+  $('econPct').textContent=G.econ.toFixed(0)+'٪';$('econBar').style.width=clamp(G.econ,0,100)+'%';
+  $('mTrust').textContent=G.trust.toFixed(0)+'٪';
+  $('mComply').textContent=G.compliance.toFixed(0)+'٪';
+  $('mMedia').textContent=G.media.toFixed(0)+'٪';
+  $('mApproval').textContent=G.approval.toFixed(0)+'٪';
+  const occ=globalOccupancy();
+  $('mHosp').textContent=(occ*100).toFixed(0)+'٪'+(occ>1?' ⚠️':'');
+  $('mHosp').style.color=occ>1?'#ff5470':occ>.7?'#ffb703':'';
+  $('mVax').textContent=G.vaxCoverage.toFixed(0)+'٪';
+  $('objective').textContent=G.over?(G.won?'🏆 انتهت الجولة بالفوز':'💀 انتهت الجولة')
+    :G.mode==='spread'
+      ?'🎯 الهدف: إصابة 70٪ من العالم قبل اكتمال العلاج — الآن '+wf.toFixed(1)+'٪ • '+containPhase()
+      :'🎯 '+containPhase()+' — أطفئ الموجة أو أكمل اللقاح قبل 25٪ (الآن '+wf.toFixed(1)+'٪) • فرق متاحة: '+(G.teams-G.cities.filter(c=>c.teamDays>0).length)+'/'+G.teams;
 }
 function drawMap(){
   const cv=$('map'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
-  x.clearRect(0,0,W,H);
-  // stylized continents (abstract blobs)
-  x.fillStyle='rgba(46,160,113,.20)';
-  const blobs=[[16,26,17,15],[30,58,13,17],[47,22,16,13],[56,42,15,18],[76,30,20,16],[84,62,13,12],[64,66,11,9]];
-  for(const [bx,by,rx,ry] of blobs){x.beginPath();x.ellipse(bx/100*W,by/100*H,rx/100*W,ry/100*H,.4,0,7);x.fill();}
-  x.strokeStyle='rgba(120,200,255,.28)';x.lineWidth=2;
-  for(const [a,b] of LINKS){const A=G.cities[a],B=G.cities[b];
-    x.beginPath();x.moveTo(A.x/100*W,A.y/100*H);
-    x.quadraticCurveTo((A.x+B.x)/200*W,Math.min(A.y,B.y)/100*H-26,B.x/100*W,B.y/100*H);x.stroke();}
-  const pulse=1+Math.sin(Date.now()/280)*.18;
+  const ocean=x.createLinearGradient(0,0,0,H);ocean.addColorStop(0,'#17557a');ocean.addColorStop(.55,'#0e3a5c');ocean.addColorStop(1,'#082740');
+  x.fillStyle=ocean;x.fillRect(0,0,W,H);
+  /* خطوط طول/عرض خفيفة */
+  x.strokeStyle='rgba(160,220,255,.10)';x.lineWidth=1.5;
+  for(let i=1;i<10;i++){x.beginPath();x.moveTo(W*i/10,0);x.lineTo(W*i/10,H);x.stroke();
+    x.beginPath();x.moveTo(0,H*i/10);x.lineTo(W,H*i/10);x.stroke();}
+  /* قارات مجردة مرسومة بمسارات */
+  const lands=[
+   [[4,18],[18,8],[32,10],[34,22],[26,34],[16,40],[6,34]],
+   [[18,48],[32,46],[36,60],[30,80],[20,86],[14,66]],
+   [[38,10],[56,6],[64,16],[58,28],[44,30],[38,20]],
+   [[42,36],[58,34],[64,50],[56,72],[46,74],[40,54]],
+   [[62,12],[84,8],[96,20],[92,38],[76,44],[64,32]],
+   [[72,54],[90,52],[96,68],[86,82],[74,76],[70,64]]];
+  for(const poly of lands){
+    x.beginPath();poly.forEach((p,i)=>i?x.lineTo(p[0]/100*W,p[1]/100*H):x.moveTo(p[0]/100*W,p[1]/100*H));x.closePath();
+    const lg=x.createLinearGradient(0,0,W,H);lg.addColorStop(0,'rgba(64,190,130,.55)');lg.addColorStop(1,'rgba(34,130,95,.45)');
+    x.fillStyle=lg;x.fill();x.strokeStyle='rgba(190,255,220,.35)';x.lineWidth=2.5;x.stroke();
+  }
+  /* مسارات سفر */
+  if(mapOpts.routes){
+    for(const [a,b,kind] of LINKS){
+      const A=G.cities[a],B=G.cities[b];
+      const hot=A.inf>200||B.inf>200;
+      x.beginPath();x.moveTo(A.x/100*W,A.y/100*H);
+      const lift=kind==='air'?70:kind==='sea'?-34:18;
+      x.quadraticCurveTo((A.x+B.x)/200*W,(Math.min(A.y,B.y)/100*H)-lift,B.x/100*W,B.y/100*H);
+      x.setLineDash(kind==='air'?[10,9]:kind==='sea'?[3,8]:[]);
+      x.strokeStyle=kind==='air'?(hot?'rgba(255,180,90,.75)':'rgba(127,216,255,.5)')
+        :kind==='sea'?(hot?'rgba(255,180,90,.7)':'rgba(46,230,168,.5)')
+        :(hot?'rgba(255,160,90,.55)':'rgba(200,230,255,.28)');
+      x.lineWidth=kind==='air'?3:2.4;x.stroke();x.setLineDash([]);
+    }
+  }
+  const pulse=1+Math.sin(Date.now()/280)*.16;
   for(const c of G.cities){
     const cx=c.x/100*W,cy=c.y/100*H,frac=c.inf/c.pop;
-    const r=(9+Math.sqrt(c.pop/1e6)*3.2)*(frac>0?pulse:1);
-    if(frac>0){x.beginPath();x.arc(cx,cy,r+10+frac*46,0,7);x.fillStyle='rgba(255,84,112,'+(.10+frac*.35)+')';x.fill();}
+    const r=(9+Math.sqrt(c.pop/1e6)*3.1)*(frac>0?pulse:1);
+    if(frac>0){x.beginPath();x.arc(cx,cy,r+10+frac*48,0,7);x.fillStyle='rgba(255,84,112,'+(.10+frac*.35)+')';x.fill();}
     x.beginPath();x.arc(cx,cy,r,0,7);
     x.fillStyle=frac<=0?'#7fd8ff':frac<.05?'#ffd166':frac<.3?'#fb8500':'#ff3355';x.fill();
-    x.lineWidth=3;x.strokeStyle=c.closed>0?'#fff':'rgba(255,255,255,.65)';x.stroke();
-    x.fillStyle='#fff';x.font='bold 27px system-ui';x.textAlign='center';x.shadowColor='rgba(0,0,0,.9)';x.shadowBlur=6;
-    x.fillText(c.name,cx,Math.max(30,cy-r-10));
-    if(frac>0){x.font='bold 24px system-ui';x.fillStyle='#ffe3ea';x.fillText((frac*100).toFixed(frac<.01?1:0)+'٪',cx,cy+r+22);}
-    if(c.closed>0){x.font='20px system-ui';x.fillText('🚧',cx+r+8,cy-r);}
+    x.lineWidth=c.closed>0?5:3;x.strokeStyle=c.closed>0?'#ffffff':'rgba(255,255,255,.7)';x.stroke();
+    x.textAlign='center';
+    if(mapOpts.ports){
+      x.font='21px system-ui';x.shadowColor='rgba(0,0,0,.9)';x.shadowBlur=5;
+      if(c.airport)x.fillText('✈️',cx+r+13,cy-r-2);
+      if(c.port)x.fillText('⚓',cx-r-13,cy+r+8);
+      if(c.occupancy>1)x.fillText('🏥',cx+r+13,cy+r+10);
+      if(c.closed>0)x.fillText('🚧',cx-r-13,cy-r-2);
+      if(c.teamDays>0)x.fillText('🚑',cx,cy+r+34);
+    }
+    if(mapOpts.labels){
+      const LO={1:[0,40],2:[14,-18],3:[38,-6],4:[0,40],6:[-6,50],9:[-58,0],10:[0,-16],12:[0,42],13:[0,-16],17:[-44,42],18:[44,42],19:[0,-16],23:[-20,42]}[c.id]||[0,0];
+      x.font='bold 25px system-ui';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=7;x.fillStyle='#ffffff';
+      x.fillText(c.name,cx+LO[0],Math.max(28,cy-r-12+LO[1]));
+      if(frac>0){x.font='bold 23px system-ui';x.fillStyle='#ffe3ea';
+        x.fillText((frac*100).toFixed(frac<.01?1:0)+'٪',cx,cy+r+24);}
+    }
+    x.shadowBlur=0;
   }
 }
 function renderUpgrades(){
@@ -490,73 +886,118 @@ function renderUpgrades(){
     const lvl=G.owned[curTab+idx]||0,cost=Math.round(u[2]*(1+lvl*1.1));
     const b=document.createElement('button');b.className='upBtn'+(lvl?' owned':'');
     b.innerHTML='<span class="t">'+u[0]+'</span><span class="d">'+u[1]+'</span>'+
+      (u[5]?'<span class="trade">⚖️ '+u[5]+'</span>':'')+
       '<span class="c">'+(G.mode==='spread'?'🧬 ':'💰 ')+cost+'</span> '+(lvl?'<span class="lvl">مستوى '+lvl+'</span>':'');
     b.disabled=G.points<cost||G.over;
     b.onclick=()=>buyUpgrade(curTab,idx);
     grid.appendChild(b);
   });
+  const labels=G.mode==='spread'?{trans:'🦠 الانتقال',sev:'🌡️ الشدة',stealth:'👻 التخفي',ability:'✨ القدرات'}
+    :{trans:'🔬 الوقاية',sev:'🏥 العلاج',stealth:'📡 المراقبة',ability:'💉 اللقاح'};
   document.querySelectorAll('#upTabs .tabBtn').forEach(b=>{
-    b.classList.toggle('sel',b.dataset.tab===curTab);
-    const labels=G.mode==='spread'?{trans:'🦠 الانتقال',sev:'🌡️ الشدة',stealth:'👻 التخفي',ability:'✨ القدرات'}
-      :{trans:'🔬 الوقاية',sev:'🏥 العلاج',stealth:'📡 المراقبة',ability:'💉 اللقاح'};
-    b.textContent=labels[b.dataset.tab];
-  });
+    b.classList.toggle('sel',b.dataset.tab===curTab);b.textContent=labels[b.dataset.tab];});
 }
 function renderCities(){
   const list=$('cityList');list.innerHTML='';
   [...G.cities].sort((a,b)=>b.inf/b.pop-a.inf/a.pop).forEach(c=>{
     const frac=c.inf/c.pop;
     const b=document.createElement('button');b.className='cityRow';
-    b.innerHTML='<span><b>'+c.name+'</b> <span class="small">'+TYPE_AR[c.type]+' • '+CLIMATE_AR[c.climate]+(c.closed>0?' • 🚧 مغلقة':'')+'</span><br><span class="small">سكان '+fmt(c.pop)+' • مصابون '+fmt(c.inf)+'</span></span>'+
+    b.innerHTML='<span><b>'+c.name+'</b> '+(c.airport?'✈️':'')+(c.port?'⚓':'')+
+      ' <span class="small">'+TYPE_AR[c.type]+' • '+CLIMATE_AR[c.climate]+(c.closed>0?' • 🚧 مغلقة':'')+(c.teamDays>0?' • 🚑 فريق':'')+'</span><br>'+
+      '<span class="small">سكان '+fmt(c.pop)+' • مصابون '+fmt(c.inf)+' • إشغال مستشفى '+(c.occupancy*100).toFixed(0)+'٪</span></span>'+
       '<span class="pct" style="color:'+(frac<=0?'#7fd8ff':frac<.1?'#ffd166':'#ff5470')+'">'+(frac*100).toFixed(1)+'٪</span>';
     b.onclick=()=>openCity(c.id);
     list.appendChild(b);
   });
 }
+function renderNews(){
+  const wrap=$('policyBtns');wrap.innerHTML='';
+  POLICIES.forEach(p=>{
+    const ready=G.policyCd[p.id]||0,cd=G.day<ready;
+    const b=document.createElement('button');b.className='ghostBtn';b.style.cssText='width:100%;text-align:right;margin:5px 0';
+    b.innerHTML=p.t+' <span class="small">('+(G.mode==='spread'?'🧬':'💰')+p.cost+(cd?' • متاح يوم '+ready:'')+') — '+p.d+'</span>';
+    b.disabled=cd||G.points<p.cost||G.over;
+    b.onclick=()=>runPolicy(p.id);
+    wrap.appendChild(b);
+  });
+  $('newsFeed').innerHTML=G.newsFeed.length
+    ?G.newsFeed.map(n=>'<div class="newsItem"><span class="d">اليوم '+n.day+'</span><br>'+n.text+'</div>').join('')
+    :'<p class="small">لا أخبار بعد.</p>';
+}
 function renderStats(){
-  const cv=$('chart'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const cv=$('chart'),x=cv.getContext('2d'),W=cv.width,H=cv.height,pad=54;
   x.clearRect(0,0,W,H);x.fillStyle='#071522';x.fillRect(0,0,W,H);
-  const h=G.history,mx=Math.max(...h,1000);
-  x.strokeStyle='#24506e';x.lineWidth=2;
-  for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W,H*i/4);x.stroke();}
-  x.beginPath();
-  h.forEach((v,i)=>{const px=i/Math.max(1,h.length-1)*W,py=H-14-(v/mx)*(H-40);i?x.lineTo(px,py):x.moveTo(px,py);});
-  x.strokeStyle='#ff5470';x.lineWidth=5;x.stroke();
-  x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fillStyle='rgba(255,84,112,.22)';x.fill();
-  x.fillStyle='#cfeaff';x.font='bold 26px system-ui';x.textAlign='right';
-  x.fillText('الذروة: '+fmt(mx),W-16,38);
+  x.strokeStyle='#24506e';x.lineWidth=2;x.fillStyle='#9fc3d9';x.font='bold 22px system-ui';x.textAlign='left';
+  [0,25,50,75,100].forEach(v=>{const y=H-36-(v/100)*(H-80);
+    x.beginPath();x.moveTo(pad,y);x.lineTo(W-14,y);x.stroke();x.fillText(v+'٪',6,y+7);});
+  const h=G.history,tp=totalPop();
+  const series=[
+    {get:p=>p.inf/tp*100,color:'#ff5470',fill:'rgba(255,84,112,.20)'},
+    {get:p=>p.cure,color:'#2ee6a8'},{get:p=>p.fear,color:'#b388ff'},{get:p=>Math.min(100,p.econ),color:'#38b6ff'}];
+  for(const s of series){
+    x.beginPath();
+    h.forEach((p,i)=>{const px=pad+i/Math.max(1,h.length-1)*(W-pad-16),py=H-36-(clamp(s.get(p),0,100)/100)*(H-80);
+      i?x.lineTo(px,py):x.moveTo(px,py);});
+    x.strokeStyle=s.color;x.lineWidth=4.5;x.stroke();
+    if(s.fill){x.lineTo(W-16,H-36);x.lineTo(pad,H-36);x.closePath();x.fillStyle=s.fill;x.fill();}
+  }
+  x.fillStyle='#cfeaff';x.font='bold 23px system-ui';x.textAlign='right';
+  x.fillText('اليوم '+G.day+' • ذروة إصابة '+(G.peak*100).toFixed(1)+'٪',W-16,32);
   const T=G.traits;
   $('statRows').innerHTML=
-   '<div class="kv"><span>🦠 معدل الانتقال</span><b>'+T.trans.toFixed(2)+'</b></div>'+
-   '<div class="kv"><span>🌡️ الشدة</span><b>'+T.sev.toFixed(2)+'</b></div>'+
-   '<div class="kv"><span>👻 التخفي</span><b>'+T.stealth.toFixed(2)+'</b></div>'+
-   '<div class="kv"><span>🏛️ تأهب الحكومات</span><b>'+(G.detected?'مستوى '+G.govLevel:'لم تُكتشف بعد')+'</b></div>'+
-   '<div class="kv"><span>🏥 حالات شديدة الآن</span><b>'+fmt(G.cities.reduce((a,c)=>a+c.severe,0))+'</b></div>'+
+   '<div class="kv"><span>🦠 معدل الانتقال / الشدة / التخفي</span><b>'+T.trans.toFixed(2)+' / '+T.sev.toFixed(2)+' / '+T.stealth.toFixed(2)+'</b></div>'+
+   '<div class="kv"><span>🏛️ تأهب الحكومات</span><b>'+(G.detected?'مستوى '+G.govLevel+'/5':'لم تُكتشف بعد')+'</b></div>'+
+   '<div class="kv"><span>🤝 الثقة / الامتثال / الرضا</span><b>'+G.trust.toFixed(0)+'٪ / '+G.compliance.toFixed(0)+'٪ / '+G.approval.toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>📺 الإعلام / الشائعات</span><b>'+G.media.toFixed(0)+'٪ / '+G.misinfo.toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>💉 مرحلة الأبحاث</span><b>'+PHASES[researchPhase()]+' — '+G.cure.toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>🩹 تغطية اللقاح / مخزون الجرعات</span><b>'+G.vaxCoverage.toFixed(1)+'٪ / '+fmt(G.vaxStock)+'</b></div>'+
+   '<div class="kv"><span>🏥 حالات شديدة / إشغال</span><b>'+fmt(totalSevere())+' / '+(globalOccupancy()*100).toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>🩺 إرهاق الطواقم</span><b>'+G.staffFatigue.toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>🚑 الفرق الميدانية</span><b>'+G.cities.filter(c=>c.teamDays>0).length+' منشورة من '+G.teams+'</b></div>'+
    '<div class="kv"><span>💚 متعافون</span><b>'+fmt(G.cities.reduce((a,c)=>a+c.rec,0))+'</b></div>'+
-   '<div class="kv"><span>😨 الخوف / 📉 الاقتصاد</span><b>'+G.fear.toFixed(0)+'٪ / '+G.econ.toFixed(0)+'٪</b></div>';
+   '<div class="kv"><span>'+(G.mode==='spread'?'🧬 نقاط جُمعت / أُنفقت':'💰 دخل جُمع / أُنفق')+'</span><b>'+Math.floor(G.totalPoints)+' / '+Math.floor(G.spent)+'</b></div>';
+  /* فئات عمرية */
+  const ageInf=[0,0,0],ageSev=[0,0,0],agePop=[0,0,0];
+  G.cities.forEach(c=>c.ageShare.forEach((s,i)=>{agePop[i]+=c.pop*s;ageInf[i]+=c.ageInf[i]||0;ageSev[i]+=c.ageSevere[i]||0;}));
+  const ageColors=['#38b6ff','#ffb703','#ff5470'];
+  $('ageRows').innerHTML=AGE_NAMES.map((n,i)=>
+    '<div class="kv"><span>'+n+'</span><b>مصابون '+fmt(ageInf[i])+' ('+(agePop[i]?ageInf[i]/agePop[i]*100:0).toFixed(1)+'٪) • شديدة '+fmt(ageSev[i])+'</b></div>'+
+    '<div class="bar"><i style="width:'+clamp(agePop[i]?ageInf[i]/agePop[i]*100:0,0,100)+'%;background:'+ageColors[i]+'"></i></div>').join('')+
+   '<div class="kv"><span>🛏️ إجمالي الأسِرّة الفعالة</span><b>'+fmt(G.cities.reduce((a,c)=>a+cityCapacity(c),0))+'</b></div>'+
+   '<div class="kv"><span>👩‍⚕️ إجمالي الطواقم</span><b>'+fmt(G.cities.reduce((a,c)=>a+c.staff,0))+'</b></div>'+
+   '<div class="kv"><span>🏥 مدن فيض مستشفياتها فوق 100٪</span><b>'+G.cities.filter(c=>c.occupancy>1).length+'</b></div>';
   renderAch($('achList'));
-  $('menuInfo').textContent='الطور: '+(G.mode==='spread'?'قيادة الانتشار':'قيادة الاحتواء')+' • الفيروس الخيالي: '+G.name+' • اليوم '+G.day;
+  $('menuInfo').textContent='الطور: '+(G.mode==='spread'?'قيادة الانتشار':'قيادة الاحتواء')+' • السيناريو: '+((SCENARIOS[G.scenario]||{}).label||G.scenario)+
+    ' • الفيروس الخيالي: '+G.name+' • اليوم '+G.day+' • '+containPhase();
 }
 function renderAch(el){
   let all={};try{all=JSON.parse(localStorage.getItem(ACH_KEY)||'{}')}catch(e){}
   el.innerHTML=ACHIEVEMENTS.map(a=>'<div class="ach'+(all[a[0]]?'':' locked')+'"><span class="ic">'+a[1]+'</span><span><b>'+a[2]+'</b><br><span class="small">'+a[3]+(all[a[0]]?' ✅':'')+'</span></span></div>').join('');
 }
 function openCity(id){
-  const c=G.cities[id],frac=c.inf/c.pop;
+  const c=G.cities[id],frac=c.inf/c.pop,cap=cityCapacity(c);
   let actions='';
   if(G.mode==='contain'){
+    const deployed=G.cities.filter(x=>x.teamDays>0).length;
     actions='<button class="ghostBtn" data-act="screen" style="width:100%">🔬 فحص واسع (💰8) — خفض الإصابات 20٪</button><div style="height:8px"></div>'+
     '<button class="ghostBtn" data-act="treat" style="width:100%">🏥 علاج مكثف (💰12) — تعافي 22٪</button><div style="height:8px"></div>'+
+    '<button class="ghostBtn" data-act="team" style="width:100%" '+(c.teamDays>0||deployed>=G.teams?'disabled':'')+'>🚑 نشر فريق ميداني (💰6) — سعة وتعافٍ أعلى 21 يومًا'+(c.teamDays>0?' (منشور: '+c.teamDays+' يومًا)':'')+'</button><div style="height:8px"></div>'+
+    '<button class="ghostBtn" data-act="beds" style="width:100%">🛏️ توسعة الأسِرّة (💰14)</button><div style="height:8px"></div>'+
+    '<button class="ghostBtn" data-act="staff" style="width:100%">🩺 طواقم إضافية (💰10) — إرهاق أقل</button><div style="height:8px"></div>'+
     '<button class="ghostBtn" data-act="close" style="width:100%">🚧 إغلاق مؤقت (💰10) — 16 يومًا</button>';
   }else{
     actions=(c.inf<20?'<button class="ghostBtn" data-act="seed" style="width:100%">✈️ إيصال الموجة هنا (🧬9)</button><div style="height:8px"></div>':'')+
     '<button class="ghostBtn" data-act="boost" style="width:100%">🔥 دفعة انتشار (🧬9)</button>';
   }
-  $('citySheet').innerHTML='<div class="endTitle">'+c.name+'</div>'+
-   '<p class="sub">'+TYPE_AR[c.type]+' • مناخ '+CLIMATE_AR[c.climate]+(c.closed>0?' • 🚧 مغلقة '+c.closed+' يومًا':'')+'</p>'+
+  $('citySheet').innerHTML='<div class="endTitle">'+c.name+' '+(c.airport?'✈️':'')+(c.port?'⚓':'')+'</div>'+
+   '<p class="sub">'+TYPE_AR[c.type]+' • مناخ '+CLIMATE_AR[c.climate]+(c.airport?' • مطار دولي':'')+(c.port?' • ميناء بحري':'')+(c.closed>0?' • 🚧 مغلقة '+c.closed+' يومًا':'')+'</p>'+
    '<div class="kv"><span>السكان</span><b>'+fmt(c.pop)+'</b></div>'+
+   AGE_NAMES.map((n,i)=>'<div class="kv"><span>'+n+'</span><b>'+fmt(c.pop*c.ageShare[i])+' • مصابون '+fmt(c.ageInf[i]||0)+'</b></div>').join('')+
    '<div class="kv"><span>المصابون</span><b>'+fmt(c.inf)+' ('+(frac*100).toFixed(1)+'٪)</b></div>'+
    '<div class="kv"><span>حالات شديدة</span><b>'+fmt(c.severe)+'</b></div>'+
+   '<div class="kv"><span>🛏️ أسِرّة فعالة / طواقم</span><b>'+fmt(cap)+' / '+fmt(c.staff)+'</b></div>'+
+   '<div class="kv"><span>🏥 إشغال المستشفى</span><b style="color:'+(c.occupancy>1?'#ff5470':'')+'">'+(c.occupancy*100).toFixed(0)+'٪'+(c.occupancy>1?' ⚠️ فيض':'')+'</b></div>'+
+   '<div class="bar"><i style="width:'+clamp(c.occupancy*100,0,100)+'%;background:linear-gradient(90deg,#2ee6a8,#ffb703,#ff5470)"></i></div>'+
    '<div class="kv"><span>المتعافون</span><b>'+fmt(c.rec)+'</b></div>'+
    '<div class="bar"><i style="width:'+clamp(frac*100,0,100)+'%;background:linear-gradient(90deg,#ffb703,#ff5470)"></i></div>'+
    '<div style="height:10px"></div>'+actions+
@@ -569,14 +1010,15 @@ function showInfo(html){$('infoSheet').innerHTML=html;$('infoModal').classList.r
 function hideInfo(){$('infoModal').classList.add('hidden');}
 function howTo(){
   showInfo('<div class="endTitle">❓ كيف تلعب؟</div><p class="sub">'+
-  '<b>🌍 قيادة الانتشار:</b> فيروس خيالي يبدأ في مدينة. اكسب نقاط تطور من الانتشار وطوّر الانتقال والشدة والتخفي والقدرات. الفوز بإصابة 70٪ من العالم قبل اكتمال العلاج (100٪). الشدة العالية تكسب نقاطًا أكثر لكنها تنبّه الحكومات وتسرّع العلاج.<br><br>'+
-  '<b>🛡️ قيادة الاحتواء:</b> أنفق الميزانية على الوقاية والعلاج والمراقبة واللقاح، والمس أي مدينة للفحص أو العلاج أو الإغلاق. الفوز بإطفاء الموجة أو اكتمال اللقاح قبل تجاوز 25٪، والخسارة عند 45٪.<br><br>'+
-  'المناخ والكثافة والسفر والمواسم تؤثر في الانتشار. تابع الأخبار والخوف والاقتصاد، وبدّل السرعة من الأزرار أعلى الشاشة. تُحفظ الجولة تلقائيًا.</p>'+
+  '<b>🌍 قيادة الانتشار:</b> فيروس خيالي يبدأ في مدينة. اكسب نقاط تطور وطوّر الانتقال والشدة والتخفي والقدرات — ولكل تطوير مقايضة: الشدة تكسب نقاطًا لكنها تنبّه الحكومات والإعلام وتسرّع العلاج، والتخفي يؤخر الاكتشاف لكنه يقلل النقاط. الفوز بإصابة 70٪ قبل اكتمال العلاج.<br><br>'+
+  '<b>🛡️ قيادة الاحتواء:</b> ميزانية يومية تُنفق على الوقاية والعلاج والمراقبة واللقاح، وفرق ميدانية تنشرها في المدن، وتوسعة أسِرّة وطواقم. الأبحاث تمر بخمس مراحل حتى الإنتاج والتوزيع والتحصين. الفوز بإطفاء الموجة أو اكتمال اللقاح قبل 25٪، والخسارة عند 45٪.<br><br>'+
+  '<b>العالم حي:</b> فئات عمرية (كبار السن أشد تأثرًا)، مستشفيات بسعة وطواقم وإرهاق، مطارات وموانئ ومسارات سفر، حكومات وثقة وامتثال وإعلام وشائعات واقتصاد ورضا سياسي. أحداث تفاعلية توقف الوقت لقرارك، وقرارات سريعة في تبويب الأخبار.<br><br>'+
+  'المس أي مدينة على الخريطة أو من قائمتها. بدّل السرعة من الأعلى. تُحفظ الجولة تلقائيًا وتعمل اللعبة دون إنترنت.</p>'+
   '<button class="bigBtn" id="howClose">فهمت، هيّا نلعب</button>');
   $('howClose').onclick=hideInfo;
 }
 
-/* ===== الحفظ ===== */
+/* ===== الحفظ (نفس مفاتيح النسخة السابقة) ===== */
 function saveGame(silent){
   if(!G)return;
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(G));if(!silent)toast('💾 تم حفظ الجولة');}catch(e){}
@@ -584,11 +1026,16 @@ function saveGame(silent){
 }
 function loadGame(){
   try{const s=localStorage.getItem(SAVE_KEY);if(!s)return false;
-    G=JSON.parse(s);selMode=G.mode;
+    G=normalizeSave(JSON.parse(s));selMode=G.mode;selScenario=G.scenario;selDiff=G.diff;selChallenge=G.challenge;
+    G.cities.forEach(updateAge);
     $('startScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('bottomBar').classList.remove('hidden');
-    $('stPointsK').textContent=G.mode==='spread'?'نقاط التطور':'الميزانية';
-    document.querySelector('#bottomBar [data-panel="Upgrades"]').textContent=G.mode==='spread'?'🧬 التطوير':'🛡️ التدخلات';
-    news('calm','استُؤنفت الجولة في اليوم '+G.day);renderAll();window.scrollTo(0,0);setSpeed(G.over?0:1);return true;
+    syncModeLabels();showPanel('Upgrades');
+    pushNews('calm','استُؤنفت الجولة في اليوم '+G.day);
+    renderAll();window.scrollTo(0,0);
+    if(G.pendingEvent&&!G.over){const keep=G.pendingEvent;G.pendingEvent=null;G.nextEventDay=G.day;triggerEvent();}
+    else setSpeed(G.over?0:1);
+    saveGame(true); /* كتابة النسخة المرحّلة بنفس المفتاح */
+    return true;
   }catch(e){return false;}
 }
 function refreshContinue(){
@@ -596,20 +1043,21 @@ function refreshContinue(){
   $('continueBtn').classList.toggle('hidden',!has);
 }
 function goHome(){
-  setSpeed(0);saveGame(true);
+  setSpeed(0);$('eventModal').classList.add('hidden');$('cityModal').classList.add('hidden');saveGame(true);
   $('gameScreen').classList.add('hidden');$('bottomBar').classList.add('hidden');$('startScreen').classList.remove('hidden');
   refreshContinue();window.scrollTo(0,0);
 }
 function setSpeed(s){
   speed=s;clearInterval(timer);
   [0,1,3].forEach(v=>$('sp'+v).classList.toggle('sel',v===s));
-  if(s>0&&G&&!G.over)timer=setInterval(tick,s===1?900:280);
+  if(s>0&&G&&!G.over&&!G.pendingEvent)timer=setInterval(tick,s===1?900:280);
 }
 
-/* ===== الأحداث ===== */
+/* ===== ربط الأحداث ===== */
 function pickRow(rowId,attr,fn){$(rowId).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
   $(rowId).querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');fn(b.dataset[attr]);beep(600,.08);});}
 pickRow('scenarioRow','sc',v=>selScenario=v);
+pickRow('challengeRow','ch',v=>selChallenge=v);
 pickRow('diffRow','df',v=>selDiff=v);
 $('modeSpread').onclick=()=>{selMode='spread';$('modeSpread').classList.add('sel');$('modeContain').classList.remove('sel');beep(520,.1);};
 $('modeContain').onclick=()=>{selMode='contain';$('modeContain').classList.add('sel');$('modeSpread').classList.remove('sel');beep(760,.1);};
@@ -617,16 +1065,24 @@ $('newGameBtn').onclick=newGame;
 $('continueBtn').onclick=()=>{if(!loadGame())toast('لا توجد جولة محفوظة');};
 $('howBtn').onclick=howTo;$('howBtn2').onclick=howTo;
 $('achBtnStart').onclick=()=>{showInfo('<div class="endTitle">🏆 الإنجازات</div><div id="achList2"></div><div style="height:12px"></div><button class="bigBtn" id="achClose">إغلاق</button>');renderAch($('achList2'));$('achClose').onclick=hideInfo;};
-function toggleSound(){soundOn=!soundOn;const t=soundOn?'🔊 الصوت: يعمل':'🔇 الصوت: صامت';$('soundBtn').textContent=t;$('soundBtnStart').textContent=t;if(soundOn)beep(700,.12);}
+function syncSoundLabels(){
+  const t=soundOn?'🔊 الصوت: يعمل':'🔇 الصوت: صامت';
+  $('soundBtn').textContent=t;$('soundBtnStart').textContent=t;
+  $('volumeBtn').textContent='🔉 مستوى الصوت: '+(volume<=.04?'منخفض':volume<=.09?'متوسط':'عالٍ');
+}
+function toggleSound(){soundOn=!soundOn;saveSettings();syncSoundLabels();if(soundOn)beep(700,.12);}
 $('soundBtn').onclick=toggleSound;$('soundBtnStart').onclick=toggleSound;
+$('volumeBtn').onclick=()=>{volume=volume<=.04?.08:volume<=.09?.14:.03;saveSettings();syncSoundLabels();beep(700,.15);};
 $('sp0').onclick=()=>setSpeed(0);$('sp1').onclick=()=>setSpeed(1);$('sp3').onclick=()=>setSpeed(3);
 $('saveBtn').onclick=()=>saveGame(false);
 $('restartBtn').onclick=goHome;$('homeBtn').onclick=goHome;
 document.querySelectorAll('#upTabs .tabBtn').forEach(b=>b.onclick=()=>{curTab=b.dataset.tab;renderUpgrades();beep(600,.07);});
 document.querySelectorAll('#bottomBar button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#bottomBar button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-  ['Upgrades','Cities','Stats','Menu'].forEach(p=>$('panel'+p).classList.toggle('hidden',p!==b.dataset.panel));
+  showPanel(b.dataset.panel);
   renderAll();beep(620,.07);
+});
+[['mapRoutes','routes'],['mapLabels','labels'],['mapPorts','ports']].forEach(([id,key])=>{
+  $(id).onclick=()=>{mapOpts[key]=!mapOpts[key];$(id).classList.toggle('sel',mapOpts[key]);drawMap();beep(620,.07);};
 });
 $('map').addEventListener('click',e=>{
   if(!G)return;const r=$('map').getBoundingClientRect();
@@ -637,14 +1093,16 @@ $('map').addEventListener('click',e=>{
 });
 $('cityModal').addEventListener('click',e=>{if(e.target.id==='cityModal')$('cityModal').classList.add('hidden');});
 $('infoModal').addEventListener('click',e=>{if(e.target.id==='infoModal')hideInfo();});
-setInterval(()=>{if(G&&!$('gameScreen').classList.contains('hidden'))drawMap();},600);
-refreshContinue();
+/* حدث القرار لا يُغلق باللمس خارجه — القرار مطلوب */
+setInterval(()=>{if(G&&!$('gameScreen').classList.contains('hidden'))drawMap();},700);
+syncSoundLabels();refreshContinue();
 if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://')){
   const b=$('apkBtn');if(b)b.style.display='none';
 }
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
-window.__game={get G(){return G},tick,newGame,buyUpgrade,cityAction,setSpeed,
-  setMode:m=>{selMode=m},setScenario:s=>{selScenario=s},setDiff:d=>{selDiff=d},worldFrac,totalInf};
+window.__game={get G(){return G},tick,newGame,buyUpgrade,cityAction,runPolicy,resolveEvent,setSpeed,normalizeSave,
+  setMode:m=>{selMode=m},setScenario:s=>{selScenario=s},setDiff:d=>{selDiff=d},setChallenge:c=>{selChallenge=c},
+  worldFrac,totalInf,globalOccupancy,researchPhase,UPGRADES,ACHIEVEMENTS,EVENTS};
 </script>
 </body>
 </html>
