@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b39">
+<title>حاكم نيراليا — محاكاة حكم دولة</title>
+<meta name="description" content="لعبة محاكاة حكم دولة خيالية: اقتصاد وميزانية ومحافظات وقوانين ومشاريع وانتخابات وأزمات على مدار 8 سنوات.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#072726;--bg2:#0b3b39;--card:#0e4542;--card2:#11524e;--ink:#f4ecd8;--mut:#b9cfc4;--gold:#e8b64c;--gold2:#f6d488;--teal:#2ec4a6;--red:#ef6f6c;--blue:#5db9e8;--line:rgba(232,182,76,.35)}
+html,body{margin:0;padding:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100%}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:10px 12px 96px}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+.crest{width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:radial-gradient(circle at 35% 30%,#17635e,#08302e);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:28px}
+h1{font-size:21px;margin:0;color:var(--gold2)}
+.sub{font-size:12.5px;color:var(--mut);margin-top:2px}
+#apkBtn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2a05;font-weight:800;font-size:16px;text-decoration:none;border-radius:14px;padding:13px;margin:4px 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.35);min-height:52px}
+#apkBtn:active{transform:scale(.98)}
+@media(display-mode:standalone){#apkBtn{display:none}}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center}
+.chip b{display:block;font-size:16px;color:#fff}
+.chip span{font-size:11px;color:var(--mut)}
+.chip.warn b{color:var(--red)} .chip.good b{color:var(--teal)}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.card h2{margin:0 0 9px;font-size:16.5px;color:var(--gold2)}
+.card h3{margin:12px 0 7px;font-size:14.5px;color:var(--gold2)}
+.mut{color:var(--mut);font-size:13px;line-height:1.65}
+.bar{height:9px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),#7fe3c3);transition:width .5s}
+.bar i.low{background:linear-gradient(90deg,#c94f4c,var(--red))}
+.bar i.mid{background:linear-gradient(90deg,#d99a2b,var(--gold))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}
+.ind{font-size:13px}.ind .row{display:flex;justify-content:space-between}.ind b{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#17635e;color:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 13px;font-size:14px;font-weight:700;min-height:44px}
+.btn:active{transform:scale(.97)} .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2a05;border:none}
+.btn.red{background:#8c3532}.btn.ghost{background:transparent;color:var(--gold2)}
+.btn.big{width:100%;font-size:17px;padding:14px;border-radius:14px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.btnrow .btn{flex:1}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(6,32,31,.97);border-top:1px solid var(--line);display:flex;z-index:40;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;padding:8px 1px 9px;min-height:56px}
+nav.tabs button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav.tabs button.on{color:var(--gold2);font-weight:800}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+label.sl{display:block;font-size:13.5px;margin:11px 0 2px}
+label.sl .row{display:flex;justify-content:space-between}label.sl b{color:var(--gold2)}
+input[type=range]{width:100%;height:34px;accent-color:var(--gold)}
+input[type=text]{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#08302e;color:#fff;font-size:16px}
+.proj{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:9px;background:rgba(0,0,0,.18)}
+.proj .row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.proj b{font-size:15px}.cost{color:var(--gold2);font-weight:800;white-space:nowrap;font-size:13.5px}
+.tag{display:inline-block;background:rgba(46,196,166,.18);color:#8fe8d2;border-radius:20px;padding:2px 9px;font-size:11.5px;margin:3px 0 0 4px}
+.tag.done{background:rgba(232,182,76,.2);color:var(--gold2)}
+.newsitem{border-bottom:1px dashed rgba(255,255,255,.14);padding:8px 0;font-size:13.5px;line-height:1.6}
+.newsitem .when{color:var(--gold);font-size:11.5px;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(2,14,13,.82);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.modal.on{display:flex}
+.sheet{background:linear-gradient(180deg,#125550,#0b3b39);border:1px solid var(--gold);border-bottom:none;border-radius:20px 20px 0 0;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:18px 16px 24px;animation:up .3s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{margin:0 0 8px;color:var(--gold2);font-size:19px}
+.choice{display:block;width:100%;text-align:right;background:#17635e;border:1px solid var(--line);color:#fff;border-radius:13px;padding:13px;margin-top:9px;font-size:15px;line-height:1.55;min-height:52px}
+.choice small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
+.choice:active{background:#1d7a73}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);background:#0e4542;border:1px solid var(--gold);color:#fff;border-radius:12px;padding:11px 18px;z-index:80;transition:transform .35s;font-size:14px;max-width:92vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#toast.on{transform:translateX(-50%) translateY(0)}
+svg.map{width:100%;height:auto;display:block}
+.prov{stroke:#072726;stroke-width:2.5;cursor:pointer;transition:filter .2s}
+.prov.sel{stroke:var(--gold);stroke-width:4}
+.provlabel{fill:#fff;font-size:15px;font-weight:800;text-anchor:middle;pointer-events:none;text-shadow:0 1px 3px #000}
+.provsub{fill:#eaf6ef;font-size:12px;text-anchor:middle;pointer-events:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right}
+th{color:var(--gold2)}
+.pos{color:var(--teal);font-weight:700}.neg{color:var(--red);font-weight:700}
+canvas#chart{width:100%;height:170px;display:block}
+.diffrow{display:flex;gap:8px}.diffrow .btn{flex:1}.diffrow .btn.on{background:var(--gold);color:#3a2a05}
+.flag{font-size:44px;text-align:center;margin:4px 0}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
+@media(max-width:380px){.chips{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="crest">👑</div>
+    <div style="flex:1">
+      <h1>حاكم نيراليا</h1>
+      <div class="sub" id="headSub">محاكاة حكم دولة خيالية — 8 سنوات من القرارات</div>
+    </div>
+    <button class="btn ghost" id="soundBtn" aria-label="الصوت">🔊</button>
+  </header>
+
+  <a id="apkBtn" href="apk/state-ruler-ar.apk" download>📲 ثبّت اللعبة على موبايلك (APK)</a>
+
+  <!-- شاشة البداية -->
+  <section id="startView">
+    <div class="card">
+      <div class="flag">🏛️</div>
+      <h2 style="text-align:center">جمهورية نيراليا تناديك</h2>
+      <p class="mut">دولة خيالية من 8 محافظات و14 مليون مواطن. أنت الرئيس الجديد: وازِن الميزانية، اخفض البطالة والتضخم، ابنِ المستشفيات والمدارس، حارب الفساد، واكسب انتخابات السنة الرابعة — ثم اختم 8 سنوات بازدهار وحرية واستقرار، أو اسقط قبلها.</p>
+      <label class="sl"><span class="row"><span>اسم الحاكم</span></span></label>
+      <input type="text" id="rulerName" maxlength="24" value="الرئيس الجديد">
+      <label class="sl"><span class="row"><span>الصعوبة</span></span></label>
+      <div class="diffrow" id="diffRow">
+        <button class="btn" data-diff="easy">🌱 سهلة</button>
+        <button class="btn on" data-diff="normal">⚖️ عادية</button>
+        <button class="btn" data-diff="hard">🔥 صعبة</button>
+      </div>
+      <div class="btnrow"><button class="btn gold big" id="newGameBtn">🏛️ ابدأ الحكم</button></div>
+      <div class="btnrow"><button class="btn big" id="continueBtn" style="display:none">▶️ أكمل حكمك المحفوظ</button></div>
+      <div class="btnrow"><button class="btn ghost" id="howBtn">📖 كيف تلعب؟</button></div>
+      <div id="howBox" style="display:none">
+        <h3>كيف تلعب؟</h3>
+        <p class="mut">• كل ضغطة «الشهر التالي» تقدّم شهرًا: تدخل الضرائب، تُصرف الميزانية، وتتحرك المؤشرات.<br>
+        • من «الميزانية» عدّل الضرائب والإنفاق، ومن «المشاريع» ابنِ، ومن «القوانين» شرّع، ومن «الخريطة» استثمر في المحافظات.<br>
+        • الأزمات تظهر كقرارات: اختر بحكمة، فلكل اختيار ثمن.<br>
+        • انتخابات في نهاية السنة 4 والسنة 8. شعبية منهارة أو دين خانق أو استقرار صفر = نهاية مبكرة.<br>
+        • تقدمك يُحفظ تلقائيًا على جهازك، واللعبة تعمل دون إنترنت بعد أول فتح.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- اللعبة -->
+  <section id="gameView" style="display:none">
+    <div class="chips" id="chips"></div>
+    <button class="btn gold big" id="nextMonthBtn">⏭️ الشهر التالي</button>
+    <div style="height:11px"></div>
+
+    <div class="view on" id="view-home"></div>
+    <div class="view" id="view-map"></div>
+    <div class="view" id="view-budget"></div>
+    <div class="view" id="view-projects"></div>
+    <div class="view" id="view-laws"></div>
+    <div class="view" id="view-world"></div>
+    <div class="view" id="view-news"></div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs" style="display:none">
+  <button data-view="home" class="on"><span class="ic">🏛️</span>الدولة</button>
+  <button data-view="map"><span class="ic">🗺️</span>الخريطة</button>
+  <button data-view="budget"><span class="ic">💰</span>الميزانية</button>
+  <button data-view="projects"><span class="ic">🏗️</span>المشاريع</button>
+  <button data-view="laws"><span class="ic">⚖️</span>القوانين</button>
+  <button data-view="world"><span class="ic">🌍</span>العالم</button>
+  <button data-view="news"><span class="ic">📰</span>الأخبار</button>
+</nav>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ===== حاكم نيراليا — محاكاة حكم دولة خيالية ===== */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=(v,d=0)=>Number(v).toLocaleString("ar-EG",{maximumFractionDigits:d,minimumFractionDigits:d});
+const SAVE_KEY="stateRulerArV1";
+let soundOn=localStorage.getItem("srSound")!=="0";
+let AC=null;
+function beep(f=660,t=.09,type="sine",g=.05){ if(!soundOn)return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),gn=AC.createGain(); o.type=type;o.frequency.value=f; gn.gain.setValueAtTime(g,AC.currentTime); gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t); o.connect(gn).connect(AC.destination); o.start(); o.stop(AC.currentTime+t);}catch(e){} }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2600); }
+
+/* ---------- البيانات ---------- */
+const PROVINCES=[
+ {id:"capital",name:"العاصمة نيرا",pop:3.4,wealth:72,happy:55,dev:68,x:255,y:150,pts:"215,95 300,85 325,140 300,205 225,210 200,150"},
+ {id:"port",name:"ميناء اللؤلؤ",pop:2.1,wealth:66,happy:57,dev:61,x:120,y:120,pts:"40,60 150,45 200,95 200,150 150,185 55,175 30,115"},
+ {id:"north",name:"الشمال الأخضر",pop:1.8,wealth:48,happy:58,dev:44,x:180,y:55,pts:"150,10 300,8 300,85 215,95 200,95 150,45"},
+ {id:"east",name:"شرق الجبال",pop:1.2,wealth:42,happy:50,dev:38,x:390,y:120,pts:"300,8 460,25 475,120 420,190 325,140 300,85"},
+ {id:"desert",name:"واحة الرمال",pop:0.9,wealth:58,happy:52,dev:40,x:390,y:255,pts:"325,140 420,190 475,120 470,300 380,330 310,275 300,205"},
+ {id:"south",name:"الجنوب الزراعي",pop:2.3,wealth:45,happy:56,dev:42,x:215,y:280,pts:"225,210 300,205 310,275 380,330 300,360 190,345 165,265"},
+ {id:"west",name:"الغرب الصناعي",pop:1.6,wealth:61,happy:51,dev:57,x:105,y:255,pts:"55,175 150,185 200,150 225,210 165,265 190,345 70,330 35,250"},
+ {id:"island",name:"جزيرة المرجان",pop:0.7,wealth:64,happy:63,dev:52,x:445,y:360,pts:"405,330 475,325 485,385 430,405 400,375"}
+];
+const PROJECTS=[
+ {id:"hospital",icon:"🏥",name:"مستشفيات حديثة",cost:14,months:10,desc:"شبكة مستشفيات في كل المحافظات",fx:{health:12,pop:4}},
+ {id:"schools",icon:"🎓",name:"مدارس وجامعات",cost:12,months:12,desc:"فصول ذكية ومعلمون مؤهلون",fx:{edu:13,pop:3}},
+ {id:"metro",icon:"🚇",name:"مترو العاصمة",cost:18,months:16,desc:"يخفف الزحام والتلوث",fx:{infra:12,env:5,pop:5}},
+ {id:"solar",icon:"☀️",name:"محطات طاقة شمسية",cost:15,months:12,desc:"كهرباء نظيفة ورخيصة",fx:{energy:16,env:7}},
+ {id:"port",icon:"⚓",name:"توسعة الميناء",cost:16,months:14,desc:"تجارة أسرع ووظائف أكثر",fx:{trade:14,industry:6}},
+ {id:"dam",icon:"💧",name:"سد وري حديث",cost:13,months:14,desc:"مياه للزراعة طوال العام",fx:{agri:15,energy:5}},
+ {id:"factories",icon:"🏭",name:"مدينة صناعية",cost:17,months:15,desc:"مصانع وتصدير ووظائف",fx:{industry:15,env:-4}},
+ {id:"housing",icon:"🏠",name:"إسكان الشباب",cost:14,months:12,desc:"شقق مدعومة للأسر الشابة",fx:{pop:7,stability:5}},
+ {id:"water",icon:"🚰",name:"مياه وصرف نظيف",cost:10,months:9,desc:"صحة أفضل في الريف والمدن",fx:{health:7,env:6,pop:3}},
+ {id:"digital",icon:"💻",name:"حكومة رقمية",cost:9,months:8,desc:"خدمات بلا طوابير ولا رشاوى",fx:{corrupt:-12,trust:7,infra:4}},
+ {id:"roads",icon:"🛣️",name:"طرق سريعة",cost:15,months:14,desc:"تربط المحافظات بالعاصمة",fx:{infra:13,trade:5}},
+ {id:"parks",icon:"🌳",name:"حدائق ومحميات",cost:7,months:7,desc:"هواء أنقى ومدن أجمل",fx:{env:11,pop:3}}
+];
+const LAWS=[
+ {id:"anticorrupt",icon:"🧹",name:"قانون مكافحة الفساد",cost:3,desc:"محاكمات علنية وحماية للمبلغين",fx:{corrupt:-14,trust:8,pop:3},monthly:{corrupt:-.25}},
+ {id:"minwage",icon:"💵",name:"رفع الحد الأدنى للأجور",cost:2,desc:"دخل أفضل للعمال، تكلفة على الشركات",fx:{pop:6,unemp:1.2,infl:.6},monthly:{pop:.12}},
+ {id:"press",icon:"🗞️",name:"حرية الصحافة",cost:0,desc:"صحافة حرة تراقب الحكومة",fx:{freedom:14,trust:6,corrupt:-6},monthly:{freedom:.15}},
+ {id:"censor",icon:"🔇",name:"تقييد الإعلام",cost:0,desc:"هدوء سريع… وثقة أقل على المدى الطويل",fx:{freedom:-16,pop:3,stability:4,trust:-7},monthly:{trust:-.2,freedom:-.1}},
+ {id:"green",icon:"🌱",name:"قانون البيئة النظيفة",cost:4,desc:"غرامات على التلوث وتشجير إلزامي",fx:{env:12,industry:-3},monthly:{env:.2}},
+ {id:"taxrich",icon:"🏦",name:"ضريبة على الثروات الكبيرة",cost:0,desc:"إيراد إضافي وعدالة اجتماعية",fx:{pop:4,justice:7},monthly:{treasury:.35}},
+ {id:"police",icon:"👮",name:"صلاحيات أمنية موسعة",cost:3,desc:"أمن أقوى وحريات أضيق",fx:{security:11,freedom:-7,pop:1},monthly:{security:.15}},
+ {id:"justice",icon:"⚖️",name:"استقلال القضاء",cost:2,desc:"محاكم نزيهة وسريعة",fx:{justice:14,trust:7,corrupt:-5},monthly:{justice:.15}},
+ {id:"subsidy",icon:"🍞",name:"دعم الخبز والوقود",cost:5,desc:"أسعار أهدأ وفاتورة شهرية كبيرة",fx:{pop:7,infl:-1.2},monthly:{treasury:-.55,pop:.1}},
+ {id:"startup",icon:"🚀",name:"تشجيع الشركات الناشئة",cost:4,desc:"قروض صغيرة وإعفاءات للشباب",fx:{industry:6,unemp:-1.4},monthly:{growth:.03}}
+];
+const DECREES=[
+ {id:"prices",icon:"🏷️",name:"حملة ضبط الأسعار",cost:2,cd:6,desc:"شعبية سريعة وتضخم أهدأ",fx:{pop:4,infl:-.8}},
+ {id:"clean",icon:"🧹",name:"حملة نظافة وطنية",cost:1.5,cd:5,desc:"مدن أنظف ومزاج عام أفضل",fx:{env:4,pop:2.5}},
+ {id:"festival",icon:"🎉",name:"مهرجان نيراليا الثقافي",cost:2.5,cd:8,desc:"فرحة وسياحة وعلاقات أطيب",fx:{pop:4.5,relations:3,trade:2}},
+ {id:"audit",icon:"🔍",name:"تدقيق مفاجئ للوزارات",cost:1,cd:7,desc:"يكشف الهدر والفساد",fx:{corrupt:-6,trust:3}},
+ {id:"jobs",icon:"🧑‍🏭",name:"برنامج تشغيل عاجل",cost:4,cd:9,desc:"وظائف مؤقتة في المشاريع العامة",fx:{unemp:-1.6,pop:3}},
+ {id:"relief",icon:"🤝",name:"منحة للأسر الأفقر",cost:3.5,cd:8,desc:"عدالة واستقرار اجتماعي",fx:{pop:4,stability:4,justice:2}}
+];
+const NEIGHBORS=[
+ {id:"zarmia",name:"زارميا",rel:58,trade:46,note:"شريك تجاري كبير في الشمال"},
+ {id:"qumar",name:"قُمار",rel:47,trade:38,note:"تنافس حدودي قديم"},
+ {id:"sahil",name:"الساحل الحر",rel:66,trade:61,note:"موانئ وأسواق مفتوحة"},
+ {id:"jabal",name:"جبالستان",rel:52,trade:30,note:"معادن وطاقة"}
+];
+const EVENTS=[
+ {id:"flood",icon:"🌊",title:"فيضان في الجنوب الزراعي",text:"أمطار غزيرة أغرقت قرى ومحاصيل. الكاميرات تنتظر قرارك.",choices:[
+   {t:"إغاثة فورية وتعويض كامل",s:"كلفة كبيرة، وثقة الشعب ترتفع",fx:{treasury:-6,pop:6,trust:4,agri:-4}},
+   {t:"إغاثة محدودة من ميزانية الطوارئ",s:"توازن بين المال والغضب",fx:{treasury:-2.5,pop:-1,agri:-6}},
+   {t:"ترك الأمر للمحافظة",s:"توفير اليوم… وغضب غدًا",fx:{pop:-7,trust:-5,agri:-8,stability:-4}}]},
+ {id:"epidemic",icon:"🦠",title:"موجة مرض موسمي",text:"المستشفيات تمتلئ والمدارس تقلق. وزارة الصحة تطلب خطة.",choices:[
+   {t:"حملة علاج وتطعيم شاملة",s:"كلفة عالية وصحة محمية",fx:{treasury:-5,health:5,pop:3}},
+   {t:"إجراءات وقائية متوسطة",s:"أثر محدود في الاتجاهين",fx:{treasury:-2,health:-3,pop:-1}},
+   {t:"تجاهل التحذيرات",s:"الاقتصاد يمشي… والصحة تدفع",fx:{health:-10,pop:-6,unemp:.8}}]},
+ {id:"strike",icon:"✊",title:"إضراب عمال النقل",text:"الحافلات متوقفة والعاصمة مختنقة. النقابة تطالب بزيادة أجور.",choices:[
+   {t:"اتفاق وزيادة أجور",s:"هدوء بثمن شهري",fx:{treasury:-3,pop:4,stability:4}},
+   {t:"تفاوض طويل بلا تنازل كبير",s:"زحام أسبوعين ثم حل وسط",fx:{treasury:-1,pop:-2,stability:-2}},
+   {t:"كسر الإضراب بالقوة",s:"حركة تعود وحرية تنقص",fx:{freedom:-8,pop:-5,security:2,stability:-3}}]},
+ {id:"scandal",icon:"💼",title:"فضيحة فساد في وزارة",text:"صحيفة نشرت وثائق رشاوى تخص مقربين منك.",choices:[
+   {t:"تحقيق علني وإقالة المتورطين",s:"ألم قصير وثقة طويلة",fx:{corrupt:-9,trust:7,pop:2}},
+   {t:"لجنة داخلية صامتة",s:"ضجيج أقل وإصلاح أقل",fx:{corrupt:-2,trust:-3,pop:-2}},
+   {t:"مهاجمة الصحيفة وإنكار كل شيء",s:"أنصارك يصفقون… والباقون لا",fx:{freedom:-6,trust:-8,corrupt:4}}]},
+ {id:"oil",icon:"⛽",title:"قفزة أسعار الطاقة العالمية",text:"فاتورة الاستيراد تتضاعف والأسعار تتحرك.",choices:[
+   {t:"دعم مؤقت للوقود",s:"يحمي المواطن ويضغط الخزينة",fx:{treasury:-4.5,pop:3,infl:-.6}},
+   {t:"تمرير الزيادة تدريجيًا",s:"تضخم أعلى وشعبية أقل",fx:{infl:1.6,pop:-4}},
+   {t:"تسريع الطاقة المحلية",s:"استثمار اليوم لاستقلال غدًا",fx:{treasury:-3,energy:6,env:3}}]},
+ {id:"drought",icon:"🏜️",title:"جفاف يضرب واحة الرمال",text:"الآبار تنخفض والمزارعون يطالبون بالمياه.",choices:[
+   {t:"مشروع مياه عاجل",s:"كلفة كبيرة وإنقاذ موسم",fx:{treasury:-4,agri:4,pop:3}},
+   {t:"ترشيد صارم وتوزيع بالحصص",s:"عدل مؤلم",fx:{agri:-3,pop:-2,env:2}},
+   {t:"استيراد غذاء إضافي",s:"أسعار تهدأ وميزانية تتألم",fx:{treasury:-3,infl:-.5,trade:-2}}]},
+ {id:"tech",icon:"💡",title:"شركة تقنية عالمية تطرق بابك",text:"تريد مقرًا إقليميًا في العاصمة مقابل إعفاءات.",choices:[
+   {t:"إعفاءات مقابل وظائف وتدريب",s:"وظائف شباب ونمو",fx:{industry:6,unemp:-1.2,treasury:-1.5}},
+   {t:"شروط عادية بلا إعفاء",s:"قد تأتي… وقد تذهب لغيرك",fx:{industry:2}},
+   {t:"رفض حمايةً للشركات المحلية",s:"صناعة محلية ترتاح وفرصة تضيع",fx:{pop:1,industry:-2}}]},
+ {id:"border",icon:"🛡️",title:"توتر على الحدود مع قُمار",text:"مناوشات كلامية وحشود رمزية. الجيش يطلب تعليمات دفاعية.",choices:[
+   {t:"دبلوماسية هادئة ووساطة",s:"علاقات تتحسن بلا تصعيد",fx:{relations:5,security:1,pop:1}},
+   {t:"تعزيز دفاعي حدودي",s:"طمأنينة داخلية وكلفة عسكرية",fx:{treasury:-3.5,security:6,relations:-3}},
+   {t:"خطاب ناري في التلفزيون",s:"شعبية لحظية وتوتر أطول",fx:{pop:3,relations:-7,stability:-3}}]},
+ {id:"quake",icon:"🌋",title:"زلزال في شرق الجبال",text:"مبانٍ قديمة انهارت وفرق الإنقاذ تعمل.",choices:[
+   {t:"إعادة بناء كاملة ومعايير سلامة",s:"كلفة كبيرة ودرس للمستقبل",fx:{treasury:-7,infra:4,pop:5,trust:4}},
+   {t:"مساكن مؤقتة ومساعدات",s:"حل سريع غير كامل",fx:{treasury:-3,pop:0}},
+   {t:"وعود بلا ميزانية",s:"الناس تسمع… ولا تصدق",fx:{pop:-8,trust:-6,stability:-4}}]},
+ {id:"harvest",icon:"🌾",title:"موسم حصاد استثنائي",text:"الجنوب الزراعي يفيض بالقمح والفواكه.",choices:[
+   {t:"تصدير الفائض للأسواق",s:"عملة صعبة وتجارة تنشط",fx:{treasury:3.5,trade:4,infl:-.4}},
+   {t:"تخزين استراتيجي وخفض الأسعار",s:"مواطن شبعان وشعبية أعلى",fx:{pop:4,infl:-.8}},
+   {t:"دعم المزارعين لموسم أكبر",s:"زراعة أقوى العام القادم",fx:{treasury:-1.5,agri:6}}]},
+ {id:"tourism",icon:"🏖️",title:"جزيرة المرجان ترند عالمي",text:"صور الجزيرة تجتاح الشبكات والسياح يتوافدون.",choices:[
+   {t:"استثمار في فنادق وخدمات",s:"دخل سياحي وبيئة تحت ضغط",fx:{treasury:-2.5,trade:5,env:-3,pop:2}},
+   {t:"سياحة محدودة تحمي البيئة",s:"دخل أقل وجزيرة تبقى جميلة",fx:{env:4,trade:2,pop:2}},
+   {t:"ترك السوق وحده",s:"ازدحام وفوضى وأرباح سريعة",fx:{treasury:2,env:-5,pop:-2}}]},
+ {id:"youth",icon:"🧑‍🎓",title:"احتجاجات شباب الجامعات",text:"يطالبون بوظائف وسكن وحرية تعبير.",choices:[
+   {t:"حوار مفتوح وخطة وظائف",s:"ثقة الشباب تُبنى ببطء",fx:{treasury:-2.5,trust:5,freedom:4,pop:3}},
+   {t:"وعود مؤجلة للانتخابات",s:"هدوء مؤقت",fx:{pop:-2,trust:-3}},
+   {t:"اعتقالات وتفريق بالقوة",s:"شارع صامت وقلوب غاضبة",fx:{freedom:-10,pop:-7,security:3,stability:-4}}]}
+];
+const MINISTERS=[
+ {icon:"💰",name:"وزير المالية",key:"debt",bad:v=>v>110,good:v=>v<70,advice:"الدين يخنق الميزانية؛ ارفع إيرادًا أو خفّض إنفاقًا غير منتج."},
+ {icon:"🏥",name:"وزيرة الصحة",key:"health",bad:v=>v<45,good:v=>v>70,advice:"المستشفيات تحت ضغط؛ الإنفاق الصحي أو مشروع مستشفيات ضروري."},
+ {icon:"🎓",name:"وزير التعليم",key:"edu",bad:v=>v<45,good:v=>v>72,advice:"الفصول مزدحمة؛ التعليم استثمار النمو الطويل."},
+ {icon:"👮",name:"وزير الداخلية",key:"security",bad:v=>v<45,good:v=>v>72,advice:"الجريمة ترتفع؛ أمن أكثر أو عدالة أسرع."},
+ {icon:"🌱",name:"وزيرة البيئة",key:"env",bad:v=>v<42,good:v=>v>70,advice:"الهواء والماء يتدهوران؛ قانون بيئة أو حدائق ومحميات."},
+ {icon:"🏭",name:"وزير الصناعة",key:"unemp",bad:v=>v>11,good:v=>v<6,advice:"البطالة تؤلم الشباب؛ مشاريع وتشغيل وشركات ناشئة."}
+];
+
+/* ---------- الحالة ---------- */
+let S=null, selProv="capital", curView="home", diffSel="normal";
+function newState(name,diff){
+  const d={easy:{treasury:55,debt:45,pop:58},normal:{treasury:40,debt:60,pop:52},hard:{treasury:24,debt:85,pop:46}}[diff];
+  return {ver:1,name:name||"الرئيس الجديد",diff,month:0,over:false,
+    treasury:d.treasury,debt:d.debt,gdp:320,growth:2.4,unemp:9.2,infl:6.1,
+    pop:d.pop,trust:48,corrupt:38,security:55,justice:50,freedom:55,env:52,
+    health:54,edu:56,infra:50,energy:58,agri:55,industry:52,trade:50,relations:55,stability:56,
+    tax:{inc:18,corp:22,vat:12},
+    spend:{health:6,edu:6,infra:6,security:5,env:3,agri:3,industry:3,social:6},
+    projects:{},laws:{},decreeCd:{},neighbors:JSON.parse(JSON.stringify(NEIGHBORS)),
+    provinces:JSON.parse(JSON.stringify(PROVINCES)),
+    history:[],news:[],electionsWon:0,eventsSeen:[],lastBalance:0};
+}
+function save(){ if(S) localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }
+function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); return (s&&s.ver===1&&!s.over)?s:null; }catch(e){return null;} }
+function dateLabel(m){ const y=Math.floor(m/12)+1, mo=m%12+1; return "السنة "+fmt(y)+" — الشهر "+fmt(mo); }
+function addNews(text){ S.news.unshift({when:dateLabel(S.month),text}); S.news=S.news.slice(0,60); }
+function applyFx(fx){ if(!fx)return; for(const k in fx){ if(k==="treasury"||k==="debt") S[k]+=fx[k]; else if(k==="unemp"||k==="infl"||k==="growth") S[k]=clamp(S[k]+fx[k],k==="growth"?-6:0,k==="growth"?9:30); else if(typeof S[k]==="number") S[k]=clamp(S[k]+fx[k],0,100); } }
+function fxText(fx){ const names={treasury:"الخزينة",debt:"الدين",pop:"الشعبية",trust:"الثقة",corrupt:"الفساد",security:"الأمن",justice:"العدالة",freedom:"الحرية",env:"البيئة",health:"الصحة",edu:"التعليم",infra:"البنية التحتية",energy:"الطاقة",agri:"الزراعة",industry:"الصناعة",trade:"التجارة",relations:"العلاقات",stability:"الاستقرار",unemp:"البطالة",infl:"التضخم",growth:"النمو"};
+  return Object.keys(fx).map(k=>names[k]+" "+(fx[k]>0?"+":"")+fmt(fx[k],Math.abs(fx[k])<2?1:0)).join("، "); }
+
+/* ---------- الاقتصاد الشهري ---------- */
+function monthlyFigures(){
+  const effRate=(S.tax.inc*.45+S.tax.corp*.35+S.tax.vat*.20)/100;
+  const revenue=S.gdp/12*effRate*0.66*(1-S.corrupt/320)*(0.92+S.trade/500);
+  const spendTotal=Object.values(S.spend).reduce((a,b)=>a+b,0);
+  const interest=S.debt*0.055/12;
+  const lawFlow=LAWS.filter(l=>S.laws[l.id]&&l.monthly&&l.monthly.treasury).reduce((a,l)=>a+l.monthly.treasury,0);
+  const spending=spendTotal/12+interest-lawFlow;
+  return {revenue,spending,interest,balance:revenue-spending,effRate:effRate*100};
+}
+function drift(key,target,rate){ S[key]=clamp(S[key]+(target-S[key])*rate+rnd(-.5,.5),0,100); }
+function tickMonth(){
+  const f=monthlyFigures(); S.lastBalance=f.balance;
+  S.treasury+=f.balance;
+  if(S.treasury<0){ S.debt+=-S.treasury; S.treasury=0; addNews("💸 عجز الميزانية يُموَّل بدين جديد؛ الدين يرتفع."); }
+  if(f.balance>2&&S.debt>0){ const pay=Math.min(S.debt,f.balance*.4); S.debt-=pay; S.treasury-=pay; }
+  const taxBurden=(S.tax.inc+S.tax.corp+S.tax.vat)/3;
+  const growthTarget=clamp(1.2+(S.industry-50)*.05+(S.infra-50)*.04+(S.edu-50)*.035+(S.trade-50)*.04+(S.stability-50)*.03-(taxBurden-17)*.09-S.corrupt*.02+(S.energy-50)*.02,-4,8);
+  S.growth=clamp(S.growth+(growthTarget-S.growth)*.3+rnd(-.25,.25),-6,9);
+  S.gdp*=1+S.growth/1200;
+  const unempTarget=clamp(13-S.growth*1.15-(S.industry-50)*.06-(S.edu-50)*.03,2.5,24);
+  S.unemp=clamp(S.unemp+(unempTarget-S.unemp)*.22+rnd(-.15,.15),1,30);
+  const inflTarget=clamp(3.2+(f.balance<0?-f.balance*1.1:0)+Math.max(0,S.growth-4)*.7-(S.agri-50)*.03,0.5,26);
+  S.infl=clamp(S.infl+(inflTarget-S.infl)*.25+rnd(-.2,.2),0,30);
+  drift("health",34+S.spend.health*4.6,.12);
+  drift("edu",34+S.spend.edu*4.6,.12);
+  drift("infra",32+S.spend.infra*4.8,.10);
+  drift("security",36+S.spend.security*4.6+(S.justice-50)*.15,.12);
+  drift("env",44+S.spend.env*5.2-(S.industry-55)*.18,.10);
+  drift("agri",40+S.spend.agri*5.4,.10);
+  drift("industry",38+S.spend.industry*5.2+(S.energy-50)*.12,.10);
+  drift("energy",46+(S.env>60?6:0),.05);
+  drift("trade",38+S.relations*.28+(S.infra-50)*.15,.08);
+  drift("justice",50+(S.freedom-50)*.2-S.corrupt*.12,.06);
+  drift("corrupt",42-(S.freedom-50)*.22-(S.justice-50)*.18,.06);
+  drift("trust",S.pop*.55+S.justice*.25-S.corrupt*.3+18,.10);
+  drift("stability",(S.pop+S.security+S.justice)/3-S.unemp*.7-Math.max(0,S.infl-7)*1.2+12,.12);
+  let satisfaction=clamp(38+S.health*.16+S.edu*.13+S.security*.13+S.freedom*.1+S.env*.07+S.justice*.1-S.unemp*1.15-Math.max(0,S.infl-5)*1.5-S.corrupt*.22+S.growth*1.5+(S.spend.social-6)*1.1,2,97);
+  if(S.pop<20)satisfaction=Math.min(satisfaction,S.pop+16); /* شعب غاضب لا يثق بسرعة */
+  S.pop=clamp(S.pop+(satisfaction-S.pop)*.11+rnd(-.6,.6),0,100);
+  S.relations=clamp(S.relations+(S.neighbors.reduce((a,n)=>a+n.rel,0)/S.neighbors.length-S.relations)*.2,0,100);
+  // قوانين شهرية
+  LAWS.forEach(l=>{ if(S.laws[l.id]&&l.monthly){ const fx={}; for(const k in l.monthly) if(k!=="treasury") fx[k]=l.monthly[k]; applyFx(fx);} });
+  // مشاريع قيد البناء
+  PROJECTS.forEach(p=>{ const st=S.projects[p.id]; if(st&&st.left>0){ st.left--; if(st.left===0){ applyFx(p.fx); addNews("🎉 افتُتح مشروع «"+p.name+"» وسط احتفال رسمي وشعبي."); toast("اكتمل مشروع: "+p.name); beep(880,.16,"sine",.07);} } });
+  // محافظات
+  S.provinces.forEach(p=>{ p.happy=clamp(p.happy+((S.pop+p.dev*.4+p.wealth*.25-28)-p.happy)*.08+rnd(-.8,.8),3,97);
+    p.dev=clamp(p.dev+(S.infra-50)*.01+rnd(-.15,.3),5,98); p.wealth=clamp(p.wealth+S.growth*.06+rnd(-.3,.3),8,98); });
+  for(const k in S.decreeCd) if(S.decreeCd[k]>0) S.decreeCd[k]--;
+  S.month++;
+  S.history.push({m:S.month,pop:Math.round(S.pop),growth:+S.growth.toFixed(1),treasury:+S.treasury.toFixed(1),debt:+S.debt.toFixed(1),unemp:+S.unemp.toFixed(1)});
+  if(S.history.length>110)S.history.shift();
+  // عناوين تلقائية
+  if(S.month%3===0){ const pool=[];
+    if(S.growth>4)pool.push("📈 الاقتصاد ينمو بوتيرة قوية والأسواق متفائلة.");
+    if(S.unemp>11)pool.push("🧑‍🏭 البطالة تؤرق الشباب في المحافظات.");
+    if(S.infl>10)pool.push("🛒 الأسعار تشتعل والمواطنون يشتكون الغلاء.");
+    if(S.pop>65)pool.push("😊 استطلاع: رضا واسع عن أداء الحكومة.");
+    if(S.pop<35)pool.push("😠 استطلاع: غضب شعبي متصاعد من الحكومة.");
+    if(S.corrupt>55)pool.push("💼 تقارير عن فساد واسع في المناقصات.");
+    if(S.env<38)pool.push("🌫️ تلوث الهواء يثير قلق الأطباء والبيئيين.");
+    if(!pool.length)pool.push("🏛️ الحكومة تعقد اجتماعها الشهري لمتابعة الملفات.");
+    addNews(pool[Math.floor(Math.random()*pool.length)]);
+  }
+}
+
+/* ---------- نهاية الحكم ---------- */
+function finalScore(){ return Math.round(clamp(S.pop*.22+(100-S.unemp*4)*.14+clamp(S.growth*11,0,100)*.14+S.freedom*.14+S.stability*.14+S.health*.08+S.edu*.08+(100-S.corrupt)*.06,0,100)); }
+function ending(kind){
+  S.over=true; save();
+  const score=finalScore();
+  let title,icon,text;
+  if(kind==="revolt"){icon="🔥";title="سقطت الحكومة";text="الشعبية انهارت والشوارع امتلأت؛ اضطررت لمغادرة القصر قبل نهاية ولايتك.";}
+  else if(kind==="debt"){icon="💸";title="إفلاس الدولة";text="الدين تجاوز قدرة الدولة على السداد، وتدخل الدائنون لإدارة الاقتصاد.";}
+  else if(kind==="chaos"){icon="🌪️";title="انهيار الاستقرار";text="الاستقرار وصل إلى الصفر وتفككت مؤسسات الدولة.";}
+  else if(kind==="election"){icon="🗳️";title="خسرت الانتخابات";text="الشعب اختار غيرك. غادرت السلطة سلميًا — وهذه أيضًا ديمقراطية.";}
+  else if(score>=72){icon="🏆";title="عهد ذهبي";text="ثماني سنوات من الازدهار والحرية والاستقرار؛ اسمك يُدرَّس في كتب التاريخ.";}
+  else if(score>=55){icon="🌟";title="حكم ناجح";text="تركت دولة أقوى مما وجدتها، وشعبًا يتذكرك بالخير غالبًا.";}
+  else if(score>=40){icon="⚖️";title="حكم متعثر";text="نجاحات وإخفاقات؛ الدولة صمدت لكن الفرص الضائعة كثيرة.";}
+  else {icon="📉";title="سنوات عجاف";text="أكملت الولاية، لكن المؤشرات تحكي قصة صعبة.";}
+  addNews(icon+" "+title+" — تقييم الحكم: "+fmt(score)+"/100");
+  showSheet(`<div class="flag">${icon}</div><h2 style="text-align:center">${title}</h2>
+    <p class="mut" style="text-align:center">${text}</p>
+    <div class="kv"><span>مدة الحكم</span><b>${fmt(Math.floor(S.month/12))} سنة و${fmt(S.month%12)} شهر</b></div>
+    <div class="kv"><span>التقييم النهائي</span><b>${fmt(score)} / 100</b></div>
+    <div class="kv"><span>الشعبية</span><b>${fmt(S.pop)}٪</b></div>
+    <div class="kv"><span>النمو الاقتصادي</span><b>${fmt(S.growth,1)}٪</b></div>
+    <div class="kv"><span>البطالة</span><b>${fmt(S.unemp,1)}٪</b></div>
+    <div class="kv"><span>الحرية</span><b>${fmt(S.freedom)}٪</b></div>
+    <div class="kv"><span>الخزينة / الدين</span><b>${fmt(S.treasury,1)} / ${fmt(S.debt,1)} مليار</b></div>
+    <div class="kv"><span>انتخابات فزت بها</span><b>${fmt(S.electionsWon)}</b></div>
+    <button class="choice" onclick="SR.restart()">🏛️ حكم جديد من الصفر</button>
+    <button class="choice" onclick="SR.closeSheet()">👀 تصفح الدولة كما تركتها</button>`);
+  beep(kind==="revolt"||kind==="debt"||kind==="chaos"?220:784,.3,"triangle",.07);
+}
+function checkCollapse(){
+  if(S.pop<=7){ending("revolt");return true;}
+  if(S.debt>260){ending("debt");return true;}
+  if(S.stability<=3){ending("chaos");return true;}
+  return false;
+}
+
+/* ---------- الانتخابات والأحداث ---------- */
+function election(isFinal){
+  const support=clamp(S.pop*.62+S.trust*.2+(S.growth>2?6:-4)-(S.unemp>10?6:0)-(S.infl>10?5:0),2,96);
+  showSheet(`<div class="flag">🗳️</div><h2>انتخابات ${isFinal?"نهاية الولاية الثانية":"السنة الرابعة"}</h2>
+   <p class="mut">استطلاعات الرأي تمنحك نحو <b style="color:var(--gold2)">${fmt(support)}٪</b> من الأصوات. الحملة الانتخابية على أشدها، فماذا تفعل في الأسابيع الأخيرة؟</p>
+   <button class="choice" onclick="SR.campaign(${isFinal?1:0},'promise')">📣 وعود كبيرة بخفض الأسعار والوظائف<small>شعبية +5 الآن… وفاتورة وعود لاحقًا</small></button>
+   <button class="choice" onclick="SR.campaign(${isFinal?1:0},'record')">🏛️ حملة هادئة تعرض إنجازاتك<small>ثقة +4 وتصويت على السجل</small></button>
+   <button class="choice" onclick="SR.campaign(${isFinal?1:0},'spend')">💸 إنفاق انتخابي واسع (6 مليار)<small>شعبية +8 من الخزينة مباشرة</small></button>`);
+}
+function resolveElection(isFinal){
+  const support=clamp(S.pop*.62+S.trust*.2+(S.growth>2?6:-4)-(S.unemp>10?6:0)-(S.infl>10?5:0)+rnd(-5,5),0,100);
+  if(isFinal){ S.electionsWon+=support>=50?1:0; addNews("🗳️ انتخابات نهاية الولاية: حصلت على "+fmt(support)+"٪ من الأصوات."); ending(support>=50?"term":"election"); return; }
+  if(support>=50){ S.electionsWon++; addNews("🎉 فزت بانتخابات السنة الرابعة بنسبة "+fmt(support)+"٪؛ ولاية ثانية تبدأ."); toast("فزت بالانتخابات! ولاية ثانية 🎉"); beep(784,.25,"triangle",.07);
+    showSheet(`<div class="flag">🎉</div><h2>فزت بولاية ثانية!</h2><p class="mut">حصلت على <b style="color:var(--gold2)">${fmt(support)}٪</b> من الأصوات. الشعب جدد ثقته — أربع سنوات أخرى لبناء نيراليا أقوى.</p><button class="choice" onclick="SR.closeSheet()">🏛️ إلى العمل</button>`);
+  } else { addNews("🗳️ خسرت انتخابات السنة الرابعة بنسبة "+fmt(support)+"٪."); ending("election"); }
+  save(); render();
+}
+function maybeEvent(){
+  if(Math.random()>0.46) return false;
+  let pool=EVENTS.filter(e=>!S.eventsSeen.includes(e.id));
+  if(!pool.length){S.eventsSeen=[];pool=EVENTS;}
+  const ev=pool[Math.floor(Math.random()*pool.length)];
+  S.eventsSeen.push(ev.id);
+  showSheet(`<div class="flag">${ev.icon}</div><h2>${ev.title}</h2><p class="mut">${ev.text}</p>`+
+    ev.choices.map((c,i)=>`<button class="choice" onclick="SR.chooseEvent('${ev.id}',${i})">${c.t}<small>${c.s}</small></button>`).join(""));
+  beep(440,.14,"triangle",.06);
+  return true;
+}
+function advanceMonth(){
+  if(!S||S.over)return;
+  tickMonth(); beep(587,.08);
+  if(checkCollapse()){render();return;}
+  if(S.month===48){ save(); render(); election(false); return; }
+  if(S.month>=96){ save(); render(); election(true); return; }
+  save(); render();
+  maybeEvent();
+}
+
+/* ---------- العرض ---------- */
+function bar(v,invert){ const good=invert?100-v:v; const cls=good<38?"low":good<58?"mid":""; return `<div class="bar"><i class="${cls}" style="width:${clamp(v,0,100)}%"></i></div>`; }
+function ind(label,v,invert,suffix){ return `<div class="ind"><div class="row"><span>${label}</span><b>${fmt(v)}${suffix||"٪"}</b></div>${bar(v,invert)}</div>`; }
+function renderChips(){
+  const f=monthlyFigures();
+  $("chips").innerHTML=`
+   <div class="chip"><b>${dateLabel(S.month).replace("السنة ","س").replace(" — الشهر "," / ش")}</b><span>من 8 سنوات</span></div>
+   <div class="chip ${S.treasury<5?"warn":""}"><b>${fmt(S.treasury,1)}</b><span>الخزينة (مليار)</span></div>
+   <div class="chip ${S.pop<35?"warn":S.pop>60?"good":""}"><b>${fmt(S.pop)}٪</b><span>الشعبية</span></div>
+   <div class="chip ${f.balance<0?"warn":"good"}"><b>${f.balance>=0?"+":""}${fmt(f.balance,1)}</b><span>رصيد الشهر</span></div>`;
+  $("headSub").textContent=S.name+" — "+dateLabel(S.month)+" من حكم نيراليا";
+}
+function renderHome(){
+  const f=monthlyFigures();
+  const ministers=MINISTERS.map(m=>{ const v=S[m.key]; const bad=m.bad(v),good=m.good(v);
+    return `<div class="newsitem">${m.icon} <b>${m.name}:</b> ${bad?'<span class="neg">⚠️ '+m.advice+'</span>':good?'<span class="pos">الأمور ممتازة في ملفي، واصل.</span>':'<span class="mut">الوضع مقبول لكنه يحتاج متابعة.</span>'}</div>`;}).join("");
+  $("view-home").innerHTML=`
+  <div class="card"><h2>🏛️ حالة الدولة</h2>
+    <div class="grid2">
+      ${ind("😊 الشعبية",S.pop)}${ind("🤝 ثقة الشعب",S.trust)}
+      ${ind("🛡️ الأمن",S.security)}${ind("⚖️ العدالة",S.justice)}
+      ${ind("🕊️ الحرية",S.freedom)}${ind("🧭 الاستقرار",S.stability)}
+      ${ind("🏥 الصحة",S.health)}${ind("🎓 التعليم",S.edu)}
+      ${ind("🌱 البيئة",S.env)}${ind("💼 الفساد",S.corrupt,true)}
+    </div></div>
+  <div class="card"><h2>📊 الاقتصاد</h2>
+    <table>
+      <tr><td>الناتج المحلي</td><td><b>${fmt(S.gdp)} مليار</b></td><td class="${S.growth>=0?"pos":"neg"}">نمو ${fmt(S.growth,1)}٪</td></tr>
+      <tr><td>البطالة</td><td><b>${fmt(S.unemp,1)}٪</b></td><td>التضخم <b>${fmt(S.infl,1)}٪</b></td></tr>
+      <tr><td>الدين العام</td><td><b>${fmt(S.debt,1)} مليار</b></td><td>${fmt(S.debt/S.gdp*100)}٪ من الناتج</td></tr>
+      <tr><td>إيراد الشهر المتوقع</td><td class="pos">+${fmt(f.revenue,1)}</td><td>إنفاق <span class="neg">-${fmt(f.spending,1)}</span></td></tr>
+    </table>
+    <div class="grid2" style="margin-top:9px">
+      ${ind("🏭 الصناعة",S.industry)}${ind("🌾 الزراعة",S.agri)}
+      ${ind("⚡ الطاقة",S.energy)}${ind("🚢 التجارة",S.trade)}
+      ${ind("🛣️ البنية التحتية",S.infra)}${ind("🌍 العلاقات الخارجية",S.relations)}
+    </div></div>
+  <div class="card"><h2>📜 قرارات رئاسية سريعة</h2>
+    ${DECREES.map(d=>`<div class="proj"><div class="row"><b>${d.icon} ${d.name}</b><span class="cost">${fmt(d.cost,1)} مليار</span></div>
+      <div class="mut">${d.desc}</div><div><span class="tag">${fxText(d.fx)}</span></div>
+      <div class="btnrow"><button class="btn" ${S.decreeCd[d.id]>0||S.treasury<d.cost?"disabled":""} onclick="SR.decree('${d.id}')">${S.decreeCd[d.id]>0?"⏳ متاح بعد "+fmt(S.decreeCd[d.id])+" شهر":"✍️ وقّع القرار"}</button></div></div>`).join("")}
+  </div>
+  <div class="card"><h2>🧑‍💼 تقارير المستشارين والوزراء</h2>${ministers}</div>
+  <div class="card"><h2>⚙️ إدارة الحكم</h2>
+    <div class="btnrow"><button class="btn" onclick="SR.saveNow()">💾 حفظ الآن</button>
+    <button class="btn red" onclick="SR.confirmRestart()">🔄 حكم جديد</button></div>
+    <p class="mut">يُحفظ تقدمك تلقائيًا بعد كل شهر وقرار. الانتخابات القادمة: ${S.month<48?"نهاية السنة الرابعة (بعد "+fmt(48-S.month)+" شهر)":"نهاية السنة الثامنة (بعد "+fmt(96-S.month)+" شهر)"}.</p></div>`;
+}
+function provColor(p){ const h=p.happy; return h<42?"#c94f4c":h<52?"#d99a2b":h<62?"#3fae8a":"#2ec4a6"; }
+function renderMap(){
+  const p=S.provinces.find(x=>x.id===selProv)||S.provinces[0];
+  $("view-map").innerHTML=`
+  <div class="card"><h2>🗺️ خريطة نيراليا — اضغط أي محافظة</h2>
+    <svg class="map" viewBox="0 0 500 420" role="img" aria-label="خريطة محافظات نيراليا">
+      ${S.provinces.map(x=>`<polygon class="prov ${x.id===selProv?"sel":""}" points="${x.pts}" fill="${provColor(x)}" onclick="SR.selectProv('${x.id}')"></polygon>
+      <text class="provlabel" x="${x.x}" y="${x.y}">${x.name.replace("العاصمة ","")}</text>
+      <text class="provsub" x="${x.x}" y="${x.y+19}">😊 ${fmt(x.happy)}٪</text>`).join("")}
+    </svg>
+    <p class="mut">اللون = رضا سكان المحافظة. الأحمر غاضب ويحتاج استثمارًا قبل أن يهز الاستقرار.</p></div>
+  <div class="card"><h2>📍 ${p.name}</h2>
+    <div class="kv"><span>السكان</span><b>${fmt(p.pop,1)} مليون</b></div>
+    <div class="grid2" style="margin-top:8px">${ind("😊 رضا السكان",p.happy)}${ind("🏗️ التنمية",p.dev)}${ind("💰 الثراء",p.wealth)}</div>
+    <h3>استثمر في المحافظة (3 مليار لكل حزمة)</h3>
+    <div class="btnrow">
+      <button class="btn" ${S.treasury<3?"disabled":""} onclick="SR.invest('${p.id}','dev')">🏗️ تنمية وبنية</button>
+      <button class="btn" ${S.treasury<3?"disabled":""} onclick="SR.invest('${p.id}','happy')">🏥 صحة وتعليم</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn" ${S.treasury<3?"disabled":""} onclick="SR.invest('${p.id}','wealth')">🏭 وظائف واستثمار</button>
+      <button class="btn" ${S.treasury<3?"disabled":""} onclick="SR.invest('${p.id}','security')">👮 أمن وخدمات</button>
+    </div></div>
+  <div class="card"><h2>🏙️ كل المحافظات</h2>
+    <table><tr><th>المحافظة</th><th>السكان</th><th>الرضا</th><th>التنمية</th></tr>
+    ${S.provinces.map(x=>`<tr onclick="SR.selectProv('${x.id}')" style="cursor:pointer"><td>${x.name}</td><td>${fmt(x.pop,1)}م</td><td class="${x.happy<45?"neg":"pos"}">${fmt(x.happy)}٪</td><td>${fmt(x.dev)}٪</td></tr>`).join("")}
+    </table></div>`;
+}
+function slider(id,label,val,min,max,step,unit){ return `<label class="sl"><span class="row"><span>${label}</span><b id="val-${id}">${fmt(val,step<1?1:0)}${unit}</b></span>
+  <input type="range" id="sl-${id}" min="${min}" max="${max}" step="${step}" value="${val}" oninput="SR.slide('${id}',this.value)"></label>`; }
+function renderBudget(){
+  const f=monthlyFigures();
+  $("view-budget").innerHTML=`
+  <div class="card"><h2>💰 الميزانية الشهرية المتوقعة</h2>
+    <table>
+      <tr><td>إيرادات الضرائب والرسوم</td><td class="pos">+${fmt(f.revenue,2)} مليار</td></tr>
+      <tr><td>الإنفاق الحكومي وفوائد الدين</td><td class="neg">-${fmt(f.spending,2)} مليار</td></tr>
+      <tr><td><b>الرصيد</b></td><td class="${f.balance>=0?"pos":"neg"}"><b>${f.balance>=0?"+":""}${fmt(f.balance,2)} مليار / شهر</b></td></tr>
+      <tr><td>الخزينة الآن</td><td><b>${fmt(S.treasury,1)} مليار</b></td></tr>
+      <tr><td>الدين العام</td><td><b>${fmt(S.debt,1)} مليار</b> (${fmt(S.debt/S.gdp*100)}٪ من الناتج)</td></tr>
+    </table>
+    <p class="mut">عجز مستمر يرفع الدين والتضخم؛ فائض كبير يعني خدمات أضعف مما يستحقه الشعب. التوازن هو فن الحكم.</p></div>
+  <div class="card"><h2>🧾 الضرائب</h2>
+    ${slider("tax-inc","ضريبة الدخل",S.tax.inc,0,40,1,"٪")}
+    ${slider("tax-corp","ضريبة الشركات",S.tax.corp,0,45,1,"٪")}
+    ${slider("tax-vat","ضريبة القيمة المضافة",S.tax.vat,0,30,1,"٪")}
+    <p class="mut">ضرائب أعلى = إيراد أكبر لكن نموًا أبطأ وغضبًا شعبيًا على المدى الطويل.</p></div>
+  <div class="card"><h2>🏛️ الإنفاق السنوي (مليار)</h2>
+    ${slider("sp-health","🏥 الصحة",S.spend.health,0,16,.5,"")}
+    ${slider("sp-edu","🎓 التعليم",S.spend.edu,0,16,.5,"")}
+    ${slider("sp-infra","🛣️ البنية التحتية",S.spend.infra,0,16,.5,"")}
+    ${slider("sp-security","👮 الأمن والدفاع",S.spend.security,0,16,.5,"")}
+    ${slider("sp-social","🤝 الدعم الاجتماعي",S.spend.social,0,16,.5,"")}
+    ${slider("sp-env","🌱 البيئة",S.spend.env,0,12,.5,"")}
+    ${slider("sp-agri","🌾 الزراعة",S.spend.agri,0,12,.5,"")}
+    ${slider("sp-industry","🏭 الصناعة",S.spend.industry,0,12,.5,"")}
+  </div>`;
+}
+function renderProjects(){
+  $("view-projects").innerHTML=`<div class="card"><h2>🏗️ مشاريع وطنية كبرى</h2>
+  <p class="mut">تدفع الكلفة مقدمًا من الخزينة، وتظهر النتائج عند الافتتاح بعد أشهر البناء.</p>
+  ${PROJECTS.map(p=>{ const st=S.projects[p.id]; const done=st&&st.left===0, building=st&&st.left>0;
+    return `<div class="proj"><div class="row"><b>${p.icon} ${p.name}</b><span class="cost">${fmt(p.cost)} مليار</span></div>
+    <div class="mut">${p.desc} — مدة البناء ${fmt(p.months)} شهر</div>
+    <div><span class="tag ${done?"done":""}">${done?"✅ افتُتح":building?"🚧 يُبنى — باقي "+fmt(st.left)+" شهر":fxText(p.fx)}</span></div>
+    ${building?bar((p.months-st.left)/p.months*100):""}
+    ${!st?`<div class="btnrow"><button class="btn gold" ${S.treasury<p.cost?"disabled":""} onclick="SR.build('${p.id}')">${S.treasury<p.cost?"الخزينة لا تكفي":"🏗️ ابدأ البناء"}</button></div>`:""}
+    </div>`;}).join("")}</div>`;
+}
+function renderLaws(){
+  $("view-laws").innerHTML=`<div class="card"><h2>⚖️ القوانين والتشريعات</h2>
+  <p class="mut">تفعيل القانون يكلف مبلغًا مرة واحدة وتسري آثاره الشهرية ما دام ساريًا. إلغاؤه يعكس جزءًا من أثره الفوري.</p>
+  ${LAWS.map(l=>{ const on=!!S.laws[l.id];
+    return `<div class="proj"><div class="row"><b>${l.icon} ${l.name}</b><span class="cost">${l.cost?fmt(l.cost)+" مليار":"بلا كلفة"}</span></div>
+    <div class="mut">${l.desc}</div><div><span class="tag ${on?"done":""}">${on?"✅ سارٍ الآن":fxText(l.fx)}</span></div>
+    <div class="btnrow"><button class="btn ${on?"red":"gold"}" ${!on&&S.treasury<l.cost?"disabled":""} onclick="SR.toggleLaw('${l.id}')">${on?"إلغاء القانون":"✍️ إقرار القانون"}</button></div></div>`;}).join("")}</div>`;
+}
+function renderWorld(){
+  $("view-world").innerHTML=`<div class="card"><h2>🌍 الجيران والعلاقات الخارجية</h2>
+  <p class="mut">علاقات طيبة تعني تجارة أنشط وحدودًا أهدأ. كل إجراء يكلف 2 مليار ووقتًا دبلوماسيًا.</p>
+  ${S.neighbors.map(n=>`<div class="proj"><div class="row"><b>🏳️ ${n.name}</b><span class="cost">علاقات ${fmt(n.rel)}٪</span></div>
+    <div class="mut">${n.note} — حجم التجارة ${fmt(n.trade)}٪</div>${bar(n.rel)}
+    <div class="btnrow">
+      <button class="btn" ${S.treasury<2?"disabled":""} onclick="SR.diplomacy('${n.id}','trade')">🚢 اتفاق تجاري</button>
+      <button class="btn" ${S.treasury<2?"disabled":""} onclick="SR.diplomacy('${n.id}','visit')">🤝 زيارة رسمية</button>
+      <button class="btn" ${S.treasury<2?"disabled":""} onclick="SR.diplomacy('${n.id}','aid')">🎁 مساعدات إنسانية</button>
+    </div></div>`).join("")}</div>
+  <div class="card"><h2>🛡️ الدفاع والحدود</h2>
+    <div class="grid2">${ind("🛡️ الأمن العام",S.security)}${ind("🌍 العلاقات",S.relations)}${ind("🚢 التجارة",S.trade)}</div>
+    <div class="btnrow">
+      <button class="btn" ${S.treasury<4?"disabled":""} onclick="SR.defense('border')">🛂 تحصين الحدود (4 مليار)</button>
+      <button class="btn" ${S.treasury<3?"disabled":""} onclick="SR.defense('pact')">🕊️ معاهدة سلام إقليمية (3 مليار)</button>
+    </div>
+    <p class="mut">نيراليا دولة مسالمة: الدفاع لحماية الحدود والمواطنين فقط، والدبلوماسية دائمًا أرخص من التوتر.</p></div>`;
+}
+function renderNews(){
+  $("view-news").innerHTML=`
+  <div class="card"><h2>📈 مؤشرات الحكم عبر الزمن</h2>
+    <canvas id="chart" width="560" height="340"></canvas>
+    <p class="mut"><span style="color:#2ec4a6">━ الشعبية</span> &nbsp;<span style="color:#e8b64c">━ النمو ×10</span> &nbsp;<span style="color:#ef6f6c">━ البطالة ×4</span></p></div>
+  <div class="card"><h2>🧭 لوحة المؤشرات السريعة</h2>
+    <div class="grid2">${ind("😊 الشعبية",S.pop)}${ind("🤝 الثقة",S.trust)}${ind("🧭 الاستقرار",S.stability)}${ind("💼 الفساد",S.corrupt,true)}</div>
+    <table style="margin-top:8px"><tr><td>النمو</td><td><b>${fmt(S.growth,1)}٪</b></td><td>البطالة</td><td><b>${fmt(S.unemp,1)}٪</b></td></tr>
+    <tr><td>التضخم</td><td><b>${fmt(S.infl,1)}٪</b></td><td>الدين/الناتج</td><td><b>${fmt(S.debt/S.gdp*100)}٪</b></td></tr></table></div>
+  <div class="card"><h2>📰 صحيفة نيراليا اليوم</h2>
+    ${S.news.length?S.news.map(n=>`<div class="newsitem"><span class="when">${n.when}</span><br>${n.text}</div>`).join(""):'<p class="mut">لا أخبار بعد — تقدّم شهرًا لتبدأ الصحيفة في الصدور.</p>'}
+  </div>`;
+  drawChart();
+}
+function drawChart(){
+  const c=$("chart"); if(!c)return; const x=c.getContext("2d"); const W=c.width,H=c.height;
+  x.clearRect(0,0,W,H); x.strokeStyle="rgba(255,255,255,.15)"; x.lineWidth=1;
+  for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W,H*i/4);x.stroke();}
+  const h=S.history; if(h.length<2){x.fillStyle="#b9cfc4";x.font="22px sans-serif";x.textAlign="center";x.fillText("تقدّم شهرين على الأقل لرسم المنحنى",W/2,H/2);return;}
+  const line=(get,color)=>{x.strokeStyle=color;x.lineWidth=3.5;x.beginPath();
+    h.forEach((p,i)=>{const px=14+i*(W-28)/(h.length-1),py=H-16-clamp(get(p),0,100)/100*(H-32); i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();};
+  line(p=>p.pop,"#2ec4a6"); line(p=>p.growth*10,"#e8b64c"); line(p=>p.unemp*4,"#ef6f6c");
+}
+function render(){ if(!S)return; renderChips(); renderHome(); renderMap(); renderBudget(); renderProjects(); renderLaws(); renderWorld(); renderNews(); }
+function showSheet(html){ $("sheet").innerHTML=html; $("modal").classList.add("on"); }
+function closeSheet(){ $("modal").classList.remove("on"); }
+
+/* ---------- الإجراءات ---------- */
+const SR={
+  closeSheet,
+  restart(){ localStorage.removeItem(SAVE_KEY); closeSheet(); $("gameView").style.display="none"; $("tabs").style.display="none"; $("startView").style.display="block"; refreshContinue(); },
+  confirmRestart(){ showSheet(`<h2>🔄 بدء حكم جديد؟</h2><p class="mut">سيضيع تقدم الحكم الحالي نهائيًا.</p>
+    <button class="choice" onclick="SR.restart()">نعم، ابدأ من الصفر</button>
+    <button class="choice" onclick="SR.closeSheet()">لا، أكمل حكمي</button>`); },
+  saveNow(){ save(); toast("تم الحفظ 💾"); beep(740,.1); },
+  selectProv(id){ selProv=id; renderMap(); beep(520,.06); },
+  invest(id,kind){ if(S.treasury<3)return; S.treasury-=3; const p=S.provinces.find(x=>x.id===id);
+    if(kind==="dev"){p.dev=clamp(p.dev+9,0,100);applyFx({infra:1.5});}
+    if(kind==="happy"){p.happy=clamp(p.happy+9,0,100);applyFx({health:1,edu:1});}
+    if(kind==="wealth"){p.wealth=clamp(p.wealth+9,0,100);applyFx({industry:1,unemp:-.2});}
+    if(kind==="security"){p.happy=clamp(p.happy+5,0,100);applyFx({security:2});}
+    addNews("🏗️ استثمار جديد في "+p.name+" بقيمة 3 مليار."); toast("استثمرت في "+p.name); beep(660,.1); save(); render(); },
+  slide(id,val){ val=parseFloat(val);
+    if(id.startsWith("tax-")) S.tax[id.slice(4)]=val; else S.spend[id.slice(3)]=val;
+    const el=$("val-"+id); if(el) el.textContent=fmt(val,val%1?1:0)+(id.startsWith("tax-")?"٪":"");
+    renderChips(); save();
+    clearTimeout(SR._bt); SR._bt=setTimeout(()=>{ if(curView==="budget") renderBudget(); },450); },
+  build(id){ const p=PROJECTS.find(x=>x.id===id); if(!p||S.projects[id]||S.treasury<p.cost)return;
+    S.treasury-=p.cost; S.projects[id]={left:p.months};
+    addNews("🚧 بدأ بناء مشروع «"+p.name+"» بكلفة "+fmt(p.cost)+" مليار."); toast("بدأ بناء: "+p.name); beep(587,.12); save(); render(); },
+  toggleLaw(id){ const l=LAWS.find(x=>x.id===id); if(!l)return;
+    if(S.laws[id]){ delete S.laws[id]; const rev={}; for(const k in l.fx) rev[k]=-l.fx[k]*.6; applyFx(rev); addNews("⚖️ أُلغي قانون «"+l.name+"»."); }
+    else{ if(S.treasury<l.cost)return; S.treasury-=l.cost; S.laws[id]=true; applyFx(l.fx); addNews("⚖️ أُقرّ قانون «"+l.name+"»."); }
+    beep(622,.1); save(); render(); },
+  decree(id){ const d=DECREES.find(x=>x.id===id); if(!d||S.decreeCd[id]>0||S.treasury<d.cost)return;
+    S.treasury-=d.cost; S.decreeCd[id]=d.cd; applyFx(d.fx);
+    addNews("📜 قرار رئاسي: "+d.name+"."); toast("وُقّع: "+d.name); beep(700,.1); save(); render(); },
+  diplomacy(id,kind){ if(S.treasury<2)return; S.treasury-=2; const n=S.neighbors.find(x=>x.id===id);
+    if(kind==="trade"){n.trade=clamp(n.trade+9,0,100);n.rel=clamp(n.rel+4,0,100);applyFx({trade:3});addNews("🚢 اتفاق تجاري جديد مع "+n.name+".");}
+    if(kind==="visit"){n.rel=clamp(n.rel+9,0,100);applyFx({relations:2});addNews("🤝 زيارة رسمية ناجحة إلى "+n.name+".");}
+    if(kind==="aid"){n.rel=clamp(n.rel+7,0,100);applyFx({trust:1.5,pop:1});addNews("🎁 مساعدات إنسانية نيرالية تصل إلى "+n.name+".");}
+    beep(660,.1); save(); render(); },
+  defense(kind){ if(kind==="border"){ if(S.treasury<4)return; S.treasury-=4; applyFx({security:5,relations:-2}); addNews("🛂 تعزيزات دفاعية على الحدود."); }
+    else{ if(S.treasury<3)return; S.treasury-=3; S.neighbors.forEach(n=>n.rel=clamp(n.rel+6,0,100)); applyFx({relations:6,stability:3}); addNews("🕊️ معاهدة سلام وتعاون إقليمي."); }
+    beep(622,.1); save(); render(); },
+  chooseEvent(id,i){ const ev=EVENTS.find(x=>x.id===id); const c=ev.choices[i]; applyFx(c.fx);
+    addNews(ev.icon+" "+ev.title+": "+c.t+"."); closeSheet(); beep(700,.12);
+    if(!checkCollapse()){ save(); render(); } else render(); },
+  campaign(isFinal,kind){ if(kind==="promise")applyFx({pop:5,trust:-2});
+    if(kind==="record")applyFx({trust:4,pop:1});
+    if(kind==="spend"){ if(S.treasury>=6)S.treasury-=6; else S.debt+=6-S.treasury,S.treasury=0; applyFx({pop:8}); }
+    closeSheet(); resolveElection(!!isFinal); }
+};
+window.SR=SR;
+
+/* ---------- البدء ---------- */
+function startGame(state){
+  S=state; $("startView").style.display="none"; $("gameView").style.display="block"; $("tabs").style.display="flex";
+  switchView("home"); render(); save();
+}
+function switchView(v){ curView=v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.toggle("on",el.id==="view-"+v));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
+  if(v==="news")drawChart();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function refreshContinue(){ const s=loadSave(); const b=$("continueBtn");
+  if(s){ b.style.display="flex"; b.textContent="▶️ أكمل حكم "+s.name+" ("+dateLabel(s.month)+")"; } else b.style.display="none"; }
+document.querySelectorAll("#diffRow .btn").forEach(b=>b.onclick=()=>{ diffSel=b.dataset.diff;
+  document.querySelectorAll("#diffRow .btn").forEach(x=>x.classList.toggle("on",x===b)); beep(520,.06); });
+$("newGameBtn").onclick=()=>{ const name=$("rulerName").value.trim()||"الرئيس الجديد";
+  const st=newState(name,diffSel); addNewsInit(st); startGame(st); beep(784,.16,"triangle",.06);
+  showSheet(`<div class="flag">👑</div><h2>أهلًا بك في القصر، ${name}</h2>
+   <p class="mut">نيراليا بانتظارك: خزينة ${fmt(st.treasury)} مليار، دين ${fmt(st.debt)} مليار، بطالة ${fmt(st.unemp,1)}٪ وشعبية ${fmt(st.pop)}٪.<br>
+   عدّل الميزانية، ابنِ المشاريع، واجه الأزمات، واكسب انتخابات السنة الرابعة. اضغط «الشهر التالي» لبدء الحكم فعليًا.</p>
+   <button class="choice" onclick="SR.closeSheet()">🏛️ إلى الحكم</button>`); };
+function addNewsInit(st){ S=st; addNews("👑 "+st.name+" يتسلم رئاسة جمهورية نيراليا وسط آمال كبيرة."); }
+$("continueBtn").onclick=()=>{ const s=loadSave(); if(s){ startGame(s); toast("أهلًا بعودتك 👑"); } };
+$("howBtn").onclick=()=>{ const b=$("howBox"); b.style.display=b.style.display==="none"?"block":"none"; };
+$("nextMonthBtn").onclick=advanceMonth;
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ switchView(b.dataset.view); beep(520,.05); });
+$("soundBtn").textContent=soundOn?"🔊":"🔇";
+$("soundBtn").onclick=()=>{ soundOn=!soundOn; localStorage.setItem("srSound",soundOn?"1":"0"); $("soundBtn").textContent=soundOn?"🔊":"🔇"; if(soundOn)beep(700,.09); };
+if(window.matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")){ const a=$("apkBtn"); if(a)a.style.display="none"; }
+refreshContinue();
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+/* خطاف محاكاة واختبار */
+window.__SR={get state(){return S;},newState,startGame,advanceMonth,render,switchView,monthlyFigures,finalScore,
+  setMonth(m){S.month=m;},forceElection:f=>election(!!f)};
+</script>
+</body>
+</html>
