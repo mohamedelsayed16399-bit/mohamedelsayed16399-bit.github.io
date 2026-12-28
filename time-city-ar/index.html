@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>عدّاد العمر — مدينة الوقت</title>
+<meta name="description" content="لعبة عربية واقعية: كل إنسان فوق رأسه عدّاد عمر يتناقص، وكل شيء يُشترى ويُباع بالوقت. إذا وصل عدّادك صفرًا تموت.">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1220;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;z-index:20}
+#topbar{top:0;right:0;left:0;display:flex;gap:6px;align-items:flex-start;padding:calc(6px + env(safe-area-inset-top)) 8px 0;pointer-events:none}
+#counterBox{background:rgba(5,10,20,.78);border:1.5px solid #22d3ee;border-radius:14px;padding:5px 12px 6px;text-align:center;box-shadow:0 0 18px rgba(34,211,238,.35);min-width:172px}
+#counterBox .lbl{font-size:11px;color:#a5f3fc;letter-spacing:.5px}
+#myTime{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;color:#ecfeff;text-shadow:0 0 12px rgba(34,211,238,.8);direction:ltr}
+#myTime.low{color:#fca5a5;text-shadow:0 0 14px rgba(239,68,68,.9);animation:pulse .6s infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.55}}
+#dayInfo{font-size:11.5px;color:#cbd5e1}
+#needs{flex:1;display:flex;flex-direction:column;gap:3px;max-width:210px}
+.need{display:flex;align-items:center;gap:5px;font-size:11px;background:rgba(5,10,20,.6);border-radius:8px;padding:2px 6px}
+.need .bar{flex:1;height:8px;background:#1e293b;border-radius:5px;overflow:hidden}
+.need .fill{height:100%;border-radius:5px;transition:width .4s}
+#repBox{background:rgba(5,10,20,.78);border:1px solid #475569;border-radius:12px;padding:5px 10px;font-size:12px;text-align:center;line-height:1.5}
+#ticker{top:calc(86px + env(safe-area-inset-top));right:8px;left:8px;text-align:center;pointer-events:none}
+#ticker span{display:inline-block;background:rgba(120,53,15,.85);border:1px solid #f59e0b;color:#fde68a;border-radius:20px;padding:3px 14px;font-size:12.5px;max-width:96%}
+#toast{bottom:168px;right:0;left:0;text-align:center;pointer-events:none;z-index:40}
+#toast span{display:inline-block;background:rgba(2,6,16,.92);border:1px solid #38bdf8;color:#e0f2fe;border-radius:14px;padding:8px 16px;font-size:14.5px;max-width:92%;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#questBar{top:calc(118px + env(safe-area-inset-top));right:8px;background:rgba(5,10,20,.72);border-right:3px solid #facc15;border-radius:10px;padding:5px 10px;font-size:12.5px;max-width:62%}
+#questBar b{color:#fde047}
+#btns{top:calc(118px + env(safe-area-inset-top));left:8px;display:flex;flex-direction:column;gap:6px}
+.iconBtn{width:46px;height:46px;border-radius:14px;border:1px solid #475569;background:rgba(5,10,20,.8);color:#fff;font-size:20px;cursor:pointer}
+.iconBtn:active{transform:scale(.93)}
+#joy{bottom:calc(18px + env(safe-area-inset-bottom));right:16px;width:124px;height:124px;border-radius:50%;background:rgba(148,163,184,.14);border:1.5px solid rgba(148,163,184,.45);touch-action:none;z-index:25}
+#stick{position:absolute;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e2e8f0,#64748b);left:35px;top:35px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#actBtn{bottom:calc(30px + env(safe-area-inset-bottom));left:18px;width:96px;height:96px;border-radius:50%;border:2px solid #facc15;background:radial-gradient(circle at 35% 30%,#fde047,#d97706);color:#1c1005;font-size:16px;font-weight:800;z-index:25;cursor:pointer;box-shadow:0 6px 22px rgba(217,119,6,.5)}
+#actBtn:disabled{filter:grayscale(.9);opacity:.45;box-shadow:none}
+#runBtn{bottom:calc(138px + env(safe-area-inset-bottom));left:34px;width:64px;height:64px;border-radius:50%;border:1.5px solid #38bdf8;background:rgba(8,47,73,.85);color:#bae6fd;font-size:13px;font-weight:700;z-index:25;cursor:pointer}
+#nearLbl{bottom:calc(150px + env(safe-area-inset-bottom));right:0;left:0;text-align:center;pointer-events:none;z-index:24}
+#nearLbl span{background:rgba(2,6,16,.85);border:1px solid #facc15;color:#fef9c3;border-radius:18px;padding:4px 16px;font-size:14px}
+.screen{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,rgba(14,60,90,.92),rgba(2,6,16,.97) 75%)}
+.screen h1{font-size:40px;margin:0 0 4px;color:#ecfeff;text-shadow:0 0 24px rgba(34,211,238,.9)}
+.screen h2{font-size:17px;font-weight:600;color:#fde68a;margin:0 0 14px}
+.screen p{max-width:520px;line-height:1.9;color:#e2e8f0;font-size:15.5px;margin:6px 0}
+.bigBtn{background:linear-gradient(180deg,#22d3ee,#0369a1);border:2px solid #a5f3fc;color:#fff;font-size:19px;font-weight:800;border-radius:16px;padding:14px 42px;margin:8px;cursor:pointer;box-shadow:0 8px 26px rgba(34,211,238,.4)}
+.bigBtn:active{transform:scale(.96)}
+.goldBtn{background:linear-gradient(180deg,#fde047,#d97706);border-color:#fef9c3;color:#1c1005;box-shadow:0 8px 26px rgba(217,119,6,.45)}
+#apkBtn{background:linear-gradient(180deg,#4ade80,#15803d);border-color:#bbf7d0;box-shadow:0 8px 26px rgba(34,197,94,.45)}
+.hidden{display:none!important}
+.panel{position:fixed;z-index:50;right:0;left:0;bottom:0;max-height:82%;overflow-y:auto;background:linear-gradient(180deg,#101c30,#0a1322);border-top:2.5px solid #22d3ee;border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.6)}
+.panel h3{margin:2px 0 4px;font-size:20px;color:#ecfeff}
+.panel .sub{color:#94a3b8;font-size:13px;margin-bottom:10px;line-height:1.7}
+.closeX{position:absolute;top:10px;left:12px;width:40px;height:40px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:17px;cursor:pointer}
+.row{display:flex;align-items:center;gap:10px;background:#16233c;border:1px solid #26395e;border-radius:14px;padding:10px 12px;margin:7px 0}
+.row .ic{font-size:27px;width:40px;text-align:center}
+.row .tt{flex:1;text-align:right}
+.row .tt b{font-size:15.5px;display:block}
+.row .tt small{color:#94a3b8;font-size:12px;line-height:1.6;display:block}
+.price{font-weight:800;color:#fde047;font-size:15px;white-space:nowrap;direction:ltr}
+.price.gain{color:#4ade80}
+.buyBtn{background:linear-gradient(180deg,#22d3ee,#0369a1);border:1px solid #a5f3fc;color:#fff;font-weight:800;border-radius:12px;padding:11px 18px;font-size:14.5px;cursor:pointer;min-width:86px}
+.buyBtn:disabled{filter:grayscale(1);opacity:.4}
+.buyBtn.sell{background:linear-gradient(180deg,#4ade80,#15803d);border-color:#bbf7d0}
+.buyBtn.danger{background:linear-gradient(180deg,#f87171,#991b1b);border-color:#fecaca}
+.buyBtn.gold{background:linear-gradient(180deg,#fde047,#d97706);border-color:#fef9c3;color:#1c1005}
+.tabs{display:flex;gap:6px;margin:8px 0}
+.tab{flex:1;padding:10px;border-radius:12px;border:1px solid #334155;background:#16233c;color:#cbd5e1;font-weight:700;font-size:14px;cursor:pointer}
+.tab.on{background:#0369a1;color:#fff;border-color:#38bdf8}
+.logRow{display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid #1e293b;font-size:13.5px}
+.logRow .amt{font-weight:800;direction:ltr;white-space:nowrap}
+.pos{color:#4ade80}.neg{color:#f87171}
+#workGame{text-align:center;padding:8px 0}
+#workBarWrap{height:34px;background:#1e293b;border-radius:12px;position:relative;overflow:hidden;margin:14px 0;border:1px solid #334155}
+#workZone{position:absolute;top:0;bottom:0;background:rgba(74,222,128,.55);border-right:2px solid #4ade80;border-left:2px solid #4ade80}
+#workCursor{position:absolute;top:0;bottom:0;width:6px;background:#fde047;box-shadow:0 0 12px #fde047}
+select,input[type=range]{accent-color:#22d3ee}
+.kbd{background:#1e293b;border:1px solid #475569;border-bottom-width:3px;border-radius:6px;padding:0 7px;font-size:12px}
+@media(max-width:430px){#myTime{font-size:21px}#counterBox{min-width:146px}.screen h1{font-size:33px}#needs{max-width:150px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud" id="topbar">
+  <div id="counterBox"><div class="lbl">⏳ عدّاد عمرك المتبقي</div><div id="myTime">--:--:--</div><div id="dayInfo"></div></div>
+  <div id="needs">
+    <div class="need">🍞<div class="bar"><div class="fill" id="nFood" style="background:#f59e0b"></div></div><span id="nFoodV"></span></div>
+    <div class="need">⚡<div class="bar"><div class="fill" id="nEnergy" style="background:#38bdf8"></div></div><span id="nEnergyV"></span></div>
+    <div class="need">❤️<div class="bar"><div class="fill" id="nHealth" style="background:#ef4444"></div></div><span id="nHealthV"></span></div>
+  </div>
+  <div id="repBox">⭐ <span id="repV">0</span><br>🎒 <span id="invV">0</span></div>
+</div>
+<div class="hud" id="ticker"><span id="tickerTxt"></span></div>
+<div class="hud" id="questBar"></div>
+<div class="hud" id="btns">
+  <button class="iconBtn" id="bJournal" title="سجل المعاملات">🧾</button>
+  <button class="iconBtn" id="bQuests" title="المهام">🎯</button>
+  <button class="iconBtn" id="bHelp" title="مساعدة">❓</button>
+  <button class="iconBtn" id="bSound" title="الصوت">🔊</button>
+</div>
+<div class="hud" id="nearLbl"><span id="nearTxt" class="hidden"></span></div>
+<div class="hud" id="toast"><span id="toastTxt" class="hidden"></span></div>
+<div class="hud" id="joy"><div id="stick"></div></div>
+<button class="hud" id="runBtn">🏃<br>جري</button>
+<button class="hud" id="actBtn" disabled>تفاعل</button>
+
+<div class="screen" id="startScr">
+  <h1>⏳ عدّاد العمر</h1>
+  <h2>مدينة الوقت — كل شيء يُشترى بالوقت</h2>
+  <p>في هذه المدينة لا توجد نقود. فوق رأس كل إنسان <b style="color:#67e8f9">عدّاد عمره</b> يتناقص كل ثانية. الأكل والمواصلات والإيجار والعلاج… كلها تُدفع من عمرك. والعمل والبيع والتجارة يكسبونك عمرًا إضافيًا.</p>
+  <p style="color:#fca5a5;font-weight:700">إذا وصل عدّادك إلى الصفر… تموت في مكانك. انتبه لمن حولك: بعضهم ينفد وقتهم أمام عينيك.</p>
+  <p>تبدأ بـ<b>٥ أيام</b> فقط. هل تستطيع أن تعيش سنة كاملة؟</p>
+  <button class="bigBtn" id="startBtn">▶ ابدأ الحياة</button>
+  <button class="bigBtn hidden" id="contBtn">↩ أكمل من حيث توقفت</button>
+  <button class="bigBtn" id="apkBtn">📲 ثبّت التطبيق على موبايلك</button>
+  <p style="font-size:12.5px;color:#94a3b8">تحكم: عصا التحكم أو الأسهم/WASD — زر التفاعل أو <span class="kbd">E</span> — الجري يستهلك طاقة وعمرًا أسرع</p>
+</div>
+
+<div class="screen hidden" id="endScr">
+  <h1 id="endTitle"></h1>
+  <h2 id="endSub"></h2>
+  <p id="endStats"></p>
+  <button class="bigBtn goldBtn" id="againBtn">↻ حياة جديدة</button>
+  <button class="bigBtn hidden" id="keepBtn">▶ أكمل اللعب</button>
+</div>
+
+<div class="panel hidden" id="panel"><button class="closeX" id="panelX">✕</button><div id="panelBody"></div></div>
+
+<script>
+'use strict';
+/* ================= عدّاد العمر — مدينة الوقت ================= */
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);resize();
+
+const SEC=1,MIN=60,HOUR=3600,DAY=86400,YEAR=365*DAY;
+const SCALE=90; /* ثانية حقيقية = ٩٠ ثانية من العمر */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const irnd=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function fmt(t){t=Math.max(0,Math.floor(t));const y=Math.floor(t/YEAR);t%=YEAR;const d=Math.floor(t/DAY);t%=DAY;const h=Math.floor(t/HOUR);t%=HOUR;const m=Math.floor(t/MIN),s=t%MIN;
+  if(y>0)return y+'y '+d+'d '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  if(d>0)return d+'d '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function fmtAr(t){t=Math.abs(Math.round(t));if(t>=YEAR)return (t/YEAR).toFixed(t>=10*YEAR?0:1)+' سنة';if(t>=DAY)return (t/DAY).toFixed(1)+' يوم';if(t>=HOUR)return (t/HOUR).toFixed(1)+' ساعة';if(t>=MIN)return Math.round(t/MIN)+' دقيقة';return t+' ثانية';}
+
+/* ---------- الصوت ---------- */
+let AC=null,soundOn=true;
+function beep(f,d,type,g){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.06,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.15));o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}}
+const sfx={buy:()=>{beep(880,.12,'sine',.07);setTimeout(()=>beep(1320,.16,'sine',.07),90);},
+sell:()=>{beep(1320,.1,'triangle',.08);setTimeout(()=>beep(1760,.18,'triangle',.08),80);},
+err:()=>beep(160,.25,'sawtooth',.05),step:()=>beep(rnd(90,120),.05,'sine',.015),
+heart:()=>{beep(55,.14,'sine',.16);setTimeout(()=>beep(50,.12,'sine',.12),170);},
+alarm:()=>{beep(980,.14,'square',.04);setTimeout(()=>beep(980,.14,'square',.04),200);},
+die:()=>{beep(220,.8,'sawtooth',.07);},good:()=>{[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.07),i*110));}};
+
+/* ---------- المدينة ---------- */
+const WORLD={w:2600,h:1900};
+const PLACES=[
+ {id:'restaurant',name:'مطعم الشبعان',icon:'🍽️',x:330,y:300,w:300,h:210,c:'#b45309',c2:'#92400e',kind:'food',desc:'وجبات ساخنة تُدفع من عمرك'},
+ {id:'market',name:'سوبر ماركت الوقت',icon:'🛒',x:820,y:280,w:340,h:220,c:'#0369a1',c2:'#075985',kind:'market',desc:'أكل وشرب وبضائع للتجارة'},
+ {id:'bank',name:'بنك الوقت المركزي',icon:'🏦',x:1400,y:290,w:360,h:240,c:'#334155',c2:'#1e293b',kind:'bank',desc:'قروض وودائع بالوقت — الفائدة عمرك'},
+ {id:'hospital',name:'مستشفى الحياة',icon:'🏥',x:2000,y:300,w:340,h:230,c:'#e2e8f0',c2:'#94a3b8',kind:'hospital',desc:'العلاج غالٍ… لكن الموت أغلى'},
+ {id:'station',name:'محطة المترو',icon:'🚇',x:360,y:820,w:320,h:200,c:'#6d28d9',c2:'#4c1d95',kind:'station',desc:'تنقّل سريع مقابل دقائق من عمرك'},
+ {id:'office',name:'شركة الأعمال',icon:'🏢',x:900,y:810,w:330,h:260,c:'#155e75',c2:'#164e63',kind:'work',desc:'وظائف وورديات — بيع ساعاتك بساعات'},
+ {id:'clothes',name:'محل الأناقة',icon:'👕',x:1450,y:820,w:300,h:210,c:'#be185d',c2:'#9d174d',kind:'clothes',desc:'ملابس ترفع مكانتك وأجرك'},
+ {id:'cinema',name:'سينما النجوم',icon:'🎬',x:1990,y:830,w:320,h:220,c:'#7c2d12',c2:'#431407',kind:'fun',desc:'ترفيه يعيد طاقتك… بثمن'},
+ {id:'home',name:'شقتك المستأجرة',icon:'🏠',x:380,y:1360,w:300,h:220,c:'#a16207',c2:'#854d0e',kind:'home',desc:'نوم وراحة — والإيجار كل يوم'},
+ {id:'factory',name:'مصنع التعبئة',icon:'🏭',x:930,y:1370,w:350,h:240,c:'#57534e',c2:'#44403c',kind:'factory',desc:'شغل يدوي سريع الأجر'},
+ {id:'black',name:'زقاق السوق السوداء',icon:'🌑',x:1520,y:1380,w:280,h:200,c:'#18181b',c2:'#09090b',kind:'black',desc:'وقت رخيص… ومخاطرة كبيرة'},
+ {id:'police',name:'قسم الشرطة',icon:'🚔',x:2030,y:1370,w:310,h:220,c:'#1d4ed8',c2:'#1e3a8a',kind:'police',desc:'ادفع غراماتك وسوِّ وضعك'},
+];
+const ROADS_X=[700,1300,1870],ROADS_Y=[620,1180,1680];
+const TREES=[],LAMPS=[],CARS=[];
+for(let i=0;i<70;i++){const x=rnd(60,WORLD.w-60),y=rnd(60,WORLD.h-60);
+  if(PLACES.some(p=>x>p.x-40&&x<p.x+p.w+40&&y>p.y-40&&y<p.y+p.h+40))continue;
+  if(ROADS_X.some(r=>Math.abs(x-r)<70)||ROADS_Y.some(r=>Math.abs(y-r)<70))continue;
+  TREES.push({x,y,s:rnd(.8,1.35),h:rnd(-14,14)});}
+ROADS_X.forEach(x=>{for(let y=120;y<WORLD.h;y+=260)LAMPS.push({x:x-58,y});});
+ROADS_Y.forEach(y=>{for(let x=140;x<WORLD.w;x+=300)LAMPS.push({x,y:y-58});});
+const CARCOL=['#dc2626','#2563eb','#eab308','#e5e7eb','#111827','#059669','#9333ea','#ea580c'];
+for(let i=0;i<10;i++){const horiz=i%2===0;CARS.push({horiz,lane:horiz?pick(ROADS_Y):pick(ROADS_X),pos:rnd(0,horiz?WORLD.w:WORLD.h),dir:Math.random()<.5?1:-1,sp:rnd(150,260),c:pick(CARCOL)});}
+
+/* ---------- البضائع والأسعار ---------- */
+const GOODS=[
+ {id:'bread',name:'رغيف خبز',icon:'🍞',base:18*MIN,food:22},
+ {id:'water',name:'زجاجة ماء',icon:'💧',base:12*MIN,food:8},
+ {id:'meal',name:'وجبة كاملة',icon:'🍲',base:2.6*HOUR,food:75},
+ {id:'coffee',name:'قهوة',icon:'☕',base:35*MIN,energy:25},
+ {id:'phone',name:'هاتف ذكي',icon:'📱',base:9*DAY,trade:1},
+ {id:'watch',name:'ساعة فاخرة',icon:'⌚',base:22*DAY,trade:1},
+ {id:'gold',name:'سبيكة ذهب',icon:'🪙',base:55*DAY,trade:1},
+ {id:'bike',name:'دراجة',icon:'🚲',base:6*DAY,trade:1},
+ {id:'medicine',name:'علبة دواء',icon:'💊',base:5*HOUR,health:30},
+ {id:'cloth',name:'طقم ملابس',icon:'👔',base:3.2*DAY,trade:1},
+];
+const priceMul={};GOODS.forEach(g=>priceMul[g.id]=1);
+let eventTxt='📢 أخبار المدينة: أسعار الوقت مستقرة اليوم';
+const EVENTS=[
+ ()=>{priceMul.meal*=1.6;priceMul.bread*=1.5;return '📢 غلاء مفاجئ: أسعار الأكل قفزت ٥٠٪!';},
+ ()=>{priceMul.phone*=.55;return '📢 تخفيضات: الهواتف بنصف الثمن اليوم!';},
+ ()=>{priceMul.gold*=1.8;return '📢 الذهب يشتعل: سعر السبيكة قفز ٨٠٪!';},
+ ()=>{priceMul.medicine*=2;return '📢 موجة مرض: الدواء تضاعف ثمنه!';},
+ ()=>{GOODS.forEach(g=>priceMul[g.id]=clamp(priceMul[g.id]*rnd(.85,1.15),.45,2.6));return '📢 السوق يتقلب: الأسعار تتحرك في كل مكان';},
+ ()=>{priceMul.coffee*=.5;priceMul.water*=.6;return '📢 عروض الصباح: القهوة والماء برخص التراب';},
+ ()=>{priceMul.watch*=1.7;priceMul.cloth*=1.4;return '📢 موسم الأغنياء: الكماليات نار!';},
+];
+function priceOf(g){return Math.round(g.base*priceMul[g.id]);}
+function sellPriceOf(g){return Math.round(priceOf(g)*.82);}
+
+/* ---------- الحالة ---------- */
+const NAMES=['سارة','كريم','نور','عمر','ليلى','يوسف','مريم','حسن','فاطمة','طارق','هند','سامي','دينا','رامي','أمل','خالد','رنا','وليد','منى','آدم','سلمى','زياد','فرح','باسم'];
+const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac','#a0662c'];
+const SHIRT=['#dc2626','#2563eb','#059669','#d97706','#7c3aed','#db2777','#0891b2','#4d7c0f','#e5e7eb','#1f2937','#b45309','#0f766e'];
+const PANTS=['#1e3a8a','#111827','#374151','#78350f','#14532d','#4a044e','#e5e7eb'];
+const HAIRC=['#111827','#3b2314','#6b4423','#9ca3af','#d6c08a','#7c2d12'];
+let S=null;
+function newState(){return{
+  balance:5*DAY,food:80,energy:85,health:92,rep:0,day:1,clock:8*HOUR,
+  px:1300,py:1050,dir:1,walk:0,moving:false,running:false,
+  inv:{},journal:[],questsDone:[],questIdx:0,loan:0,loanDue:0,deposit:0,
+  fine:0,wanted:0,rentPaidDay:1,clothes:0,survived:0,earned:0,spent:0,given:0,
+  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now()
+};}
+let npcs=[];
+function spawnNPC(low){const rich=Math.random()<.16;
+  const bal=low?rnd(2*HOUR,20*HOUR):rich?rnd(3*YEAR,60*YEAR):rnd(2*DAY,300*DAY);
+  let sx=1300,sy=1050;for(let i=0;i<30;i++){sx=rnd(120,WORLD.w-120);sy=rnd(120,WORLD.h-120);
+    if(!PLACES.some(p=>sx>p.x-30&&sx<p.x+p.w+30&&sy>p.y-30&&sy<p.y+p.h+30))break;}
+  return{x:sx,y:sy,tx:sx,ty:sy,balance:bal,
+   name:pick(NAMES),skin:pick(SKIN),shirt:pick(SHIRT),pants:pick(PANTS),hair:pick(HAIRC),
+   female:Math.random()<.5,dir:1,walk:rnd(0,6),sp:rnd(38,72),state:'walk',t:rnd(1,5),
+   dead:false,deadT:0,scale:rnd(.94,1.06),beg:bal<DAY,queue:null};}
+function initNPCs(){npcs=[];for(let i=0;i<20;i++)npcs.push(spawnNPC(i<3));}
+const QUESTS=[
+ {id:'q1',t:'أول لقمة',d:'اشترِ وجبة أو خبزًا وكُل حتى لا يجوع جسدك',check:()=>S.spent>0&&S.food>70,reward:6*HOUR},
+ {id:'q2',t:'أول أجر',d:'اعمل وردية في الشركة أو المصنع',check:()=>S.worked>=1,reward:8*HOUR},
+ {id:'q3',t:'قلب رحيم',d:'ساعد إنسانًا عدّاده أقل من يوم',check:()=>S.helped>=1,reward:12*HOUR},
+ {id:'q4',t:'تاجر صغير',d:'اشترِ بضاعة وبعها بربح',check:()=>S.traded>=1,reward:1*DAY},
+ {id:'q5',t:'أسبوع النجاة',d:'عِش حتى اليوم السابع',check:()=>S.day>=7,reward:3*DAY},
+ {id:'q6',t:'رصيد محترم',d:'اجعل عدّادك يتجاوز ٣٠ يومًا',check:()=>S.balance>=30*DAY,reward:5*DAY},
+ {id:'q7',t:'سمعة طيبة',d:'ارفع سمعتك إلى ٢٠',check:()=>S.rep>=20,reward:7*DAY},
+ {id:'q8',t:'نصف سنة',d:'اجعل عدّادك يتجاوز ١٨٠ يومًا',check:()=>S.balance>=180*DAY,reward:20*DAY},
+ {id:'q9',t:'سنة كاملة',d:'اجعل عدّادك يتجاوز سنة — النهاية العظمى',check:()=>S.balance>=YEAR,reward:60*DAY},
+];
+function log(txt,amt){S.journal.unshift({txt,amt,day:S.day});if(S.journal.length>80)S.journal.pop();}
+function earn(amt,txt){S.balance+=amt;S.earned+=amt;if(txt)log(txt,amt);}
+function spend(amt,txt){if(S.balance<amt)return false;S.balance-=amt;S.spent+=amt;if(txt)log(txt,-amt);return true;}
+let toastT=null;
+function toast(msg,ms){const t=$('toastTxt');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms||3400);}
+function save(){try{localStorage.setItem('timeCityArV1',JSON.stringify(S));}catch(e){}}
+function loadSave(){try{const d=localStorage.getItem('timeCityArV1');return d?JSON.parse(d):null;}catch(e){return null;}}
+
+/* ---------- التفاعل ---------- */
+let nearPlace=null,nearNPC=null,panelOpen=false,playing=false,queueWait=0;
+function dist(ax,ay,bx,by){return Math.hypot(ax-bx,ay-by);}
+function findNear(){nearPlace=null;nearNPC=null;let best=1e9;
+  for(const p of PLACES){const cx=p.x+p.w/2,cy=p.y+p.h+26;const d=dist(S.px,S.py,cx,cy);
+    if(d<150&&d<best){best=d;nearPlace=p;}}
+  for(const n of npcs){if(n.dead)continue;const d=dist(S.px,S.py,n.x,n.y);
+    if(d<78&&d<best){best=d;nearNPC=n;nearPlace=null;}}
+  const lbl=$('nearTxt'),btn=$('actBtn');
+  if(nearNPC){lbl.textContent='👤 '+nearNPC.name+' — عدّاده '+fmt(nearNPC.balance);lbl.classList.remove('hidden');btn.disabled=false;btn.innerHTML='كلام<br>💬';}
+  else if(nearPlace){lbl.textContent=nearPlace.icon+' '+nearPlace.name;lbl.classList.remove('hidden');btn.disabled=false;btn.innerHTML='ادخل<br>'+nearPlace.icon;}
+  else{lbl.classList.add('hidden');btn.disabled=true;btn.textContent='تفاعل';}}
+function queueLen(p){return npcs.filter(n=>n.queue===p.id&&!n.dead).length;}
+function openPanel(html){$('panelBody').innerHTML=html;$('panel').classList.remove('hidden');panelOpen=true;$('panel').scrollTop=0;}
+function closePanel(){$('panel').classList.add('hidden');panelOpen=false;}
+$('panelX').onclick=closePanel;
+function rowBuy(g,act){const pr=act==='sell'?sellPriceOf(g):priceOf(g);const have=S.inv[g.id]||0;
+  return `<div class="row"><div class="ic">${g.icon}</div><div class="tt"><b>${g.name}${have?' ×'+have:''}</b><small>${g.food?'شبع +'+g.food:g.energy?'طاقة +'+g.energy:g.health?'صحة +'+g.health:'بضاعة للتجارة — سعرها يتقلب'}</small></div>
+  <div class="price">${fmt(pr)}</div>
+  <button class="buyBtn ${act==='sell'?'sell':''}" data-act="${act}" data-id="${g.id}" ${act==='sell'&&!have?'disabled':''}>${act==='sell'?'بيع':'اشترِ'}</button></div>`;}
+function shopPanel(p,goods,tab){tab=tab||'buy';
+  const q=queueLen(p);
+  openPanel(`<h3>${p.icon} ${p.name}</h3><div class="sub">${p.desc} — عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b>${q?` — طابور أمامك: ${q} أشخاص`:''}</div>
+  <div class="tabs"><button class="tab ${tab==='buy'?'on':''}" data-tab="buy">🛒 شراء بالوقت</button><button class="tab ${tab==='sell'?'on':''}" data-tab="sell">💰 بيع وكسب وقت</button></div>
+  ${goods.map(g=>rowBuy(g,tab)).join('')}
+  <div class="sub">الأسعار تتغير مع السوق والأخبار. البيع يكون بـ٨٢٪ من سعر الشراء.</div>`);
+  $('panelBody').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>shopPanel(p,goods,b.dataset.tab));
+  bindBuy(p,goods,tab);}
+function bindBuy(p,goods,tab){$('panelBody').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+  const g=GOODS.find(x=>x.id===b.dataset.id);
+  if(b.dataset.act==='buy'){const pr=priceOf(g);
+    if(!spend(pr,'شراء '+g.name+' من '+p.name)){sfx.err();toast('❌ عدّادك لا يكفي! تحتاج '+fmtAr(pr));return;}
+    if(g.food||g.energy||g.health){applyConsumable(g);toast(g.icon+' '+g.name+': دفعت '+fmtAr(pr)+' من عمرك');}
+    else{S.inv[g.id]=(S.inv[g.id]||0)+1;toast(g.icon+' اشتريت '+g.name+' بـ'+fmtAr(pr)+' — بِعها حين يرتفع السعر');}
+    sfx.buy();}
+  else{const pr=sellPriceOf(g);if(!(S.inv[g.id]>0))return;
+    S.inv[g.id]--;earn(pr,'بيع '+g.name+' في '+p.name);S.traded++;sfx.sell();
+    toast('💰 بعت '+g.name+' وكسبت '+fmtAr(pr)+' من العمر');}
+  save();shopPanel(p,goods,tab);checkQuests();});}
+function applyConsumable(g){if(g.food)S.food=clamp(S.food+g.food,0,100);if(g.energy)S.energy=clamp(S.energy+g.energy,0,100);if(g.health)S.health=clamp(S.health+g.health,0,100);}
+
+let workState=null;
+function workPanel(p){const jobs=p.kind==='factory'
+  ?[{n:'تعبئة صناديق',ic:'📦',pay:7*HOUR,energy:22,d:'وردية يدوية سريعة'},
+    {n:'فرز بضائع',ic:'🧺',pay:9*HOUR,energy:28,d:'تحتاج تركيزًا'},
+    {n:'تحميل شاحنات',ic:'🚚',pay:13*HOUR,energy:40,d:'متعبة لكن أجرها أعلى'}]
+  :[{n:'إدخال بيانات',ic:'⌨️',pay:8*HOUR,energy:16,d:'عمل مكتبي هادئ'},
+    {n:'خدمة عملاء',ic:'🎧',pay:11*HOUR,energy:24,d:'زبائن غاضبون ووقت يطير'},
+    {n:'إدارة مشروع',ic:'📊',pay:18*HOUR,energy:34,d:'مسؤولية كبيرة وأجر أكبر'}];
+  const bonus=1+S.clothes*.15+(S.rep>10?.1:0);
+  openPanel(`<h3>${p.icon} ${p.name}</h3><div class="sub">أنت تبيع ساعات تعبك بساعات عمر. الأجر يتأثر بملابسك وسمعتك (×${bonus.toFixed(2)}). طاقتك: ${Math.round(S.energy)}٪</div>
+  ${jobs.map((j,i)=>`<div class="row"><div class="ic">${j.ic}</div><div class="tt"><b>${j.n}</b><small>${j.d} — طاقة −${j.energy}</small></div>
+  <div class="price gain">+${fmt(Math.round(j.pay*bonus))}</div>
+  <button class="buyBtn sell" data-job="${i}" ${S.energy<j.energy?'disabled':''}>اشتغل</button></div>`).join('')}
+  <div class="sub">أثناء الوردية: أوقف المؤشر داخل المنطقة الخضراء ٣ مرات لتربح الأجر كاملًا.</div>`);
+  $('panelBody').querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{
+    const j=jobs[+b.dataset.job];startWork(p,j,Math.round(j.pay*bonus));});}
+function startWork(p,j,pay){workState={p,j,pay,hits:0,tries:0,pos:0,dir:1,speed:rnd(1.1,1.5),zone:rnd(.15,.7),zw:.2};
+  openPanel(`<h3>${j.ic} ${j.n}</h3><div class="sub">اضغط «أوقف» حين يكون المؤشر داخل الأخضر — نجاحات: <b id="wHits">0</b>/٣</div>
+  <div id="workGame"><div id="workBarWrap"><div id="workZone"></div><div id="workCursor"></div></div>
+  <button class="buyBtn gold" id="wStop" style="font-size:18px;padding:14px 44px">⏸ أوقف</button></div>`);
+  const z=$('workZone');z.style.right=(workState.zone*100)+'%';z.style.width=(workState.zw*100)+'%';
+  $('wStop').onclick=()=>{if(!workState)return;workState.tries++;
+    const inZone=workState.pos>=workState.zone&&workState.pos<=workState.zone+workState.zw;
+    if(inZone){workState.hits++;sfx.good();}else sfx.err();
+    $('wHits').textContent=workState.hits;
+    workState.zone=rnd(.05,.78);workState.speed+=.22;
+    const zz=$('workZone');zz.style.right=(workState.zone*100)+'%';
+    if(workState.hits>=3||workState.tries>=6)finishWork();};}
+function finishWork(){const{p,j,pay,hits}=workState;workState=null;
+  const ratio=hits>=3?1:hits===2?.65:hits===1?.35:.1;
+  const got=Math.round(pay*ratio);S.energy=clamp(S.energy-j.energy,0,100);
+  S.food=clamp(S.food-14,0,100);S.worked++;earn(got,'أجر '+j.n+' في '+p.name);
+  advanceClock(3*HOUR);save();sfx.sell();checkQuests();
+  openPanel(`<h3>✅ انتهت الوردية</h3><div class="sub">${hits>=3?'أداء ممتاز!':hits>=1?'أداء متوسط.':'يوم سيئ في الشغل.'} كسبت <b style="color:#4ade80">${fmt(got)}</b> (${fmtAr(got)}) من العمر. طاقتك الآن ${Math.round(S.energy)}٪.</div>
+  <button class="buyBtn" id="wAgain" style="width:100%;padding:14px">وردية أخرى</button>
+  <button class="buyBtn sell" id="wOut" style="width:100%;padding:14px;margin-top:8px">اخرج إلى الشارع</button>`);
+  $('wAgain').onclick=()=>workPanel(p);$('wOut').onclick=closePanel;}
+function bankPanel(p){const loanOpts=[1*DAY,7*DAY,30*DAY];
+  openPanel(`<h3>🏦 بنك الوقت المركزي</h3><div class="sub">عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b>${S.loan?`<br>⚠️ عليك قرض <b style="color:#f87171">${fmt(S.loan)}</b> يستحق في اليوم ${S.loanDue}`:''}${S.deposit?`<br>وديعتك: <b style="color:#4ade80">${fmt(S.deposit)}</b> تنمو ٢٪ كل يوم`:''}</div>
+  <div class="row"><div class="ic">💳</div><div class="tt"><b>اقترض وقتًا</b><small>فائدة ٢٥٪ — إن تأخرت يُخصم من عدّادك قسرًا مع غرامة</small></div></div>
+  ${loanOpts.map(a=>`<div class="row"><div class="ic">⏳</div><div class="tt"><b>قرض ${fmtAr(a)}</b><small>تردّ ${fmtAr(a*1.25)} خلال ٣ أيام</small></div>
+  <button class="buyBtn gold" data-loan="${a}" ${S.loan?'disabled':''}>اقترض</button></div>`).join('')}
+  <div class="row"><div class="ic">🏧</div><div class="tt"><b>سدّد قرضك</b><small>${S.loan?'المستحق الآن '+fmt(S.loan):'لا قروض عليك'}</small></div>
+  <button class="buyBtn sell" id="payLoan" ${!S.loan||S.balance<S.loan?'disabled':''}>سدّد</button></div>
+  <div class="row"><div class="ic">💎</div><div class="tt"><b>أودع يومًا من عمرك</b><small>ينمو ٢٪ يوميًا — اسحبه متى شئت</small></div>
+  <button class="buyBtn" id="depBtn" ${S.balance<DAY?'disabled':''}>أودع</button></div>
+  <div class="row"><div class="ic">💸</div><div class="tt"><b>اسحب وديعتك</b><small>${S.deposit?'المتاح '+fmt(S.deposit):'لا وديعة'}</small></div>
+  <button class="buyBtn sell" id="wdBtn" ${!S.deposit?'disabled':''}>اسحب</button></div>`);
+  $('panelBody').querySelectorAll('[data-loan]').forEach(b=>b.onclick=()=>{const a=+b.dataset.loan;
+    S.loan=Math.round(a*1.25);S.loanDue=S.day+3;earn(a,'قرض من بنك الوقت');sfx.buy();save();
+    toast('💳 اقترضت '+fmtAr(a)+' — ردّ '+fmtAr(S.loan)+' قبل اليوم '+S.loanDue);bankPanel(p);});
+  const pl=$('payLoan');if(pl)pl.onclick=()=>{if(spend(S.loan,'سداد قرض البنك')){S.loan=0;S.rep+=3;sfx.sell();toast('✅ سددت قرضك وسمعتك ارتفعت');save();bankPanel(p);}};
+  $('depBtn').onclick=()=>{if(spend(DAY,'إيداع في بنك الوقت')){S.deposit+=DAY;sfx.buy();save();bankPanel(p);}};
+  $('wdBtn').onclick=()=>{earn(S.deposit,'سحب وديعة البنك');S.deposit=0;sfx.sell();save();bankPanel(p);};}
+function hospitalPanel(p){const treats=[
+  {n:'فحص وعلاج بسيط',ic:'🩺',cost:4*HOUR,health:30,d:'للتعب الخفيف'},
+  {n:'علاج كامل',ic:'💉',cost:14*HOUR,health:65,d:'يعيدك تقريبًا جديدًا'},
+  {n:'عملية إنقاذ حياة',ic:'🫀',cost:3*DAY,health:100,d:'صحة كاملة فورًا'},
+  {n:'حقنة شباب',ic:'✨',cost:10*DAY,health:100,bonus:2*DAY,d:'صحة كاملة + يومان عمر إضافيان'}];
+  openPanel(`<h3>🏥 مستشفى الحياة</h3><div class="sub">صحتك: ${Math.round(S.health)}٪ — الصحة المنخفضة تُسرّع نزيف عدّادك. عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b></div>
+  ${treats.map((t,i)=>`<div class="row"><div class="ic">${t.ic}</div><div class="tt"><b>${t.n}</b><small>${t.d} — صحة +${t.health}</small></div>
+  <div class="price">${fmt(t.cost)}</div><button class="buyBtn" data-t="${i}">عالجني</button></div>`).join('')}
+  <div class="sub">دواء أرخص في السوبر ماركت، لكنه أضعف.</div>`);
+  $('panelBody').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=treats[+b.dataset.t];
+    if(!spend(t.cost,'علاج: '+t.n+' في المستشفى')){sfx.err();toast('❌ لا يكفي عدّادك للعلاج! جرّب قرضًا من البنك');return;}
+    S.health=clamp(S.health+t.health,0,100);if(t.bonus)earn(t.bonus,'حقنة شباب');sfx.good();save();
+    toast('❤️ صحتك الآن '+Math.round(S.health)+'٪');hospitalPanel(p);});}
+function stationPanel(p){const dests=PLACES.filter(x=>x.id!=='station');
+  openPanel(`<h3>🚇 محطة المترو</h3><div class="sub">تذكرة لأي مكان: <b style="color:#fde047">٤٥ دقيقة</b> من عمرك. عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b></div>
+  ${dests.map(d=>`<div class="row"><div class="ic">${d.icon}</div><div class="tt"><b>${d.name}</b><small>${d.desc}</small></div>
+  <button class="buyBtn" data-dest="${d.id}">اركب</button></div>`).join('')}`);
+  $('panelBody').querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>{
+    if(!spend(45*MIN,'تذكرة مترو')){sfx.err();toast('❌ لا يكفي عدّادك حتى للتذكرة!');return;}
+    const d=PLACES.find(x=>x.id===b.dataset.dest);S.px=d.x+d.w/2;S.py=d.y+d.h+70;
+    advanceClock(20*MIN);sfx.buy();closePanel();save();toast('🚇 وصلت إلى '+d.name);});}
+function homePanel(p){const rent=8*HOUR;
+  openPanel(`<h3>🏠 شقتك المستأجرة</h3><div class="sub">الإيجار ${fmt(rent)} كل يوم يُخصم تلقائيًا عند منتصف الليل. طاقتك ${Math.round(S.energy)}٪ — النوم يعيدها لكن عدّادك يستمر في النزيف أثناء نومك.</div>
+  <div class="row"><div class="ic">😴</div><div class="tt"><b>نوم قصير</b><small>طاقة +٤٥ — يمر ٤ ساعات من عمرك</small></div>
+  <button class="buyBtn" id="napBtn">نام</button></div>
+  <div class="row"><div class="ic">🛏️</div><div class="tt"><b>نوم ليلة كاملة</b><small>طاقة كاملة وصحة +١٥ — يمر ٨ ساعات</small></div>
+  <button class="buyBtn" id="sleepBtn">نام</button></div>
+  <div class="row"><div class="ic">🍳</div><div class="tt"><b>اطبخ من مخزونك</b><small>${(S.inv.bread||0)?'عندك خبز ×'+S.inv.bread+' — شبع +٣٥':'لا خبز في مخزونك'}</small></div>
+  <button class="buyBtn sell" id="cookBtn" ${!(S.inv.bread>0)?'disabled':''}>اطبخ</button></div>`);
+  $('napBtn').onclick=()=>sleep(4*HOUR,45,5);
+  $('sleepBtn').onclick=()=>sleep(8*HOUR,100,15);
+  const cb=$('cookBtn');if(cb)cb.onclick=()=>{S.inv.bread--;S.food=clamp(S.food+35,0,100);sfx.good();save();homePanel(p);};}
+function sleep(secs,energy,health){S.balance-=secs;log('نوم — مرّ من عمرك',-secs);advanceClock(secs);
+  S.energy=clamp(S.energy+energy,0,100);S.health=clamp(S.health+health,0,100);
+  S.food=clamp(S.food-12,0,100);closePanel();save();sfx.good();
+  toast('😴 استيقظت — طاقتك '+Math.round(S.energy)+'٪ وعدّادك نقص '+fmtAr(secs));
+  if(S.balance<=0)die('نمت ولم تستيقظ… نفد عدّادك أثناء النوم');}
+function blackPanel(p){openPanel(`<h3>🌑 زقاق السوق السوداء</h3><div class="sub">هنا يُباع الوقت المسروق برخص. كل صفقة قد تجلب الشرطة: غرامة وسمعة مدمرة. عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b></div>
+  <div class="row"><div class="ic">🕰️</div><div class="tt"><b>اشترِ يومًا مسروقًا</b><small>تدفع ٦ ساعات فقط وتكسب يومًا — خطر الشرطة ٣٠٪</small></div>
+  <button class="buyBtn danger" id="bm1">صفقة</button></div>
+  <div class="row"><div class="ic">⌛</div><div class="tt"><b>اشترِ أسبوعًا مسروقًا</b><small>تدفع يومين وتكسب ٧ أيام — خطر الشرطة ٤٥٪</small></div>
+  <button class="buyBtn danger" id="bm2">صفقة</button></div>
+  <div class="row"><div class="ic">🎲</div><div class="tt"><b>قمار الوقت</b><small>راهن بـ٦ ساعات: اربح ضعفها أو اخسرها</small></div>
+  <button class="buyBtn gold" id="bm3">راهن</button></div>`);
+  const deal=(cost,gain,risk)=>{if(!spend(cost,'صفقة سوق سوداء')){sfx.err();toast('❌ عدّادك لا يكفي حتى للصفقة الرخيصة');return;}
+    if(Math.random()<risk){S.wanted++;S.fine+=gain;S.rep-=12;sfx.alarm();
+      toast('🚔 الشرطة! غرامة '+fmtAr(gain)+' وسمعتك تحطمت — سوِّ وضعك في القسم',5000);
+      log('غرامة سوق سوداء مستحقة',0);}
+    else{earn(gain,'وقت من السوق السوداء');S.rep-=4;sfx.sell();toast('🌑 صفقة ناجحة… كسبت '+fmtAr(gain)+' لكن ضميرك وسمعتك دفعا الثمن');}
+    save();blackPanel(p);};
+  $('bm1').onclick=()=>deal(6*HOUR,DAY,.30);
+  $('bm2').onclick=()=>deal(2*DAY,7*DAY,.45);
+  $('bm3').onclick=()=>{if(!spend(6*HOUR,'رهان قمار الوقت')){sfx.err();toast('❌ لا يكفي عدّادك للرهان');return;}
+    if(Math.random()<.46){earn(12*HOUR,'فوز في قمار الوقت');sfx.sell();toast('🎲 ربحت! +١٢ ساعة');}
+    else{sfx.err();toast('🎲 خسرت رهانك… ٦ ساعات من عمرك تبخرت');}
+    save();blackPanel(p);};}
+function policePanel(p){openPanel(`<h3>🚔 قسم الشرطة</h3><div class="sub">${S.fine?`عليك غرامات <b style="color:#f87171">${fmt(S.fine)}</b> — إن لم تدفع خلال يوم تُخصم قسرًا بضعفها`:'سجلّك نظيف. المدينة تراقب عدّادات الجميع.'}<br>سمعتك: ${S.rep} ${S.wanted?'— مطلوب في '+S.wanted+' قضايا':''}</div>
+  <div class="row"><div class="ic">🧾</div><div class="tt"><b>ادفع كل الغرامات</b><small>${S.fine?'المستحق '+fmt(S.fine):'لا غرامات'}</small></div>
+  <button class="buyBtn sell" id="payFine" ${!S.fine?'disabled':''}>ادفع</button></div>
+  <div class="row"><div class="ic">🤝</div><div class="tt"><b>خدمة مجتمع</b><small>اعمل ساعتين لصالح المدينة: سمعة +٦ وطاقة −٢٠</small></div>
+  <button class="buyBtn" id="serveBtn" ${S.energy<20?'disabled':''}>اخدم</button></div>`);
+  const pf=$('payFine');if(pf)pf.onclick=()=>{if(spend(S.fine,'دفع غرامات الشرطة')){S.fine=0;S.wanted=0;sfx.sell();toast('✅ سجلّك نظيف الآن');save();policePanel(p);}else{sfx.err();toast('❌ عدّادك لا يكفي للغرامة!');}};
+  $('serveBtn').onclick=()=>{S.energy-=20;S.rep+=6;advanceClock(2*HOUR);sfx.good();save();toast('🤝 سمعتك ارتفعت إلى '+S.rep);policePanel(p);};}
+function funPanel(p){const opts=[
+  {n:'فيلم سينمائي',ic:'🎬',cost:3*HOUR,energy:35,d:'ساعتان من النسيان الجميل'},
+  {n:'حفلة موسيقية',ic:'🎵',cost:6*HOUR,energy:55,d:'طاقة وبهجة'},
+  {n:'يوم في الملاهي',ic:'🎡',cost:14*HOUR,energy:90,d:'تنسى أن عدّادك ينزف'}];
+  openPanel(`<h3>🎬 سينما النجوم</h3><div class="sub">الترفيه يعيد طاقتك وصحتك النفسية… وكل دقيقة منه من عمرك أصلًا. طاقتك ${Math.round(S.energy)}٪</div>
+  ${opts.map((o,i)=>`<div class="row"><div class="ic">${o.ic}</div><div class="tt"><b>${o.n}</b><small>${o.d} — طاقة +${o.energy}</small></div>
+  <div class="price">${fmt(o.cost)}</div><button class="buyBtn" data-f="${i}">استمتع</button></div>`).join('')}`);
+  $('panelBody').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.f];
+    if(!spend(o.cost,'ترفيه: '+o.n)){sfx.err();toast('❌ الترفيه للأغنياء بالوقت فقط!');return;}
+    S.energy=clamp(S.energy+o.energy,0,100);S.health=clamp(S.health+6,0,100);advanceClock(2*HOUR);sfx.good();save();
+    toast('🎉 طاقتك الآن '+Math.round(S.energy)+'٪');funPanel(p);});}
+function clothesPanel(p){const lv=[{n:'ملابس عادية',cost:1*DAY},{n:'ملابس أنيقة',cost:4*DAY},{n:'بدلة فاخرة',cost:12*DAY}];
+  openPanel(`<h3>👕 محل الأناقة</h3><div class="sub">مظهرك يرفع أجرك في العمل واحترام الناس لك. مستواك الحالي: ${S.clothes===0?'بسيط':lv[S.clothes-1].n}</div>
+  ${lv.map((l,i)=>`<div class="row"><div class="ic">👔</div><div class="tt"><b>${l.n}</b><small>أجر العمل +${(i+1)*15}٪</small></div>
+  <div class="price">${fmt(l.cost)}</div><button class="buyBtn" data-c="${i}" ${S.clothes>i?'disabled':''}>${S.clothes>i?'عندك':'اشترِ'}</button></div>`).join('')}
+  <div class="sub">يمكنك أيضًا شراء أطقم للتجارة من السوبر ماركت وبيعها هنا بسعر السوق.</div>
+  ${(S.inv.cloth>0)?rowBuy(GOODS.find(g=>g.id==='cloth'),'sell'):''}`);
+  $('panelBody').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;
+    if(!spend(lv[i].cost,'شراء '+lv[i].n)){sfx.err();toast('❌ الأناقة غالية بالوقت!');return;}
+    S.clothes=i+1;S.rep+=2;sfx.good();save();toast('👔 مظهرك صار أرقى — أجرك سيزيد');clothesPanel(p);});
+  bindBuy(p,[GOODS.find(g=>g.id==='cloth')],'sell');}
+function npcPanel(n){const low=n.balance<DAY,rich=n.balance>YEAR;
+  const mood=low?'😰 يرتجف خوفًا — عدّاده يوشك على الصفر':rich?'😎 غني بالوقت، لا ينظر لعدّاده أصلًا':'😐 إنسان عادي يحسب كل دقيقة';
+  openPanel(`<h3>👤 ${n.name}</h3><div class="sub">${mood}<br>عدّاده: <b style="color:${low?'#f87171':'#67e8f9'}">${fmt(n.balance)}</b> — عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b></div>
+  <div class="row"><div class="ic">🎁</div><div class="tt"><b>أعطِه ساعة من عمرك</b><small>سمعة +${low?6:2}${low?' — قد تنقذ حياته':''}</small></div>
+  <button class="buyBtn sell" id="give1">أعطِ</button></div>
+  <div class="row"><div class="ic">💝</div><div class="tt"><b>أعطِه يومًا كاملًا</b><small>سمعة +${low?18:6} — كرم نادر في هذه المدينة</small></div>
+  <button class="buyBtn sell" id="give2">أعطِ</button></div>
+  <div class="row"><div class="ic">🙏</div><div class="tt"><b>اطلب منه مساعدة</b><small>${rich?'الأغنياء أحيانًا يتصدقون بساعات':'ربما يعطيك شيئًا إن كانت سمعتك طيبة'}</small></div>
+  <button class="buyBtn" id="askBtn">اطلب</button></div>
+  <div class="row"><div class="ic">🦹</div><div class="tt"><b>اسرق من عدّاده</b><small>خطر الشرطة ${rich?55:35}٪ — غرامة وسمعة مدمرة</small></div>
+  <button class="buyBtn danger" id="stealBtn">اسرق</button></div>`);
+  const give=(amt,rep)=>{if(S.balance<=amt){sfx.err();toast('❌ لا تستطيع العطاء وأنت على حافة الموت');return;}
+    S.balance-=amt;S.given+=amt;n.balance+=amt;S.rep+=rep;if(low)S.helped++;
+    log('عطاء لـ'+n.name,-amt);sfx.good();save();checkQuests();
+    toast('🎁 أعطيت '+n.name+' '+fmtAr(amt)+' — عدّاده الآن '+fmt(n.balance));npcPanel(n);};
+  $('give1').onclick=()=>give(HOUR,low?6:2);
+  $('give2').onclick=()=>give(DAY,low?18:6);
+  $('askBtn').onclick=()=>{const chance=rich?.55:S.rep>=15?.4:.15;
+    if(Math.random()<chance&&n.balance>2*HOUR){const amt=Math.round(rnd(1,rich?10:3)*HOUR);
+      n.balance-=amt;earn(amt,'مساعدة من '+n.name);sfx.sell();toast('🙏 '+n.name+' أعطاك '+fmtAr(amt)+' من عمره!');}
+    else{sfx.err();toast('🙏 '+n.name+' اعتذر: «وقتي لا يكفيني أنا»');S.rep=Math.max(-50,S.rep-1);}
+    save();npcPanel(n);};
+  $('stealBtn').onclick=()=>{const risk=rich?.55:.35;
+    if(Math.random()<risk){S.wanted++;const fine=Math.round(rnd(6,20)*HOUR);S.fine+=fine;S.rep-=15;sfx.alarm();
+      toast('🚔 قبضت عليك الشرطة! غرامة '+fmtAr(fine)+' — ادفعها في القسم',5000);}
+    else{const amt=Math.round(Math.min(n.balance*.25,rnd(2,14)*HOUR));n.balance-=amt;
+      earn(amt,'وقت مسروق من '+n.name);S.stolen++;S.rep-=8;sfx.sell();
+      toast('🦹 سرقت '+fmtAr(amt)+' من '+n.name+'… عدّاده نقص أمام عينيه');}
+    save();closePanel();};}
+function interact(){if(panelOpen||!playing||S.dead)return;
+  if(nearNPC){npcPanel(nearNPC);return;}
+  if(!nearPlace)return;const p=nearPlace;const q=queueLen(p);
+  if(q>=3&&queueWait<=0){queueWait=q*2.2;toast('🧍 طابور طويل أمام '+p.name+' — انتظر دورك…',2600);sfx.err();return;}
+  switch(p.kind){
+    case 'food':shopPanel(p,GOODS.filter(g=>['meal','bread','water','coffee'].includes(g.id)));break;
+    case 'market':shopPanel(p,GOODS);break;
+    case 'bank':bankPanel(p);break;
+    case 'hospital':hospitalPanel(p);break;
+    case 'station':stationPanel(p);break;
+    case 'work':case 'factory':workPanel(p);break;
+    case 'clothes':clothesPanel(p);break;
+    case 'fun':funPanel(p);break;
+    case 'home':homePanel(p);break;
+    case 'black':blackPanel(p);break;
+    case 'police':policePanel(p);break;
+  }}
+$('actBtn').onclick=interact;
+
+function journalPanel(){openPanel(`<h3>🧾 سجل معاملات الوقت</h3><div class="sub">عدّادك ${fmt(S.balance)} — كسبت طوال حياتك ${fmtAr(S.earned)} وصرفت ${fmtAr(S.spent)} وأعطيت ${fmtAr(S.given)}</div>
+  ${S.journal.length?S.journal.map(j=>`<div class="logRow"><span>يوم ${j.day} — ${j.txt}</span><span class="amt ${j.amt>=0?'pos':'neg'}">${j.amt>=0?'+':'−'}${fmt(Math.abs(j.amt))}</span></div>`).join(''):'<div class="sub">لا معاملات بعد. اخرج وعِش!</div>'}`);}
+function questsPanel(){openPanel(`<h3>🎯 مهام الحياة</h3><div class="sub">أكمل المهام بالترتيب واكسب مكافآت من الوقت</div>
+  ${QUESTS.map((q,i)=>{const done=S.questsDone.includes(q.id),cur=i===S.questIdx;
+    return `<div class="row" style="${done?'opacity:.55':cur?'border-color:#facc15':''}"><div class="ic">${done?'✅':cur?'🎯':'🔒'}</div>
+    <div class="tt"><b>${q.t}</b><small>${q.d}</small></div><div class="price gain">+${fmt(q.reward)}</div></div>`;}).join('')}`);}
+function helpPanel(){openPanel(`<h3>❓ كيف تعيش في مدينة الوقت؟</h3><div class="sub" style="font-size:14px;color:#cbd5e1">
+  ⏳ عدّادك أعلى الشاشة ينقص كل ثانية — وفوق رأس كل إنسان عدّاده أيضًا.<br>
+  🍞 كل واحسب: الجوع والتعب والمرض تُسرّع نزيف عدّادك وتُبطئ حركتك.<br>
+  🏢 اعمل في الشركة أو المصنع لتكسب ساعات عمر.<br>
+  🛒 اشترِ بضائع رخيصة وبعها غالية — تابع أخبار السوق أعلى الشاشة.<br>
+  🏦 البنك يقرضك وقتًا بفائدة، ووديعتك تنمو يوميًا.<br>
+  🏠 الإيجار ٨ ساعات كل ليلة — لا تنم وعدّادك فارغ!<br>
+  🎁 مساعدة من يوشك عدّادهم على الصفر ترفع سمعتك وأجرك.<br>
+  🌑 السوق السوداء والسرقة طريق سريع… إلى الغرامات والسمعة المدمرة.<br>
+  🏆 الهدف: اجعل عدّادك يتجاوز سنة كاملة. والموت عند الصفر نهائي.</div>
+  <button class="buyBtn" id="helpOk" style="width:100%;padding:14px">فهمت — أكمل الحياة</button>`);
+  $('helpOk').onclick=closePanel;}
+$('bJournal').onclick=()=>{if(playing)journalPanel();};
+$('bQuests').onclick=()=>{if(playing)questsPanel();};
+$('bHelp').onclick=()=>{if(playing)helpPanel();};
+$('bSound').onclick=()=>{soundOn=!soundOn;$('bSound').textContent=soundOn?'🔊':'🔇';if(S){S.sound=soundOn;save();}};
+function checkQuests(){for(const q of QUESTS){if(S.questsDone.includes(q.id))continue;
+  if(q.check()){S.questsDone.push(q.id);earn(q.reward,'مكافأة مهمة: '+q.t);sfx.good();
+    toast('🎯 أكملت مهمة «'+q.t+'» وكسبت '+fmtAr(q.reward),4200);
+    if(q.id==='q9')winGame();}}
+  S.questIdx=QUESTS.findIndex(q=>!S.questsDone.includes(q.id));
+  if(S.questIdx<0)S.questIdx=QUESTS.length;updateQuestBar();}
+function updateQuestBar(){const q=QUESTS[S.questIdx];
+  $('questBar').innerHTML=q?`🎯 <b>${q.t}</b>: ${q.d} <span style="color:#4ade80">(+${fmtAr(q.reward)})</span>`:'🏆 أكملت كل مهام الحياة!';}
+function advanceClock(secs){S.clock+=secs;while(S.clock>=DAY){S.clock-=DAY;newDay();}}
+function newDay(){S.day++;
+  const rent=8*HOUR;
+  if(S.balance>rent){S.balance-=rent;log('إيجار الشقة اليومي',-rent);toast('🏠 صباح يوم جديد — خُصم الإيجار '+fmtAr(rent),3600);}
+  else{S.balance=Math.max(0,S.balance-rent);log('إيجار لم يكفِه عدّادك',-rent);toast('⚠️ الإيجار أكل آخر ما تبقى من عدّادك!',4200);}
+  if(S.deposit>0){const g=Math.round(S.deposit*.02);S.deposit+=g;log('نمو وديعة البنك',g);}
+  if(S.loan&&S.day>S.loanDue){const pen=Math.round(S.loan*.5);S.balance-=pen;S.loan+=pen;S.loanDue=S.day+2;S.rep-=8;
+    log('غرامة تأخر سداد القرض',-pen);sfx.alarm();toast('🏦 تأخرت عن سداد القرض! خُصمت غرامة '+fmtAr(pen),5000);}
+  if(S.fine&&Math.random()<.6){const pen=S.fine;S.balance-=pen;log('خصم غرامات قسرًا',-pen);S.fine=0;S.wanted=0;
+    sfx.alarm();toast('🚔 خصمت الشرطة غراماتك قسرًا: '+fmtAr(pen),5000);}
+  if(Math.random()<.75){eventTxt=pick(EVENTS)();$('tickerTxt').textContent=eventTxt;}
+  save();checkQuests();
+  if(S.balance<=0)die('استيقظت المدينة على يوم جديد… ولم تستيقظ أنت');}
+function endStats(){return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، وسمعتك ${S.rep}.`;}
+function die(cause){if(S.dead)return;S.dead=true;playing=false;sfx.die();closePanel();
+  localStorage.removeItem('timeCityArV1');
+  $('endTitle').textContent='💀 وصل عدّادك إلى الصفر';
+  $('endSub').textContent=cause;
+  $('endStats').innerHTML=endStats()+'<br><span style="color:#94a3b8">في مدينة الوقت، الفقر ليس نقص مال… بل نهاية العمر.</span>';
+  $('keepBtn').classList.add('hidden');$('endScr').classList.remove('hidden');}
+function winGame(){if(S.won)return;S.won=true;sfx.good();
+  const tier=S.rep>=20?'👑 ملك الوقت الرحيم':S.stolen>3?'🦹 لص الوقت الأسطوري':'⏳ ناجي مدينة الوقت';
+  $('endTitle').textContent='🏆 سنة كاملة من العمر!';
+  $('endSub').textContent='لقبك: '+tier;
+  $('endStats').innerHTML=endStats()+'<br>عدّادك الآن <b style="color:#67e8f9">'+fmt(S.balance)+'</b> — من خمسة أيام إلى سنة.';
+  $('keepBtn').classList.remove('hidden');$('endScr').classList.remove('hidden');playing=false;}
+$('againBtn').onclick=()=>startGame(true);
+$('keepBtn').onclick=()=>{$('endScr').classList.add('hidden');playing=true;};
+
+/* ---------- الإدخال ---------- */
+const keys={};let joyVec={x:0,y:0};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+  if(e.key.toLowerCase()==='e')interact();
+  if(e.key==='Escape')closePanel();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const joy=$('joy'),stick=$('stick');let joyId=null;
+function joyMove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const m=Math.hypot(dx,dy),max=42;if(m>max){dx*=max/m;dy*=max/m;}
+  stick.style.left=(35+dx)+'px';stick.style.top=(35+dy)+'px';
+  joyVec={x:dx/max,y:dy/max};}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};stick.style.left='35px';stick.style.top='35px';}};
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+let runHeld=false;
+const rb=$('runBtn');
+rb.addEventListener('pointerdown',e=>{e.preventDefault();runHeld=true;rb.style.background='#0369a1';});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>rb.addEventListener(ev,()=>{runHeld=false;rb.style.background='rgba(8,47,73,.85)';}));
+
+/* ---------- المحاكاة ---------- */
+let lastT=performance.now(),heartT=0,saveT=0,priceT=0,stepT=0;
+function drainRate(){let r=SCALE;
+  if(S.food<25)r*=1.5;if(S.food<=0)r*=1.8;
+  if(S.health<30)r*=1.6;if(S.energy<=0)r*=1.4;
+  if(S.running&&S.moving)r*=1.35;
+  return r;}
+function update(dt){if(!playing||S.dead)return;
+  /* حركة اللاعب */
+  let mx=joyVec.x,my=joyVec.y;
+  if(keys['arrowright']||keys['d'])mx+=1;if(keys['arrowleft']||keys['a'])mx-=1;
+  if(keys['arrowdown']||keys['s'])my+=1;if(keys['arrowup']||keys['w'])my-=1;
+  const mm=Math.hypot(mx,my);S.moving=mm>.18&&!panelOpen;
+  S.running=(runHeld||keys['shift'])&&S.energy>2;
+  if(S.moving){mx/=Math.max(1,mm);my/=Math.max(1,mm);
+    let sp=215*(S.running?1.65:1);
+    if(S.food<20)sp*=.72;if(S.energy<15)sp*=.68;if(S.health<30)sp*=.8;
+    let nx=clamp(S.px+mx*sp*dt,40,WORLD.w-40),ny=clamp(S.py+my*sp*dt,40,WORLD.h-40);
+    for(const p of PLACES){if(nx>p.x-16&&nx<p.x+p.w+16&&ny>p.y-10&&ny<p.y+p.h+16){
+      if(S.py<=p.y-10||S.py>=p.y+p.h+16)ny=S.py;else nx=S.px;}}
+    S.px=nx;S.py=ny;if(Math.abs(mx)>.1)S.dir=mx>0?1:-1;
+    S.walk+=dt*(S.running?13:9);
+    stepT-=dt;if(stepT<=0){sfx.step();stepT=S.running?.26:.38;}
+    if(S.running)S.energy=clamp(S.energy-dt*2.6,0,100);}
+  /* نزيف العمر */
+  if(!panelOpen||true){const dr=drainRate()*dt;S.balance-=dr;advanceClock(SCALE*dt);}
+  S.food=clamp(S.food-dt*.55,0,100);
+  S.energy=clamp(S.energy-dt*.34,0,100);
+  if(S.food<=0)S.health=clamp(S.health-dt*1.1,0,100);
+  else if(S.food>55&&S.energy>30)S.health=clamp(S.health+dt*.25,0,100);
+  if(S.health<=0){S.balance-=SCALE*2.2*dt;}
+  if(queueWait>0)queueWait-=dt;
+  /* NPCs */
+  for(const n of npcs){
+    if(n.dead){n.deadT-=dt;if(n.deadT<=0)Object.assign(n,spawnNPC(Math.random()<.25));continue;}
+    n.balance-=SCALE*dt;
+    if(n.balance<=0){n.balance=0;n.dead=true;n.deadT=14;sfx.alarm();
+      if(dist(S.px,S.py,n.x,n.y)<520)toast('💀 نفد وقت '+n.name+' أمامك وسقط ميتًا…',4600);
+      continue;}
+    n.t-=dt;
+    if(n.t<=0){n.t=rnd(2.5,7);
+      if(Math.random()<.35){const p=pick(PLACES);n.tx=p.x+p.w/2+rnd(-90,90);n.ty=p.y+p.h+rnd(30,80);n.queue=p.id;}
+      else{n.tx=rnd(90,WORLD.w-90);n.ty=rnd(90,WORLD.h-90);n.queue=null;}}
+    const d=dist(n.x,n.y,n.tx||n.x,n.ty||n.y);
+    if(d>14){const vx=(n.tx-n.x)/d,vy=(n.ty-n.y)/d;
+      let nx=n.x+vx*n.sp*dt,ny=n.y+vy*n.sp*dt;
+      for(const p of PLACES){if(nx>p.x-14&&nx<p.x+p.w+14&&ny>p.y-8&&ny<p.y+p.h+14){
+        if(n.y<=p.y-8||n.y>=p.y+p.h+14)ny=n.y;else nx=n.x;}}
+      n.x=clamp(nx,40,WORLD.w-40);n.y=clamp(ny,40,WORLD.h-40);
+      n.walk+=dt*8;if(Math.abs(vx)>.1)n.dir=vx>0?1:-1;n.moving=true;}
+    else n.moving=false;}
+  for(const c of CARS){c.pos+=c.dir*c.sp*dt;const lim=c.horiz?WORLD.w+240:WORLD.h+240;
+    if(c.pos>lim)c.pos=-240;if(c.pos<-240)c.pos=lim;}
+  priceT-=dt;if(priceT<=0){priceT=18;GOODS.forEach(g=>priceMul[g.id]=clamp(priceMul[g.id]*rnd(.94,1.06),.45,2.6));}
+  if(workState){workState.pos+=workState.dir*workState.speed*dt;
+    if(workState.pos>1){workState.pos=1;workState.dir=-1;}if(workState.pos<0){workState.pos=0;workState.dir=1;}
+    const cur=$('workCursor');if(cur)cur.style.right='calc('+(workState.pos*100)+'% - 3px)';}
+  /* نبض الخطر */
+  if(S.balance<6*HOUR){heartT-=dt;if(heartT<=0){sfx.heart();heartT=clamp(S.balance/HOUR,.45,1.4);}}
+  saveT-=dt;if(saveT<=0){saveT=6;save();}
+  if(S.balance<=0){S.balance=0;die(S.health<=0?'انهار جسدك ونفد عدّادك في الشارع':'نفد عدّادك… وسقطت حيث تقف');return;}
+  findNear();updateHUD();}
+function updateHUD(){const mt=$('myTime');mt.textContent=fmt(S.balance);
+  mt.className=S.balance<12*HOUR?'low':'';
+  const hh=Math.floor(S.clock/HOUR),mm2=Math.floor(S.clock%HOUR/MIN);
+  $('dayInfo').textContent='اليوم '+S.day+' — '+String(hh).padStart(2,'0')+':'+String(mm2).padStart(2,'0')+(S.clock<6*HOUR||S.clock>19*HOUR?' 🌙':' ☀️');
+  $('nFood').style.width=S.food+'%';$('nFoodV').textContent=Math.round(S.food);
+  $('nEnergy').style.width=S.energy+'%';$('nEnergyV').textContent=Math.round(S.energy);
+  $('nHealth').style.width=S.health+'%';$('nHealthV').textContent=Math.round(S.health);
+  $('repV').textContent=S.rep;
+  $('invV').textContent=Object.values(S.inv).reduce((a,b)=>a+b,0);}
+
+/* ---------- الرسم ---------- */
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);
+  return `rgb(${r},${g},${b})`;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function nightF(){const h=S?S.clock/HOUR:12; /* 0 نهار — 1 ليل */
+  if(h>7&&h<17.5)return 0;if(h>=17.5&&h<19.5)return(h-17.5)/2;
+  if(h>=19.5||h<5)return 1;return 1-(h-5)/2;}
+function drawBuilding(p,cx,cy,nf){const x=p.x-cx,y=p.y-cy;
+  if(x+p.w<-80||y+p.h+90<-80||x>W+80||y>H+80)return;
+  /* ظل */
+  ctx.fillStyle='rgba(0,0,0,.28)';rr(x+14,y+16,p.w,p.h,10);ctx.fill();
+  /* جسم المبنى بتدرج */
+  const gr=ctx.createLinearGradient(x,y,x,y+p.h);gr.addColorStop(0,shade(p.c,1.18));gr.addColorStop(1,shade(p.c,.72));
+  ctx.fillStyle=gr;rr(x,y,p.w,p.h,10);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;ctx.stroke();
+  /* سطح */
+  ctx.fillStyle=shade(p.c2,1.05);rr(x-4,y-16,p.w+8,30,8);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.14)';rr(x-4,y-16,p.w+8,8,6);ctx.fill();
+  /* نوافذ */
+  const cols=Math.floor(p.w/52),rows=Math.floor((p.h-70)/48);
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const wx=x+18+i*52,wy=y+44+j*48;
+    const lit=((i*7+j*13+p.x)%5)<(nf>.4?3:1);
+    ctx.fillStyle=lit&&nf>.25?'#fde68a':shade('#7dd3fc',.55+nf*.2);
+    rr(wx,wy,34,32,4);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(wx+3,wy+3,12,26);
+    ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1;rr(wx,wy,34,32,4);ctx.stroke();}
+  /* باب */
+  const dx=x+p.w/2-26,dy=y+p.h-64;
+  ctx.fillStyle='#1f2937';rr(dx,dy,52,64,6);ctx.fill();
+  ctx.fillStyle=nf>.3?'#fbbf24':'#38bdf8';rr(dx+6,dy+6,40,34,4);ctx.fill();
+  ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(dx+44,dy+46,3.4,0,7);ctx.fill();
+  /* لافتة */
+  ctx.fillStyle='rgba(2,6,16,.88)';const tw=ctx.measureText(p.name).width;
+  ctx.font='bold 19px system-ui';const sw=Math.max(150,ctx.measureText(p.name).width+64);
+  rr(x+p.w/2-sw/2,y+6,sw,34,10);ctx.fill();
+  ctx.strokeStyle='#facc15';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.fillStyle='#fef9c3';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(p.icon+' '+p.name,x+p.w/2,y+24);
+  /* طابور */
+  const q=npcs.filter(n=>n.queue===p.id&&!n.dead&&dist(n.x,n.y,p.x+p.w/2,p.y+p.h+40)<130);
+  q.slice(0,5).forEach((n,i)=>{ctx.fillStyle='rgba(250,204,21,.85)';
+    ctx.beginPath();ctx.arc(x+p.w/2-60+i*30,y+p.h+52,4,0,7);ctx.fill();});}
+function drawPerson(x,y,o){const s=o.scale||1;const bob=o.moving?Math.abs(Math.sin(o.walk))*3.2:Math.sin(performance.now()/700+x)*.7;
+  const sw=o.moving?Math.sin(o.walk)*13:0;
+  ctx.save();ctx.translate(x,y-bob);ctx.scale(s*o.dir,s);
+  /* ظل */
+  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(0,4+bob,17,5.5,0,0,7);ctx.fill();
+  /* ساقان وبنطلون وحذاء */
+  for(const side of[-1,1]){const lx=side*6+sw*side*.55;
+    ctx.fillStyle=shade(o.pants,side<0?.82:1);
+    rr(lx-5.5,-34,11,30,5);ctx.fill();
+    ctx.fillStyle='#111827';rr(lx-6,-7,15,7,3);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(lx-6,-2.4,15,2);}
+  /* جذع بقميص مظلل */
+  const tg=ctx.createLinearGradient(-14,0,14,0);tg.addColorStop(0,shade(o.shirt,.72));tg.addColorStop(.5,shade(o.shirt,1.12));tg.addColorStop(1,shade(o.shirt,.8));
+  ctx.fillStyle=tg;rr(-14,-66,28,36,9);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-2,-66,4,36);
+  /* ذراعان ويدان */
+  for(const side of[-1,1]){const ax=side*15,ay=-62+sw*side*.5;
+    ctx.strokeStyle=shade(o.shirt,.85);ctx.lineWidth=9;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(ax,-62);ctx.lineTo(ax+side*3,ay+22);ctx.stroke();
+    ctx.strokeStyle=o.skin;ctx.lineWidth=7.5;
+    ctx.beginPath();ctx.moveTo(ax+side*3,ay+22);ctx.lineTo(ax+side*4,ay+31);ctx.stroke();}
+  /* رقبة ورأس */
+  ctx.fillStyle=shade(o.skin,.9);ctx.fillRect(-4.5,-74,9,10);
+  const hg=ctx.createRadialGradient(-4,-88,4,0,-84,17);hg.addColorStop(0,shade(o.skin,1.14));hg.addColorStop(1,shade(o.skin,.86));
+  ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(0,-84,13.5,15.5,0,0,7);ctx.fill();
+  ctx.fillStyle=o.skin;ctx.beginPath();ctx.arc(-13.5,-84,3.4,0,7);ctx.arc(13.5,-84,3.4,0,7);ctx.fill();
+  /* شعر */
+  ctx.fillStyle=o.hair;ctx.beginPath();ctx.ellipse(0,-93,14,9.5,0,Math.PI,0);ctx.fill();
+  if(o.female){rr(-15,-96,7,30,3);ctx.fill();rr(8,-96,7,30,3);ctx.fill();}
+  else{ctx.beginPath();ctx.ellipse(3,-97,10,6,-.3,Math.PI,0);ctx.fill();}
+  /* وجه */
+  const mood=o.mood||0;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-5,-85,3.1,3.6,0,0,7);ctx.ellipse(5,-85,3.1,3.6,0,0,7);ctx.fill();
+  ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(-4.4,-85,1.7,0,7);ctx.arc(5.6,-85,1.7,0,7);ctx.fill();
+  ctx.strokeStyle=shade(o.hair,.8);ctx.lineWidth=1.7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-8,-90.5+ (mood<0?1.6:0));ctx.lineTo(-2,-91.5);ctx.moveTo(2,-91.5);ctx.lineTo(8,-90.5+(mood<0?1.6:0));ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(0,-83);ctx.lineTo(-1.2,-79.5);ctx.stroke();
+  ctx.strokeStyle=mood<0?'#991b1b':'#9a3412';ctx.lineWidth=2;
+  ctx.beginPath();if(mood>0)ctx.arc(0,-78.5,4.6,.25,Math.PI-.25);
+  else if(mood<0)ctx.arc(0,-72.5,4.2,Math.PI+.35,-.35);
+  else{ctx.moveTo(-3.6,-75.5);ctx.lineTo(3.6,-75.5);}ctx.stroke();
+  if(o.dead){ctx.strokeStyle='#111';ctx.lineWidth=2.4;
+    for(const ex of[-5,5]){ctx.beginPath();ctx.moveTo(ex-2.6,-88);ctx.lineTo(ex+2.6,-82);ctx.moveTo(ex+2.6,-88);ctx.lineTo(ex-2.6,-82);ctx.stroke();}}
+  ctx.restore();
+  /* عدّاد العمر فوق الرأس */
+  if(o.balance!==undefined){const low=o.balance<DAY,crit=o.balance<6*HOUR;
+    const txt=(crit?'⚠ ':'⏳ ')+fmt(o.balance);
+    ctx.font='bold 13.5px system-ui';const tw=ctx.measureText(txt).width+16;
+    const px=x-tw/2,py=y-128*s-bob;
+    ctx.fillStyle=crit?'rgba(127,29,29,.94)':low?'rgba(120,53,15,.92)':'rgba(2,20,32,.88)';
+    rr(px,py,tw,23,11);ctx.fill();
+    ctx.strokeStyle=crit?'#ef4444':low?'#f59e0b':'#22d3ee';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=crit?'#fecaca':low?'#fde68a':'#a5f3fc';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';
+    ctx.fillText(txt,x,py+12);ctx.direction='rtl';}}
+function draw(){const nf=S?nightF():0;
+  const camX=S?clamp(S.px-W/2,0,Math.max(0,WORLD.w-W)):0;
+  const camY=S?clamp(S.py-H/2,0,Math.max(0,WORLD.h-H)):0;
+  /* أرض */
+  const gg=ctx.createLinearGradient(0,0,0,H);
+  gg.addColorStop(0,shade('#3f6212',1-nf*.55));gg.addColorStop(1,shade('#365314',1-nf*.55));
+  ctx.fillStyle=gg;ctx.fillRect(0,0,W,H);
+  /* بلاط أرصفة حول المباني */
+  ctx.fillStyle=shade('#9ca3af',.92-nf*.4);
+  for(const p of PLACES)ctx.fillRect(p.x-26-camX,p.y-26-camY,p.w+52,p.h+86);
+  /* طرق */
+  ctx.fillStyle=shade('#27272a',1-nf*.25);
+  ROADS_X.forEach(x=>ctx.fillRect(x-52-camX,-camY,104,WORLD.h));
+  ROADS_Y.forEach(y=>ctx.fillRect(-camX,y-52-camY,WORLD.w,104));
+  ctx.strokeStyle='rgba(250,204,21,.85)';ctx.lineWidth=4;ctx.setLineDash([26,22]);
+  ROADS_X.forEach(x=>{ctx.beginPath();ctx.moveTo(x-camX,-camY);ctx.lineTo(x-camX,WORLD.h-camY);ctx.stroke();});
+  ROADS_Y.forEach(y=>{ctx.beginPath();ctx.moveTo(-camX,y-camY);ctx.lineTo(WORLD.w-camX,y-camY);ctx.stroke();});
+  ctx.setLineDash([]);
+  /* ممرات مشاة */
+  ctx.fillStyle='rgba(255,255,255,.55)';
+  for(const rx of ROADS_X)for(const ry of ROADS_Y)for(let i=-3;i<=3;i++)
+    ctx.fillRect(rx-46-camX,ry+i*13-4-camY,92,7);
+  /* حديقة ونافورة */
+  ctx.fillStyle=shade('#166534',1-nf*.5);rr(1050-camX,1280-camY,330,300,26);ctx.fill();
+  ctx.fillStyle=shade('#0ea5e9',1-nf*.3);ctx.beginPath();ctx.arc(1215-camX,1430-camY,62,0,7);ctx.fill();
+  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=7;ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.8)';
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+performance.now()/900;
+    ctx.beginPath();ctx.arc(1215-camX+Math.cos(a)*rnd(8,46),1430-camY-16+Math.sin(a)*12,2.6,0,7);ctx.fill();}
+  ctx.fillStyle='#cbd5e1';ctx.fillRect(1207-camX,1376-camY,16,54);
+  /* أشجار */
+  for(const t of TREES){const x=t.x-camX,y=t.y-camY;if(x<-70||y<-90||x>W+70||y>H+70)continue;
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+7,y+5,26*t.s,8*t.s,0,0,7);ctx.fill();
+    ctx.fillStyle='#5b3a1e';ctx.fillRect(x-4*t.s,y-30*t.s,8*t.s,32*t.s);
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
+      ctx.fillStyle=shade(i%2?'#15803d':'#16a34a',(.9+((t.h+i)%3)*.07)*(1-nf*.45));
+      ctx.beginPath();ctx.arc(x+Math.cos(a)*15*t.s,y-46*t.s+Math.sin(a)*11*t.s,21*t.s,0,7);ctx.fill();}
+    ctx.fillStyle=shade('#22c55e',1-nf*.45);ctx.beginPath();ctx.arc(x-6*t.s,y-58*t.s,17*t.s,0,7);ctx.fill();}
+  /* مبانٍ */
+  [...PLACES].sort((a,b)=>a.y-b.y).forEach(p=>drawBuilding(p,camX,camY,nf));
+  /* سيارات */
+  for(const c of CARS){let x,y;if(c.horiz){x=c.pos-camX;y=c.lane+(c.dir>0?26:-26)-camY;}
+    else{x=c.lane+(c.dir>0?-26:26)-camX;y=c.pos-camY;}
+    if(x<-130||y<-130||x>W+130||y>H+130)continue;
+    ctx.save();ctx.translate(x,y);ctx.rotate(c.horiz?(c.dir>0?0:Math.PI):(c.dir>0?Math.PI/2:-Math.PI/2));
+    ctx.fillStyle='rgba(0,0,0,.35)';rr(-42,-17,88,38,12);ctx.fill();
+    const cg=ctx.createLinearGradient(0,-18,0,18);cg.addColorStop(0,shade(c.c,1.25));cg.addColorStop(1,shade(c.c,.7));
+    ctx.fillStyle=cg;rr(-44,-19,88,38,13);ctx.fill();
+    ctx.fillStyle=shade(c.c,.85);rr(-20,-15,42,30,9);ctx.fill();
+    ctx.fillStyle=nf>.3?'#bae6fd':'#7dd3fc';rr(-15,-12,15,24,5);ctx.fill();rr(5,-12,13,24,5);ctx.fill();
+    ctx.fillStyle='#111827';for(const wx of[-28,28])for(const wy of[-19,13]){rr(wx-9,wy,18,7,3);ctx.fill();}
+    ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(43,-11,4,0,7);ctx.arc(43,11,4,0,7);ctx.fill();
+    if(nf>.35){const lg=ctx.createLinearGradient(44,0,150,0);lg.addColorStop(0,'rgba(254,240,138,.4)');lg.addColorStop(1,'rgba(254,240,138,0)');
+      ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(44,-13);ctx.lineTo(155,-34);ctx.lineTo(155,34);ctx.lineTo(44,13);ctx.fill();}
+    ctx.restore();}
+  /* أعمدة إنارة */
+  for(const l of LAMPS){const x=l.x-camX,y=l.y-camY;if(x<-60||y<-90||x>W+60||y>H+60)continue;
+    ctx.strokeStyle='#374151';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-52);ctx.stroke();
+    ctx.fillStyle=nf>.25?'#fde68a':'#e5e7eb';ctx.beginPath();ctx.arc(x,y-56,7,0,7);ctx.fill();
+    if(nf>.25){const gl=ctx.createRadialGradient(x,y-56,4,x,y-56,86);
+      gl.addColorStop(0,'rgba(253,224,71,.34)');gl.addColorStop(1,'rgba(253,224,71,0)');
+      ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,y-56,86,0,7);ctx.fill();}}
+  /* أشخاص مرتبون بالعمق */
+  const people=npcs.map(n=>({n,y:n.y}));
+  if(S)people.push({player:true,y:S.py});
+  people.sort((a,b)=>a.y-b.y).forEach(it=>{
+    if(it.player){const x=S.px-camX,y=S.py-camY;
+      ctx.strokeStyle='rgba(250,204,21,.9)';ctx.lineWidth=3;
+      ctx.beginPath();ctx.ellipse(x,y+5,24,8,0,0,7);ctx.stroke();
+      drawPerson(x,y,{skin:'#e0ac69',shirt:S.clothes>=3?'#111827':S.clothes===2?'#1d4ed8':S.clothes===1?'#0f766e':'#dc2626',
+        pants:'#1e3a8a',hair:'#111827',female:false,dir:S.dir,walk:S.walk,moving:S.moving,scale:1.08,
+        mood:S.balance<DAY?-1:S.balance>30*DAY?1:0,balance:S.balance});
+      ctx.fillStyle='#fde047';ctx.font='bold 14px system-ui';ctx.textAlign='center';
+      ctx.fillText('▼ أنت',x,y-158);}
+    else{const n=it.n,x=n.x-camX,y=n.y-camY;
+      if(x<-90||y<-170||x>W+90||y>H+90)return;
+      if(n.dead){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/2.15);
+        drawPerson(0,0,{...n,moving:false,balance:undefined,mood:-1});ctx.restore();
+        ctx.font='22px system-ui';ctx.textAlign='center';ctx.fillText('💀',x,y-34);return;}
+      drawPerson(x,y,{...n,mood:n.balance<DAY?-1:n.balance>YEAR?1:0});}});
+  /* تظليل الليل */
+  if(nf>0){ctx.fillStyle=`rgba(4,8,30,${nf*.42})`;ctx.fillRect(0,0,W,H);}
+  /* وميض احمر عند قرب الموت */
+  if(S&&playing&&S.balance<6*HOUR){const a=.14+.1*Math.sin(performance.now()/240);
+    const vg=ctx.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.78);
+    vg.addColorStop(0,'rgba(220,38,38,0)');vg.addColorStop(1,`rgba(220,38,38,${a})`);
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}}
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
+  if(S)update(dt);draw();requestAnimationFrame(loop);}
+
+/* ---------- البدء ---------- */
+function startGame(fresh){S=fresh||!loadSave()?newState():Object.assign(newState(),loadSave());
+  soundOn=S.sound!==false;$('bSound').textContent=soundOn?'🔊':'🔇';
+  initNPCs();$('tickerTxt').textContent=eventTxt;
+  $('startScr').classList.add('hidden');$('endScr').classList.add('hidden');
+  playing=true;updateQuestBar();updateHUD();findNear();save();
+  toast('⏳ عدّادك بدأ ينزف: '+fmt(S.balance)+' — اعمل وكُل وعِش قبل الصفر!',5200);}
+$('startBtn').onclick=()=>startGame(true);
+$('contBtn').onclick=()=>startGame(false);
+if(loadSave()&&!loadSave().dead)$('contBtn').classList.remove('hidden');
+/* زر تثبيت APK — يختفي داخل التطبيق المثبت */
+(function(){const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');
+  const b=$('apkBtn');
+  if(installed)b.classList.add('hidden');
+  b.onclick=()=>{b.textContent='⬇ جارٍ تنزيل APK…';location.href='apk/time-city-ar.apk';
+    setTimeout(()=>b.textContent='📲 ثبّت التطبيق على موبايلك',4000);};})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* خطافات اختبار المحاكاة */
+window.__game={get S(){return S},get npcs(){return npcs},startGame,interact,closePanel,
+  fmt,GOODS,PLACES,priceOf,sellPriceOf,checkQuests,earn,spend,
+  teleport:id=>{const p=PLACES.find(x=>x.id===id);S.px=p.x+p.w/2;S.py=p.y+p.h+60;findNear();},
+  setBalance:v=>{S.balance=v;updateHUD();}};
+S=newState();initNPCs();updateHUD();updateQuestBar();
+$('tickerTxt').textContent=eventTxt;
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
