@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff5d8f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>عدّاد القلوب — مَن المعجبة السرية؟</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#87ceeb;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#26324a}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#topbar{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;left:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.92);border:2px solid #ffd3e0;border-radius:999px;padding:5px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 10px rgba(38,50,74,.18);display:flex;align-items:center;gap:5px}
+.pill .heart{color:#ff3b6b;font-size:18px}
+#heroHeartPill{border-color:#ff8fab;background:#fff0f4}
+#heroHeartPill.pulse{animation:pulse .6s ease 3}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.hbtn{pointer-events:auto;background:rgba(255,255,255,.94);border:2px solid #cfe8ff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;color:#26324a;box-shadow:0 3px 10px rgba(38,50,74,.18)}
+.hbtn:active{transform:scale(.94)}
+#questBanner{position:absolute;top:calc(52px + env(safe-area-inset-top));right:8px;left:8px;display:flex;justify-content:center}
+#questText{background:rgba(38,50,74,.86);color:#fff;border-radius:14px;padding:8px 16px;font-size:15px;font-weight:700;text-align:center;max-width:640px;box-shadow:0 4px 14px rgba(0,0,0,.25);border:2px solid rgba(255,209,102,.85)}
+#questText b{color:#ffd166}
+#toast{position:absolute;top:32%;right:0;left:0;display:flex;justify-content:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast span{background:rgba(255,93,143,.95);color:#fff;font-size:20px;font-weight:900;padding:12px 26px;border-radius:999px;box-shadow:0 8px 24px rgba(255,59,107,.45);text-align:center;max-width:90vw}
+/* ---------- Controls ---------- */
+#joystick{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:20px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.65);pointer-events:auto;touch-action:none}
+#stick{position:absolute;top:50%;left:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);border:3px solid #ff8fab;transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:22px;color:#ff3b6b}
+#actionBtns{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));right:18px;display:flex;flex-direction:column;gap:12px;align-items:center;pointer-events:auto}
+#interactBtn{width:92px;height:92px;border-radius:50%;background:linear-gradient(145deg,#ff5d8f,#ff3b6b);color:#fff;font-size:17px;font-weight:900;box-shadow:0 8px 22px rgba(255,59,107,.5);border:4px solid #fff;line-height:1.25;padding:6px}
+#interactBtn:active{transform:scale(.93)}
+#interactBtn:disabled{background:linear-gradient(145deg,#b8c4d4,#93a5bb);box-shadow:none;font-size:14px}
+#accuseBtn{background:linear-gradient(145deg,#7b5cff,#5a3df0);color:#fff;font-weight:900;font-size:15px;padding:11px 18px;border-radius:999px;border:3px solid #fff;box-shadow:0 6px 16px rgba(90,61,240,.45)}
+#accuseBtn:active{transform:scale(.94)}
+/* ---------- Overlays / panels ---------- */
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(24,32,54,.45);backdrop-filter:blur(3px)}
+.card{background:linear-gradient(180deg,#fff,#fff5f8);border-radius:24px;border:3px solid #ffd3e0;box-shadow:0 18px 50px rgba(0,0,0,.35);max-width:560px;width:100%;max-height:92dvh;overflow-y:auto;padding:22px 20px;text-align:center}
+.card h1{margin:4px 0 6px;font-size:34px;color:#ff3b6b}
+.card h2{margin:4px 0 10px;font-size:24px;color:#26324a}
+.card p{font-size:16px;line-height:1.85;margin:8px 0}
+.bigHeart{font-size:56px;line-height:1;animation:beat 1.1s ease-in-out infinite;display:inline-block}
+@keyframes beat{0%,100%{transform:scale(1)}25%{transform:scale(1.18)}45%{transform:scale(1.05)}}
+.counterDemo{display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid #ff8fab;border-radius:999px;padding:4px 18px;font-size:24px;font-weight:900;color:#ff3b6b;box-shadow:0 5px 16px rgba(255,59,107,.3)}
+.menuBtn{display:block;width:100%;margin:10px 0;padding:15px;border-radius:16px;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(145deg,#ff5d8f,#ff3b6b);box-shadow:0 7px 18px rgba(255,59,107,.4)}
+.menuBtn:active{transform:scale(.97)}
+.menuBtn.secondary{background:linear-gradient(145deg,#2ec4b6,#159e90);box-shadow:0 7px 18px rgba(21,158,144,.4)}
+.menuBtn.ghost{background:#eef3fa;color:#26324a;box-shadow:none;border:2px solid #cfe0f2}
+#apkBtn{display:block;width:100%;margin:12px 0 4px;padding:16px;border-radius:16px;font-size:20px;font-weight:900;color:#fff;text-decoration:none;background:linear-gradient(145deg,#ffb703,#fb8500);box-shadow:0 8px 22px rgba(251,133,0,.55);border:3px solid #fff}
+#apkBtn:active{transform:scale(.97)}
+@media (display-mode:standalone){#apkBtn{display:none!important}}
+.rules{text-align:right;background:#fff;border:2px dashed #ffc2d4;border-radius:16px;padding:12px 16px;margin:12px 0;font-size:15px;line-height:1.9}
+.rules b{color:#ff3b6b}
+/* ---------- Dialogue ---------- */
+#dialogue{position:fixed;inset:0;z-index:15;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(24,32,54,.28)}
+#dlgCard{background:linear-gradient(180deg,#ffffff,#fff7fa);border:3px solid #ff8fab;border-radius:22px;box-shadow:0 16px 44px rgba(0,0,0,.35);max-width:640px;width:100%;padding:18px}
+#dlgSpeaker{display:inline-block;background:#ff3b6b;color:#fff;font-weight:900;font-size:16px;padding:4px 16px;border-radius:999px;margin-bottom:10px}
+#dlgText{font-size:19px;line-height:1.9;min-height:72px;font-weight:600}
+#dlgChoices{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.choiceBtn{background:#eef6ff;border:2px solid #9fd0ff;border-radius:14px;padding:13px;font-size:17px;font-weight:800;color:#26324a;text-align:right}
+.choiceBtn:active{background:#d6ebff;transform:scale(.98)}
+#dlgNext{width:100%;margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(145deg,#ff5d8f,#ff3b6b);color:#fff;font-size:18px;font-weight:900}
+/* ---------- Clues / map / accuse ---------- */
+.clueGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:right;margin-top:12px}
+.clueItem{background:#fff;border:2px solid #ffe0ea;border-radius:14px;padding:11px;font-size:14px;line-height:1.65}
+.clueItem .ic{font-size:26px}
+.clueItem.locked{opacity:.55;border-style:dashed}
+.clueItem b{display:block;font-size:15px;color:#c9184a}
+.suspectGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.suspect{background:#fff;border:3px solid #d9c8ff;border-radius:16px;padding:14px;font-size:16px;font-weight:800;color:#26324a;line-height:1.7}
+.suspect .face{font-size:34px;display:block}
+.suspect:active{transform:scale(.96);border-color:#7b5cff}
+.placeRow{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #d7f0ec;border-radius:14px;padding:11px 14px;margin:8px 0;font-weight:800;font-size:16px;text-align:right}
+.placeRow small{color:#5a6b87;font-weight:700}
+#minimap{width:100%;max-width:420px;border-radius:16px;border:3px solid #bde0fe;background:#a7d8a0}
+.statsRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.stat{background:#fff;border:2px solid #ffd3e0;border-radius:14px;padding:9px 16px;font-weight:900;font-size:16px}
+.closeX{float:left;background:#ffe0ea;color:#c9184a;width:38px;height:38px;border-radius:50%;font-size:19px;font-weight:900}
+@media (max-width:480px){
+ .card h1{font-size:28px}.card p{font-size:15px}
+ #questBanner{top:calc(134px + env(safe-area-inset-top))}
+ #topbar{gap:4px}
+ #questText{font-size:13.5px;padding:7px 11px}
+ .pill{font-size:12px;padding:3px 8px}.hbtn{font-size:12px;padding:4px 8px}
+ #joystick{width:112px;height:112px;left:14px}
+ #interactBtn{width:82px;height:82px;font-size:15px}
+ #dlgText{font-size:17px}
+ .clueGrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="pill" id="dayPill">📅 اليوم 1 من 7</div>
+    <div class="pill" id="timePill">🕗 8:00 صباحًا</div>
+    <div class="pill" id="heroHeartPill"><span class="heart">❤</span><span id="heroHearts">0</span></div>
+    <div class="pill" id="attemptsPill">🎯 المحاولات: 3</div>
+    <button class="hbtn" id="cluesBtn">🔎 الأدلة</button>
+    <button class="hbtn" id="mapBtn">🗺️ الخريطة</button>
+    <button class="hbtn" id="soundBtn">🔊 الصوت</button>
+    <button class="hbtn" id="menuBtn">☰ القائمة</button>
+  </div>
+  <div id="questBanner"><div id="questText"></div></div>
+  <div id="toast"><span id="toastText"></span></div>
+  <div id="joystick"><div id="stick">✥</div></div>
+  <div id="actionBtns">
+    <button id="accuseBtn">💘 اتهام معجبة</button>
+    <button id="interactBtn" disabled>اقترب أكثر…</button>
+  </div>
+</div>
+
+<!-- Start screen -->
+<div id="startScreen" class="overlay">
+  <div class="card">
+    <span class="bigHeart">💗</span>
+    <h1>عدّاد القلوب</h1>
+    <div class="counterDemo">❤ <span id="demoCounter">0</span></div>
+    <p>في مدينة <b>«مكعّبات النور»</b> يطفو فوق رأس كل شخص عدّادٌ بعدد المعجبين به.
+    عدّاد <b>سامي</b> كان صفرًا… ثم صار <b>واحدًا</b> فجأة!
+    أمامك <b>7 أيام</b> لاكتشاف المعجبة السرية والاعتراف لها، قبل أن يعود العدّاد إلى الصفر ويختفي إلى الأبد.</p>
+    <a id="apkBtn" href="apk/heart-counter-game.apk" download>⬇️ ثبّت اللعبة على هاتفك (APK)</a>
+    <button class="menuBtn hidden" id="continueBtn">▶️ أكمل من حيث توقفت</button>
+    <button class="menuBtn secondary" id="newGameBtn">🎮 ابدأ قصة جديدة</button>
+    <button class="menuBtn ghost" id="helpBtn">❓ كيف ألعب؟</button>
+    <button class="menuBtn ghost" id="startSoundBtn">🔊 الصوت: يعمل</button>
+    <p style="font-size:13px;color:#7a8aa5">تعمل دون إنترنت بعد أول فتح • تقدّمك يُحفظ تلقائيًا على جهازك</p>
+  </div>
+</div>
+
+<!-- Help -->
+<div id="helpPanel" class="overlay hidden">
+  <div class="card">
+    <button class="closeX" data-close="helpPanel">✕</button>
+    <h2>❓ كيف تلعب؟</h2>
+    <div class="rules">
+      🕹️ <b>الحركة:</b> الجويستيك على الشاشة، أو أسهم لوحة المفاتيح / WASD.<br>
+      💬 <b>التفاعل:</b> اقترب من شخص أو مكان أو دليل لامع ثم اضغط الزر الوردي الكبير (أو حرف E).<br>
+      🎯 <b>المهمة:</b> الشريط أعلى الشاشة يخبرك بهدفك، والسهم الذهبي فوق الهدف يرشدك إليه.<br>
+      🔎 <b>الأدلة:</b> اجمع الأدلة اللامعة في المدينة وراجعها من زر «الأدلة» في أي وقت.<br>
+      💘 <b>الاتهام:</b> من اليوم الثاني تستطيع اتهام مشتبهة، لكن الاتهام الخاطئ يستهلك محاولة ويضيّع ساعتين! لديك 3 محاولات فقط.<br>
+      📅 <b>الأيام:</b> أكمل مهام كل يوم ثم عُد إلى البيت للنوم. في اليوم السابع: الاعتراف عند النافورة وقت الغروب.<br>
+      ❤ <b>العدّادات:</b> الرقم فوق رأس كل شخص هو عدد المعجبين به… راقبها، فهي أدلة أيضًا!
+    </div>
+    <button class="menuBtn" data-close="helpPanel">فهمت، هيّا بنا!</button>
+  </div>
+</div>
+
+<!-- Dialogue -->
+<div id="dialogue" class="hidden">
+  <div id="dlgCard">
+    <span id="dlgSpeaker">سامي</span>
+    <div id="dlgText"></div>
+    <div id="dlgChoices"></div>
+    <button id="dlgNext">التالي ◀</button>
+  </div>
+</div>
+
+<!-- Clues -->
+<div id="cluesPanel" class="overlay hidden">
+  <div class="card">
+    <button class="closeX" data-close="cluesPanel">✕</button>
+    <h2>🔎 صفحة الأدلة</h2>
+    <p id="cluesCount"></p>
+    <div class="clueGrid" id="clueGrid"></div>
+    <button class="menuBtn" data-close="cluesPanel">إغلاق</button>
+  </div>
+</div>
+
+<!-- Map -->
+<div id="mapPanel" class="overlay hidden">
+  <div class="card">
+    <button class="closeX" data-close="mapPanel">✕</button>
+    <h2>🗺️ خريطة مكعّبات النور</h2>
+    <canvas id="minimap" width="420" height="420"></canvas>
+    <div id="placeList"></div>
+    <button class="menuBtn" data-close="mapPanel">إغلاق</button>
+  </div>
+</div>
+
+<!-- Accuse -->
+<div id="accusePanel" class="overlay hidden">
+  <div class="card">
+    <button class="closeX" data-close="accusePanel">✕</button>
+    <h2>💘 مَن المعجبة السرية؟</h2>
+    <p id="accuseInfo"></p>
+    <div class="suspectGrid" id="suspectGrid"></div>
+    <button class="menuBtn ghost" data-close="accusePanel">ليس بعد… سأجمع أدلة أكثر</button>
+  </div>
+</div>
+
+<!-- Menu -->
+<div id="menuPanel" class="overlay hidden">
+  <div class="card">
+    <button class="closeX" data-close="menuPanel">✕</button>
+    <h2>☰ القائمة</h2>
+    <button class="menuBtn secondary" data-close="menuPanel">▶️ متابعة اللعب</button>
+    <button class="menuBtn ghost" id="saveBtn">💾 حفظ التقدّم الآن</button>
+    <button class="menuBtn ghost" id="menuHelpBtn">❓ كيف ألعب؟</button>
+    <button class="menuBtn ghost" id="menuSoundBtn">🔊 الصوت</button>
+    <button class="menuBtn ghost" id="restartDayBtn">↩️ إعادة اليوم الحالي</button>
+    <button class="menuBtn" id="menuNewBtn">🎮 قصة جديدة من الصفر</button>
+  </div>
+</div>
+
+<!-- Ending -->
+<div id="endScreen" class="overlay hidden">
+  <div class="card">
+    <span class="bigHeart" id="endIcon">💖</span>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <div class="statsRow" id="endStats"></div>
+    <div id="endButtons"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   عدّاد القلوب — لعبة ويب عربية كاملة، ملف واحد، دون أي مكتبات
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const SAVE_KEY='heartCounterSaveV1', SOUND_KEY='heartCounterSound';
+
+/* ---------------- الصوت (WebAudio) ---------------- */
+const AudioSys={
+  ctx:null, enabled:localStorage.getItem(SOUND_KEY)!=='off',
+  ensure(){ if(!this.ctx){ try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} }
+    if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume(); },
+  tone(f,t0,d,type,vol){ if(!this.enabled||!this.ctx)return;
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(vol||.12,this.ctx.currentTime+t0);
+    g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+t0+d);
+    o.connect(g).connect(this.ctx.destination);
+    o.start(this.ctx.currentTime+t0);o.stop(this.ctx.currentTime+t0+d+.02); },
+  click(){this.ensure();this.tone(660,0,.08,'triangle',.08);},
+  talk(){this.ensure();this.tone(520,0,.07,'triangle',.06);this.tone(700,.07,.07,'triangle',.06);},
+  clue(){this.ensure();[880,1174,1568].forEach((f,i)=>this.tone(f,i*.09,.16,'sine',.1));},
+  heart(){this.ensure();[523,659,784,1046].forEach((f,i)=>this.tone(f,i*.11,.24,'sine',.12));},
+  bad(){this.ensure();this.tone(220,0,.25,'sawtooth',.06);this.tone(185,.16,.3,'sawtooth',.06);},
+  day(){this.ensure();[392,523,659].forEach((f,i)=>this.tone(f,i*.13,.3,'triangle',.1));},
+  toggle(){ this.enabled=!this.enabled; localStorage.setItem(SOUND_KEY,this.enabled?'on':'off'); return this.enabled; }
+};
+function refreshSoundButtons(){
+  const t=AudioSys.enabled?'🔊 الصوت: يعمل':'🔇 الصوت: صامت';
+  $('soundBtn').textContent=AudioSys.enabled?'🔊 الصوت':'🔇 صامت';
+  $('startSoundBtn').textContent=t; $('menuSoundBtn').textContent=t;
+}
+
+/* ---------------- المدينة: الأماكن والمباني ---------------- */
+const WORLD=40;
+const PLACES={
+  home:   {name:'بيت سامي',        icon:'🏠',x:5, y:5, w:5,d:4,h:2.6,wall:'#ffd9a0',roof:'#e76f51',sign:'بيت سامي', door:{x:7.5,y:10}, desc:'بيت دافئ تفوح منه رائحة الخبز. أمي وأختي منى في الداخل غالبًا.'},
+  school: {name:'المدرسة',         icon:'🏫',x:29,y:4, w:7,d:5,h:3.4,wall:'#ffe8b3',roof:'#2a9d8f',sign:'المدرسة', door:{x:32.5,y:10}, desc:'مدرسة الحي. الأستاذة نادية تعرف خط يد كل طالب فيها!'},
+  library:{name:'المكتبة',         icon:'📚',x:33,y:14,w:4.5,d:4,h:2.8,wall:'#cdb4f6',roof:'#7b5cff',sign:'المكتبة', door:{x:35,y:19}, desc:'مكتبة هادئة مليئة بكتب الشعر والقصص.'},
+  flowers:{name:'محل الورد',       icon:'🌹',x:4, y:25,w:5,d:4,h:2.6,wall:'#ffc2d4',roof:'#c9184a',sign:'محل الورد', door:{x:6.5,y:30}, desc:'محل عم فادي للورد. ريم تساعده في تنسيق الباقات بعد المدرسة.'},
+  cafe:   {name:'مقهى النجوم',     icon:'☕',x:29,y:27,w:6,d:4.5,h:2.8,wall:'#a8dadc',roof:'#457b9d',sign:'مقهى النجوم', door:{x:32,y:32.5}, desc:'مقهى سلمى الشهير. كل أخبار الحي تمر من هنا أولًا.'},
+  market: {name:'سوق الحي',        icon:'🧺',x:14,y:33,w:6,d:4,h:2.4,wall:'#f4e1c1',roof:'#e9c46a',sign:'سوق الحي', door:{x:17,y:38}, desc:'أكشاك ملونة وبضائع من كل نوع.'},
+  fountain:{name:'نافورة الحديقة', icon:'⛲',x:19,y:19,w:2,d:2,h:0, door:{x:20,y:22.5}, desc:'نافورة الحديقة الكبيرة. يقولون إن أمنية تُقال عندها وقت الغروب تتحقق.'},
+  park:   {name:'الحديقة',         icon:'🌳',x:15,y:15,w:10,d:10,h:0, door:{x:16,y:20}, desc:'حديقة الحي الخضراء: أشجار ومقاعد وعازف عود أحيانًا.'}
+};
+const BUILDINGS=['home','school','library','flowers','cafe','market'].map(id=>({id,...PLACES[id]}));
+const TREES=[[13,13],[26,13],[13,26],[27,25],[16,27],[24,27],[11,19],[29,20],[12,32],[25,33],[8,14],[31,22],[18,9],[22,8],[9,33],[35,24]].map(([x,y])=>({x,y,s:.85+((x*7+y*13)%10)/22}));
+const LAMPS=[[17,17],[23,17],[17,23],[23,23],[7,12],[32,12],[7,32],[32,34],[20,12],[20,29]].map(([x,y])=>({x,y}));
+const FLOWERS=[]; for(let i=0;i<70;i++){const x=3+((i*37)%34),y=3+((i*53)%34);
+  if(!BUILDINGS.some(b=>x>b.x-1&&x<b.x+b.w+1&&y>b.y-1&&y<b.y+b.d+1))FLOWERS.push({x:x+.3,y:y+.4,c:['#ff5d8f','#ffd166','#c77dff','#ff8fa3'][i%4]});}
+
+/* ---------------- الشخصيات ---------------- */
+const NPCS={
+  omar:  {name:'عمر',   role:'صديقي المقرّب', hearts:4, x:17,y:21, shirt:'#2a9d8f',hair:'#3b2f2f',skin:'#f2c79b',wander:2.2,
+          generic:['يا سامي! عدّادك لسه واحد؟ دي علامة يا صاحبي!','أنا عدّادي أربعة… واحدة منهم أكيد أمي.','لو احتجت خطة اعتراف، أنا جاهز بثلاث خطط.']},
+  layla: {name:'ليلى',  role:'زميلة المدرسة', hearts:12,x:30,y:12, shirt:'#ff8fab',hair:'#5c3317',skin:'#ffd9b3',wander:2.4,
+          generic:['عدّادي اتناشر ولسه بيزيد… الشهرة متعبة!','سمعت إن في حد بييجي النافورة الفجر. مين يا ترى؟','عمر؟ لا لا… ليه بتسأل عن عمر فجأة؟']},
+  karim: {name:'كريم',  role:'المنافس',       hearts:2, x:27,y:10, shirt:'#4361ee',hair:'#1d1d1d',skin:'#e0ac82',wander:2.6,
+          generic:['عدّادك بقى واحد؟ أكيد غلطة في النظام.','أنا مش غيران. أنا بس… براقب العدّادات.','ليلى تستاهل عدّادها الاتناشر، صح؟']},
+  reem:  {name:'ريم',   role:'بائعة الورد',   hearts:1, x:8, y:31, shirt:'#c9184a',hair:'#2b2118',skin:'#ffe0bd',wander:1.6,blush:true,
+          generic:['أهلًا سامي… الورد الأزرق وصل النهاردة، تحب تشوفه؟','أنا بزرع الورد الأزرق بنفسي، نادر جدًا في حينا.','الشعر؟ آه… بحب أقرأ الشعر عند النافورة.']},
+  salma: {name:'سلمى',  role:'صاحبة المقهى',  hearts:8, x:31,y:33.5,shirt:'#fb8500',hair:'#6d3b1f',skin:'#f2c79b',wander:1.4,
+          generic:['قهوتك المعتادة يا بطل العدّاد الواحد؟','أخبار الحي كلها عندي… بس الأسرار الحلوة بحتفظ بيها.','في بنت سألت عن مشروبك المفضل امبارح. مش هقول مين!']},
+  nadia: {name:'الأستاذة نادية',role:'معلمة الأدب',hearts:20,x:33,y:11,shirt:'#7b5cff',hair:'#4a4a4a',skin:'#ffd9b3',wander:1.8,
+          generic:['الخط الجميل مرآة القلب يا سامي.','من يكتب الشعر لا يكذب أبدًا.','عدّادي عشرون؟ طلابي يحبونني، الحمد لله.']},
+  youssef:{name:'يوسف', role:'عازف العود',    hearts:15,x:23,y:24, shirt:'#e9c46a',hair:'#222',skin:'#c98d5e',wander:1.2,
+          generic:['أغنية لقلبك يا سامي؟','الموسيقى بتفضح المشاعر قبل الكلام.','في حد طلب مني أغنية هدية… من غير اسم.']},
+  fadi:  {name:'عم فادي',role:'صاحب محل الورد',hearts:3,x:5, y:30.5,shirt:'#588157',hair:'#888',skin:'#e0ac82',wander:1.2,
+          generic:['الورد بيتكلم يا ابني، بس اللي بيفهمه قليل.','ريم أشطر واحدة تنسق باقات في الحي كله.','الورد الأزرق؟ ريم بس اللي بتزرعه.']},
+  mona:  {name:'منى',   role:'أختي الصغيرة',  hearts:2, x:10,y:10.8,shirt:'#ffd166',hair:'#3b2f2f',skin:'#ffe0bd',wander:2.0,small:true,
+          generic:['أخويا الكبير عنده معجبة سرية! هيييه!','أنا عارفة حاجة وانت لا… يمكن.','عدّادي اتنين: ماما وبابا. وانت المفروض تبقى التالت!']},
+  mom:   {name:'أمي',   role:'ست الحبايب',    hearts:6, x:4.8,y:10.8,shirt:'#9d4edd',hair:'#333',skin:'#ffd9b3',wander:1.0,
+          generic:['كلت يا سامي؟ وشك بيقول إنك بتفكر في حد.','القلب الصادق يوصل يا حبيبي، متستعجلش.','منى مخبية حاجة… بترسم قلوب كتير اليومين دول.']}
+};
+const SUSPECTS=['reem','layla','salma','nadia'];
+const SUSPECT_FACE={reem:'🌹',layla:'✨',salma:'☕',nadia:'📖'};
+
+/* ---------------- الأدلة ---------------- */
+const CLUES={
+  card:    {icon:'💌',name:'بطاقة زرقاء',x:21.8,y:22.6,day:1,desc:'بطاقة بلون السماء مكتوب عليها بخط جميل: «ابتسامتك تجعل يومي أجمل… عدّادك صار واحدًا، وهذا الواحد أنا». بلا توقيع!'},
+  ribbon:  {icon:'🎀',name:'شريط أصفر',x:28,y:33,day:2,desc:'شريط شعر أصفر سقط قرب المقهى فجرًا. سلمى رأت فتاة بشريط أصفر تترك البطاقة عند النافورة.'},
+  bluerose:{icon:'💙',name:'وردة زرقاء',x:10.5,y:29.5,day:2,desc:'وردة زرقاء نادرة عند باب محل الورد. عم فادي قال: ريم وحدها تزرع الورد الأزرق في الحي.'},
+  drawing: {icon:'🎨',name:'رسمة سامي',x:35.5,y:19.5,day:3,desc:'رسمة دقيقة لسامي وهو يبتسم، مخبأة بين كتب الشعر في المكتبة. من يرسمك هكذا يعرف ملامحك عن ظهر قلب.'},
+  hanky:   {icon:'🌼',name:'منديل الياسمين',x:15.5,y:23.5,day:3,desc:'منديل مطرز برائحة الياسمين على مقعد الحديقة. ريم تضع ياسمينًا في شعرها دائمًا… وليلى أيضًا تحب الياسمين!'},
+  poem:    {icon:'📜',name:'قصيدة ناقصة',x:24.5,y:16,day:4,desc:'قصيدة حب ناقصة البيت الأخير، بخط جميل مائل. البيت الأخير مكتوب على بطاقتك الزرقاء بنفس الخط!'},
+  ticket:  {icon:'🎫',name:'بطاقة مكتبة',x:34,y:20.5,day:5,desc:'بطاقة استعارة من المكتبة: ديوان شعر رومانسي استُعير قبل أسبوع… باسم ريم!'},
+  photo:   {icon:'📷',name:'صورة قديمة',x:9.5,y:11.5,day:5,desc:'صورة من الطفولة: سامي وريم يلعبان عند النافورة. على ظهرها بخط صغير: «صديقي المفضل دائمًا».'},
+  invite:  {icon:'✉️',name:'بطاقة الدعوة',x:31,y:34.5,day:6,desc:'بطاقة كتبها سامي بنفسه: «قابليني عند النافورة غدًا وقت الغروب… عندي كلام مهم».'},
+  key:     {icon:'🗝️',name:'مفتاح النافورة',x:18.2,y:22.6,day:6,desc:'مفتاح صغير لصندوق الأمنيات عند النافورة، أعطاه عم فادي لسامي: «افتحه معها».'},
+  heartdraw:{icon:'💗',name:'رسمة قلب صغيرة',x:7.5,y:11.8,day:8,desc:'رسمة قلب وردي بألوان خشبية على باب البيت، وتحتها: «لأحلى أخ في الدنيا». الخط خط طفلة!'},
+  pinkribbon:{icon:'🎗️',name:'شريط وردي',x:16,y:16.5,day:8,desc:'شريط وردي صغير على غصن شجرة في الحديقة… نفس شريط منى المفضل!'},
+  cookies: {icon:'🍪',name:'علبة بسكويت',x:24,y:23,day:8,desc:'علبة بسكويت على شكل قلوب، نصفها مأكول، وآثار أقدام صغيرة حولها.'}
+};
+
+/* ---------------- القصة: مهام الأيام ----------------
+   step: {t:'talk'|'goto'|'collect'|'final', npc/place/clue, title, lines:[[speaker,text]..],
+          choices:[{t, reply:[[..]], trust:+n, flag:'x'}], effect:'heart1'|'gold'...} */
+const L=(s,t)=>[s,t];
+const DAYS={
+1:{title:'اليوم الأول: العدّاد يتحرك',intro:[L('سامي','صباح جديد في مكعّبات النور… عدّادي فوق رأسي صفر كالعادة. كل الناس عندهم معجبون إلا أنا!'),L('سامي','عمر ينتظرني في الحديقة. سأذهب إليه، ربما يضحكني كالعادة.')],
+ steps:[
+  {t:'talk',npc:'omar',title:'قابل عمر في الحديقة',lines:[L('عمر','سامي! بص فوق راسك… لا، استنى، لسه صفر. معلش يا صاحبي.'),L('سامي','شكرًا على الدعم المعنوي يا عمر.'),L('عمر','أنا عدّادي أربعة! واحدة أمي، وواحدة… مش عارف الباقي. المهم: النهاردة حاسس إن حاجة هتتغير.')],
+   choices:[{t:'😄 «إحساسك بيغلط دايمًا يا عمر»',reply:[L('عمر','هنشوف! روح اتمشى عند النافورة، الهوا هناك بيجيب الحظ.')]},
+            {t:'🤔 «ليه حاسس كده؟»',reply:[L('عمر','شفت حد بيجري من عند النافورة الفجر… وبيضحك. روح شوف بنفسك!')],trust:1}]},
+  {t:'goto',place:'fountain',title:'اذهب إلى نافورة الحديقة',effect:'heart1',lines:[L('سامي','إيه ده؟ في بطاقة زرقاء على حافة النافورة… واسمي عليها!'),L('سامي','«ابتسامتك تجعل يومي أجمل… عدّادك صار واحدًا، وهذا الواحد أنا»… إيه؟!'),L('💗 العدّاد','✨ عدّاد قلب سامي صار: 1 ✨'),L('سامي','واحد! بقى عندي معجبة سرية! بس مين هي؟ وقدامي 7 أيام أكتشفها وأعترف لها قبل ما العدّاد يرجع صفر ويختفي!')]},
+  {t:'collect',clue:'card',title:'خذ البطاقة الزرقاء',lines:[L('سامي','هحتفظ بالبطاقة دي. الخط جميل ومائل شوية… وريحة ياسمين خفيفة. دي أول خيط!')]},
+  {t:'talk',npc:'layla',title:'اسأل ليلى عن البطاقة',lines:[L('ليلى','سامي! عدّادك بقى واحد؟ مبروك يا نجم!'),L('سامي','ليلى… انتي اللي كتبتي البطاقة الزرقاء؟'),L('ليلى','أنا؟ هههه! عدّادي اتناشر يا سامي، مش فاضية أكتب بطاقات سرية. بس… أنا شفت بنت بشريط أصفر عند النافورة الفجر.')],
+   choices:[{t:'🎀 «شريط أصفر؟ مين بتلبس شريط أصفر؟»',reply:[L('ليلى','ناس كتير! ريم وسارة وبنت عم فادي… ركّز في الأدلة يا محقق.')],trust:1},
+            {t:'😏 «متأكدة إن مش انتي؟»',reply:[L('ليلى','متأكدة. قلبي مشغول بحد تاني أصلًا… ومتسألش مين!')]}]},
+  {t:'goto',place:'home',title:'ارجع إلى البيت ونم',lines:[L('منى','أخويا عنده معجبة سرية! هييييه!'),L('سامي','منى! صوتك هيوصل للحي كله!'),L('أمي','نام يا سامي، وبكرة دور على الأدلة بهدوء. القلب الصادق بيسيب أثر.')]}
+ ]},
+2:{title:'اليوم الثاني: خيوط أولى',intro:[L('سامي','اليوم التاني. العدّاد لسه واحد. سلمى في المقهى تعرف كل أخبار الحي… أبدأ من عندها.')],
+ steps:[
+  {t:'talk',npc:'salma',title:'اسأل سلمى في المقهى',lines:[L('سلمى','أهلًا ببطل العدّاد الواحد! قهوتك؟'),L('سامي','سلمى، شفتي بنت بشريط أصفر امبارح الفجر؟'),L('سلمى','شفتها! مرت من قدام المقهى رايحة ناحية الحديقة… ووقع منها حاجة عند الباب. دور بره.')],
+   choices:[{t:'☕ اشترِ قهوة وشكرها',reply:[L('سلمى','ذوق! عشان كده هقولك: البنت كانت شايلة وردة زرقاء.')],trust:1},
+            {t:'🏃 اجري دور بره فورًا',reply:[L('سلمى','استنى يا مجنون! …الشباب والقلوب.')]}]},
+  {t:'collect',clue:'ribbon',title:'ابحث عند باب المقهى',lines:[L('سامي','شريط أصفر! وقع منها وهي بتجري. الخيط التاني في إيدي.')]},
+  {t:'talk',npc:'karim',title:'واجه كريم عند المدرسة',lines:[L('كريم','سمعت إن عدّادك بقى واحد. أكيد ليلى بتهزر معاك.'),L('سامي','ليلى قالت مش هي. وانت مالك متوتر كده؟'),L('كريم','أنا؟ متوتر؟ لا… بس ليلى تستاهل حد عدّاده كبير. زيي مثلًا.')],
+   choices:[{t:'😌 «كريم، انت معجب بليلى؟»',reply:[L('كريم','إيه؟! لا! …يمكن. متقولش لحد. وبالمناسبة: الوردة الزرقاء اللي مع البنت دي، ريم بس اللي بتزرعها.')],trust:1},
+            {t:'😤 «ابعد عن طريقي يا كريم»',reply:[L('كريم','تمام تمام! بس اسمع: الورد الأزرق مش بيطلع إلا عند ريم في محل الورد.')]}]},
+  {t:'collect',clue:'bluerose',title:'ابحث عند محل الورد',lines:[L('سامي','وردة زرقاء على الأرض عند باب المحل… نفس اللي كانت شايلاها البنت!')]},
+  {t:'talk',npc:'reem',title:'تحدث مع ريم في محل الورد',lines:[L('ريم','أهلًا سامي… إيه ده، وردة زرقاء في إيدك؟'),L('سامي','لقيتها عند الباب. انتي اللي بتزرعي الورد الأزرق، صح؟'),L('ريم','أيوه… بزرعه بنفسي. نادر ومبيفتحش إلا للي بيهتم بيه كل يوم. زي القلوب بالظبط.')],
+   choices:[{t:'💙 «الورد جميل… زي اللي زرعته»',reply:[L('ريم','(وشها احمر) شـ… شكرًا يا سامي. خد وردة هدية… من المحل يعني!')],trust:2},
+            {t:'🔎 «مين اشترى ورد أزرق امبارح؟»',reply:[L('ريم','محدش اشترى… أنا بس اللي باخد منه. ليه بتسأل؟')]}]},
+  {t:'goto',place:'home',title:'ارجع إلى البيت ونم',lines:[L('سامي','شريط أصفر… وردة زرقاء… وريم وشها احمر. بس لسه بدري على الاتهام، محتاج أدلة أكتر.'),L('منى','أخويا بيحب! أخويا بيحب!'),L('سامي','نامي يا منى!')]}
+ ]},
+3:{title:'اليوم الثالث: المشتبهات',intro:[L('سامي','اليوم التالت. من النهاردة أقدر أتهم مشتبهة من زر «اتهام معجبة»… بس الاتهام الغلط بيضيّع محاولة وساعتين. الأدلة الأول!'),L('سامي','الأستاذة نادية تعرف خط يد كل الطلاب. أروح المدرسة.')],
+ steps:[
+  {t:'talk',npc:'nadia',title:'اسأل الأستاذة نادية عن الخط',lines:[L('الأستاذة نادية','صباح الخير يا سامي. سمعت عن بطاقتك الزرقاء.'),L('سامي','الخط مائل وجميل يا أستاذة. تعرفي خط مين؟'),L('الأستاذة نادية','خط مائل بحروف مدوّرة… طالبة تحب الشعر. ابحث في المكتبة بين كتب الشعر، ستجد ما يفيدك.')],
+   choices:[{t:'📖 «شكرًا يا أستاذة!»',reply:[L('الأستاذة نادية','وتذكّر: من يكتب الشعر لا يكذب أبدًا.')],trust:1},
+            {t:'🤨 «يعني مش هتقولي الاسم؟»',reply:[L('الأستاذة نادية','القلوب لا تُكشف بالغش يا سامي.')]}]},
+  {t:'collect',clue:'drawing',title:'ابحث في المكتبة',lines:[L('سامي','رسمة ليا بين كتب الشعر! مرسوم بابتسامتي بالظبط… اللي رسمتني بتشوفني كتير وبتحفظ ملامحي.')]},
+  {t:'talk',npc:'layla',title:'تحدث مع ليلى بصراحة',lines:[L('ليلى','سامي، لازم أقولك سر عشان متضيعش وقتك: أنا مش المعجبة. قلبي مع عمر من زمان.'),L('سامي','عمر؟! صاحبي عمر؟'),L('ليلى','أيوه. وعدّاده الأربعة… أنا واحدة منهم. متقولوش، عايزة أقوله بنفسي.')],
+   choices:[{t:'🤐 «سرك في بير يا ليلى»',reply:[L('ليلى','شكرًا. وبالمناسبة: ريم بتسأل عنك كتير في المدرسة… just saying.')],trust:2},
+            {t:'😲 «عمر هيطير من الفرحة!»',reply:[L('ليلى','سامي! وعدتني متقولش! …بس هو فعلًا هيطير.')]}]},
+  {t:'talk',npc:'omar',title:'قابل عمر في الحديقة',lines:[L('عمر','ها يا محقق القلوب، وصلت لإيه؟'),L('سامي','ليلى بريئة. والأدلة بتشاور على بنت بتحب الشعر والورد الأزرق.'),L('عمر','ريم يعني؟ دي بتساعد في محل الورد ووشها بيحمر لما بتشوفك من سنة! انت بس اللي أعمى.')],
+   choices:[{t:'💡 «من سنة؟! وليه مقولتش؟»',reply:[L('عمر','قولت! انت كنت مشغول بعدّادك الصفر. ركّز يا بطل، فاضل 4 أيام.')],trust:1},
+            {t:'🤐 (اخفِ سر ليلى وابتسم)',reply:[L('عمر','مالك مبتسم كده؟ …في حاجة أنا معرفهاش؟')]}]},
+  {t:'collect',clue:'hanky',title:'ابحث عند مقعد الحديقة',lines:[L('سامي','منديل بريحة ياسمين على المقعد… نفس ريحة البطاقة الزرقاء! ريم بتحط ياسمين في شعرها دايمًا.')]},
+  {t:'goto',place:'home',title:'ارجع إلى البيت ونم',lines:[L('أمي','وشك منوّر يا سامي. قربت؟'),L('سامي','قربت أوي يا أمي. بس عايز أتأكد قبل ما أتهم… المحاولات غالية.')]}
+ ]},
+4:{title:'اليوم الرابع: مهرجان الحديقة',intro:[L('سامي','اليوم الرابع: مهرجان صغير في الحديقة. يوسف بيعزف عود هناك. يمكن المعجبة طلبت أغنية؟')],
+ steps:[
+  {t:'goto',place:'park',title:'اذهب إلى مهرجان الحديقة',lines:[L('سامي','الحديقة مليانة ناس وورد وموسيقى. العدّادات فوق الرؤوس زي النجوم!'),L('سامي','يوسف بيعزف عند النافورة. أروح له.')]},
+  {t:'talk',npc:'youssef',title:'اسأل يوسف العازف',lines:[L('يوسف','سامي! في بنت طلبت مني أعزف أغنية «قلب واحد» وأهديها ليك… من غير اسم.'),L('سامي','وصفها إيه يا يوسف؟'),L('يوسف','شريط أصفر، وريحة ياسمين، وطلبت الأغنية وهي مكسوفة. ووقّعت منها ورقة عند الشجرة الكبيرة.')],
+   choices:[{t:'🎵 اطلب الأغنية لنفسك',reply:[L('يوسف','(يعزف) …شايف؟ كل الحي بيبص عليك وبيبتسم. هي أكيد قريبة.')],trust:1},
+            {t:'🌳 اجري على الشجرة الكبيرة',reply:[L('يوسف','الورقة هناك يا بطل!')]}]},
+  {t:'collect',clue:'poem',title:'ابحث عند الشجرة الكبيرة',lines:[L('سامي','قصيدة حب ناقصة البيت الأخير… والبيت الأخير مكتوب على بطاقتي الزرقاء بنفس الخط! دي هي! نفس البنت!')]},
+  {t:'talk',npc:'salma',title:'اسأل سلمى عن ريم',lines:[L('سلمى','ريم سألتني امبارح عن مشروبك المفضل وطلبته لنفسها… وقعدت تبص على باب المقهى مستنياك.'),L('سامي','سلمى، انتي متأكدة؟'),L('سلمى','يا ابني أنا صاحبة مقهى، بقرأ القلوب زي الفناجين. ريم بتحبك من زمان.')],
+   choices:[{t:'💗 «قلبي بيقول كده من أول يوم»',reply:[L('سلمى','يبقى متضيعش أيامك. بس اتأكد بدليل أخير واعترف زي الرجالة.')],trust:1},
+            {t:'😳 «أنا متوتر أوي»',reply:[L('سلمى','اشرب عصيرك واهدى. الحب بيحب الشجعان.')]}]},
+  {t:'talk',npc:'reem',title:'ساعد ريم في محل الورد',lines:[L('ريم','سامي! جيت في وقتك، بساعد عم فادي في باقة المهرجان. تختار ألوان إيه؟')],
+   choices:[{t:'💙 «ورد أزرق وياسمين أبيض»',reply:[L('ريم','(تبتسم بخجل) إزاي عرفت ذوقي المفضل؟ …دي أجمل باقة عملتها.')],trust:2},
+            {t:'🌹 «ورد أحمر كلاسيكي»',reply:[L('ريم','حلو… بس الأزرق أندر وأصدق. زي المشاعر النادرة.')]}]},
+  {t:'goto',place:'home',title:'ارجع إلى البيت ونم',lines:[L('سامي','قصيدة، ياسمين، ورد أزرق، وشريط أصفر… كل الخيوط بتتجمع عند ريم. فاضل أتأكد من الخط والمكتبة.')] }
+ ]},
+5:{title:'اليوم الخامس: الخط يفضح صاحبه',intro:[L('سامي','اليوم الخامس. النهاردة أتأكد من آخر دليلين: بطاقة المكتبة، وحاجة قديمة في البيت.')],
+ steps:[
+  {t:'talk',npc:'nadia',title:'قارن الخط مع الأستاذة نادية',lines:[L('سامي','أستاذة، دي القصيدة والبطاقة. الخط ده خط مين؟'),L('الأستاذة نادية','حروف مدوّرة مائلة… هذا خط ريم، بلا شك. هي أفضل من يكتب الشعر في صفي.'),L('سامي','ريم! كنت حاسس… بس التأكيد حاجة تانية.')],
+   choices:[{t:'💗 «شكرًا يا أستاذة، قلبي اطمّن»',reply:[L('الأستاذة نادية','الآن لا تتردد. الاعتراف الصادق أجمل قصيدة.')],trust:1},
+            {t:'📚 «أروح المكتبة أتأكد أكتر»',reply:[L('الأستاذة نادية','حذرٌ جميل. بطاقة الاستعارة ستخبرك بالباقي.')]}]},
+  {t:'collect',clue:'ticket',title:'ابحث عند المكتبة',lines:[L('سامي','بطاقة استعارة ديوان شعر رومانسي… باسم ريم، قبل أسبوع من البطاقة الزرقاء! الدليل اكتمل.')]},
+  {t:'talk',npc:'karim',title:'تحدث مع كريم',lines:[L('كريم','سامي… أنا آسف إني شككت فيك. أنا شفت ريم عند النافورة الفجر يوم البطاقة، بتحط حاجة وبتجري وهي مبتسمة.'),L('سامي','وليه مقولتش من الأول يا كريم؟'),L('كريم','كنت غيران… عدّادي اتنين وعدّادك بقى واحد من بنت بتحبك بجد. روح اعترف لها، وادعيلي مع ليلى.')],
+   choices:[{t:'🤝 «ربنا يوفقك مع ليلى يا كريم»',reply:[L('كريم','شكرًا يا صاحبي. انت تستاهل العدّاد الواحد ده.')],trust:1},
+            {t:'😏 «ليلى قلبها مشغول يا كريم»',reply:[L('كريم','عارف… بس المحاولة مش عيب. روح انت لريم.')]}]},
+  {t:'talk',npc:'reem',title:'قابل ريم عند المكتبة',lines:[L('ريم','سامي؟ بتعمل إيه عند المكتبة؟'),L('سامي','بدور على ديوان شعر… سمعت إن في قصيدة ناقصة بيت أخير.'),L('ريم','(وشها احمر جدًا) القصيدة الناقصة… يمكن صاحبها مستنية حد يكملها معاها.')],
+   choices:[{t:'📜 «أنا أكملها معاكي… قريب»',reply:[L('ريم','(تبتسم وعينيها تلمع) هصدقك يا سامي.')],trust:2},
+            {t:'😅 «أكيد هتلاقي اللي يكملها»',reply:[L('ريم','أتمنى… يكون قريب مني أصلًا.')]}]},
+  {t:'collect',clue:'photo',title:'ابحث عند البيت',lines:[L('سامي','صورة قديمة ليا أنا وريم عند النافورة وإحنا صغيرين… وعلى ضهرها: «صديقي المفضل دائمًا». من زمان وهي بتحبني!')]},
+  {t:'goto',place:'home',title:'ارجع إلى البيت ونم',lines:[L('منى','ها؟ عرفت مين؟ عرفت مين؟'),L('سامي','عرفت يا منى. وبكرة أجهز الاعتراف… وبعده اليوم السابع.')]}
+ ]},
+6:{title:'اليوم السادس: تجهيز الاعتراف',intro:[L('سامي','اليوم السادس. بكرة الغروب عند النافورة هو الموعد. النهاردة أجهز: باقة، وبطاقة دعوة، وشجاعة!')],
+ steps:[
+  {t:'talk',npc:'omar',title:'تدرّب على الاعتراف مع عمر',lines:[L('عمر','يلا يا بطل، قول هتقولها إزاي؟')],
+   choices:[{t:'💙 «ريم، عدّادي واحد… وقلبي كمان واحد، وهو ليكي»',reply:[L('عمر','دي! دي الجملة! لو أنا ريم كنت وافقت فورًا.')],trust:2},
+            {t:'😬 «إحم… يعني… الورد حلو النهاردة»',reply:[L('عمر','لا لا لا. ركّز: عدّادي واحد وقلبي واحد وهو ليكي. احفظها!')]}]},
+  {t:'talk',npc:'fadi',title:'اشترِ باقة من عم فادي',lines:[L('عم فادي','سامي! ريم مش هنا النهاردة، بتجهز حاجة سرية. عايز ورد لمين؟')],
+   choices:[{t:'💙 «باقة ورد أزرق وياسمين… لريم»',reply:[L('عم فادي','(يضحك) أخيرًا! خد كمان مفتاح صندوق الأمنيات عند النافورة، افتحه معاها وقت الغروب.')],trust:2},
+            {t:'🌹 «أي باقة حمراء وخلاص»',reply:[L('عم فادي','لا يا ابني، ريم بتحب الأزرق. خد باقة زرقاء ومفتاح صندوق الأمنيات، ومتغلطش تاني.')]}]},
+  {t:'collect',clue:'key',title:'خذ مفتاح صندوق الأمنيات',lines:[L('سامي','مفتاح صغير ذهبي… صندوق الأمنيات عند النافورة. بكرة نفتحه سوا.')]},
+  {t:'talk',npc:'salma',title:'اكتب بطاقة الدعوة في المقهى',lines:[L('سلمى','قلم وبطاقة زرقاء على حسابي يا عاشق. اكتب دعوتك.')],
+   choices:[{t:'✉️ «قابليني عند النافورة غدًا وقت الغروب… عندي كلام مهم»',reply:[L('سلمى','مختصر وصادق. حطها تحت مقعد الحديقة اللي بتقعد عليه ريم.')],trust:1},
+            {t:'📝 اكتب قصيدة طويلة من ٢٠ بيت',reply:[L('سلمى','يا ابني الغروب هييجي وانت لسه بتكتب! اختصر: قابليني عند النافورة غدًا وقت الغروب.')]}]},
+  {t:'collect',clue:'invite',title:'خذ بطاقة الدعوة',lines:[L('سامي','البطاقة جاهزة. دلوقتي أسيبها عند مقعد ريم في الحديقة.')]},
+  {t:'goto',place:'park',title:'اترك الدعوة عند مقعد الحديقة',lines:[L('سامي','حطيت البطاقة تحت المقعد اللي ريم بتحب تقعد عليه. بكرة الغروب… يا قلبي استعد.'),L('💗 العدّاد','عدّاد سامي: 1 … ثابت وبيخفق بسرعة!')]},
+  {t:'goto',place:'home',title:'ارجع إلى البيت ونم',lines:[L('أمي','بكرة يومك يا سامي. نام بدري واصحى شجاع.'),L('منى','هقول لريم إنك بتحبها لو خوفت!'),L('سامي','لا يا منى! أنا هقول بنفسي. أنا هقول بنفسي.')] }
+ ]},
+7:{title:'اليوم السابع: الاعتراف',intro:[L('سامي','اليوم السابع والأخير. لو ما اعترفتش النهاردة وقت الغروب، العدّاد هيرجع صفر ويختفي. قلبي بيدق زي الطبل!')],
+ steps:[
+  {t:'talk',npc:'mona',title:'خذ شجاعة من منى',lines:[L('منى','أخويا البطل! النهاردة هتعترف لريم؟'),L('سامي','أيوه يا منى. خايف بس هعملها.'),L('منى','خد رسمة قلب مني للحظ. وافتكر: اللي بيحبك بجد هيفرح باعترافك.')],
+   choices:[{t:'🤗 احضن منى',reply:[L('منى','هيييه! روح يا بطل!')],trust:1},
+            {t:'💪 «أنا جاهز!»',reply:[L('منى','كده الكلام!')]}]},
+  {t:'talk',npc:'omar',title:'قابل عمر في الحديقة',lines:[L('عمر','ها يا بطل، حفظت الجملة؟ عدّادي واحد وقلبي واحد وهو ليكي.'),L('سامي','حفظتها. ريم فين دلوقتي؟'),L('عمر','عدّي على محل الورد الأول، وبعدين النافورة وقت الغروب. أنا واثق فيك.')],
+   choices:[{t:'🤝 «شكرًا يا صاحبي»',reply:[L('عمر','وبالمناسبة… ليلى كلمتني امبارح. عدّادي بقى خمسة!')],trust:1},
+            {t:'😤 «ادعيلي يا عمر»',reply:[L('عمر','بدعيلك من قلبي. روح!')]}]},
+  {t:'talk',npc:'fadi',title:'اسأل عم فادي عن ريم',lines:[L('عم فادي','ريم خدت إجازة النهاردة… وقالت إن عندها موعد مهم عند النافورة وقت الغروب. ووشها كان منوّر.'),L('سامي','يعني قرأت الدعوة!'),L('عم فادي','روح يا ابني، الغروب قرب. والورد الأزرق معاك؟ معاك. يلا!')]},
+  {t:'final',npc:'reem',title:'💘 اعترف عند النافورة وقت الغروب',lines:[L('ريم','سامي… لقيت بطاقتك. جيت زي ما طلبت. كنت عايز تقول إيه؟'),L('سامي','ريم… أنا عرفت مين المعجبة السرية. البطاقة الزرقاء، الورد الأزرق، الشريط الأصفر، ريحة الياسمين، القصيدة الناقصة…'),L('سامي','المعجبة السرية هي…')]
+  }
+ ]},
+8:{title:'طور إضافي: قلبٌ ثانٍ؟!',intro:[L('سامي','صحيت النهاردة وعدّادي بقى… اتنين؟! ريم اعترفت وخلاص، مين المعجبة التانية؟!'),L('سامي','لازم أحقق من جديد، وريم هتساعدني المرة دي.')],
+ steps:[
+  {t:'talk',npc:'reem',title:'حقق مع ريم عند النافورة',lines:[L('ريم','عدّادك بقى اتنين يا سامي؟ أنا واحدة… مين التانية؟'),L('سامي','والله ما أعرف! نسأل وندور سوا.'),L('ريم','تمام يا محقق. بس لو طلعت بنت تانية… هزعل. ابدأ من باب بيتك، شفت حاجة هناك.')],
+   choices:[{t:'💙 «قلبي واحد وهو ليكي، فاكرة؟»',reply:[L('ريم','(تبتسم) فاكرة. يلا نحقق.')],trust:1},
+            {t:'🔎 «الأدلة هتقول الحقيقة»',reply:[L('ريم','زي ما عملت معايا بالظبط.')]}]},
+  {t:'collect',clue:'heartdraw',title:'ابحث عند باب البيت',lines:[L('سامي','رسمة قلب بألوان خشبية: «لأحلى أخ في الدنيا»… أخ؟! دي مش معجبة رومانسية، دي أخت!')]},
+  {t:'talk',npc:'omar',title:'اسأل عمر عن آثار الأقدام',lines:[L('عمر','شفت آثار أقدام صغيرة حوالين الحديقة الفجر، وحد بيضحك ضحكة عيال.'),L('سامي','أقدام صغيرة… وضحكة عيال…'),L('عمر','وبسكويت على شكل قلوب عند الشجرة. روح شوف.')],
+   choices:[{t:'🍪 «بسكويت قلوب؟ دي منى!»',reply:[L('عمر','منى؟ أختك؟ هههه! العدّاد بيعدّ الإعجاب كله، مش الرومانسي بس!')],trust:1},
+            {t:'🤔 «لسه محتاج دليل أخير»',reply:[L('عمر','عند الشجرة الكبيرة هتلاقي كل حاجة.')]}]},
+  {t:'collect',clue:'cookies',title:'ابحث عند الشجرة الكبيرة',lines:[L('سامي','علبة بسكويت قلوب نصها مأكول وآثار أقدام صغيرة… أسلوب منى تمامًا!')]},
+  {t:'collect',clue:'pinkribbon',title:'ابحث في الحديقة',lines:[L('سامي','شريط وردي صغير على الغصن… شريط منى المفضل! القضية اتحلت تقريبًا.')]},
+  {t:'talk',npc:'mona',title:'واجه المعجبة الثانية في الحديقة',lines:[L('سامي','منى… انتي المعجبة التانية؟'),L('منى','(تطلع من ورا الشجرة) أيوه! أنا معجبة بأخويا الكبير الشجاع اللي اعترف لريم! العدّاد بيعدّ كل إعجاب، حتى إعجاب الأخوات!'),L('ريم','(تضحك) أجمل معجبة سرية في الدنيا.')],
+   choices:[{t:'🤗 احضن منى وريم',reply:[L('منى','هيييه! عدّادك اتنين: حبيبتك وأختك!')],trust:2},
+            {t:'🎨 «هرسملك قلب كبير يا منى»',reply:[L('منى','وعد؟ يبقى أنا هفضل معجبة بيك على طول!')],trust:1}]}
+ ]}
+};
+const DAY_END_TEXT={
+ 1:'انتهى اليوم الأول. العدّاد صار واحدًا… واللغز بدأ!',
+ 2:'انتهى اليوم الثاني. الشريط الأصفر والوردة الزرقاء… الخيوط تتجمع.',
+ 3:'انتهى اليوم الثالث. ليلى بريئة، وقلبها مع عمر!',
+ 4:'انتهى اليوم الرابع. القصيدة الناقصة… والبيت الأخير عندي.',
+ 5:'انتهى اليوم الخامس. الخط خط ريم، والدليل اكتمل!',
+ 6:'انتهى اليوم السادس. الدعوة وصلت… وغدًا الغروب.',
+ 7:'',8:''
+};
+
+/* ---------------- حالة اللعبة ---------------- */
+function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[],trust:0,
+  flags:{},playing:false,finished:false,extraDone:false,freeRoam:false,
+  player:{x:15.5,y:21.5}};}
+let S=freshState();
+const player={x:15.5,y:21.5,dir:1,walk:0,moving:false};
+const npcRt={};
+Object.entries(NPCS).forEach(([id,n])=>{npcRt[id]={x:n.x,y:n.y,tx:n.x,ty:n.y,wait:Math.random()*2,dir:1,walk:0,line:0};});
+let camShake=0, heartBurst=0;
+
+function currentStep(){const d=DAYS[S.day];return d?d.steps[S.step]:null;}
+function stepTargetPos(st){
+  if(!st)return null;
+  if(st.t==='talk'||st.t==='final'){const n=npcRt[st.npc];return{x:n.x,y:n.y,label:NPCS[st.npc].name};}
+  if(st.t==='goto'){const p=PLACES[st.place];return{x:p.door.x,y:p.door.y,label:p.name};}
+  if(st.t==='collect'){const c=CLUES[st.clue];return{x:c.x,y:c.y,label:c.name};}
+  return null;
+}
+function clueVisible(id){const c=CLUES[id];return c&&S.day>=c.day&&!S.clues.includes(id)&&S.playing;}
+function saveGame(silent){
+  S.player={x:player.x,y:player.y};
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}
+  if(!silent)toast('💾 تم حفظ تقدّمك');
+  refreshContinue();
+}
+function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
+function refreshContinue(){const sv=loadSave();$('continueBtn').classList.toggle('hidden',!(sv&&sv.playing));}
+
+/* ---------------- الرسم: مدينة مكعبة 2.5D ---------------- */
+const canvas=$('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,TW=64,TH=32,DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,1.75);
+  W=window.innerWidth;H=window.innerHeight;
+  canvas.width=W*DPR;canvas.height=H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  TW=clamp(Math.min(W/13.5,H/9.5),42,74);TH=TW/2;
+}
+window.addEventListener('resize',resize);resize();
+function project(x,y,z){
+  const cx=W/2,cy=H*0.46;
+  return{x:cx+((x-y)-(player.x-player.y))*TW/2,
+         y:cy+((x+y)-(player.x+player.y))*TH/2-(z||0)*TH*1.55};
+}
+function poly(pts,fill,stroke){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.4;ctx.stroke();}}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);
+  return`rgb(${r},${g},${b})`;}
+function skyColors(){
+  const h=S.hour;
+  if(h<9)return['#ffd9a0','#aee3ff'];           /* صباح */
+  if(h<16.5)return['#7ec8f7','#dff6ff'];        /* نهار */
+  if(h<18.5)return['#ffb37e','#ffe3c2'];        /* عصر */
+  if(h<20)return['#ff8c69','#ffd3a6'];          /* غروب */
+  return['#2b3a67','#5a6fa8'];                  /* ليل */
+}
+function drawSky(t){
+  const[a,b]=skyColors();const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,a);g.addColorStop(.55,b);g.addColorStop(1,'#8fd18b');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  /* شمس / قمر */
+  const sunX=W*.82,sunY=H*(S.hour>=18?0.30:0.13);
+  ctx.beginPath();ctx.arc(sunX,sunY,S.hour>=20?22:30,0,7);
+  ctx.fillStyle=S.hour>=20?'#f4f1de':(S.hour>=17?'#ff9e57':'#ffe66d');ctx.fill();
+  ctx.beginPath();ctx.arc(sunX,sunY,(S.hour>=20?22:30)*1.7,0,7);
+  ctx.fillStyle='rgba(255,230,150,.18)';ctx.fill();
+  /* سحب مكعبة */
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  for(let i=0;i<5;i++){const cx=((i*331+t*9)%(W+260))-130,cy=34+i*30%110,s=26+(i%3)*12;
+    ctx.fillRect(cx,cy,s*2.2,s*.62);ctx.fillRect(cx+s*.4,cy-s*.45,s*1.3,s*.55);}
+}
+function tileColor(x,y){
+  const dc=Math.hypot(x+.5-20,y+.5-20);
+  if(dc<4.6)return (x+y)%2?'#f2d8b3':'#eac79b';                 /* ساحة النافورة */
+  if((x>=19&&x<=20)||(y>=19&&y<=20))return (x+y)%2?'#f6e3bb':'#eed3a1'; /* طرق */
+  if(x>=13&&x<=27&&y>=13&&y<=27)return (x+y)%2?'#79c96f':'#6dbd63';     /* الحديقة */
+  if(x>=27&&y<=11)return (x+y)%2?'#f7e7c3':'#f1d9a8';           /* ساحة المدرسة */
+  return (x+y)%2?'#8fd07e':'#82c473';
+}
+function drawGround(){
+  for(let x=0;x<WORLD;x++)for(let y=0;y<WORLD;y++){
+    const c=project(x+.5,y+.5,0);
+    if(c.x<-TW||c.x>W+TW||c.y<-TH*2||c.y>H+TH*2)continue;
+    poly([{x:c.x,y:c.y-TH/2},{x:c.x+TW/2,y:c.y},{x:c.x,y:c.y+TH/2},{x:c.x-TW/2,y:c.y}],tileColor(x,y),'rgba(0,0,0,.05)');
+  }
+  /* زهور */
+  FLOWERS.forEach(f=>{const p=project(f.x,f.y,0);if(p.x<0||p.x>W||p.y<0||p.y>H)return;
+    ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,1.3,0,7);ctx.fill();});
+}
+function drawBuilding(b){
+  const z=b.h;
+  const A=project(b.x,b.y,0),B=project(b.x+b.w,b.y,0),C=project(b.x+b.w,b.y+b.d,0),D=project(b.x,b.y+b.d,0);
+  const A2=project(b.x,b.y,z),B2=project(b.x+b.w,b.y,z),C2=project(b.x+b.w,b.y+b.d,z),D2=project(b.x,b.y+b.d,z);
+  poly([D,C,C2,D2],shade(b.wall,.92));            /* الوجه الجنوبي */
+  poly([B,C,C2,B2],shade(b.wall,.72));            /* الوجه الشرقي */
+  poly([A2,B2,C2,D2],b.roof,'rgba(0,0,0,.15)');   /* السطح */
+  const inset=.45;
+  poly([project(b.x+inset,b.y+inset,z+.02),project(b.x+b.w-inset,b.y+inset,z+.02),
+        project(b.x+b.w-inset,b.y+b.d-inset,z+.02),project(b.x+inset,b.y+b.d-inset,z+.02)],shade(b.roof,1.18));
+  /* نوافذ مضيئة */
+  const win=(p1,p2,p3,p4)=>poly([p1,p2,p3,p4],S.hour>=17?'#ffe9a3':'#bfe9ff','rgba(38,50,74,.35)');
+  const lerpP=(p,q,f)=>({x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f});
+  const floors=b.h>3?2:1;
+  for(let fl=0;fl<floors;fl++){
+    const v0=.32+fl*.34,v1=v0+.2;
+    for(let i=0;i<Math.floor(b.w)-1;i++){
+      const u0=(i+.55)/b.w,u1=(i+1.25)/b.w;
+      const botL=lerpP(D,C,u0),botR=lerpP(D,C,u1),topL=lerpP(D2,C2,u0),topR=lerpP(D2,C2,u1);
+      if(fl===0&&Math.abs((u0+u1)/2-.5)<.11)continue; /* مكان الباب */
+      win(lerpP(botL,topL,v0),lerpP(botR,topR,v0),lerpP(botR,topR,v1),lerpP(botL,topL,v1));
+    }
+    for(let i=0;i<Math.floor(b.d)-1;i++){
+      const u0=(i+.55)/b.d,u1=(i+1.25)/b.d;
+      const botL=lerpP(C,B,u0),botR=lerpP(C,B,u1),topL=lerpP(C2,B2,u0),topR=lerpP(C2,B2,u1);
+      win(lerpP(botL,topL,v0),lerpP(botR,topR,v0),lerpP(botR,topR,v1),lerpP(botL,topL,v1));
+    }
+  }
+  /* باب */
+  const dL=lerpP(D,C,.42),dR=lerpP(D,C,.58),dTL=lerpP(D2,C2,.42),dTR=lerpP(D2,C2,.58);
+  poly([dL,dR,lerpP(dR,dTR,.52),lerpP(dL,dTL,.52)],shade(b.roof,.8),'rgba(0,0,0,.3)');
+  /* لافتة الاسم */
+  const sp=project(b.x+b.w/2,b.y+b.d,z+.12);
+  ctx.font=`900 ${clamp(TW*.30,13,21)}px Tahoma`;ctx.textAlign='center';ctx.textBaseline='middle';
+  const twd=ctx.measureText(b.sign).width+22;
+  ctx.fillStyle='rgba(255,255,255,.94)';
+  ctx.beginPath();ctx.roundRect(sp.x-twd/2,sp.y-15,twd,30,15);ctx.fill();
+  ctx.strokeStyle=b.roof;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#26324a';ctx.fillText(b.sign,sp.x,sp.y+1);
+}
+function drawTree(tr,t){
+  const p=project(tr.x,tr.y,0),s=tr.s*TW/64;
+  ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(p.x,p.y,20*s,8*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#8a5a33';ctx.fillRect(p.x-4*s,p.y-30*s,8*s,30*s);
+  const sway=Math.sin(t*1.3+tr.x)*1.6*s,cy=p.y-52*s;
+  /* تاج مكعب */
+  poly([{x:p.x-26*s+sway,y:cy},{x:p.x+sway,y:cy-15*s},{x:p.x+26*s+sway,y:cy},{x:p.x+sway,y:cy+15*s}],'#3f9e4d');
+  poly([{x:p.x-26*s+sway,y:cy},{x:p.x+sway,y:cy+15*s},{x:p.x+sway,y:cy+38*s},{x:p.x-26*s+sway,y:cy+23*s}],'#358544');
+  poly([{x:p.x+26*s+sway,y:cy},{x:p.x+sway,y:cy+15*s},{x:p.x+sway,y:cy+38*s},{x:p.x+26*s+sway,y:cy+23*s}],'#2c7038');
+  ctx.fillStyle='#ff8fab';
+  [[-13,-4],[9,-11],[2,7]].forEach(([dx,dy])=>{ctx.beginPath();ctx.arc(p.x+dx*s+sway,cy+dy*s,3.4*s,0,7);ctx.fill();});
+}
+function drawLamp(l){
+  const p=project(l.x,l.y,0),s=TW/64;
+  ctx.strokeStyle='#45546e';ctx.lineWidth=4*s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-52*s);ctx.stroke();
+  const on=S.hour>=17||S.hour<8;
+  if(on){const g=ctx.createRadialGradient(p.x,p.y-56*s,2,p.x,p.y-56*s,44*s);
+    g.addColorStop(0,'rgba(255,220,130,.75)');g.addColorStop(1,'rgba(255,220,130,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y-56*s,44*s,0,7);ctx.fill();}
+  ctx.fillStyle=on?'#ffe9a3':'#dfe9f5';ctx.beginPath();ctx.arc(p.x,p.y-56*s,7*s,0,7);ctx.fill();
+  ctx.strokeStyle='#45546e';ctx.lineWidth=2*s;ctx.stroke();
+}
+function drawFountain(t){
+  const p=project(20,20,0),s=TW/64;
+  ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(p.x,p.y+8*s,86*s,34*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#cfd8e6';ctx.beginPath();ctx.ellipse(p.x,p.y,84*s,34*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#aebdd2';ctx.beginPath();ctx.ellipse(p.x,p.y-7*s,84*s,34*s,0,0,7);ctx.fill();
+  const wg=ctx.createRadialGradient(p.x,p.y-10*s,4,p.x,p.y-10*s,72*s);
+  wg.addColorStop(0,'#aee9ff');wg.addColorStop(1,'#3fa7d6');
+  ctx.fillStyle=wg;ctx.beginPath();ctx.ellipse(p.x,p.y-9*s,72*s,28*s,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2*s;
+  for(let i=0;i<3;i++){const r=((t*22+i*24)%64)*s;
+    ctx.beginPath();ctx.ellipse(p.x,p.y-9*s,r,r*.4,0,0,7);ctx.stroke();}
+  ctx.fillStyle='#cfd8e6';ctx.fillRect(p.x-7*s,p.y-58*s,14*s,50*s);
+  ctx.beginPath();ctx.ellipse(p.x,p.y-58*s,30*s,12*s,0,0,7);ctx.fillStyle='#aebdd2';ctx.fill();
+  ctx.fillStyle='#7fd4f7';ctx.beginPath();ctx.ellipse(p.x,p.y-60*s,24*s,9*s,0,0,7);ctx.fill();
+  /* رذاذ */
+  ctx.strokeStyle='rgba(190,235,255,.9)';ctx.lineWidth=2.4*s;
+  for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(p.x,p.y-78*s);
+    ctx.quadraticCurveTo(p.x+i*17*s,p.y-96*s,p.x+i*26*s,p.y-56*s);ctx.stroke();}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y-80*s,5*s+Math.sin(t*6)*1.4*s,0,7);ctx.fill();
+  /* صندوق الأمنيات */
+  const bp=project(18.2,22.6,0);
+  ctx.fillStyle='#b07d4f';ctx.fillRect(bp.x-13*s,bp.y-16*s,26*s,16*s);
+  ctx.fillStyle='#8a5a33';ctx.fillRect(bp.x-13*s,bp.y-20*s,26*s,6*s);
+  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(bp.x,bp.y-9*s,3.4*s,0,7);ctx.fill();
+}
+function drawHeartShape(x,y,s,color){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=color;ctx.beginPath();
+  ctx.moveTo(0,4);ctx.bezierCurveTo(-7,-3,-3.4,-8,0,-4.4);ctx.bezierCurveTo(3.4,-8,7,-3,0,4);
+  ctx.fill();ctx.restore();
+}
+function drawCounterBubble(x,y,count,gold,t,hero){
+  const bob=Math.sin(t*2.6+x*.05)*2.4;
+  const label=String(count);
+  ctx.font=`900 ${hero?17:15}px Tahoma`;
+  const w=ctx.measureText(label).width+34,h=hero?30:27;
+  ctx.fillStyle='rgba(255,255,255,.95)';
+  ctx.beginPath();ctx.roundRect(x-w/2,y-h+bob,w,h,h/2);ctx.fill();
+  ctx.strokeStyle=gold?'#ffb703':'#ff8fab';ctx.lineWidth=hero?3:2.2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-5,y+bob-1);ctx.lineTo(x+5,y+bob-1);ctx.lineTo(x,y+bob+6);
+  ctx.closePath();ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();
+  drawHeartShape(x-w/2+14,y-h/2+bob+1,1.25,gold?'#ffb703':'#ff3b6b');
+  ctx.fillStyle='#26324a';ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText(label,x-w/2+24,y-h/2+bob+1);
+}
+function drawCharacter(x,y,o,t){
+  const p=project(x,y,0),s=(TW/64)*(o.small?.72:1);
+  const swing=o.moving?Math.sin(o.walk*11)*9*s:0;
+  const bob=o.moving?Math.abs(Math.sin(o.walk*11))*2.4*s:Math.sin(t*2+x)*.8*s;
+  ctx.fillStyle='rgba(0,0,0,.20)';ctx.beginPath();ctx.ellipse(p.x,p.y,17*s,7*s,0,0,7);ctx.fill();
+  const baseY=p.y-bob;
+  /* أرجل مكعبة متحركة */
+  ctx.fillStyle=shade(o.pants||'#3d5a80',.95);
+  ctx.fillRect(p.x-11*s+swing*.55,baseY-24*s,9*s,24*s-Math.max(0,swing)*.35);
+  ctx.fillStyle=shade(o.pants||'#3d5a80',.78);
+  ctx.fillRect(p.x+2*s-swing*.55,baseY-24*s,9*s,24*s-Math.max(0,-swing)*.35);
+  ctx.fillStyle='#26324a';
+  ctx.fillRect(p.x-12*s+swing*.55,baseY-5*s-Math.max(0,swing)*.35,11*s,5*s);
+  ctx.fillRect(p.x+1*s-swing*.55,baseY-5*s-Math.max(0,-swing)*.35,11*s,5*s);
+  /* جذع مكعب */
+  const ty=baseY-56*s;
+  poly([{x:p.x-15*s,y:ty},{x:p.x,y:ty-7*s},{x:p.x+15*s,y:ty},{x:p.x,y:ty+7*s}],shade(o.shirt,1.15));
+  ctx.fillStyle=o.shirt;ctx.fillRect(p.x-15*s,ty,15*s,33*s);
+  ctx.fillStyle=shade(o.shirt,.72);ctx.fillRect(p.x,ty,15*s,33*s);
+  if(o.hero){drawHeartShape(p.x,ty+17*s,1.15,'#fff');}
+  /* أذرع متأرجحة */
+  ctx.fillStyle=shade(o.shirt,.9);
+  ctx.save();ctx.translate(p.x-16*s,ty+3*s);ctx.rotate((o.moving?-swing:Math.sin(t*2+x)*2)*.028);
+  ctx.fillRect(-4*s,0,8*s,26*s);ctx.fillStyle=o.skin;ctx.fillRect(-4*s,24*s,8*s,7*s);ctx.restore();
+  ctx.fillStyle=shade(o.shirt,.68);
+  ctx.save();ctx.translate(p.x+16*s,ty+3*s);ctx.rotate((o.moving?swing:-Math.sin(t*2+x)*2)*.028);
+  ctx.fillRect(-4*s,0,8*s,26*s);ctx.fillStyle=o.skin;ctx.fillRect(-4*s,24*s,8*s,7*s);ctx.restore();
+  /* رأس مكعب بوجوه معبرة */
+  const hy=ty-34*s,hs=17*s;
+  poly([{x:p.x-hs,y:hy},{x:p.x,y:hy-8*s},{x:p.x+hs,y:hy},{x:p.x,y:hy+8*s}],shade(o.hair,1.25));
+  ctx.fillStyle=o.skin;ctx.fillRect(p.x-hs,hy,hs,32*s);
+  ctx.fillStyle=shade(o.skin,.84);ctx.fillRect(p.x,hy,hs,32*s);
+  ctx.fillStyle=o.hair;ctx.fillRect(p.x-hs,hy,hs*2,8*s);
+  ctx.fillRect(p.x-hs,hy,5*s,o.longHair?30*s:16*s);
+  ctx.fillRect(p.x+hs-5*s,hy,5*s,o.longHair?30*s:16*s);
+  if(o.ribbon){ctx.fillStyle='#ffd60a';
+    ctx.beginPath();ctx.ellipse(p.x+11*s,hy-2*s,7*s,4.4*s,-.6,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(p.x+11*s,hy-2*s,7*s,4.4*s,.9,0,7);ctx.fill();}
+  const blink=(t*0.9+x*1.7)%3.4<.12;
+  ctx.fillStyle='#26324a';
+  if(blink){ctx.fillRect(p.x-10*s,hy+15*s,6*s,1.8*s);ctx.fillRect(p.x+4*s,hy+15*s,6*s,1.8*s);}
+  else{ctx.beginPath();ctx.arc(p.x-7*s,hy+15*s,2.5*s,0,7);ctx.fill();
+       ctx.beginPath();ctx.arc(p.x+7*s,hy+15*s,2.5*s,0,7);ctx.fill();
+       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-6.2*s,hy+14.2*s,.9*s,0,7);ctx.fill();
+       ctx.beginPath();ctx.arc(p.x+7.8*s,hy+14.2*s,.9*s,0,7);ctx.fill();}
+  ctx.strokeStyle='#8a4b3a';ctx.lineWidth=2*s;ctx.beginPath();
+  if(o.mood==='sad')ctx.arc(p.x,hy+29*s,5*s,Math.PI*1.15,Math.PI*1.85);
+  else ctx.arc(p.x,hy+20*s,6*s,Math.PI*.15,Math.PI*.85);
+  ctx.stroke();
+  if(o.blush){ctx.fillStyle='rgba(255,110,150,.55)';
+    ctx.beginPath();ctx.ellipse(p.x-11*s,hy+21*s,4.4*s,2.8*s,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(p.x+11*s,hy+21*s,4.4*s,2.8*s,0,0,7);ctx.fill();}
+  return{x:p.x,y:hy-14*s};
+}
+function drawMarker(pos,t){
+  const p=project(pos.x,pos.y,0),s=TW/64;
+  const r=(26+Math.sin(t*4)*5)*s;
+  ctx.strokeStyle='rgba(255,183,3,.95)';ctx.lineWidth=3.4*s;
+  ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.42,0,0,7);ctx.stroke();
+  const ay=p.y-118*s+Math.sin(t*3.4)*7*s;
+  ctx.fillStyle='#ffb703';ctx.strokeStyle='#fff';ctx.lineWidth=2.4*s;
+  ctx.beginPath();ctx.moveTo(p.x,ay+24*s);ctx.lineTo(p.x-14*s,ay);ctx.lineTo(p.x+14*s,ay);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#7a4d00';ctx.font=`900 ${19*s}px Tahoma`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('!',p.x,ay-13*s);
+  /* سهم حافة الشاشة إن كان الهدف خارجها */
+  if(p.x<-30||p.x>W+30||p.y<-30||p.y>H+30){
+    const ex=clamp(p.x,44,W-44),ey=clamp(p.y,120,H-150);
+    const ang=Math.atan2(p.y-ey,p.x-ex);
+    ctx.save();ctx.translate(ex,ey);ctx.rotate(ang);
+    ctx.fillStyle='#ffb703';ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-12,-13);ctx.lineTo(-12,13);
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+}
+function drawClueItem(id,t){
+  const c=CLUES[id],p=project(c.x,c.y,0),s=TW/64;
+  const bob=Math.sin(t*3+c.x)*5*s;
+  const g=ctx.createRadialGradient(p.x,p.y-24*s+bob,2,p.x,p.y-24*s+bob,34*s);
+  g.addColorStop(0,'rgba(255,230,150,.9)');g.addColorStop(1,'rgba(255,230,150,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y-24*s+bob,34*s,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(255,183,3,.9)';ctx.lineWidth=2.6*s;
+  ctx.beginPath();ctx.ellipse(p.x,p.y,(20+Math.sin(t*4)*3)*s,(8+Math.sin(t*4)*1.4)*s,0,0,7);ctx.stroke();
+  ctx.font=`${30*s}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(c.icon,p.x,p.y-26*s+bob);
+  for(let i=0;i<4;i++){const a=t*2.4+i*Math.PI/2;
+    ctx.fillStyle='#ffe66d';ctx.beginPath();
+    ctx.arc(p.x+Math.cos(a)*22*s,p.y-26*s+bob+Math.sin(a)*10*s,2.2*s,0,7);ctx.fill();}
+}
+let particles=[];
+function burstHearts(x,y,n){
+  for(let i=0;i<(n||16);i++)particles.push({x,y,vx:(Math.random()-.5)*2.4,vy:-1-Math.random()*2.2,
+    life:1.6+Math.random(),s:.7+Math.random()});
+}
+function render(t){
+  drawSky(t);
+  ctx.save();
+  if(camShake>0){ctx.translate((Math.random()-.5)*camShake,(Math.random()-.5)*camShake);camShake*=.86;if(camShake<.4)camShake=0;}
+  drawGround();
+  const ents=[];
+  BUILDINGS.forEach(b=>ents.push({k:b.x+b.w+b.y+b.d,f:()=>drawBuilding(b)}));
+  TREES.forEach(tr=>ents.push({k:tr.x+tr.y,f:()=>drawTree(tr,t)}));
+  LAMPS.forEach(l=>ents.push({k:l.x+l.y-.2,f:()=>drawLamp(l)}));
+  ents.push({k:41,f:()=>drawFountain(t)});
+  Object.keys(CLUES).forEach(id=>{if(clueVisible(id))ents.push({k:CLUES[id].x+CLUES[id].y+.1,f:()=>drawClueItem(id,t)});});
+  Object.entries(NPCS).forEach(([id,n])=>{
+    const r=npcRt[id];
+    ents.push({k:r.x+r.y,f:()=>{
+      const head=drawCharacter(r.x,r.y,{shirt:n.shirt,hair:n.hair,skin:n.skin,small:n.small,
+        blush:n.blush&&(dist(r,player)<4||S.day>=7),longHair:['reem','layla','salma','mona'].includes(id),
+        ribbon:id==='reem'||id==='mona',moving:r.moving,walk:r.walk,mood:'happy'},t);
+      let hearts=n.hearts;
+      if(id==='omar'&&S.day>=7)hearts=5;
+      if(id==='reem'&&S.flags.confessed)hearts=2;
+      drawCounterBubble(head.x,head.y,hearts,id==='reem'&&S.flags.confessed,t,false);
+      ctx.font=`800 ${clamp(TW*.24,11,15)}px Tahoma`;ctx.textAlign='center';
+      ctx.fillStyle='rgba(38,50,74,.85)';
+      const p=project(r.x,r.y,0);ctx.fillText(n.name,p.x,p.y+16*(TW/64));
+    }});
+  });
+  ents.push({k:player.x+player.y+.05,f:()=>{
+    const head=drawCharacter(player.x,player.y,{shirt:'#ff5d8f',hair:'#26324a',skin:'#ffd9b3',
+      pants:'#2b50aa',hero:true,moving:player.moving,walk:player.walk,mood:'happy'},t);
+    drawCounterBubble(head.x,head.y,S.heroHearts,!!S.flags.confessed,t,true);
+    ctx.font=`900 ${clamp(TW*.26,12,16)}px Tahoma`;ctx.textAlign='center';
+    ctx.fillStyle='#c9184a';const p=project(player.x,player.y,0);
+    ctx.fillText('سامي (أنت)',p.x,p.y+17*(TW/64));
+  }});
+  ents.sort((a,b)=>a.k-b.k).forEach(e=>e.f());
+  if(S.playing&&!S.freeRoam){const st=currentStep(),pos=stepTargetPos(st);if(pos)drawMarker(pos,t);}
+  /* جسيمات القلوب */
+  particles=particles.filter(pt=>pt.life>0);
+  particles.forEach(pt=>{const p=project(pt.x,pt.y,0);
+    drawHeartShape(p.x,p.y-70*(TW/64),pt.s*1.5,'rgba(255,59,107,'+clamp(pt.life,0,1)+')');});
+  ctx.restore();
+  /* تدرّج المساء */
+  if(S.hour>=17.5){ctx.fillStyle=`rgba(70,40,110,${clamp((S.hour-17.5)*.07,0,.20)})`;ctx.fillRect(0,0,W,H);}
+}
+
+/* ---------------- واجهة: تنبيهات وHUD ---------------- */
+let toastTimer=null;
+function toast(msg,ms){$('toastText').textContent=msg;$('toast').style.opacity=1;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,ms||2600);}
+function timeLabel(h){
+  const hh=Math.floor(h),mm=h%1>=.5?'30':'00';
+  if(hh<12)return`🕗 ${hh}:${mm} صباحًا`;
+  if(hh===12)return`🕛 12:${mm} ظهرًا`;
+  if(hh<17)return`🕐 ${hh-12}:${mm} ظهرًا`;
+  if(hh<19)return`🌇 ${hh-12}:${mm} عصرًا`;
+  return`🌆 ${hh-12}:${mm} مساءً`;
+}
+function updateHUD(){
+  $('dayPill').textContent=S.day>=8?'💗 الطور الإضافي':'📅 اليوم '+S.day+' من 7';
+  $('timePill').textContent=timeLabel(S.hour);
+  $('heroHearts').textContent=S.heroHearts;
+  $('attemptsPill').textContent='🎯 المحاولات: '+'❤'.repeat(Math.max(0,S.attempts))+(S.attempts<=0?'0':'');
+  updateQuest();
+}
+function updateQuest(){
+  /* إعادة تموضع شخصيات حسب المشهد الحالي */
+  if(S.day===7&&S.step===3){npcRt.reem.x=21.6;npcRt.reem.y=21.4;}
+  if(S.day===5&&S.step===3){npcRt.reem.x=34.6;npcRt.reem.y=20.2;}
+  if(S.day===8&&S.step===0){npcRt.reem.x=21.6;npcRt.reem.y=21.4;}
+  if(S.day===8&&S.step===5){npcRt.mona.x=17.4;npcRt.mona.y=15.6;}
+  const q=$('questText');
+  if(S.freeRoam){q.innerHTML='🌈 <b>تجول حر:</b> استمتع بالمدينة وتحدث مع الجميع!';return;}
+  const st=currentStep();if(!st){q.textContent='';return;}
+  const pos=stepTargetPos(st);
+  const d=pos?Math.round(dist(player,pos)*10):0;
+  q.innerHTML='🎯 <b>'+DAYS[S.day].title+'</b> — '+st.title+(pos?' <span style="opacity:.85">('+pos.label+' • '+d+'م)</span>':'');
+}
+
+/* ---------------- الحوارات ---------------- */
+let dlg=null;
+function openDialogue(lines,choices,onDone){
+  dlg={lines:lines.slice(),i:0,choices:choices||null,onDone:onDone||null,chosen:false};
+  $('dialogue').classList.remove('hidden');AudioSys.talk();renderDlg();
+}
+function renderDlg(){
+  if(!dlg)return;
+  const[speaker,text]=dlg.lines[dlg.i];
+  $('dlgSpeaker').textContent=speaker;$('dlgText').textContent=text;
+  const box=$('dlgChoices');box.innerHTML='';
+  const last=dlg.i>=dlg.lines.length-1;
+  if(last&&dlg.choices&&!dlg.chosen){
+    $('dlgNext').classList.add('hidden');
+    dlg.choices.forEach(ch=>{
+      const b=document.createElement('button');b.className='choiceBtn';b.textContent=ch.t;
+      b.onclick=()=>{AudioSys.click();dlg.chosen=true;
+        if(ch.trust){S.trust+=ch.trust;toast('💗 زادت الثقة! (+'+ch.trust+')',1600);}
+        if(ch.flag)S.flags[ch.flag]=true;
+        if(ch.then)dlg.onDone=ch.then;
+        if(ch.reply&&ch.reply.length){dlg.lines=dlg.lines.concat(ch.reply);dlg.i++;renderDlg();}
+        else finishDlg();
+      };
+      box.appendChild(b);
+    });
+  }else{
+    $('dlgNext').classList.remove('hidden');
+    $('dlgNext').textContent=last?'إغلاق ✓':'التالي ◀';
+  }
+}
+function finishDlg(){
+  const done=dlg?dlg.onDone:null;dlg=null;
+  $('dialogue').classList.add('hidden');
+  if(done)done();
+}
+$('dlgNext').onclick=()=>{if(!dlg)return;AudioSys.click();
+  if(dlg.i<dlg.lines.length-1){dlg.i++;renderDlg();}else finishDlg();};
+function isModalOpen(){
+  return['dialogue','helpPanel','cluesPanel','mapPanel','accusePanel','menuPanel','endScreen','startScreen']
+    .some(id=>!$(id).classList.contains('hidden'));
+}
+
+/* ---------------- التفاعل والمهام ---------------- */
+function findInteract(){
+  if(!S.playing||isModalOpen())return null;
+  const st=currentStep();
+  if(st&&!S.freeRoam){
+    const pos=stepTargetPos(st);
+    if(pos&&dist(player,pos)<=2.7){
+      const verb=st.t==='collect'?'🔎 خذ: ':st.t==='final'?'💘 اعترف لـ':'💬 تحدث: ';
+      return{kind:'step',label:verb+pos.label};
+    }
+  }
+  let best=null,bd=2.5;
+  Object.entries(NPCS).forEach(([id,n])=>{const d=dist(player,npcRt[id]);
+    if(d<bd){bd=d;best={kind:'npc',id,label:'💬 تحدث مع '+n.name};}});
+  Object.keys(CLUES).forEach(id=>{if(clueVisible(id)){const d=dist(player,CLUES[id]);
+    if(d<2.3&&d<bd){bd=d;best={kind:'clue',id,label:'🔎 افحص: '+CLUES[id].name};}}});
+  Object.entries(PLACES).forEach(([id,p])=>{const d=dist(player,p.door);
+    if(d<2.6&&d<bd){bd=d;best={kind:'place',id,label:p.icon+' '+p.name};}});
+  return best;
+}
+function collectClue(id){
+  if(!S.clues.includes(id)){S.clues.push(id);AudioSys.clue();
+    burstHearts(CLUES[id].x,CLUES[id].y,10);toast('🔎 دليل جديد: '+CLUES[id].name);}
+}
+function doInteract(){
+  const it=findInteract();if(!it)return;
+  AudioSys.ensure();
+  if(it.kind==='step')runStep(currentStep());
+  else if(it.kind==='npc'){
+    const n=NPCS[it.id],r=npcRt[it.id];
+    const line=n.generic[r.line%n.generic.length];r.line++;
+    openDialogue([L(n.name,line),L('💗 العدّاد','عدّاد '+n.name+': ❤ '+n.hearts+' — '+n.role)]);
+  }
+  else if(it.kind==='clue'){
+    collectClue(it.id);updateHUD();saveGame(true);
+    openDialogue([L(CLUES[it.id].icon+' '+CLUES[it.id].name,CLUES[it.id].desc)]);
+  }
+  else if(it.kind==='place'){
+    const p=PLACES[it.id];
+    openDialogue([L(p.icon+' '+p.name,p.desc)]);
+  }
+}
+function runStep(st){
+  if(!st)return;
+  if(st.t==='collect')collectClue(st.clue);
+  if(st.t==='final'){runFinal(st);return;}
+  openDialogue(st.lines,st.choices,()=>{
+    if(st.effect==='heart1'&&S.heroHearts===0){
+      S.heroHearts=1;AudioSys.heart();burstHearts(player.x,player.y,26);
+      $('heroHeartPill').classList.add('pulse');
+      setTimeout(()=>$('heroHeartPill').classList.remove('pulse'),2000);
+      toast('💗 عدّاد قلبك صار 1! عندك معجبة سرية!',3600);
+    }
+    completeStep();
+  });
+}
+function completeStep(){
+  S.step++;S.hour=Math.min(20,S.hour+1);
+  while(currentStep()&&currentStep().t==='collect'&&S.clues.includes(currentStep().clue))S.step++;
+  const d=DAYS[S.day];
+  if(S.step>=d.steps.length){endOfDay();return;}
+  updateHUD();saveGame(true);
+  toast('🎯 مهمة جديدة: '+currentStep().title,2400);
+}
+function endOfDay(){
+  if(S.day<7){
+    AudioSys.day();
+    openDialogue([L('🌙 نهاية اليوم',DAY_END_TEXT[S.day]),
+                  L('💗 العدّاد','عدّاد سامي: ❤ '+S.heroHearts+' — تبقّى '+(7-S.day)+' يوم/أيام للاعتراف.')],
+      null,()=>startDay(S.day+1,true));
+  }else if(S.day===8){extraEnding();}
+}
+function resetNpcPositions(){
+  Object.entries(NPCS).forEach(([id,n])=>{const r=npcRt[id];
+    r.x=n.x;r.y=n.y;r.tx=n.x;r.ty=n.y;r.wait=Math.random()*2;});
+}
+function startDay(day,showIntro){
+  S.day=day;S.step=0;S.hour=day===7?9:8;S.freeRoam=false;
+  resetNpcPositions();
+  player.x=7.5;player.y=11.5;
+  if(day===8){S.heroHearts=2;AudioSys.heart();burstHearts(player.x,player.y,24);}
+  updateHUD();saveGame(true);
+  if(showIntro&&DAYS[day])openDialogue(DAYS[day].intro,null,()=>{
+    toast('🎯 '+currentStep().title,2800);});
+}
+function runFinal(st){
+  S.hour=18.5;updateHUD();
+  const wrong=name=>({t:'💘 «المعجبة السرية هي '+name+'!»',
+    reply:[L('ريم','إيه؟ '+name+'؟! …سامي، انت مش فاهم حاجة خالص.'),L('سامي','لا لا، استني! غلطت! اديني فرصة تانية!')],
+    then:()=>{loseAttempt('اتهام خاطئ في لحظة الاعتراف!');}});
+  const choices=[
+    {t:'💙 «المعجبة السرية هي انتي يا ريم… وقلبي واحد وهو ليكي»',
+     reply:[L('ريم','(عينيها تدمع من الفرحة) عرفت أخيرًا يا سامي… أنا بحبك من زمان، من أيام ما كنا بنلعب عند النافورة دي.'),
+            L('سامي','الورد الأزرق والياسمين والقصيدة الناقصة… كلها كانت انتي. ريم، تقبلي نكمل القصيدة سوا؟'),
+            L('ريم','أقبل… من أول بيت لآخر بيت. 💙'),
+            L('💗 العدّاد','✨ عدّاد سامي: ❤ 1 ذهبي — وعدّاد ريم صار ❤ 2 ✨')],
+     then:()=>{S.flags.confessed=true;AudioSys.heart();
+       burstHearts(player.x,player.y,40);burstHearts(npcRt.reem.x,npcRt.reem.y,40);
+       S.step++;saveGame(true);winEnding();}},
+    wrong('ليلى'),wrong('سلمى')
+  ];
+  openDialogue(st.lines,choices,null);
+}
+function loseAttempt(reason){
+  S.attempts--;S.hour=Math.min(20,S.hour+2);camShake=9;AudioSys.bad();
+  updateHUD();saveGame(true);
+  if(S.attempts<=0){
+    openDialogue([L('💔 العدّاد','المحاولات خلصت… العدّاد بيبهت ويرجع صفرًا.')],null,loseEnding);
+  }else{
+    toast('💔 '+reason+' تبقّى '+S.attempts+' محاولة',3400);
+  }
+}
+
+/* ---------------- النهايات ---------------- */
+function showEnding(icon,title,text,buttons){
+  $('endIcon').textContent=icon;$('endTitle').textContent=title;$('endText').textContent=text;
+  $('endStats').innerHTML=
+    '<div class="stat">🔎 أدلة: '+S.clues.length+'/'+Object.keys(CLUES).length+'</div>'+
+    '<div class="stat">💗 ثقة: '+S.trust+'</div>'+
+    '<div class="stat">🎯 محاولات متبقية: '+Math.max(0,S.attempts)+'</div>'+
+    '<div class="stat">❤ عدّاد سامي: '+S.heroHearts+'</div>';
+  const box=$('endButtons');box.innerHTML='';
+  buttons.forEach(([label,fn,cls])=>{
+    const b=document.createElement('button');b.className='menuBtn '+(cls||'');
+    b.textContent=label;b.onclick=()=>{AudioSys.click();$('endScreen').classList.add('hidden');fn();};
+    box.appendChild(b);
+  });
+  $('endScreen').classList.remove('hidden');
+}
+function winEnding(){
+  S.finished=true;saveGame(true);
+  const trustLine=S.trust>=8?' وبثقة كاملة بنيتها باختياراتك الجميلة طوال الأسبوع.':'';
+  showEnding('💖','اعتراف متبادل عند الغروب!',
+    'ريم كانت المعجبة السرية طوال الوقت: الورد الأزرق، الشريط الأصفر، ريحة الياسمين، والقصيدة الناقصة.'+
+    ' اعترفتَ لها قبل أن يعود العدّاد صفرًا، فصار عدّادك ذهبيًا وقلبك مطمئنًا.'+trustLine+
+    ' لكن انتظر… في صباح الغد، قد يتحرك العدّاد مرة أخرى!',
+    [['💗 افتح لغز المعجب الثاني (طور إضافي)',()=>startDay(8,true),''],
+     ['🌈 تجوّل حر في المدينة',()=>{S.freeRoam=true;updateHUD();saveGame(true);},'secondary'],
+     ['🎮 قصة جديدة من الصفر',()=>confirmNewGame(),'ghost']]);
+}
+function extraEnding(){
+  S.extraDone=true;S.freeRoam=true;saveGame(true);AudioSys.heart();
+  burstHearts(player.x,player.y,36);
+  showEnding('👨‍👩‍👧','النهاية الإضافية: أجمل معجبة!',
+    'المعجبة الثانية كانت منى، أختك الصغيرة المعجبة بأخيها الشجاع. عدّاد القلوب يعدّ كل إعجاب صادق، لا الرومانسي فقط. '+
+    'عدّادك الآن ❤ 2: ريم حبيبتك، ومنى أختك. واحتفلتم جميعًا بنزهة عائلية عند النافورة وقت الغروب. النهاية السعيدة الكاملة! 🌈',
+    [['🌈 تجوّل حر في المدينة',()=>{updateHUD();},'secondary'],
+     ['🎮 العب القصة من جديد',()=>confirmNewGame(),'']]);
+}
+function loseEnding(){
+  showEnding('💔','عاد العدّاد إلى الصفر…',
+    'نفدت محاولاتك، فبهت العدّاد فوق رأس سامي وعاد صفرًا ثم اختفى. لكن القلوب الصادقة تستحق فرصة ثانية: أعد اليوم الحالي بمحاولات كاملة، وركّز في الأدلة قبل أي اتهام!',
+    [['↩️ أعد اليوم الحالي (3 محاولات)',()=>retryDay(),''],
+     ['🎮 قصة جديدة من الصفر',()=>confirmNewGame(),'ghost']]);
+}
+function retryDay(){
+  S.attempts=3;if(S.day===1&&!S.flags.confessed)S.heroHearts=0;
+  startDay(S.day,true);toast('↩️ يوم جديد بمحاولات كاملة. ركّز في الأدلة!',3000);
+}
+
+/* ---------------- الاتهام ---------------- */
+const DENIALS={
+  layla:[L('ليلى','أنا؟! يا سامي قلتلك قلبي مع عمر! ضيّعت محاولة على الفاضي.'),L('سامي','آسف يا ليلى… الأدلة كانت ملخبطة.')],
+  salma:[L('سلمى','أنا يا ابني؟ أنا صاحبة مقهى، بحبك زي ابني مش أكتر. ركّز في الورد الأزرق والياسمين!'),L('سامي','حقك عليا يا سلمى…')],
+  nadia:[L('الأستاذة نادية','أنا معلمتك يا سامي! ابحث عن طالبة تكتب الشعر وتزرع الورد الأزرق.'),L('سامي','آسف يا أستاذة… خجلان من نفسي.')]
+};
+function openAccuse(){
+  AudioSys.ensure();
+  if(S.flags.confessed&&S.day<8){toast('💖 اعترفت خلاص! المعجبة كانت ريم.');return;}
+  if(S.day>=8){toast('💗 المعجبة الثانية لغز جديد… حقق بالأدلة!');return;}
+  if(S.day<2){toast('🔎 اجمع أدلة أولًا! الاتهام يفتح من اليوم الثاني.');return;}
+  $('accuseInfo').innerHTML='لديك <b>'+S.attempts+' محاولة</b> و<b>'+S.clues.length+' دليل</b>. '+
+    'الاتهام الخاطئ يستهلك محاولة ويضيّع ساعتين. فكّر في الأدلة: الورد الأزرق؟ الياسمين؟ الشعر؟';
+  const grid=$('suspectGrid');grid.innerHTML='';
+  SUSPECTS.forEach(id=>{
+    const n=NPCS[id];const b=document.createElement('button');b.className='suspect';
+    b.innerHTML='<span class="face">'+SUSPECT_FACE[id]+'</span>'+n.name+'<br><small>'+n.role+' • ❤ '+n.hearts+'</small>';
+    b.onclick=()=>{AudioSys.click();$('accusePanel').classList.add('hidden');confirmAccuse(id);};
+    grid.appendChild(b);
+  });
+  $('accusePanel').classList.remove('hidden');
+}
+function confirmAccuse(id){
+  const n=NPCS[id];
+  openDialogue([L('💘 اتهام','هل أنت متأكد أن '+n.name+' هي المعجبة السرية؟ الاتهام الخاطئ يستهلك محاولة ويضيّع ساعتين!')],
+    [{t:'✅ نعم، أتهم '+n.name,then:()=>doAccuse(id)},
+     {t:'↩️ تراجع، سأجمع أدلة أكثر',reply:[L('سامي','قرار حكيم. الأدلة أولًا.')]}]);
+}
+function doAccuse(id){
+  if(id==='reem'){
+    if(S.clues.length>=5||S.day>=6){
+      AudioSys.heart();burstHearts(npcRt.reem.x,npcRt.reem.y,18);
+      openDialogue([L('ريم','(تبتسم بخجل شديد) سامي… مش هنا ومش دلوقتي. قابلني عند النافورة في اليوم السابع وقت الغروب، وقولّي كل حاجة هناك.'),
+                    L('سامي','قلبي كان صح من الأول! اليوم السابع، النافورة، الغروب. موعدنا يا ريم.')]);
+    }else{
+      openDialogue([L('ريم','إيه؟ أنا؟ …(وشها احمر وبصت في الأرض) محتاج تتأكد بأدلة أكتر يا سامي.'),
+                    L('سامي','وشها احمر! بس لسه محتاج أدلة عشان الاعتراف يبقى كامل.')]);
+    }
+    return;
+  }
+  loseAttempt('اتهام خاطئ!');
+  if(S.attempts>0)openDialogue(DENIALS[id]||[L(NPCS[id].name,'مش أنا يا سامي!')]);
+}
+
+/* ---------------- اللوحات: أدلة وخريطة ---------------- */
+function renderClues(){
+  $('cluesCount').innerHTML='جمعت <b>'+S.clues.length+' من '+Object.keys(CLUES).length+'</b> دليل. '+
+    (S.clues.length>=5?'الأدلة شبه مكتملة، قلبك يعرف الحقيقة!':'اجمع المزيد قبل الاتهام!');
+  const grid=$('clueGrid');grid.innerHTML='';
+  Object.entries(CLUES).forEach(([id,c])=>{
+    const got=S.clues.includes(id);const div=document.createElement('div');
+    div.className='clueItem'+(got?'':' locked');
+    div.innerHTML=got
+      ?'<span class="ic">'+c.icon+'</span><b>'+c.name+'</b>'+c.desc
+      :'<span class="ic">❓</span><b>دليل لم يُكتشف بعد</b>'+(S.day<c.day?'يظهر في اليوم '+c.day+' من القصة.':'ابحث عنه في المدينة، يلمع بالذهبي!');
+    grid.appendChild(div);
+  });
+}
+function renderMap(){
+  const mc=$('minimap'),m=mc.getContext('2d'),sc=420/WORLD;
+  m.fillStyle='#8fd07e';m.fillRect(0,0,420,420);
+  m.fillStyle='#79c96f';m.fillRect(13*sc,13*sc,15*sc,15*sc);
+  m.fillStyle='#f6e3bb';m.fillRect(19*sc,0,2*sc,420);m.fillRect(0,19*sc,420,2*sc);
+  BUILDINGS.forEach(b=>{m.fillStyle=b.roof;m.fillRect(b.x*sc,b.y*sc,b.w*sc,b.d*sc);
+    m.fillStyle='#fff';m.font='900 13px Tahoma';m.textAlign='center';
+    m.fillText(b.sign,(b.x+b.w/2)*sc,(b.y+b.d/2)*sc+4);});
+  m.fillStyle='#3fa7d6';m.beginPath();m.arc(20*sc,20*sc,3.4*sc,0,7);m.fill();
+  m.fillStyle='#fff';m.font='900 12px Tahoma';m.textAlign='center';m.fillText('⛲ النافورة',20*sc,20*sc+4);
+  Object.values(npcRt).forEach(r=>{m.fillStyle='rgba(38,50,74,.75)';
+    m.beginPath();m.arc(r.x*sc,r.y*sc,4,0,7);m.fill();});
+  const st=currentStep(),pos=!S.freeRoam?stepTargetPos(st):null;
+  if(pos){m.fillStyle='#ffb703';m.strokeStyle='#fff';m.lineWidth=2;
+    m.beginPath();m.arc(pos.x*sc,pos.y*sc,10,0,7);m.fill();m.stroke();
+    m.fillStyle='#7a4d00';m.font='900 14px Tahoma';m.fillText('!',pos.x*sc,pos.y*sc+5);}
+  m.fillStyle='#ff3b6b';m.strokeStyle='#fff';m.lineWidth=3;
+  m.beginPath();m.arc(player.x*sc,player.y*sc,9,0,7);m.fill();m.stroke();
+  m.fillStyle='#c9184a';m.font='900 13px Tahoma';m.fillText('سامي',player.x*sc,player.y*sc-14);
+  const list=$('placeList');list.innerHTML='';
+  Object.values(PLACES).forEach(p=>{
+    const d=Math.round(dist(player,p.door)*10);
+    const dx=p.door.x-player.x,dy=p.door.y-player.y;
+    const dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'شرقًا ➡':'غربًا ⬅'):(dy>0?'جنوبًا ⬇':'شمالًا ⬆');
+    const row=document.createElement('div');row.className='placeRow';
+    row.innerHTML='<span>'+p.icon+' '+p.name+'</span><small>'+d+'م • '+dir+'</small>';
+    list.appendChild(row);
+  });
+}
+
+/* ---------------- بدء / استكمال / قائمة ---------------- */
+function enterGame(){
+  $('startScreen').classList.add('hidden');$('endScreen').classList.add('hidden');
+  $('hud').classList.remove('hidden');updateHUD();
+}
+function newGame(){
+  S=freshState();S.playing=true;resetNpcPositions();
+  player.x=7.5;player.y=11.5;enterGame();saveGame(true);
+  AudioSys.ensure();AudioSys.day();
+  openDialogue(DAYS[1].intro,null,()=>toast('🎯 قابل عمر في الحديقة (اتبع السهم الذهبي)',3400));
+}
+function confirmNewGame(){
+  const sv=loadSave();
+  if(sv&&sv.playing&&!confirm('بدء قصة جديدة سيمسح تقدّمك الحالي. متأكد؟'))return;
+  localStorage.removeItem(SAVE_KEY);newGame();
+}
+function continueGame(){
+  const sv=loadSave();if(!sv)return;
+  S=Object.assign(freshState(),sv);S.playing=true;
+  player.x=S.player?S.player.x:15.5;player.y=S.player?S.player.y:21.5;
+  resetNpcPositions();enterGame();AudioSys.ensure();
+  toast('▶️ أهلًا بعودتك! اليوم '+Math.min(S.day,7)+(S.day>=8?' (طور إضافي)':'')+' — عدّادك ❤ '+S.heroHearts,3200);
+}
+$('newGameBtn').onclick=()=>{AudioSys.click();confirmNewGame();};
+$('continueBtn').onclick=()=>{AudioSys.click();continueGame();};
+$('helpBtn').onclick=()=>{AudioSys.click();$('helpPanel').classList.remove('hidden');};
+$('menuHelpBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');$('helpPanel').classList.remove('hidden');};
+function toggleSound(){AudioSys.ensure();AudioSys.toggle();refreshSoundButtons();
+  toast(AudioSys.enabled?'🔊 الصوت يعمل':'🔇 تم كتم الصوت',1500);if(AudioSys.enabled)AudioSys.click();}
+$('soundBtn').onclick=toggleSound;$('startSoundBtn').onclick=toggleSound;$('menuSoundBtn').onclick=toggleSound;
+$('cluesBtn').onclick=()=>{AudioSys.click();renderClues();$('cluesPanel').classList.remove('hidden');};
+$('mapBtn').onclick=()=>{AudioSys.click();renderMap();$('mapPanel').classList.remove('hidden');};
+$('menuBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.remove('hidden');};
+$('accuseBtn').onclick=openAccuse;
+$('interactBtn').onclick=doInteract;
+$('saveBtn').onclick=()=>{AudioSys.click();saveGame(false);};
+$('restartDayBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');
+  if(confirm('إعادة اليوم الحالي من أوله؟ (الأدلة والثقة تبقى)'))retryDay();};
+$('menuNewBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');confirmNewGame();};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{
+  AudioSys.click();$(b.getAttribute('data-close')).classList.add('hidden');});
+
+/* ---------------- التحكم: جويستيك ولوحة مفاتيح ---------------- */
+const keys={};let joy={x:0,y:0,active:false};
+window.addEventListener('keydown',e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();
+  if((e.key==='e'||e.key==='E'||e.key==='Enter'||e.key===' ')&&!e.repeat){
+    if(dlg)$('dlgNext').click();else doInteract();
+  }
+  if(e.key==='Escape')['helpPanel','cluesPanel','mapPanel','accusePanel','menuPanel']
+    .forEach(id=>$(id).classList.add('hidden'));
+});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+const joyEl=$('joystick'),stick=$('stick');
+function joyMove(e){
+  const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+  const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
+  if(Math.hypot(dx,dy)<.14){dx=0;dy=0;}
+  joy.x=dx;joy.y=dy;
+  stick.style.transform=`translate(calc(-50% + ${dx*36}px),calc(-50% + ${dy*36}px))`;
+}
+joyEl.addEventListener('pointerdown',e=>{joy.active=true;joyEl.setPointerCapture(e.pointerId);joyMove(e);});
+joyEl.addEventListener('pointermove',e=>{if(joy.active)joyMove(e);});
+const joyEnd=()=>{joy.active=false;joy.x=0;joy.y=0;stick.style.transform='translate(-50%,-50%)';};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+canvas.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.playing)saveGame(true);});
+
+function collides(x,y){
+  if(x<1.4||y<1.4||x>WORLD-1.4||y>WORLD-1.4)return true;
+  if(Math.hypot(x-20,y-20)<2.5)return true; /* النافورة */
+  return BUILDINGS.some(b=>x>b.x-.45&&x<b.x+b.w+.45&&y>b.y-.45&&y<b.y+b.d+.45);
+}
+function updatePlayer(dt){
+  let sx=joy.x,sy=joy.y;
+  if(keys['arrowleft']||keys['a'])sx-=1;
+  if(keys['arrowright']||keys['d'])sx+=1;
+  if(keys['arrowup']||keys['w'])sy-=1;
+  if(keys['arrowdown']||keys['s'])sy+=1;
+  const len=Math.hypot(sx,sy);
+  player.moving=len>.12&&S.playing&&!isModalOpen();
+  if(!player.moving)return;
+  sx/=Math.max(1,len);sy/=Math.max(1,len);
+  /* تحويل اتجاه الشاشة إلى اتجاه العالم الأيزومتري */
+  let dx=(sx+2*sy)/2,dy=(2*sy-sx)/2;
+  const dl=Math.hypot(dx,dy);dx/=dl;dy/=dl;
+  const speed=5.6*dt;
+  if(!collides(player.x+dx*speed,player.y))player.x+=dx*speed;
+  if(!collides(player.x,player.y+dy*speed))player.y+=dy*speed;
+  player.walk+=dt*1.9;player.dir=sx<0?-1:1;
+}
+function updateNpcs(dt,t){
+  Object.entries(NPCS).forEach(([id,n])=>{
+    const r=npcRt[id];
+    const isTarget=currentStep()&&(currentStep().npc===id)&&!S.freeRoam;
+    r.moving=false;
+    if(isTarget||dlg)return;
+    r.wait-=dt;
+    if(r.wait<=0){
+      if(dist(r,{x:n.x,y:n.y})>n.wander+1.5){r.tx=n.x;r.ty=n.y;}
+      else{r.tx=clamp(n.x+(Math.random()-.5)*2*n.wander,2,WORLD-2);
+           r.ty=clamp(n.y+(Math.random()-.5)*2*n.wander,2,WORLD-2);}
+      r.wait=2.5+Math.random()*3.5;
+    }
+    const d=dist(r,{x:r.tx,y:r.ty});
+    if(d>.15){
+      const vx=(r.tx-r.x)/d*1.15*dt,vy=(r.ty-r.y)/d*1.15*dt;
+      if(!collides(r.x+vx,r.y+vy)){r.x+=vx;r.y+=vy;r.moving=true;r.walk+=dt*1.5;}
+      else r.wait=0;
+    }
+  });
+  particles.forEach(pt=>{pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=dt*.7;pt.life-=dt;});
+}
+
+/* ---------------- الحلقة الرئيسية والتهيئة ---------------- */
+let lastT=performance.now(),uiTick=0;
+function loop(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  const t=now/1000;
+  updatePlayer(dt);updateNpcs(dt,t);render(t);
+  uiTick+=dt;
+  if(uiTick>.18){uiTick=0;
+    if(S.playing&&!$('hud').classList.contains('hidden')){
+      updateQuest();
+      const it=findInteract(),btn=$('interactBtn');
+      if(it){btn.disabled=false;btn.textContent=it.label;}
+      else{btn.disabled=true;btn.textContent='اقترب أكثر…';}
+    }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+/* عدّاد تجريبي في شاشة البداية: 0 ثم 1 */
+setInterval(()=>{const el=$('demoCounter');if(el)el.textContent=el.textContent==='0'?'1':'0';},1600);
+/* إخفاء زر APK داخل التطبيق المثبت / TWA */
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone||
+   document.referrer.startsWith('android-app://')){
+  const b=$('apkBtn');if(b)b.style.display='none';
+}
+refreshSoundButtons();refreshContinue();updateHUD();
+/* العمل دون إنترنت */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
