@@ -113,6 +113,13 @@ canvas#chart{width:100%;height:170px;display:block}
         <button class="btn on" data-diff="normal">⚖️ عادية</button>
         <button class="btn" data-diff="hard">🔥 صعبة</button>
       </div>
+      <label class="sl"><span class="row"><span>سيناريو البداية</span></span></label>
+      <div class="diffrow" id="scenRow">
+        <button class="btn on" data-scen="normal">🏛️ عادي</button>
+        <button class="btn" data-scen="debt">💸 أزمة دين</button>
+        <button class="btn" data-scen="green">🌱 حلم أخضر</button>
+        <button class="btn" data-scen="tech">💻 قفزة تقنية</button>
+      </div>
       <div class="btnrow"><button class="btn gold big" id="newGameBtn">🏛️ ابدأ الحكم</button></div>
       <div class="btnrow"><button class="btn big" id="continueBtn" style="display:none">▶️ أكمل حكمك المحفوظ</button></div>
       <div class="btnrow"><button class="btn ghost" id="howBtn">📖 كيف تلعب؟</button></div>
@@ -139,6 +146,7 @@ canvas#chart{width:100%;height:170px;display:block}
     <div class="view" id="view-projects"></div>
     <div class="view" id="view-laws"></div>
     <div class="view" id="view-world"></div>
+    <div class="view" id="view-society"></div>
     <div class="view" id="view-news"></div>
   </section>
 </div>
@@ -150,6 +158,7 @@ canvas#chart{width:100%;height:170px;display:block}
   <button data-view="projects"><span class="ic">🏗️</span>المشاريع</button>
   <button data-view="laws"><span class="ic">⚖️</span>القوانين</button>
   <button data-view="world"><span class="ic">🌍</span>العالم</button>
+  <button data-view="society"><span class="ic">🧑‍🤝‍🧑</span>المجتمع</button>
   <button data-view="news"><span class="ic">📰</span>الأخبار</button>
 </nav>
 
@@ -279,8 +288,112 @@ const MINISTERS=[
  {icon:"🏭",name:"وزير الصناعة",key:"unemp",bad:v=>v>11,good:v=>v<6,advice:"البطالة تؤلم الشباب؛ مشاريع وتشغيل وشركات ناشئة."}
 ];
 
+
+/* ===== إضافات الإصدار الثاني ===== */
+const PROV_EXTRA={capital:{city:"مدينة نيرا",res:"🏛️ خدمات وحكومة",resKey:"trade"},port:{city:"ميناء اللؤلؤ",res:"🚢 تجارة بحرية",resKey:"trade"},north:{city:"وادي الصنوبر",res:"🌲 أخشاب وسياحة",resKey:"env"},east:{city:"قلعة الجبل",res:"⛏️ معادن",resKey:"industry"},desert:{city:"واحة النخيل",res:"☀️ طاقة شمسية وتمر",resKey:"energy"},south:{city:"سهل القمح",res:"🌾 قمح وفاكهة",resKey:"agri"},west:{city:"مدينة المصانع",res:"🏭 صناعة",resKey:"industry"},island:{city:"ميناء المرجان",res:"🏖️ سياحة وصيد",resKey:"trade"}};
+PROJECTS.push(
+ {id:"rail",icon:"🚄",name:"سكك حديدية وطنية",cost:20,months:18,desc:"قطارات سريعة تربط كل المحافظات",fx:{infra:14,trade:7,env:4,pop:4}},
+ {id:"uni",icon:"🔬",name:"مدينة بحث علمي",cost:16,months:16,desc:"جامعات ومختبرات وشركات تقنية",fx:{edu:10,industry:8,trade:4}},
+ {id:"wind",icon:"🌬️",name:"مزارع رياح بحرية",cost:14,months:13,desc:"طاقة نظيفة من ساحل اللؤلؤ",fx:{energy:14,env:8}},
+ {id:"airport",icon:"✈️",name:"مطار دولي جديد",cost:19,months:17,desc:"سياحة وتجارة جوية أسرع",fx:{trade:12,infra:6,env:-3}},
+ {id:"recycle",icon:"♻️",name:"تدوير وطني شامل",cost:8,months:9,desc:"نفايات أقل ووظائف خضراء",fx:{env:10,unemp:-.6}},
+ {id:"stadium",icon:"🏟️",name:"مدينة رياضية أولمبية",cost:15,months:15,desc:"بطولات وسياحة وفخر وطني",fx:{pop:7,trade:5,health:3}});
+LAWS.push(
+ {id:"pension",icon:"👴",name:"معاشات كريمة",cost:4,desc:"دخل آمن لكبار السن",fx:{pop:5,justice:4},monthly:{treasury:-.3,pop:.08}},
+ {id:"childcare",icon:"🧒",name:"حضانات مجانية",cost:4,desc:"أمهات أكثر في سوق العمل",fx:{pop:4,unemp:-.8,edu:2},monthly:{treasury:-.2}},
+ {id:"rentcap",icon:"🏠",name:"ضبط الإيجارات",cost:1,desc:"سكن أرخص واستثمار أبطأ",fx:{pop:5,infl:-.5,industry:-2},monthly:{pop:.06}},
+ {id:"carbon",icon:"🌍",name:"ضريبة كربون",cost:1,desc:"تلوث أغلى وبيئة أنظف",fx:{env:7,industry:-2},monthly:{treasury:.25,env:.12}},
+ {id:"data",icon:"🔐",name:"حماية البيانات والخصوصية",cost:2,desc:"ثقة رقمية وحرية أكبر",fx:{freedom:6,trust:5,trade:2},monthly:{trust:.08}},
+ {id:"farmcoop",icon:"🚜",name:"تعاونيات فلاحين",cost:3,desc:"غذاء أرخص وريف أقوى",fx:{agri:7,pop:3,infl:-.4},monthly:{agri:.1}});
+DECREES.push(
+ {id:"pressconf",icon:"🎙️",name:"مؤتمر صحفي مفتوح",cost:.5,cd:4,desc:"تواجه الإعلام وتكسب ثقة",fx:{trust:3.5,freedom:1.5}},
+ {id:"tour",icon:"🚌",name:"جولة في المحافظات",cost:1.5,cd:6,desc:"تسمع الناس في أماكنهم",fx:{pop:3,trust:2.5}},
+ {id:"amnesty",icon:"🕊️",name:"عفو عن سجناء الرأي",cost:0,cd:10,desc:"حرية أوسع وغضب أمني",fx:{freedom:6,trust:3,security:-2}},
+ {id:"reserve",icon:"🏦",name:"بناء احتياطي نقدي",cost:3,cd:8,desc:"وسادة أمان ضد الصدمات",fx:{stability:4,trust:2}});
+EVENTS.push(
+ {id:"heatwave",icon:"🥵",title:"موجة حر قياسية",text:"الحرارة تكسر الأرقام والكهرباء تحت ضغط شديد.",choices:[
+   {t:"مراكز تبريد ودعم كهرباء",s:"كلفة وحماية للضعفاء",fx:{treasury:-3.5,pop:4,health:2}},
+   {t:"ترشيد إجباري للطاقة",s:"انقطاعات أقل وغضب أكثر",fx:{energy:-3,pop:-3,env:2}},
+   {t:"ترك السوق يتصرف",s:"فواتير نارية وغضب شعبي",fx:{pop:-6,infl:1,health:-4}}]},
+ {id:"cyber",icon:"🖥️",title:"هجوم سيبراني على البنوك",text:"خدمات مصرفية تتعطل لساعات والشائعات تنتشر.",choices:[
+   {t:"فريق طوارئ رقمي وتعويض",s:"ثقة تُستعاد بكلفة",fx:{treasury:-3,trust:3,trade:1}},
+   {t:"إغلاق مؤقت وتحقيق صامت",s:"هدوء ظاهري",fx:{trade:-3,trust:-2}},
+   {t:"إنكار الاختراق",s:"الحقيقة تظهر دائمًا",fx:{trust:-7,corrupt:2}}]},
+ {id:"refugees",icon:"🧳",title:"موجة لاجئين من جار مضطرب",text:"آلاف الأسر على الحدود تطلب الأمان.",choices:[
+   {t:"استقبال منظم ومساعدات",s:"إنسانية وعلاقات أطيب",fx:{treasury:-4,relations:5,pop:1,trust:3}},
+   {t:"مخيمات حدودية محدودة",s:"حل وسط مؤلم",fx:{treasury:-1.5,relations:1,pop:-1}},
+   {t:"إغلاق الحدود تمامًا",s:"غضب دولي وداخلي",fx:{relations:-8,trust:-4,freedom:-2}}]},
+ {id:"festivalwin",icon:"🏆",title:"منتخب نيراليا يفوز ببطولة إقليمية",text:"الشوارع تحتفل والأعلام في كل مكان.",choices:[
+   {t:"احتفال وطني ومكافآت",s:"فرحة جماعية",fx:{treasury:-1.5,pop:6,trust:2}},
+   {t:"تهنئة رسمية هادئة",s:"فرحة بلا كلفة",fx:{pop:3}},
+   {t:"استغلال الفوز دعائيًا",s:"الناس تلاحظ الاستغلال",fx:{pop:2,trust:-3}}]},
+ {id:"mine",icon:"⛏️",title:"اكتشاف معدن نادر في الجبال",text:"شركات عالمية تتسابق على امتياز التعدين.",choices:[
+   {t:"امتياز بشروط بيئية صارمة",s:"ثروة بلا خراب",fx:{treasury:4,industry:5,env:-2}},
+   {t:"بيع سريع بأعلى سعر",s:"مال الآن وتلوث لاحقًا",fx:{treasury:7,env:-7,pop:-2}},
+   {t:"تأميم وتشغيل وطني",s:"سيادة ووظائف وبطء",fx:{industry:4,unemp:-.8,trade:-2}}]},
+ {id:"teacherstrike",icon:"🍎",title:"المعلمون يهددون بالإضراب",text:"رواتب متأخرة وفصول مزدحمة.",choices:[
+   {t:"زيادة رواتب وتعيينات",s:"تعليم يتنفس",fx:{treasury:-3.5,edu:5,pop:3}},
+   {t:"وعد بدراسة شاملة",s:"تأجيل الغضب",fx:{pop:-2,edu:-2}},
+   {t:"تهديد بالفصل",s:"مدارس صامتة وقلوب غاضبة",fx:{freedom:-4,edu:-5,pop:-5}}]},
+ {id:"pandemic2",icon:"🌡️",title:"فيروس تنفسي جديد ينتشر",text:"منظمة الصحة تحذر مبكرًا هذه المرة.",choices:[
+   {t:"استعداد مبكر وفحص واسع",s:"كلفة اليوم توفر كارثة",fx:{treasury:-4,health:6,trust:3}},
+   {t:"إجراءات خفيفة ومراقبة",s:"مقامرة محسوبة",fx:{health:-4,pop:-1}},
+   {t:"تجاهل التحذير",s:"المستشفيات تدفع الثمن",fx:{health:-12,pop:-7,unemp:1}}]},
+ {id:"electionfraud",icon:"🗳️",title:"شائعات تزوير انتخابات محلية",text:"المعارضة تطالب بتحقيق مستقل.",choices:[
+   {t:"تحقيق قضائي علني",s:"ديمقراطية تُحمى",fx:{justice:5,trust:5,freedom:3}},
+   {t:"لجنة برلمانية مشتركة",s:"حل سياسي مقبول",fx:{trust:2,justice:2}},
+   {t:"رفض واتهام المعارضة بالخيانة",s:"استقطاب حاد",fx:{freedom:-6,trust:-6,stability:-4}}]});
+const CLASSES=[
+ {id:"workers",icon:"🧑‍🏭",name:"العمال",need:"أجور ووظائف"},
+ {id:"middle",icon:"🏠",name:"الطبقة الوسطى",need:"أسعار وسكن وتعليم"},
+ {id:"youth",icon:"🧑‍🎓",name:"الشباب",need:"وظائف وحرية وسكن"},
+ {id:"elderly",icon:"👴",name:"كبار السن",need:"معاش وصحة"},
+ {id:"rich",icon:"💼",name:"رجال الأعمال",need:"ضرائب منخفضة واستقرار"}];
+const MINISTER_PEOPLE=[
+ {role:"وزير المالية",name:"سامر الحكيم",trait:"حذر يكره الدين",loyal:72,skill:80},
+ {role:"وزيرة الصحة",name:"د. ليلى نور",trait:"محبوبة الشعب",loyal:66,skill:84},
+ {role:"وزير التعليم",name:"أ. كريم فؤاد",trait:"إصلاحي عنيد",loyal:60,skill:76},
+ {role:"وزير الداخلية",name:"اللواء رامي صقر",trait:"صارم يحب النظام",loyal:78,skill:70},
+ {role:"وزيرة البيئة",name:"د. سارة خضر",trait:"ناشطة بيئية",loyal:58,skill:82},
+ {role:"وزير الصناعة",name:"م. عمر الحديدي",trait:"قريب من رجال الأعمال",loyal:64,skill:74}];
+const ACHIEVEMENTS=[
+ {id:"pop70",icon:"😊",name:"محبوب الشعب",desc:"شعبية 70٪",test:s=>s.pop>=70},
+ {id:"growth5",icon:"📈",name:"طفرة اقتصادية",desc:"نمو 5٪",test:s=>s.growth>=5},
+ {id:"unemp5",icon:"🧑‍🏭",name:"تشغيل كامل",desc:"بطالة تحت 5٪",test:s=>s.unemp<5},
+ {id:"clean",icon:"🧹",name:"دولة نظيفة",desc:"فساد تحت 15٪",test:s=>s.corrupt<15},
+ {id:"green70",icon:"🌱",name:"نيراليا الخضراء",desc:"بيئة 70٪",test:s=>s.env>=70},
+ {id:"free75",icon:"🕊️",name:"منارة حرية",desc:"حرية 75٪",test:s=>s.freedom>=75},
+ {id:"debtfree",icon:"🏦",name:"بلا دين",desc:"دين تحت 20 مليار",test:s=>s.debt<20},
+ {id:"builder",icon:"🏗️",name:"البنّاء",desc:"افتتاح 6 مشاريع",test:s=>Object.values(s.projects).filter(p=>p.left===0).length>=6},
+ {id:"lawmaker",icon:"⚖️",name:"المشرّع",desc:"6 قوانين سارية",test:s=>Object.keys(s.laws).length>=6},
+ {id:"diplomat",icon:"🌍",name:"الدبلوماسي",desc:"علاقات 75٪",test:s=>s.relations>=75},
+ {id:"stock",icon:"💹",name:"مستثمر الدولة",desc:"ربح بورصة 5 مليار",test:s=>(s.stockProfit||0)>=5},
+ {id:"term",icon:"👑",name:"ولاية ثانية",desc:"الفوز بانتخابات السنة 4",test:s=>s.electionsWon>=1}];
+function migrate(st){
+  if(!st)return st;
+  st.ver=2;
+  st.scenario=st.scenario||"normal";
+  st.classes=st.classes||{workers:50,middle:52,youth:48,elderly:54,rich:56};
+  st.ministers=st.ministers||JSON.parse(JSON.stringify(MINISTER_PEOPLE));
+  st.parliament=st.parliament||{gov:54,opp:46,media:55};
+  st.prices=st.prices||{food:100,fuel:100,goods:100};
+  st.stock=st.stock||100; st.shares=st.shares||0; st.stockProfit=st.stockProfit||0; st.stockHist=st.stockHist||[100];
+  st.climate=st.climate||{co2:55,temp:1.1};
+  st.achievements=st.achievements||[];
+  st.promises=st.promises||[];
+  st.alliances=st.alliances||{};
+  st.annual=st.annual||[];
+  st.provinces.forEach(p=>{const e=PROV_EXTRA[p.id]; if(e){p.city=p.city||e.city;p.res=p.res||e.res;p.resKey=p.resKey||e.resKey;}});
+  st.neighbors.forEach(n=>{n.deal=n.deal||0;});
+  return st;
+}
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{ if(!S.achievements.includes(a.id)&&a.test(S)){ S.achievements.push(a.id);
+    addNews("🏅 إنجاز جديد: "+a.icon+" "+a.name+" — "+a.desc+"."); toast("🏅 إنجاز: "+a.name); beep(988,.18,"triangle",.07); }});
+}
+
 /* ---------- الحالة ---------- */
-let S=null, selProv="capital", curView="home", diffSel="normal";
+let S=null, selProv="capital", curView="home", diffSel="normal", scenSel="normal";
 function newState(name,diff){
   const d={easy:{treasury:55,debt:45,pop:58},normal:{treasury:40,debt:60,pop:52},hard:{treasury:24,debt:85,pop:46}}[diff];
   return {ver:1,name:name||"الرئيس الجديد",diff,month:0,over:false,
@@ -291,10 +404,16 @@ function newState(name,diff){
     spend:{health:6,edu:6,infra:6,security:5,env:3,agri:3,industry:3,social:6},
     projects:{},laws:{},decreeCd:{},neighbors:JSON.parse(JSON.stringify(NEIGHBORS)),
     provinces:JSON.parse(JSON.stringify(PROVINCES)),
-    history:[],news:[],electionsWon:0,eventsSeen:[],lastBalance:0};
+    history:[],news:[],electionsWon:0,eventsSeen:[],lastBalance:0,scenario:scenSel};
+}
+function applyScenario(st){
+  if(st.scenario==="debt"){st.debt+=70;st.treasury=Math.max(8,st.treasury-18);st.infl+=2.5;st.pop-=4;}
+  if(st.scenario==="green"){st.env+=14;st.climate={co2:38,temp:.8};st.industry-=5;st.pop+=3;}
+  if(st.scenario==="tech"){st.edu+=10;st.industry+=7;st.trade+=5;st.debt+=15;st.unemp-=1;}
+  return migrate(st);
 }
 function save(){ if(S) localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }
-function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); return (s&&s.ver===1&&!s.over)?s:null; }catch(e){return null;} }
+function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); return (s&&(s.ver===1||s.ver===2)&&!s.over)?migrate(s):null; }catch(e){return null;} }
 function dateLabel(m){ const y=Math.floor(m/12)+1, mo=m%12+1; return "السنة "+fmt(y)+" — الشهر "+fmt(mo); }
 function addNews(text){ S.news.unshift({when:dateLabel(S.month),text}); S.news=S.news.slice(0,60); }
 function applyFx(fx){ if(!fx)return; for(const k in fx){ if(k==="treasury"||k==="debt") S[k]+=fx[k]; else if(k==="unemp"||k==="infl"||k==="growth") S[k]=clamp(S[k]+fx[k],k==="growth"?-6:0,k==="growth"?9:30); else if(typeof S[k]==="number") S[k]=clamp(S[k]+fx[k],0,100); } }
@@ -350,7 +469,35 @@ function tickMonth(){
   S.provinces.forEach(p=>{ p.happy=clamp(p.happy+((S.pop+p.dev*.4+p.wealth*.25-28)-p.happy)*.08+rnd(-.8,.8),3,97);
     p.dev=clamp(p.dev+(S.infra-50)*.01+rnd(-.15,.3),5,98); p.wealth=clamp(p.wealth+S.growth*.06+rnd(-.3,.3),8,98); });
   for(const k in S.decreeCd) if(S.decreeCd[k]>0) S.decreeCd[k]--;
+  /* فئات المجتمع */
+  const clsTarget={workers:34+S.growth*3-S.unemp*1.6+(S.spend.social-6)*1.4-Math.max(0,S.infl-6),
+    middle:36+S.edu*.18+S.health*.14-Math.max(0,S.infl-5)*1.6-(S.tax.inc-18)*.5,
+    youth:30+S.freedom*.3-S.unemp*1.3+S.edu*.16+(S.laws.childcare?4:0),
+    elderly:34+S.health*.32+S.spend.social*1.6+(S.laws.pension?9:0),
+    rich:58+S.growth*2.4-(S.tax.corp-22)*.9+S.stability*.16-(S.laws.taxrich?7:0)};
+  for(const k in S.classes) S.classes[k]=clamp(S.classes[k]+(clsTarget[k]-S.classes[k])*.12+rnd(-.7,.7),2,97);
+  /* أسعار وبورصة ومناخ */
+  S.prices.food=clamp(S.prices.food+(100-S.agri)*.05+rnd(-1.6,1.6),55,190);
+  S.prices.fuel=clamp(S.prices.fuel+(100-S.energy)*.06+rnd(-2.2,2.2),50,210);
+  S.prices.goods=clamp(S.prices.goods+S.infl*.12-S.growth*.25+rnd(-1.2,1.2),55,200);
+  const stockMove=(S.growth-2.2)*1.5+(S.stability-55)*.08-S.corrupt*.04+rnd(-3.4,3.4);
+  S.stock=clamp(S.stock*(1+stockMove/100),18,420); S.stockHist.push(Math.round(S.stock)); if(S.stockHist.length>60)S.stockHist.shift();
+  if(S.shares>0){ const div=S.shares*S.stock/100*.012; S.treasury+=div; }
+  S.climate.co2=clamp(S.climate.co2+(S.industry-55)*.05-(S.env-52)*.07+(S.laws.carbon?-.35:0)+rnd(-.3,.3),5,98);
+  S.climate.temp=clamp(.6+S.climate.co2/55,.5,3.2);
+  /* موارد المحافظات وبرلمان وإعلام */
+  let resIncome=0; S.provinces.forEach(p=>{ resIncome+=p.dev/100*p.wealth/100*.16; if(p.happy<34&&Math.random()<.3){applyFx({stability:-1.2,pop:-.8}); addNews("✊ احتجاجات في "+p.name+" بسبب ضعف الخدمات.");} });
+  S.treasury+=resIncome;
+  S.parliament.gov=clamp(S.parliament.gov+((S.pop-50)*.14+rnd(-1,1)),18,82); S.parliament.opp=100-S.parliament.gov;
+  S.parliament.media=clamp(S.parliament.media+((S.freedom-50)*.12+(S.laws.press?1.2:0)-(S.laws.censor?1.6:0)),5,97);
+  S.ministers.forEach(m=>{ m.loyal=clamp(m.loyal+rnd(-1.4,1.2)+(S.pop>60?.5:-.3),8,97); });
+  if(Math.random()<.16){ const a=S.ministers[Math.floor(Math.random()*S.ministers.length)],b=S.ministers[Math.floor(Math.random()*S.ministers.length)];
+    if(a!==b){ addNews("⚔️ خلاف علني بين "+a.role+" "+a.name+" و"+b.role+" "+b.name+" حول أولويات الميزانية."); applyFx({trust:-1.2,stability:-.8}); } }
+  checkAchievements();
   S.month++;
+  if(S.month%12===0){ const yr=S.month/12; S.annual.push({yr,pop:Math.round(S.pop),growth:+S.growth.toFixed(1),treasury:+S.treasury.toFixed(1)});
+    S.promises.forEach(p=>{ if(!p.done&&S.infl<7&&S.unemp<8){p.done=true; applyFx({pop:3,trust:3}); addNews("✅ وفّت الحكومة بوعدها الانتخابي: "+p.text+".");} });
+    addNews("📋 التقرير السنوي للسنة "+fmt(yr)+": شعبية "+fmt(S.pop)+"٪، نمو "+fmt(S.growth,1)+"٪، بطالة "+fmt(S.unemp,1)+"٪، دين "+fmt(S.debt/S.gdp*100)+"٪ من الناتج."); }
   S.history.push({m:S.month,pop:Math.round(S.pop),growth:+S.growth.toFixed(1),treasury:+S.treasury.toFixed(1),debt:+S.debt.toFixed(1),unemp:+S.unemp.toFixed(1)});
   if(S.history.length>110)S.history.shift();
   // عناوين تلقائية
@@ -497,10 +644,12 @@ function renderMap(){
     <svg class="map" viewBox="0 0 500 420" role="img" aria-label="خريطة محافظات نيراليا">
       ${S.provinces.map(x=>`<polygon class="prov ${x.id===selProv?"sel":""}" points="${x.pts}" fill="${provColor(x)}" onclick="SR.selectProv('${x.id}')"></polygon>
       <text class="provlabel" x="${x.x}" y="${x.y}">${x.name.replace("العاصمة ","")}</text>
-      <text class="provsub" x="${x.x}" y="${x.y+19}">😊 ${fmt(x.happy)}٪</text>`).join("")}
+      <text class="provsub" x="${x.x}" y="${x.y+19}">😊 ${fmt(x.happy)}٪ ${(x.res||"").split(" ")[0]}</text>`).join("")}
     </svg>
     <p class="mut">اللون = رضا سكان المحافظة. الأحمر غاضب ويحتاج استثمارًا قبل أن يهز الاستقرار.</p></div>
   <div class="card"><h2>📍 ${p.name}</h2>
+    <div class="kv"><span>العاصمة المحلية</span><b>${p.city||"—"}</b></div>
+    <div class="kv"><span>المورد الرئيسي</span><b>${p.res||"—"}</b></div>
     <div class="kv"><span>السكان</span><b>${fmt(p.pop,1)} مليون</b></div>
     <div class="grid2" style="margin-top:8px">${ind("😊 رضا السكان",p.happy)}${ind("🏗️ التنمية",p.dev)}${ind("💰 الثراء",p.wealth)}</div>
     <h3>استثمر في المحافظة (3 مليار لكل حزمة)</h3>
@@ -545,7 +694,25 @@ function renderBudget(){
     ${slider("sp-env","🌱 البيئة",S.spend.env,0,12,.5,"")}
     ${slider("sp-agri","🌾 الزراعة",S.spend.agri,0,12,.5,"")}
     ${slider("sp-industry","🏭 الصناعة",S.spend.industry,0,12,.5,"")}
-  </div>`;
+  </div>
+  <div class="card"><h2>🏭 قطاعات وسلاسل إنتاج</h2>
+    <div class="grid2">${ind("🌾 زراعة وغذاء",S.agri)}${ind("🏭 صناعة",S.industry)}${ind("⚡ طاقة",S.energy)}${ind("🚢 تجارة ولوجستيات",S.trade)}${ind("🎓 معرفة وتقنية",S.edu)}${ind("🏖️ سياحة وخدمات",clamp((S.trade+S.env)/2,0,100))}</div>
+    <p class="mut">سلسلة الإنتاج: طاقة أرخص ← صناعة أقوى ← صادرات أكثر ← إيراد أعلى. زراعة ضعيفة ترفع أسعار الغذاء والتضخم.</p>
+    <table><tr><th>السعر</th><th>المؤشر</th><th>الحالة</th></tr>
+    <tr><td>🍞 الغذاء</td><td><b>${fmt(S.prices.food)}</b></td><td class="${S.prices.food>115?"neg":"pos"}">${S.prices.food>115?"غالٍ":"مستقر"}</td></tr>
+    <tr><td>⛽ الوقود</td><td><b>${fmt(S.prices.fuel)}</b></td><td class="${S.prices.fuel>120?"neg":"pos"}">${S.prices.fuel>120?"غالٍ":"مستقر"}</td></tr>
+    <tr><td>🛒 السلع</td><td><b>${fmt(S.prices.goods)}</b></td><td class="${S.prices.goods>115?"neg":"pos"}">${S.prices.goods>115?"غالٍ":"مستقر"}</td></tr></table></div>
+  <div class="card"><h2>💹 بورصة نيراليا (صندوق سيادي)</h2>
+    <div class="kv"><span>مؤشر البورصة</span><b>${fmt(S.stock)}</b></div>
+    <div class="kv"><span>وحدات الصندوق السيادي</span><b>${fmt(S.shares)}</b> (قيمتها ${fmt(S.shares*S.stock/100,1)} مليار)</div>
+    <div class="kv"><span>أرباح محققة</span><b>${fmt(S.stockProfit,1)} مليار</b></div>
+    <p class="mut">اشترِ وحدات بـ5 مليار أو بعها؛ المؤشر يتحرك مع النمو والاستقرار والفساد، والوحدات توزع عائدًا شهريًا صغيرًا. مخاطرة حقيقية: قد يهبط.</p>
+    <div class="btnrow"><button class="btn gold" ${S.treasury<5?"disabled":""} onclick="SR.stock('buy')">📈 شراء بـ5 مليار</button>
+    <button class="btn" ${S.shares<=0?"disabled":""} onclick="SR.stock('sell')">📉 بيع الكل</button></div></div>
+  <div class="card"><h2>🌍 المناخ</h2>
+    <div class="grid2">${ind("🏭 انبعاثات الكربون",S.climate.co2,true)}${ind("🌱 البيئة",S.env)}</div>
+    <div class="kv"><span>ارتفاع الحرارة المتوقع</span><b>+${fmt(S.climate.temp,1)}°</b></div>
+    <p class="mut">انبعاثات أعلى تعني موجات حر وفيضانات وجفافًا أكثر في الأزمات.</p></div>`;
 }
 function renderProjects(){
   $("view-projects").innerHTML=`<div class="card"><h2>🏗️ مشاريع وطنية كبرى</h2>
@@ -575,7 +742,9 @@ function renderWorld(){
       <button class="btn" ${S.treasury<2?"disabled":""} onclick="SR.diplomacy('${n.id}','trade')">🚢 اتفاق تجاري</button>
       <button class="btn" ${S.treasury<2?"disabled":""} onclick="SR.diplomacy('${n.id}','visit')">🤝 زيارة رسمية</button>
       <button class="btn" ${S.treasury<2?"disabled":""} onclick="SR.diplomacy('${n.id}','aid')">🎁 مساعدات إنسانية</button>
-    </div></div>`).join("")}</div>
+    </div>
+    <div class="btnrow"><button class="btn gold" ${S.alliances[n.id]||n.rel<68||S.treasury<5?"disabled":""} onclick="SR.alliance('${n.id}')">${S.alliances[n.id]?"🤝 حليف استراتيجي":n.rel<68?"تحالف يحتاج علاقات 68٪+":"🤝 تحالف استراتيجي (5 مليار)"}</button></div>
+    </div>`).join("")}</div>
   <div class="card"><h2>🛡️ الدفاع والحدود</h2>
     <div class="grid2">${ind("🛡️ الأمن العام",S.security)}${ind("🌍 العلاقات",S.relations)}${ind("🚢 التجارة",S.trade)}</div>
     <div class="btnrow">
@@ -607,7 +776,33 @@ function drawChart(){
     h.forEach((p,i)=>{const px=14+i*(W-28)/(h.length-1),py=H-16-clamp(get(p),0,100)/100*(H-32); i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();};
   line(p=>p.pop,"#2ec4a6"); line(p=>p.growth*10,"#e8b64c"); line(p=>p.unemp*4,"#ef6f6c");
 }
-function render(){ if(!S)return; renderChips(); renderHome(); renderMap(); renderBudget(); renderProjects(); renderLaws(); renderWorld(); renderNews(); }
+
+function renderSociety(){
+  const cls=CLASSES.map(c=>ind(c.icon+" "+c.name+" — "+c.need,S.classes[c.id])).join("");
+  const mins=S.ministers.map((m,i)=>`<div class="proj"><div class="row"><b>${m.icon||"🧑‍💼"} ${m.role}: ${m.name}</b><span class="cost">ولاء ${fmt(m.loyal)}٪</span></div>
+    <div class="mut">${m.trait} — كفاءة ${fmt(m.skill)}٪</div>${bar(m.loyal)}
+    <div class="btnrow"><button class="btn" onclick="SR.minister(${i},'praise')">👏 إشادة علنية</button>
+    <button class="btn red" onclick="SR.minister(${i},'replace')">🔄 استبدال (1 مليار)</button></div></div>`).join("");
+  const ach=ACHIEVEMENTS.map(a=>{const got=S.achievements.includes(a.id);
+    return `<span class="tag ${got?"done":""}" style="${got?"":"opacity:.55"}">${got?"🏅":"🔒"} ${a.icon} ${a.name}</span>`;}).join("");
+  $("view-society").innerHTML=`
+  <div class="card"><h2>🧑‍🤝‍🧑 فئات المجتمع واحتياجاتها</h2><div class="grid2">${cls}</div>
+    <p class="mut">رضا الفئات يتحرك مع الأجور والأسعار والضرائب والخدمات؛ إهمال فئة طويلًا يهز الشعبية والاستقرار.</p></div>
+  <div class="card"><h2>🏛️ البرلمان والمعارضة والإعلام</h2>
+    <div class="kv"><span>مقاعد الحكومة</span><b>${fmt(S.parliament.gov)}٪</b></div>${bar(S.parliament.gov)}
+    <div class="kv"><span>مقاعد المعارضة</span><b>${fmt(S.parliament.opp)}٪</b></div>${bar(S.parliament.opp,true)}
+    <div class="grid2" style="margin-top:8px">${ind("🗞️ حرية وقوة الإعلام",S.parliament.media)}${ind("🕊️ الحرية العامة",S.freedom)}</div>
+    <p class="mut">القوانين تحتاج تصويتًا برلمانيًا: أغلبية مريحة تمرّرها، ومعارضة قوية قد تسقطها وتحرج الحكومة.</p>
+    <div class="btnrow"><button class="btn" onclick="SR.parliamentAct('questions')">🎙️ جلسة مساءلة علنية</button>
+    <button class="btn" ${S.treasury<2?"disabled":""} onclick="SR.parliamentAct('deal')">🤝 صفقة تشريعية (2 مليار)</button></div></div>
+  <div class="card"><h2>🧑‍💼 الوزراء بشخصياتهم</h2>${mins}
+    <p class="mut">الوزراء يختلفون علنًا أحيانًا؛ الإشادة ترفع الولاء، والاستبدال يجلب وجهًا جديدًا بكلفة سياسية.</p></div>
+  <div class="card"><h2>🏅 الإنجازات (${fmt(S.achievements.length)}/${fmt(ACHIEVEMENTS.length)})</h2>${ach}
+    ${S.promises.length?`<h3>📣 وعود انتخابية قيد المتابعة</h3>`+S.promises.map(p=>`<div class="newsitem">${p.done?"✅":"⏳"} ${p.text}</div>`).join(""):""}
+    ${S.annual.length?`<h3>📋 تقارير سنوية</h3>`+S.annual.map(a=>`<div class="newsitem">السنة ${fmt(a.yr)}: شعبية ${fmt(a.pop)}٪، نمو ${fmt(a.growth,1)}٪، خزينة ${fmt(a.treasury,1)} مليار</div>`).join(""):""}
+  </div>`;
+}
+function render(){ if(!S)return; renderChips(); renderHome(); renderMap(); renderBudget(); renderProjects(); renderLaws(); renderWorld(); renderSociety(); renderNews(); }
 function showSheet(html){ $("sheet").innerHTML=html; $("modal").classList.add("on"); }
 function closeSheet(){ $("modal").classList.remove("on"); }
 
@@ -636,7 +831,10 @@ const SR={
     addNews("🚧 بدأ بناء مشروع «"+p.name+"» بكلفة "+fmt(p.cost)+" مليار."); toast("بدأ بناء: "+p.name); beep(587,.12); save(); render(); },
   toggleLaw(id){ const l=LAWS.find(x=>x.id===id); if(!l)return;
     if(S.laws[id]){ delete S.laws[id]; const rev={}; for(const k in l.fx) rev[k]=-l.fx[k]*.6; applyFx(rev); addNews("⚖️ أُلغي قانون «"+l.name+"»."); }
-    else{ if(S.treasury<l.cost)return; S.treasury-=l.cost; S.laws[id]=true; applyFx(l.fx); addNews("⚖️ أُقرّ قانون «"+l.name+"»."); }
+    else{ if(S.treasury<l.cost)return;
+      const passChance=clamp(S.parliament.gov*.8+S.pop*.25,8,97);
+      if(Math.random()*100>passChance){ applyFx({pop:-2,trust:-2}); addNews("🏛️ البرلمان أسقط قانون «"+l.name+"»؛ المعارضة تحتفل."); toast("سقط القانون في البرلمان!"); beep(300,.15,"triangle",.06); save(); render(); return; }
+      S.treasury-=l.cost; S.laws[id]=true; applyFx(l.fx); addNews("⚖️ أُقرّ قانون «"+l.name+"» بأغلبية برلمانية."); }
     beep(622,.1); save(); render(); },
   decree(id){ const d=DECREES.find(x=>x.id===id); if(!d||S.decreeCd[id]>0||S.treasury<d.cost)return;
     S.treasury-=d.cost; S.decreeCd[id]=d.cd; applyFx(d.fx);
@@ -649,10 +847,24 @@ const SR={
   defense(kind){ if(kind==="border"){ if(S.treasury<4)return; S.treasury-=4; applyFx({security:5,relations:-2}); addNews("🛂 تعزيزات دفاعية على الحدود."); }
     else{ if(S.treasury<3)return; S.treasury-=3; S.neighbors.forEach(n=>n.rel=clamp(n.rel+6,0,100)); applyFx({relations:6,stability:3}); addNews("🕊️ معاهدة سلام وتعاون إقليمي."); }
     beep(622,.1); save(); render(); },
+  stock(kind){ if(kind==="buy"){ if(S.treasury<5)return; S.treasury-=5; const units=5/(S.stock/100); S.shares+=units; addNews("💹 الصندوق السيادي يشتري وحدات بورصة بـ5 مليار."); }
+    else{ if(S.shares<=0)return; const val=S.shares*S.stock/100; S.treasury+=val; S.stockProfit+=val-5*Math.round(S.shares/(5/(S.stock/100))||1); S.shares=0; addNews("💹 الصندوق السيادي يبيع وحداته بقيمة "+fmt(val,1)+" مليار."); }
+    beep(740,.1); save(); render(); },
+  minister(i,kind){ const m=S.ministers[i]; if(!m)return;
+    if(kind==="praise"){ m.loyal=clamp(m.loyal+12,0,100); applyFx({trust:1}); addNews("👏 إشادة رئاسية بـ"+m.role+" "+m.name+"."); }
+    else{ if(S.treasury<1)return; S.treasury-=1; const names=["نادية الشريف","طارق منصور","هبة العدل","وليد النجار","ريم الصالح","حسام الدين"];
+      addNews("🔄 تعديل وزاري: "+m.name+" يغادر "+m.role+"."); m.name=names[Math.floor(Math.random()*names.length)]; m.loyal=rnd(62,82); m.skill=rnd(66,90); applyFx({pop:-1,trust:1}); }
+    beep(660,.1); save(); render(); },
+  parliamentAct(kind){ if(kind==="questions"){ const gain=S.corrupt<35?3:-3; applyFx({trust:gain,freedom:2}); addNews("🎙️ جلسة مساءلة برلمانية علنية للحكومة."); }
+    else{ if(S.treasury<2)return; S.treasury-=2; S.parliament.gov=clamp(S.parliament.gov+6,0,88); S.parliament.opp=100-S.parliament.gov; applyFx({trust:-1}); addNews("🤝 صفقة تشريعية توسع أغلبية الحكومة."); }
+    beep(622,.1); save(); render(); },
+  alliance(id){ const n=S.neighbors.find(x=>x.id===id); if(!n||S.alliances[id]||n.rel<68||S.treasury<5)return;
+    S.treasury-=5; S.alliances[id]=true; n.trade=clamp(n.trade+14,0,100); applyFx({trade:5,security:4,relations:4});
+    addNews("🤝 تحالف استراتيجي وتجاري مع "+n.name+"."); toast("تحالف جديد مع "+n.name); beep(784,.16,"triangle",.06); save(); render(); },
   chooseEvent(id,i){ const ev=EVENTS.find(x=>x.id===id); const c=ev.choices[i]; applyFx(c.fx);
     addNews(ev.icon+" "+ev.title+": "+c.t+"."); closeSheet(); beep(700,.12);
     if(!checkCollapse()){ save(); render(); } else render(); },
-  campaign(isFinal,kind){ if(kind==="promise")applyFx({pop:5,trust:-2});
+  campaign(isFinal,kind){ if(kind==="promise"){applyFx({pop:5,trust:-2}); S.promises.push({text:"خفض الأسعار وخلق وظائف خلال الولاية",done:false});}
     if(kind==="record")applyFx({trust:4,pop:1});
     if(kind==="spend"){ if(S.treasury>=6)S.treasury-=6; else S.debt+=6-S.treasury,S.treasury=0; applyFx({pop:8}); }
     closeSheet(); resolveElection(!!isFinal); }
@@ -674,8 +886,10 @@ function refreshContinue(){ const s=loadSave(); const b=$("continueBtn");
   if(s){ b.style.display="flex"; b.textContent="▶️ أكمل حكم "+s.name+" ("+dateLabel(s.month)+")"; } else b.style.display="none"; }
 document.querySelectorAll("#diffRow .btn").forEach(b=>b.onclick=()=>{ diffSel=b.dataset.diff;
   document.querySelectorAll("#diffRow .btn").forEach(x=>x.classList.toggle("on",x===b)); beep(520,.06); });
+document.querySelectorAll("#scenRow .btn").forEach(b=>b.onclick=()=>{ scenSel=b.dataset.scen;
+  document.querySelectorAll("#scenRow .btn").forEach(x=>x.classList.toggle("on",x===b)); beep(560,.06); });
 $("newGameBtn").onclick=()=>{ const name=$("rulerName").value.trim()||"الرئيس الجديد";
-  const st=newState(name,diffSel); addNewsInit(st); startGame(st); beep(784,.16,"triangle",.06);
+  const st=applyScenario(newState(name,diffSel)); addNewsInit(st); startGame(st); beep(784,.16,"triangle",.06);
   showSheet(`<div class="flag">👑</div><h2>أهلًا بك في القصر، ${name}</h2>
    <p class="mut">نيراليا بانتظارك: خزينة ${fmt(st.treasury)} مليار، دين ${fmt(st.debt)} مليار، بطالة ${fmt(st.unemp,1)}٪ وشعبية ${fmt(st.pop)}٪.<br>
    عدّل الميزانية، ابنِ المشاريع، واجه الأزمات، واكسب انتخابات السنة الرابعة. اضغط «الشهر التالي» لبدء الحكم فعليًا.</p>
