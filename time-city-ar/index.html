@@ -88,6 +88,17 @@ body.bigfont #questBar,body.bigfont #sideChip{font-size:14.5px}body.bigfont .scr
 textarea.saveCode{width:100%;min-height:64px;background:#0a1322;color:#a5f3fc;border:1px solid #334155;border-radius:10px;padding:8px;font-size:11px;direction:ltr}
 @media (prefers-reduced-motion: reduce){#myTime.low{animation:none}.need .fill{transition:none}}
 @media(max-width:430px){#myTime{font-size:21px}#counterBox{min-width:146px}.screen h1{font-size:33px}#needs{max-width:150px}}
+#hudToggle{pointer-events:auto;width:46px;height:46px;border-radius:14px;border:1px solid #475569;background:rgba(5,10,20,.85);color:#fff;font-size:19px;cursor:pointer;flex:none}
+body.hudFold #needs,body.hudFold #repBox,body.hudFold #ticker,body.hudFold #btns{display:none!important}
+body.hudFold #questBar{top:calc(92px + env(safe-area-inset-top))}
+body.hudFold #sideChip{top:calc(140px + env(safe-area-inset-top))}
+.portrait{float:right;margin:0 0 6px 10px;border-radius:16px;border:2px solid #22d3ee;background:#0a1a2e}
+.bondBar{height:9px;background:#1e293b;border-radius:6px;overflow:hidden;margin-top:4px}
+.bondBar i{display:block;height:100%;background:linear-gradient(90deg,#db2777,#f59e0b);border-radius:6px}
+#endScene{width:min(92vw,460px);border-radius:18px;overflow:hidden;border:2px solid #facc15;margin:4px 0 8px;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+#endScene svg{display:block;width:100%;height:auto}
+.relRow{display:flex;align-items:center;gap:9px;background:#16233c;border:1px solid #26395e;border-radius:14px;padding:8px 11px;margin:7px 0}
+.relRow .tt{flex:1;text-align:right}.relRow .tt b{font-size:15px;display:block}.relRow .tt small{color:#94a3b8;font-size:12px}
 </style>
 </head>
 <body>
@@ -101,6 +112,7 @@ textarea.saveCode{width:100%;min-height:64px;background:#0a1322;color:#a5f3fc;bo
     <div class="need">❤️<div class="bar"><div class="fill" id="nHealth" style="background:#ef4444"></div></div><span id="nHealthV"></span></div>
   </div>
   <div id="repBox">⭐ <span id="repV">0</span><br>🎒 <span id="invV">0</span></div>
+  <button id="hudToggle" aria-expanded="true" aria-label="طي أو توسيع شريط المعلومات">▴</button>
 </div>
 <div class="hud" id="ticker"><span id="tickerTxt"></span></div>
 <div class="hud" id="questBar"></div>
@@ -124,7 +136,7 @@ textarea.saveCode{width:100%;min-height:64px;background:#0a1322;color:#a5f3fc;bo
   <h2>مدينة الوقت — كل شيء يُشترى بالوقت</h2>
   <p>في هذه المدينة لا توجد نقود. فوق رأس كل إنسان <b style="color:#67e8f9">عدّاد عمره</b> يتناقص كل ثانية. الأكل والمواصلات والإيجار والعلاج… كلها تُدفع من عمرك. والعمل والبيع والتجارة يكسبونك عمرًا إضافيًا.</p>
   <p style="color:#fca5a5;font-weight:700">إذا وصل عدّادك إلى الصفر… تموت في مكانك. انتبه لمن حولك: بعضهم ينفد وقتهم أمام عينيك.</p>
-  <p>تبدأ بـ<b>٥ أيام</b> فقط. مدينة أكبر الآن: أحياء غنية وفقيرة، طقس ومرور، جامعة ومحكمة وبورصة وقت وتأمين وسكن وسيارات وعائلة وعصابات. هل تستطيع أن تعيش سنة… ثم تبني إرثًا؟</p><p style="font-size:13px;color:#a5f3fc">النسخة المطورة ٣ — شخصيات تتذكرك وتقتبس أفعالك، مهام جانبية بمهل، قرارات تعود عواقبها، إنجازات وفصول قصة وإرث مصنّف. حفظك القديم يُرحَّل تلقائيًا دون فقدان.</p>
+  <p>تبدأ بـ<b>٥ أيام</b> فقط. مدينة أكبر الآن: أحياء غنية وفقيرة، طقس ومرور، جامعة ومحكمة وبورصة وقت وتأمين وسكن وسيارات وعائلة وعصابات. هل تستطيع أن تعيش سنة… ثم تبني إرثًا؟</p><p style="font-size:13px;color:#a5f3fc">النسخة المطورة ٤ — بورتريهات ومشاهد مرسومة، علاقات بين أهل المدينة أنفسهم وجداول يومية، حوارات عميقة متفرعة، مهام شخصية متسلسلة، سمسار وقت أسود يتكيف ضد أسلوبك، أصوات بيئية، فروع نهايات ومحتوى ما بعد السنة. حفظك القديم يُرحَّل تلقائيًا دون فقدان.</p>
   <button class="bigBtn" id="startBtn">▶ ابدأ الحياة</button>
   <button class="bigBtn hidden" id="contBtn">↩ أكمل من حيث توقفت</button>
   <button class="bigBtn" id="apkBtn">📲 ثبّت التطبيق على موبايلك</button>
@@ -132,6 +144,7 @@ textarea.saveCode{width:100%;min-height:64px;background:#0a1322;color:#a5f3fc;bo
 </div>
 
 <div class="screen hidden" id="endScr">
+  <div id="endScene" aria-hidden="true"></div>
   <h1 id="endTitle"></h1>
   <h2 id="endSub"></h2>
   <p id="endStats"></p>
@@ -256,13 +269,16 @@ function newState(){return{
   px:1300,py:1050,dir:1,walk:0,moving:false,running:false,
   inv:{},journal:[],questsDone:[],questIdx:0,loan:0,loanDue:0,deposit:0,
   fine:0,wanted:0,rentPaidDay:1,clothes:0,survived:0,earned:0,spent:0,given:0,
-  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:3,
+  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:4,
   career:{title:'عامل حر',level:1,xp:0},skills:0,stockPrice:2*DAY,stocks:0,stockProfit:0,
   insuranceUntil:0,insuranceClaims:0,property:0,propertyIncome:0,car:0,carTrips:0,
   family:{partner:'',kids:0,happiness:55},relations:{},gangRep:0,gangJobs:0,courtCases:0,
   weather:'clear',achievements:[],story:1,legacy:0,district:'وسط المدينة',
   sideQuests:[],sideDone:0,sideFailed:0,decisions:{},pendingConseq:[],conseqDone:[],
-  bigFont:false,playSec:0,talked:0,ate:0,visited:{},chaptersSeen:1
+  bigFont:false,playSec:0,talked:0,ate:0,visited:{},chaptersSeen:1,
+  bonds:{},deepDay:{},deepCount:0,personal:{},personalDone:0,
+  rival:{plan:'',level:0,lastAt:-9999,silencedUntil:0,defeated:0,log:[]},
+  post:{stage:0,progress:0,done:false},hudFold:null,ambOn:true
 };}
 let npcs=[];
 function spawnNPC(low){const rich=Math.random()<.16;
@@ -315,6 +331,13 @@ function ensureSideQuests(){if(!Array.isArray(S.sideQuests))S.sideQuests=[];
 function sideProgress(q){const ty=SIDE_TYPES.find(t=>t.id===q.id);if(!ty)return null;
   const cur=Math.max(0,ty.metric()-q.start);return{ty,cur,done:cur>=q.need};}
 function updateSideChip(){const el=$('sideChip');if(!el)return;
+  if(S.won&&S.post&&!S.post.done){const pq=POST_QUESTS[S.post.stage];
+    if(pq){el.textContent='🏛️ إرث حي — '+pq.t+': '+Math.min(Math.floor(S.post.progress),pq.need)+'/'+pq.need;
+      el.classList.remove('hidden');return;}}
+  ensurePersonal();
+  for(const p of PERSONAL){const st=S.personal[p.id];if(st&&!st.done){const stage=p.stages[st.stage];
+    el.textContent='💞 '+stage.t+': '+st.progress+'/'+stage.need+' — حتى اليوم '+st.deadlineDay;
+    el.classList.remove('hidden');return;}}
   const q=S.sideQuests&&S.sideQuests[0];if(!q){el.classList.add('hidden');return;}
   const p=sideProgress(q);if(!p){el.classList.add('hidden');return;}
   const pct=q.id==='give'||q.id==='save'?Math.min(100,Math.round(p.cur/q.need*100)):null;
@@ -342,6 +365,12 @@ const ACH=[
  {id:'a_side5',t:'رجل المهام',d:'٥ مهام جانبية',check:()=>S.sideDone>=5},
  {id:'a_dec3',t:'صاحب القرار',d:'٣ قرارات مصيرية',check:()=>Object.keys(S.decisions).length>=3},
  {id:'a_talk10',t:'صديق الجميع',d:'تحدثت ١٠ مرات',check:()=>S.talked>=10},
+ {id:'a_bond75',t:'رابطة لا تنكسر',d:'علاقة بين شخصيتين بلغت ٧٥',check:()=>BONDS.some(([a,b])=>bondOf(a,b)>=75)},
+ {id:'a_personal',t:'قصة إنسان',d:'أكملت مهمة شخصية متسلسلة',check:()=>S.personalDone>=1},
+ {id:'a_rival',t:'أذكى من السمسار',d:'فضحت سمسار الوقت الأسود',check:()=>S.rival&&S.rival.defeated>=1},
+ {id:'a_deep5',t:'مستمع القلوب',d:'٥ حوارات عميقة',check:()=>S.deepCount>=5},
+ {id:'a_friend70',t:'صديق العمر',d:'علاقة ٧٠ مع إنسان',check:()=>Object.keys(S.relations).some(n=>relVal(n)>=70)},
+ {id:'a_post',t:'إرث حي',d:'أكملت محتوى ما بعد السنة',check:()=>S.post&&S.post.done},
 ];
 function tickAchievements(){for(const a of ACH){if(!S.achievements.includes(a.id)&&a.check()){
   S.achievements.push(a.id);toast('🏅 إنجاز جديد: '+a.t+' — '+a.d,4200);sfx.good();save();}}}
@@ -394,14 +423,17 @@ function tickDecisions(){for(let i=S.pendingConseq.length-1;i>=0;i--){const pc=S
     if(S.playSec>=pc.at){const d=DECISIONS.find(x=>x.id===pc.id);
       S.pendingConseq.splice(i,1);if(d&&!S.conseqDone.includes(d.id)){S.conseqDone.push(d.id);
         const msg=d.choices[pc.choice].conseq();toast(msg,7000);sfx.good();log('عاقبة قرار: '+d.title.replace(/^\S+\s/,''),0);save();}}}
+  if(decisionOpen&&!pendingDecision())decisionOpen=false;
   if(playing&&!panelOpen&&!S.dead){const d=pendingDecision();if(d)decisionPanel(d);}}
 function legacyScore(){return S.questsDone.length*10+S.sideDone*4+S.achievements.length*5
   +S.helped*3+Math.max(0,S.rep)+Object.keys(S.decisions).length*6+S.talked
+  +S.personalDone*12+(S.rival?S.rival.defeated*10:0)+(S.post&&S.post.done?25:S.post?S.post.stage*7:0)
+  +BONDS.filter(([a,b])=>bondOf(a,b)>=60).length*4
   +(S.balance>=YEAR?30:S.balance>=180*DAY?20:S.balance>=30*DAY?10:0)
   +(S.property?8:0)+(S.car?6:0)+(S.family.partner?8:0)+S.family.kids*4;}
 function legacyGrade(){const sc=legacyScore();S.legacy=sc;
-  return{score:sc,grade:sc>=170?'S':sc>=125?'A':sc>=85?'B':sc>=50?'C':'D'};}
-function tickSystems(){tickSideQuests();tickAchievements();tickChapter();tickDecisions();}
+  return{score:sc,grade:sc>=205?'S':sc>=150?'A':sc>=100?'B':sc>=55?'C':'D'};}
+function tickSystems(){tickSideQuests();tickPersonal();tickRival();tickAmbient();tickAchievements();tickChapter();tickDecisions();}
 function log(txt,amt){S.journal.unshift({txt,amt,day:S.day});if(S.journal.length>80)S.journal.pop();}
 function earn(amt,txt){S.balance+=amt;S.earned+=amt;if(txt)log(txt,amt);}
 function spend(amt,txt){if(S.balance<amt)return false;S.balance-=amt;S.spent+=amt;if(txt)log(txt,-amt);return true;}
@@ -410,10 +442,188 @@ function toast(msg,ms){const t=$('toastTxt');t.textContent=msg;t.classList.remov
 function save(){try{localStorage.setItem('timeCityArV1',JSON.stringify(S));}catch(e){}}
 function loadSave(){try{const d=localStorage.getItem('timeCityArV1');return d?JSON.parse(d):null;}catch(e){return null;}}
 
+
+/* ---------- v4: علاقات بين الشخصيات وحوارات عميقة ومهام شخصية وخصم متكيف ---------- */
+const BONDS=[['سارة','كريم','حب صامت'],['ليلى','عمر','صداقة عمر'],['نور','يوسف','أخوة روح'],
+ ['مريم','حسن','جيران الحي'],['فاطمة','طارق','زملاء عمل'],['هند','سامي','تنافس ودي'],
+ ['دينا','رامي','سر مشترك'],['أمل','خالد','وعد قديم']];
+const bondKey=(a,b)=>[a,b].sort().join('|');
+function bondOf(a,b){const k=bondKey(a,b);if(typeof S.bonds[k]!=='number')S.bonds[k]=22+((a.charCodeAt(0)+b.charCodeAt(0))%24);return S.bonds[k];}
+function bondPartner(name){for(const[a,b,t]of BONDS){if(a===name)return{name:b,type:t,val:bondOf(a,b)};if(b===name)return{name:a,type:t,val:bondOf(a,b)};}return null;}
+function raiseBond(name,amt){const p=bondPartner(name);if(!p)return null;
+  S.bonds[bondKey(name,p.name)]=clamp(bondOf(name,p.name)+amt,0,100);
+  if(amt>0&&S.bonds[bondKey(name,p.name)]>=60){const r=relOf(p.name);r.rel=clamp(r.rel+2,0,100);}
+  return p;}
+function voiceBlip(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;
+  beep(300+(h%420),.13,'triangle',.045);setTimeout(()=>beep(380+(h%360),.11,'triangle',.04),110);}
+function portraitSVG(n,sz){sz=sz||92;const rel=relVal(n.name),low=n.balance<DAY;
+  const mood=rel>=70?'hearts':low?'sad':rel>=40?'smile':'flat';
+  const eyes=mood==='hearts'?'<text x="34" y="52" font-size="15" text-anchor="middle">💗</text><text x="62" y="52" font-size="15" text-anchor="middle">💗</text>'
+    :'<circle cx="36" cy="46" r="3.4" fill="#1f2937"/><circle cx="60" cy="46" r="3.4" fill="#1f2937"/>';
+  const mouth=mood==='sad'?'<path d="M40 68 Q48 62 56 68" stroke="#991b1b" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    :mood==='flat'?'<path d="M41 66 L55 66" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/>'
+    :'<path d="M39 63 Q48 71 57 63" stroke="#9a3412" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const hair=n.hijab?`<ellipse cx="48" cy="46" rx="27" ry="31" fill="${n.shirt}"/><ellipse cx="48" cy="48" rx="20" ry="23" fill="${n.skin}"/>`
+    :`<ellipse cx="48" cy="48" rx="21" ry="24" fill="${n.skin}"/><path d="M27 44 Q28 20 48 20 Q68 20 69 44 Q58 31 48 32 Q38 31 27 44Z" fill="${n.hair}"/>`
+     +(n.female?`<rect x="24" y="40" width="8" height="34" rx="4" fill="${n.hair}"/><rect x="64" y="40" width="8" height="34" rx="4" fill="${n.hair}"/>`:'');
+  const hat=n.hat?'<rect x="24" y="24" width="48" height="8" rx="4" fill="#1f2937"/><rect x="33" y="10" width="30" height="16" rx="5" fill="#1f2937"/>':'';
+  const glasses=n.glasses?'<g stroke="#111827" stroke-width="2.2" fill="none"><circle cx="36" cy="46" r="8"/><circle cx="60" cy="46" r="8"/><path d="M44 46 L52 46"/></g>':'';
+  return `<svg class="portrait" width="${sz}" height="${sz}" viewBox="0 0 96 96" role="img" aria-label="بورتريه ${esc(n.name)}">
+   <rect width="96" height="96" fill="#0e2a44"/><circle cx="48" cy="42" r="34" fill="#164e63"/>
+   <path d="M14 96 Q20 72 48 72 Q76 72 82 96Z" fill="${n.shirt}"/>${hair}${hat}${eyes}${mouth}${glasses}
+   <text x="48" y="92" font-size="10" fill="#e0f2fe" text-anchor="middle">${esc(n.role)}</text></svg>`;}
+const PERSONAL=[
+ {id:'p_sara',name:'سارة',stages:[{kind:'talk',need:2,t:'تعرّف على سارة',d:'تحدث مع سارة مرتين'},{kind:'give',need:1,t:'كرم لسارة',d:'أعطِ سارة من وقتك'},{kind:'deep',need:1,t:'سر سارة',d:'حوار عميق مع سارة'}],reward:2*DAY},
+ {id:'p_karim',name:'كريم',stages:[{kind:'talk',need:2,t:'تعرّف على كريم',d:'تحدث مع كريم مرتين'},{kind:'deep',need:1,t:'انفراد بكريم',d:'حوار عميق مع كريم'},{kind:'give',need:1,t:'وقت لكريم',d:'أعطِ كريم من وقتك'}],reward:2*DAY},
+ {id:'p_layla',name:'ليلى',stages:[{kind:'talk',need:1,t:'وجه ليلى',d:'تحدث مع ليلى'},{kind:'give',need:2,t:'عطاء لليلى',d:'أعطِ ليلى مرتين'},{kind:'deep',need:1,t:'قلب ليلى',d:'حوار عميق مع ليلى'}],reward:3*DAY},
+ {id:'p_omar',name:'عمر',stages:[{kind:'deep',need:1,t:'نصيحة عمر',d:'حوار عميق مع عمر'},{kind:'talk',need:2,t:'صحبة عمر',d:'تحدث مع عمر مرتين'},{kind:'give',need:1,t:'وقت لعمر',d:'أعطِ عمر من وقتك'}],reward:2*DAY},
+ {id:'p_nour',name:'نور',stages:[{kind:'talk',need:2,t:'نور المدينة',d:'تحدث مع نور مرتين'},{kind:'give',need:1,t:'نور لغيرك',d:'أعطِ نور من وقتك'},{kind:'deep',need:1,t:'سر نور',d:'حوار عميق مع نور'}],reward:3*DAY},
+ {id:'p_youssef',name:'يوسف',stages:[{kind:'give',need:1,t:'يد ليوسف',d:'أعطِ يوسف من وقتك'},{kind:'talk',need:2,t:'حكايات يوسف',d:'تحدث مع يوسف مرتين'},{kind:'deep',need:1,t:'وعد يوسف',d:'حوار عميق مع يوسف'}],reward:2*DAY}];
+function ensurePersonal(){if(!S.personal||typeof S.personal!=='object')S.personal={};
+  let active=Object.keys(S.personal).filter(id=>!S.personal[id].done).length;
+  for(const p of PERSONAL){if(active>=3)break;if(!S.personal[p.id]){
+    S.personal[p.id]={stage:0,progress:0,deadlineDay:S.day+3,done:false};active++;}}}
+function pqEvent(name,kind){ensurePersonal();let changed=false;
+  for(const p of PERSONAL){const st=S.personal[p.id];if(!st||st.done||p.name!==name)continue;
+    const stage=p.stages[st.stage];if(!stage||stage.kind!==kind)continue;
+    st.progress++;changed=true;
+    if(st.progress>=stage.need){st.stage++;st.progress=0;st.deadlineDay=S.day+3;
+      if(st.stage>=p.stages.length){st.done=true;S.personalDone++;
+        earn(p.reward,'مكافأة مهمة شخصية: '+p.name);S.rep+=6;
+        relOf(p.name).rel=clamp(relVal(p.name)+15,0,100);raiseBond(p.name,10);
+        toast('💞 أكملت قصة '+p.name+' الشخصية وكسبت '+fmtAr(p.reward)+' وسمعة',5200);sfx.good();}
+      else toast('💞 تقدمت قصة '+p.name+': '+p.stages[st.stage].t,4200);}}
+  if(changed){ensurePersonal();save();updateSideChip();}}
+function tickPersonal(){ensurePersonal();let changed=false;
+  for(const p of PERSONAL){const st=S.personal[p.id];if(!st||st.done)continue;
+    if(S.day>st.deadlineDay){delete S.personal[p.id];S.rep-=2;changed=true;
+      toast('⌛ فاتتك مهلة قصة '+p.name+' الشخصية — ستعود لاحقًا',4200);sfx.err();}}
+  if(changed){ensurePersonal();save();}}
+const RIVAL_PLANS=[
+ {id:'trade',t:'إغراق السوق',against:'تجارتك',when:()=>S.traded>=3,apply(){GOODS.forEach(g=>{if(g.trade)priceMul[g.id]=clamp(priceMul[g.id]*.72,.45,2.6);});return 'أسعار البضائع هوت بفعل إغراق متعمد';}},
+ {id:'work',t:'تشويه سمعة العمال',against:'عملك',when:()=>S.worked>=5,apply(){S.rep-=6;return 'شائعات ضربت سمعتك في أماكن العمل';}},
+ {id:'give',t:'استغلال الكرماء',against:'كرمك',when:()=>S.helped>=3||S.given>=2*DAY,apply(){S.rep-=4;return 'محتالون ادّعوا الفقر مستغلين كرمك المشهور';}},
+ {id:'shadow',t:'وشاية للشرطة',against:'مخاطراتك',when:()=>S.gangJobs>=1||S.stolen>=2,apply(){S.fine+=8*HOUR;S.wanted++;return 'وشاية مجهولة جلبت لك قضية وغرامة';}},
+ {id:'invest',t:'هزة بورصة مدبرة',against:'استثمارك',when:()=>S.stocks>=5||S.deposit>0,apply(){S.stockPrice=Math.max(4*HOUR,Math.round(S.stockPrice*.78));return 'سهم الوقت هبط بهزة مدبرة';}},
+ {id:'fame',t:'حملة تشويه',against:'شهرتك',when:()=>S.rep>=20,apply(){S.rep-=8;return 'حملة همس ضربت سمعتك في الأحياء';}}];
+function rivalStyle(){return RIVAL_PLANS.find(p=>p.when())||null;}
+function tickRival(){const r=S.rival;if(!r||S.dead)return;
+  if(S.balance<20*DAY&&S.day<5)return;
+  if(S.playSec<r.silencedUntil)return;
+  if(S.playSec-r.lastAt<240)return;
+  const plan=rivalStyle();if(!plan)return;
+  r.lastAt=S.playSec;r.level++;const changed=r.plan&&r.plan!==plan.id;r.plan=plan.id;
+  const msg=plan.apply();
+  r.log.unshift({day:S.day,txt:plan.t+': '+msg});if(r.log.length>6)r.log.pop();
+  eventTxt='🕶️ سمسار الوقت الأسود يتحرك ضد '+plan.against+': '+msg;
+  const tk=$('tickerTxt');if(tk)tk.textContent=eventTxt;
+  toast('🕶️ سمسار الوقت الأسود — خطة «'+plan.t+'» ضد '+plan.against+(changed?' (غيّر خطته بعدما بدّلت أسلوبك!)':'')+': '+msg+'. واجهه من لوحة المهام 🎯',7000);
+  sfx.alarm();save();}
+function confrontRival(){const r=S.rival;if(!r.plan){toast('🕶️ السمسار لم يظهر بعد — ابنِ أسلوبًا واضحًا وسيأتيك');return;}
+  if(S.balance<=DAY){sfx.err();toast('❌ عدّادك لا يحتمل مواجهة الآن');return;}
+  S.balance-=12*HOUR;log('مواجهة سمسار الوقت الأسود',-12*HOUR);
+  const friends=Object.keys(S.relations).filter(n=>relVal(n)>=45).length;
+  const chance=clamp(.35+S.rep/160+friends*.07,0,.92);
+  if(Math.random()<chance){r.defeated++;r.silencedUntil=S.playSec+600;r.plan='';
+    earn(2*DAY,'غنيمة فضح سمسار الوقت');S.rep+=8;
+    toast('🏆 فضحت سمسار الوقت أمام المدينة! سكت ١٠ دقائق لعب وكسبت يومين وسمعة',6000);sfx.good();}
+  else{S.rep-=5;toast('🕶️ أفلت السمسار وترك خلفه همسًا يضرب سمعتك… قوِّ علاقاتك وسمعتك ثم عاود',5600);sfx.err();}
+  save();}
+const POST_QUESTS=[
+ {t:'يد بعد السنة',d:'ساعد ٣ أشخاص بعد بلوغ السنة',kind:'help',need:3,reward:10*DAY},
+ {t:'سخاء الأغنياء',d:'أعطِ ما مجموعه ٣ أيام لغيرك',kind:'giveDay',need:3,reward:15*DAY},
+ {t:'ذاكرة المدينة',d:'تحدث مع ٥ أشخاص واجعلهم يتذكرونك',kind:'talk',need:5,reward:20*DAY}];
+function postEvent(kind,amt){if(!S.won||S.post.done)return;const q=POST_QUESTS[S.post.stage];if(!q)return;
+  if(kind==='help'&&q.kind==='help')S.post.progress++;
+  else if(kind==='give'&&q.kind==='giveDay')S.post.progress+=(amt||0)/DAY;
+  else if(kind==='talk'&&q.kind==='talk')S.post.progress++;
+  else return;
+  if(S.post.progress>=q.need){earn(q.reward,'مكافأة إرث حي: '+q.t);S.rep+=8;
+    toast('🏛️ إرث حي: أكملت «'+q.t+'» وكسبت '+fmtAr(q.reward),5600);sfx.good();
+    S.post.stage++;S.post.progress=0;
+    if(S.post.stage>=POST_QUESTS.length){S.post.done=true;
+      toast('👑 إرثك صار حيًا في كل حي — مدينة الوقت تنطق باسمك',7000);}}
+  save();updateSideChip();}
+function deepDialogue(n,kind){const r=relOf(n.name);
+  if(S.deepDay[n.name]===S.day){toast('💬 حوار عميق واحد مع '+n.name+' كل يوم — عودة غدًا');return;}
+  S.deepDay[n.name]=S.day;S.deepCount++;r.rel=clamp(r.rel+8,0,100);r.met++;
+  S.talked++;advanceClock(30*MIN);voiceBlip(n.name);n.celebrateT=2.2;
+  const bp=bondPartner(n.name);let msg='';
+  if(kind==='advice'){
+    if(n.role==='طبيب'){S.health=clamp(S.health+18,0,100);msg='نصيحة طبية مجانية: صحتك ارتفعت';}
+    else if(n.role==='معلم'||n.role==='طالب'){S.career.xp+=25;msg='علّمك حيلة مهنية: خبرتك ارتفعت';}
+    else if(n.role==='تاجر'||n.role==='بائع'){const cheap=GOODS.filter(g=>g.trade).sort((a,b)=>priceMul[a.id]-priceMul[b.id])[0];
+      msg='سر السوق: '+cheap.name+' أرخص بضاعة اليوم';S.rep+=2;}
+    else if(n.role==='شرطي'){if(S.fine>0){S.fine=Math.round(S.fine*.7);msg='خفف عنك غرامة بمعرفته';}else{S.rep+=3;msg='شهد لك عند القسم فارتفعت سمعتك';}}
+    else if(n.role==='سائق'){S.energy=clamp(S.energy+22,0,100);msg='أوصلك مشوارًا مجانًا فارتاحت طاقتك';}
+    else if(n.role==='فنان'){S.energy=clamp(S.energy+16,0,100);S.family.happiness=clamp(S.family.happiness+6,0,100);msg='أغنية قصيرة أعادت لك طاقتك';}
+    else{S.energy=clamp(S.energy+12,0,100);msg='خبرة حياة رفعت طاقتك';}
+    addMem(n.name,'طلبت نصيحته المهنية');}
+  else if(kind==='alone'){
+    if(bp){raiseBond(n.name,8);msg='بوح على انفراد: علاقته بـ'+bp.name+' ('+bp.type+') صارت '+bondOf(n.name,bp.name)+'/100';}
+    else msg='بوح على انفراد: لا يثق بأحد في المدينة مثلك';
+    addMem(n.name,'سمعته على انفراد وباح لك');}
+  else{n.balance+=2*HOUR;raiseBond(n.name,4);
+    msg='شدّيت حيله فابتسم وعدّاده زاد ساعتين من عزيمة جديدة';
+    addMem(n.name,'شدّيت حيله في يوم صعب');}
+  pqEvent(n.name,'deep');postEvent('talk');
+  toast('💬 '+n.name+': '+msg+' — علاقتكما '+r.rel+'/100',6000);sfx.good();save();npcPanel(n);}
+/* طبقة صوت بيئية */
+let ambNode=null,ambGain=null,ambFilter=null;
+function startAmbient(){if(ambNode||!soundOn||(S&&S.ambOn===false))return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
+    ambNode=AC.createBufferSource();ambNode.buffer=buf;ambNode.loop=true;
+    ambFilter=AC.createBiquadFilter();ambFilter.type='lowpass';ambFilter.frequency.value=420;
+    ambGain=AC.createGain();ambGain.gain.value=.016;
+    ambNode.connect(ambFilter).connect(ambGain).connect(AC.destination);ambNode.start();}catch(e){}}
+function stopAmbient(){try{if(ambNode)ambNode.stop();}catch(e){}ambNode=null;ambGain=null;ambFilter=null;}
+function tickAmbient(){if(!ambGain||!S)return;
+  const near=nearPlace?nearPlace.kind:'';
+  const target=!soundOn||S.ambOn===false?0:S.weather==='rain'?.034:near==='market'||near==='station'?.03:nightF()>.5?.01:.018;
+  ambGain.gain.value+=(target-ambGain.gain.value)*.2;
+  if(ambFilter)ambFilter.frequency.value=S.weather==='rain'?900:near==='market'?700:nightF()>.5?260:420;}
+function applyHudFold(){const fold=S&&S.hudFold!==null&&S.hudFold!==undefined?!!S.hudFold:innerWidth<=430;
+  document.body.classList.toggle('hudFold',fold);
+  const b=$('hudToggle');if(b){b.textContent=fold?'▾':'▴';b.setAttribute('aria-expanded',String(!fold));}}
+function endSceneSVG(kind){const scenes={
+  mercy:['#f59e0b','⛲','نافورة ساعة الحياة','أسماء من أعطوا منقوشة على الحجر'],
+  shadow:['#111827','🕶️','زقاق الظل','غنائم كبيرة… وهمس لا ينام'],
+  assets:['#0f766e','🏙️','أبراج الأصول','سكن وسيارة وبورصة تعمل لأجلك'],
+  family:['#db2777','🏠','بيت دافئ','عمر طويل حول مائدة واحدة'],
+  survivor:['#0369a1','⏳','برج الساعة','نجوت بذكائك يومًا بعد يوم'],
+  death:['#1e293b','🕯️','شمعة أخيرة','نفد العدّاد وبقيت الذكرى']};
+  const c=scenes[kind]||scenes.survivor;
+  return `<svg viewBox="0 0 460 190" role="img" aria-label="${c[2]}">
+   <rect width="460" height="190" fill="${c[0]}"/><circle cx="380" cy="42" r="26" fill="#fde68a"/>
+   <g fill="rgba(2,6,16,.55)"><rect x="18" y="70" width="62" height="120"/><rect x="96" y="46" width="74" height="144"/>
+   <rect x="292" y="58" width="66" height="132"/><rect x="372" y="82" width="70" height="108"/></g>
+   <g fill="#fde68a">${Array.from({length:26},(_,i)=>`<rect x="${26+(i*37)%410}" y="${62+(i*23)%104}" width="9" height="12"/>`).join('')}</g>
+   <rect y="168" width="460" height="22" fill="rgba(2,6,16,.7)"/>
+   <text x="230" y="96" font-size="58" text-anchor="middle">${c[1]}</text>
+   <text x="230" y="140" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">${c[2]}</text>
+   <text x="230" y="162" font-size="13" fill="#e2e8f0" text-anchor="middle">${c[3]}</text></svg>`;}
+function endingBranch(){const d=S.decisions||{};
+  if(S.dead)return' death'.trim();
+  if(S.gangJobs>=3||d.d2===1)return'shadow';
+  if(S.family.partner&&S.family.happiness>=75)return'family';
+  if(S.property&&S.car)return'assets';
+  if(S.helped>=5||d.d1===0&&d.d3===0)return'mercy';
+  return'survivor';}
+
 /* ---------- التفاعل ---------- */
 let nearPlace=null,nearNPC=null,panelOpen=false,playing=false,queueWait=0,currentPlace=null;
 const SCENE_PROPS={food:'🍽️ 🪑 🕯️',market:'🛒 🥖 🧃',bank:'🏦 💳 🔐',hospital:'🛏️ 💉 🩺',station:'🚇 🎫 🧳',work:'💼 🖥️ 📊',factory:'🏭 📦 🔧',clothes:'👗 🪞 👔',fun:'🎬 🍿 🎵',home:'🛋️ 🛏️ 🪴',black:'🌑 🕰️ 🎲',police:'🚔 📋 🔦',university:'🎓 📚 🧑‍🏫',exchange:'📈 📊 💹',court:'⚖️ 🔨 📜',insurance:'🛡️ 📜 🧾',realestate:'🏘️ 🔑 🏠',cardealer:'🚗 🔧 ⛽',family:'👨‍👩‍👧 🧺 💌',gang:'🕶️ 📦 🌑'};
-function interiorHTML(p){if(!p)return'';return `<div class="interior" style="background:linear-gradient(180deg,${shade(p.c,1.05)},${shade(p.c2,.75)} 62%,#451a03)"><span>${SCENE_PROPS[p.kind]||p.icon}</span></div>`;}
+function interiorHTML(p){if(!p)return'';
+  const props={food:'🍽️',market:'🛒',bank:'🏦',hospital:'🛏️',station:'🚇',work:'💼',factory:'🏭',clothes:'👗',fun:'🎬',home:'🛋️',black:'🕰️',police:'🚔',university:'🎓',exchange:'📈',court:'⚖️',insurance:'🛡️',realestate:'🏘️',cardealer:'🚗',family:'👨‍👩‍👧',gang:'🕶️'};
+  return `<div class="interior" style="background:linear-gradient(180deg,${shade(p.c,1.15)},${shade(p.c2,.8)} 62%,#451a03)">
+  <svg viewBox="0 0 460 92" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
+  <g fill="rgba(186,230,253,.75)"><rect x="24" y="12" width="52" height="38" rx="5"/><rect x="96" y="12" width="52" height="38" rx="5"/><rect x="312" y="12" width="52" height="38" rx="5"/><rect x="384" y="12" width="52" height="38" rx="5"/></g>
+  <g stroke="rgba(2,6,16,.5)" stroke-width="3"><path d="M50 12v38M122 12v38M338 12v38M410 12v38"/></g>
+  <rect x="150" y="52" width="160" height="14" rx="5" fill="#78350f"/><rect x="166" y="66" width="12" height="24" fill="#451a03"/><rect x="282" y="66" width="12" height="24" fill="#451a03"/>
+  <circle cx="230" cy="34" r="17" fill="#fef3c7" stroke="#92400e" stroke-width="3"/><path d="M230 34 L230 23 M230 34 L238 38" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+  <text x="230" y="60" font-size="30" text-anchor="middle">${props[p.kind]||p.icon}</text></svg></div>`;}
 function dist(ax,ay,bx,by){return Math.hypot(ax-bx,ay-by);}
 function findNear(){nearPlace=null;nearNPC=null;let best=1e9;
   for(const p of PLACES){const cx=p.x+p.w/2,cy=p.y+p.h+26;const d=dist(S.px,S.py,cx,cy);
@@ -424,7 +634,7 @@ function findNear(){nearPlace=null;nearNPC=null;let best=1e9;
   if(nearNPC){lbl.textContent='👤 '+nearNPC.name+' — عدّاده '+fmt(nearNPC.balance);lbl.classList.remove('hidden');btn.disabled=false;btn.innerHTML='كلام<br>💬';}
   else if(nearPlace){lbl.textContent=nearPlace.icon+' '+nearPlace.name;lbl.classList.remove('hidden');btn.disabled=false;btn.innerHTML='ادخل<br>'+nearPlace.icon;}
   else{lbl.classList.add('hidden');btn.disabled=true;btn.textContent='تفاعل';}}
-function queueLen(p){return npcs.filter(n=>n.queue===p.id&&!n.dead).length;}
+function queueLen(p){return npcs.filter(n=>n.queue===p.id&&!n.dead&&dist(n.x,n.y,p.x+p.w/2,p.y+p.h+40)<170).length;}
 function openPanel(html){$('panelBody').innerHTML=(currentPlace&&html.includes('<h3>')?interiorHTML(currentPlace):'')+html;$('panel').classList.remove('hidden');panelOpen=true;$('panel').scrollTop=0;}
 function closePanel(){$('panel').classList.add('hidden');panelOpen=false;currentPlace=null;}
 $('panelX').onclick=()=>{if(!decisionOpen)closePanel();else toast('⚖️ هذا قرار مصيري — اختر أولًا');};
@@ -594,10 +804,18 @@ function clothesPanel(p){const lv=[{n:'ملابس عادية',cost:1*DAY},{n:'م
   bindBuy(p,[GOODS.find(g=>g.id==='cloth')],'sell');}
 function npcPanel(n){const low=n.balance<DAY,rich=n.balance>YEAR;
   const mood=low?'😰 يرتجف خوفًا — عدّاده يوشك على الصفر':rich?'😎 غني بالوقت، لا ينظر لعدّاده أصلًا':'😐 إنسان عادي يحسب كل دقيقة';
-  openPanel(`<h3>👤 ${n.name}</h3><div class="sub">${mood} — ${n.role}، عمره ${n.age} سنة<br>عدّاده: <b style="color:${low?'#f87171':'#67e8f9'}">${fmt(n.balance)}</b> — عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b></div>
+  const bp=bondPartner(n.name);const deepDone=S.deepDay[n.name]===S.day;
+  openPanel(`${portraitSVG(n)}<h3>👤 ${esc(n.name)}</h3><div class="sub">${mood} — ${esc(n.role)}، عمره ${n.age} سنة<br>عدّاده: <b style="color:${low?'#f87171':'#67e8f9'}">${fmt(n.balance)}</b> — عدّادك: <b style="color:#67e8f9">${fmt(S.balance)}</b></div>
   ${relOf(n.name).mem.length?`<div class="sub">🧠 يتذكرك: ${relOf(n.name).mem.slice(0,3).map(m=>'«'+esc(m.t)+'» (يوم '+m.day+')').join(' — ')}</div>`:''}
+  ${bp?`<div class="sub">💞 ${esc(bp.type)}: علاقته بـ<b>${esc(bp.name)}</b> ${bp.val}/100<div class="bondBar"><i style="width:${bp.val}%"></i></div></div>`:''}
   <div class="row"><div class="ic">💬</div><div class="tt"><b>تحدث وتعرّف</b><small>علاقتكما ${relVal(n.name)}/100 — الأصدقاء يساعدون أكثر${relVal(n.name)>=45?' — صار يثق بك ويبوح بأسراره':''}</small></div>
   <button class="buyBtn" id="talkBtn">تحدث</button></div>
+  <div class="row"><div class="ic">🧭</div><div class="tt"><b>اطلب نصيحة مهنية</b><small>حوار عميق: مكافأة حسب مهنته (${esc(n.role)})${deepDone?' — استُخدم اليوم':''}</small></div>
+  <button class="buyBtn gold" id="deepAdvice" ${deepDone?'disabled':''}>نصيحة</button></div>
+  <div class="row"><div class="ic">🤫</div><div class="tt"><b>اسمعه على انفراد</b><small>حوار عميق: يكشف أقوى روابطه ويرفعها${deepDone?' — استُخدم اليوم':''}</small></div>
+  <button class="buyBtn gold" id="deepAlone" ${deepDone?'disabled':''}>انفراد</button></div>
+  <div class="row"><div class="ic">💪</div><div class="tt"><b>شدّ حيله</b><small>حوار عميق: يرفع علاقتكما ورابطته وعدّاده${deepDone?' — استُخدم اليوم':''}</small></div>
+  <button class="buyBtn gold" id="deepCheer" ${deepDone?'disabled':''}>شجّع</button></div>
   <div class="row"><div class="ic">🎁</div><div class="tt"><b>أعطِه ساعة من عمرك</b><small>سمعة +${low?6:2}${low?' — قد تنقذ حياته':''}</small></div>
   <button class="buyBtn sell" id="give1">أعطِ</button></div>
   <div class="row"><div class="ic">💝</div><div class="tt"><b>أعطِه يومًا كاملًا</b><small>سمعة +${low?18:6} — كرم نادر في هذه المدينة</small></div>
@@ -606,8 +824,11 @@ function npcPanel(n){const low=n.balance<DAY,rich=n.balance>YEAR;
   <button class="buyBtn" id="askBtn">اطلب</button></div>
   <div class="row"><div class="ic">🦹</div><div class="tt"><b>اسرق من عدّاده</b><small>خطر الشرطة ${rich?55:35}٪ — غرامة وسمعة مدمرة</small></div>
   <button class="buyBtn danger" id="stealBtn">اسرق</button></div>`);
+  $('deepAdvice').onclick=()=>deepDialogue(n,'advice');
+  $('deepAlone').onclick=()=>deepDialogue(n,'alone');
+  $('deepCheer').onclick=()=>deepDialogue(n,'cheer');
   $('talkBtn').onclick=()=>{const r=relOf(n.name);r.rel=clamp(r.rel+irnd(6,14),0,100);r.met++;
-    S.talked++;advanceClock(20*MIN);sfx.good();
+    S.talked++;advanceClock(20*MIN);voiceBlip(n.name);n.celebrateT=1.6;raiseBond(n.name,2);
     const cheap=GOODS.filter(g=>g.trade).sort((a,b)=>priceMul[a.id]-priceMul[b.id])[0];
     const lines=[
       'كل دقيقة هنا لها ثمن… لكن الصحبة تخففها',
@@ -615,20 +836,26 @@ function npcPanel(n){const low=n.balance<DAY,rich=n.balance>YEAR;
       low?'أخاف أن أنام فلا أستيقظ… عدّادي لا يرحم':'أخطط لما بعد غدٍ، وهذا ترف لا يملكه الجميع هنا',
       rich?'الغنى بالوقت ممل أحيانًا؛ لا شيء يخيفك فلا شيء يوقظك':'سمعت أن '+cheap.name+' رخيص اليوم في السوق، فرصة لمن يملك فائضًا',
       S.weather==='rain'?'المطر في مدينة الوقت يغسل الشوارع ولا يغسل الديون':S.weather==='heat'?'الحر يأكل أعمارنا أسرع، اشرب ماءً ولو بثمن':'طقس اليوم '+weatherName()+'، والمدينة تمضي كعادتها',
+      bp?'أفكر كثيرًا في '+bp.name+'… علاقتنا ('+bp.type+') أغلى من الوقت نفسه':'وجهك مألوف، كأننا تقابلنا في حياة أخرى',
       r.mem.length?'أتذكر حين '+r.mem[0].t+'… لا أنسى من وقف معي':'وجهك مألوف، كأننا تقابلنا في حياة أخرى',
     ];
     if(r.rel>=45)lines.push('سرٌ بيننا: أخفي احتياطي وقتٍ لأولادي لا يعرفه حتى البنك');
     if(r.rel>=70)lines.push('أنت من القلائل الذين أثق بهم في هذه المدينة الجائعة للوقت');
     toast('💬 '+n.name+' ('+n.role+'): «'+pick(lines)+'»',5200);
     if(r.met===1)addMem(n.name,'تعرّفتما لأول مرة');
+    pqEvent(n.name,'talk');postEvent('talk');
     save();npcPanel(n);};
   const give=(amt,rep)=>{if(S.balance<=amt){sfx.err();toast('❌ لا تستطيع العطاء وأنت على حافة الموت');return;}
     S.balance-=amt;S.given+=amt;n.balance+=amt;S.rep+=rep;if(low)S.helped++;
-    relOf(n.name).rel=clamp(relVal(n.name)+12,0,100);addMem(n.name,'أعطيته '+fmtAr(amt)+' من عمرك');log('عطاء لـ'+n.name,-amt);sfx.good();save();checkQuests();
+    n.celebrateT=2.4;raiseBond(n.name,5);
+    relOf(n.name).rel=clamp(relVal(n.name)+12,0,100);addMem(n.name,'أعطيته '+fmtAr(amt)+' من عمرك');log('عطاء لـ'+n.name,-amt);sfx.good();
+    pqEvent(n.name,'give');if(low)postEvent('help');postEvent('give',amt);
+    save();checkQuests();
     toast('🎁 أعطيت '+n.name+' '+fmtAr(amt)+' — عدّاده الآن '+fmt(n.balance));npcPanel(n);};
   $('give1').onclick=()=>give(HOUR,low?6:2);
   $('give2').onclick=()=>give(DAY,low?18:6);
-  $('askBtn').onclick=()=>{const chance=(rich?.55:S.rep>=15?.4:.15)+(relVal(n.name)/250);
+  $('askBtn').onclick=()=>{const friendsBonus=bp&&relVal(bp.name)>=45?.12:0;
+    const chance=(rich?.55:S.rep>=15?.4:.15)+(relVal(n.name)/250)+friendsBonus;
     if(Math.random()<chance&&n.balance>2*HOUR){const amt=Math.round(rnd(1,rich?10:3)*HOUR);
       n.balance-=amt;earn(amt,'مساعدة من '+n.name);addMem(n.name,'أعطاك '+fmtAr(amt)+' من عمره');sfx.sell();toast('🙏 '+n.name+' أعطاك '+fmtAr(amt)+' من عمره!');}
     else{sfx.err();toast('🙏 '+n.name+' اعتذر: «وقتي لا يكفيني أنا»');S.rep=Math.max(-50,S.rep-1);}
@@ -637,7 +864,9 @@ function npcPanel(n){const low=n.balance<DAY,rich=n.balance>YEAR;
     if(Math.random()<risk){S.wanted++;const fine=Math.round(rnd(6,20)*HOUR);S.fine+=fine;S.rep-=15;sfx.alarm();
       toast('🚔 قبضت عليك الشرطة! غرامة '+fmtAr(fine)+' — ادفعها في القسم',5000);}
     else{const amt=Math.round(Math.min(n.balance*.25,rnd(2,14)*HOUR));n.balance-=amt;
-      earn(amt,'وقت مسروق من '+n.name);S.stolen++;S.rep-=8;relOf(n.name).rel=clamp(relVal(n.name)-25,0,100);addMem(n.name,'سرقت من عدّاده وهو ينظر');sfx.sell();
+      earn(amt,'وقت مسروق من '+n.name);S.stolen++;S.rep-=8;relOf(n.name).rel=clamp(relVal(n.name)-25,0,100);
+      if(bp){const pr=relOf(bp.name);pr.rel=clamp(pr.rel-10,0,100);}
+      addMem(n.name,'سرقت من عدّاده وهو ينظر');sfx.sell();
       toast('🦹 سرقت '+fmtAr(amt)+' من '+n.name+'… عدّاده نقص أمام عينيه');}
     save();closePanel();};}
 
@@ -765,9 +994,9 @@ $('actBtn').onclick=interact;
 
 function saveChecksum(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36);}
 function exportSaveCode(){const raw=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  return 'TC3.'+raw+'.'+saveChecksum(raw);}
+  return 'TC4.'+raw+'.'+saveChecksum(raw);}
 function importSaveCode(code){const parts=String(code||'').trim().split('.');
-  if(parts.length!==3||parts[0]!=='TC3'||saveChecksum(parts[1])!==parts[2])return false;
+  if(parts.length!==3||!['TC4','TC3'].includes(parts[0])||saveChecksum(parts[1])!==parts[2])return false;
   try{const data=JSON.parse(decodeURIComponent(escape(atob(parts[1]))));
     if(!data||typeof data!=='object'||!isFinite(+data.balance))return false;
     S=migrateSave(data);save();updateHUD();updateQuestBar();ensureSideQuests();return true;}catch(e){return false;}}
@@ -775,28 +1004,67 @@ function journalPanel(){const close=closestRelation();
   openPanel(`<h3>🧾 سجل معاملات الوقت</h3><div class="sub">عدّادك ${fmt(S.balance)} — كسبت طوال حياتك ${fmtAr(S.earned)} وصرفت ${fmtAr(S.spent)} وأعطيت ${fmtAr(S.given)}<br>مهنة ${esc(S.career.title)} مستوى ${S.career.level} — أسهم ${S.stocks} — عقار ${S.property?'نعم':'لا'} — سيارة ${S.car?'نعم':'لا'} — عائلة ${esc(S.family.partner||'لا')}${close?'<br>💞 أقرب إنسان لقلبك: '+esc(close.name)+' (علاقة '+close.v+'/100)':''}</div>
   ${S.journal.length?S.journal.map(j=>`<div class="logRow"><span>يوم ${j.day} — ${esc(j.txt)}</span><span class="amt ${j.amt>=0?'pos':'neg'}">${j.amt>=0?'+':'−'}${fmt(Math.abs(j.amt))}</span></div>`).join(''):'<div class="sub">لا معاملات بعد. اخرج وعِش!</div>'}
   <div class="row"><div class="ic">💾</div><div class="tt"><b>تصدير / استيراد الحفظ</b><small>انسخ الكود واحفظه، أو الصق كودًا سابقًا لاستعادة حياتك</small></div></div>
-  <textarea class="saveCode" id="saveCodeTxt" aria-label="كود الحفظ" placeholder="TC3.…"></textarea>
-  <div class="tabs"><button class="tab" id="expBtn">📤 صدّر كودي</button><button class="tab" id="impBtn">📥 استورد الكود</button></div>`);
+  <textarea class="saveCode" id="saveCodeTxt" aria-label="كود الحفظ" placeholder="TC4.…"></textarea>
+  <div class="tabs"><button class="tab" id="expBtn">📤 صدّر كودي</button><button class="tab" id="impBtn">📥 استورد الكود</button></div>
+  <div class="row"><div class="ic">🌆</div><div class="tt"><b>أصوات المدينة البيئية</b><small>سوق ومطر وليل — كتم مستقل محفوظ</small></div>
+  <button class="buyBtn" id="ambBtn">${S.ambOn===false?'شغّل':'اكتم'}</button></div>`);
   $('expBtn').onclick=()=>{const t=$('saveCodeTxt');t.value=exportSaveCode();t.select();
     try{const cp=navigator.clipboard&&navigator.clipboard.writeText(t.value);if(cp&&cp.catch)cp.catch(()=>{});}catch(e){}
     toast('💾 كود حفظك جاهز — انسخه واحفظه في مكان آمن');};
+  $('ambBtn').onclick=()=>{S.ambOn=S.ambOn===false?true:false;save();
+    if(S.ambOn)startAmbient();else stopAmbient();
+    toast(S.ambOn?'🌆 أصوات المدينة تعمل':'🔇 كُتمت أصوات المدينة');journalPanel();};
   $('impBtn').onclick=()=>{if(importSaveCode($('saveCodeTxt').value)){sfx.good();closePanel();
       toast('📥 استُعيد حفظك بنجاح — عدّادك '+fmt(S.balance),4600);}
     else{sfx.err();toast('❌ كود حفظ غير صالح أو تالف — لم يتغير شيء');}};}
-function questsPanel(){const ch=CHAPTERS[S.story-1]||CHAPTERS[0];const pd=pendingDecision();
-  openPanel(`<h3>🎯 مهام الحياة</h3><div class="sub">📖 <b>${ch.t}</b> — ${ch.d}<br>أكمل المهام بالترتيب واكسب مكافآت من الوقت</div>
-  ${pd?`<div class="row" style="border-color:#f59e0b"><div class="ic">⚖️</div><div class="tt"><b>قرار مصيري بانتظارك</b><small>${pd.title}</small></div><button class="buyBtn gold" id="decBtn">قرّر الآن</button></div>`:''}
-  <div class="sub"><b>🧭 مهام جانبية</b> (أنجزت ${S.sideDone} — فاتتك ${S.sideFailed})</div>
-  ${S.sideQuests.map(q=>{const p=sideProgress(q);if(!p)return'';
-    const pct=q.id==='give'||q.id==='save'?Math.min(100,Math.round(p.cur/q.need*100))+'٪':Math.min(p.cur,q.need)+'/'+q.need;
-    return `<div class="row"><div class="ic">🧭</div><div class="tt"><b>${p.ty.t}</b><small>${p.ty.d} — التقدم ${pct} — المهلة حتى اليوم ${q.deadlineDay}</small></div><div class="price gain">+${fmt(p.ty.reward)}</div></div>`;}).join('')}
-  <div class="sub"><b>🏅 الإنجازات</b> (${S.achievements.length}/${ACH.length})</div>
-  <div class="achGrid">${ACH.map(a=>`<span class="ach ${S.achievements.includes(a.id)?'on':'off'}" title="${a.d}">${S.achievements.includes(a.id)?'🏅':'🔒'} ${a.t}</span>`).join('')}</div>
-  <div class="sub" style="margin-top:10px"><b>🎯 مهام القصة</b></div>
-  ${QUESTS.map((q,i)=>{const done=S.questsDone.includes(q.id),cur=i===S.questIdx;
-    return `<div class="row" style="${done?'opacity:.55':cur?'border-color:#facc15':''}"><div class="ic">${done?'✅':cur?'🎯':'🔒'}</div>
-    <div class="tt"><b>${q.t}</b><small>${q.d}</small></div><div class="price gain">+${fmt(q.reward)}</div></div>`;}).join('')}`);
-  const db=$('decBtn');if(db)db.onclick=()=>decisionPanel(pd);}
+function questsPanel(tab){tab=tab||'quests';const ch=CHAPTERS[S.story-1]||CHAPTERS[0];const pd=pendingDecision();
+  ensurePersonal();
+  const tabs=`<div class="tabs">
+   <button class="tab ${tab==='quests'?'on':''}" data-qtab="quests">🎯 المهام</button>
+   <button class="tab ${tab==='relations'?'on':''}" data-qtab="relations">💞 العلاقات</button>
+   <button class="tab ${tab==='ach'?'on':''}" data-qtab="ach">🏅 الإنجازات</button></div>`;
+  let body='';
+  if(tab==='relations'){
+    const mine=Object.keys(S.relations).sort((a,b)=>relVal(b)-relVal(a)).slice(0,10);
+    body=`<div class="sub"><b>💞 علاقاتك بأهل المدينة</b></div>
+    ${mine.length?mine.map(nm=>{const npc=npcs.find(x=>x.name===nm)||{name:nm,role:'من أهل المدينة',skin:'#e0ac69',shirt:'#2563eb',hair:'#111827',balance:DAY};
+      return `<div class="relRow">${portraitSVG(npc,52)}<div class="tt"><b>${esc(nm)}</b><small>علاقتكما ${relVal(nm)}/100${relOf(nm).mem.length?' — يتذكر: «'+esc(relOf(nm).mem[0].t)+'»':''}</small>
+      <div class="bondBar"><i style="width:${relVal(nm)}%"></i></div></div></div>`;}).join(''):'<div class="sub">لم تتعرف على أحد بعد — تحدث مع الناس في الشارع.</div>'}
+    <div class="sub"><b>💗 روابط أهل المدينة ببعضهم</b> — تفاعلك مع أحدهما يفرح الآخر حين تقوى الرابطة</div>
+    ${BONDS.map(([a,b,t])=>`<div class="relRow"><div class="tt"><b>${a} 💗 ${b}</b><small>${t} — ${bondOf(a,b)}/100</small>
+      <div class="bondBar"><i style="width:${bondOf(a,b)}%"></i></div></div></div>`).join('')}`;
+  }else if(tab==='ach'){
+    body=`<div class="sub"><b>🏅 الإنجازات</b> (${S.achievements.length}/${ACH.length})</div>
+    <div class="achGrid">${ACH.map(a=>`<span class="ach ${S.achievements.includes(a.id)?'on':'off'}" title="${a.d}">${S.achievements.includes(a.id)?'🏅':'🔒'} ${a.t}</span>`).join('')}</div>
+    <div class="sub" style="margin-top:10px">${ACH.filter(a=>!S.achievements.includes(a.id)).slice(0,6).map(a=>'🔒 '+a.t+': '+a.d).join('<br>')}</div>`;
+  }else{
+    const r=S.rival;
+    body=`${pd?`<div class="row" style="border-color:#f59e0b"><div class="ic">⚖️</div><div class="tt"><b>قرار مصيري بانتظارك</b><small>${pd.title}</small></div><button class="buyBtn gold" id="decBtn">قرّر الآن</button></div>`:''}
+    <div class="row" style="border-color:#7c2d12"><div class="ic">🕶️</div><div class="tt"><b>سمسار الوقت الأسود</b>
+    <small>${r.plan?'خطته الحالية ضد أسلوبك تعمل الآن — واجهه بكلفة ١٢ ساعة، وفرصتك ترتفع بسمعتك وأصدقائك':r.defeated?'فضحته '+r.defeated+' مرة — سيعود حين يجد ثغرة في أسلوبك':'يراقب أسلوبك: تجارة أو عمل أو كرم أو مخاطرة أو استثمار أو شهرة… ثم يضرب'}</small>
+    ${r.log&&r.log.length?'<small>آخر ضرباته: '+esc(r.log[0].txt)+' (يوم '+r.log[0].day+')</small>':''}</div>
+    <button class="buyBtn danger" id="rivalBtn" ${!r.plan?'disabled':''}>واجهه</button></div>
+    ${S.won&&!S.post.done?`<div class="sub"><b>🏛️ إرث حي — محتوى ما بعد السنة</b></div>
+      ${POST_QUESTS.map((q,i)=>`<div class="row" style="${i<S.post.stage?'opacity:.55':i===S.post.stage?'border-color:#facc15':''}"><div class="ic">${i<S.post.stage?'✅':'🏛️'}</div>
+      <div class="tt"><b>${q.t}</b><small>${q.d}${i===S.post.stage?' — التقدم '+Math.min(Math.floor(S.post.progress),q.need)+'/'+q.need:''}</small></div>
+      <div class="price gain">+${fmt(q.reward)}</div></div>`).join('')}`:''}
+    <div class="sub"><b>💞 مهام شخصية متسلسلة</b> (أكملت ${S.personalDone})</div>
+    ${PERSONAL.filter(p=>S.personal[p.id]&&!S.personal[p.id].done).map(p=>{const st=S.personal[p.id],stage=p.stages[st.stage];
+      return `<div class="row"><div class="ic">💞</div><div class="tt"><b>${stage.t}</b><small>${stage.d} — خطوة ${st.stage+1}/${p.stages.length} — التقدم ${st.progress}/${stage.need} — المهلة حتى اليوم ${st.deadlineDay}</small></div><div class="price gain">+${fmt(p.reward)}</div></div>`;}).join('')||'<div class="sub">لا مهام شخصية نشطة الآن.</div>'}
+    <div class="sub"><b>🧭 مهام جانبية</b> (أنجزت ${S.sideDone} — فاتتك ${S.sideFailed})</div>
+    ${S.sideQuests.map(q=>{const p=sideProgress(q);if(!p)return'';
+      const pct=q.id==='give'||q.id==='save'?Math.min(100,Math.round(p.cur/q.need*100))+'٪':Math.min(p.cur,q.need)+'/'+q.need;
+      return `<div class="row"><div class="ic">🧭</div><div class="tt"><b>${p.ty.t}</b><small>${p.ty.d} — التقدم ${pct} — المهلة حتى اليوم ${q.deadlineDay}</small></div><div class="price gain">+${fmt(p.ty.reward)}</div></div>`;}).join('')}
+    <div class="sub"><b>🎯 مهام القصة</b></div>
+    ${QUESTS.map((q,i)=>{const done=S.questsDone.includes(q.id),cur=i===S.questIdx;
+      return `<div class="row" style="${done?'opacity:.55':cur?'border-color:#facc15':''}"><div class="ic">${done?'✅':cur?'🎯':'🔒'}</div>
+      <div class="tt"><b>${q.t}</b><small>${q.d}</small></div><div class="price gain">+${fmt(q.reward)}</div></div>`;}).join('')}`;
+  }
+  openPanel(`<h3>🎯 مهام الحياة</h3><div class="sub">📖 <b>${ch.t}</b> — ${ch.d}<br>أكمل المهام بالترتيب واكسب مكافآت من الوقت</div>${tabs}${body}`);
+  $('panelBody').querySelectorAll('[data-qtab]').forEach(b=>b.onclick=()=>questsPanel(b.dataset.qtab));
+  const db=$('decBtn');if(db)db.onclick=()=>decisionPanel(pd);
+  const rb2=$('rivalBtn');if(rb2)rb2.onclick=()=>{confrontRival();questsPanel('quests');};}
+
 function helpPanel(){openPanel(`<h3>❓ كيف تعيش في مدينة الوقت؟</h3><div class="sub" style="font-size:14px;color:#cbd5e1">
   ⏳ عدّادك أعلى الشاشة ينقص كل ثانية — وفوق رأس كل إنسان عدّاده أيضًا.<br>
   🍞 كل واحسب: الجوع والتعب والمرض تُسرّع نزيف عدّادك وتُبطئ حركتك.<br>
@@ -806,17 +1074,21 @@ function helpPanel(){openPanel(`<h3>❓ كيف تعيش في مدينة الوق
   🏠 الإيجار ٨ ساعات كل ليلة — لا تنم وعدّادك فارغ!<br>
   🎁 مساعدة من يوشك عدّادهم على الصفر ترفع سمعتك وأجرك.<br>
   🌑 السوق السوداء والسرقة طريق سريع… إلى الغرامات والسمعة المدمرة.<br>
-  🎓 ادرس وارتقِ مهنيًا، 📈 استثمر بحذر، 🛡️ أمّن عمرك، 🏠 امتلك سكنًا و🚗 سيارة، 👨‍👩‍👧 كوّن عائلة، ⚖️ واجه المحكمة أو 🕶️ خاطر مع العصابة.<br>🌦️ الطقس والأحياء والمرور يؤثرون في سرعتك ونزيفك. 🗺️ الخريطة للسفر السريع بالوقت.<br>🧭 مهام جانبية بمهل ومكافآت، ⚖️ قرارات مصيرية تعود عواقبها، 🏅 إنجازات وفصول قصة، والناس يتذكرون ما فعلته بهم ويقتبسونه.<br>💾 صدّر كود حفظك من السجل 🧾، و🔠 يكبّر الخط.<br>🏆 الهدف الأول سنة كاملة، ثم إرث خمس سنوات مصنّف S–D. والموت عند الصفر نهائي.</div>
+  🎓 ادرس وارتقِ مهنيًا، 📈 استثمر بحذر، 🛡️ أمّن عمرك، 🏠 امتلك سكنًا و🚗 سيارة، 👨‍👩‍👧 كوّن عائلة، ⚖️ واجه المحكمة أو 🕶️ خاطر مع العصابة.<br>🌦️ الطقس والأحياء والمرور يؤثرون في سرعتك ونزيفك. 🗺️ الخريطة للسفر السريع بالوقت.<br>🧭 مهام جانبية وشخصية متسلسلة بمهل، 💞 علاقات بين أهل المدينة وحوارات عميقة، 🕶️ سمسار وقت أسود يتكيف ضد أسلوبك فواجهه من المهام، ⚖️ قرارات تعود عواقبها، 🏅 إنجازات وفصول، والناس يتذكرونك. زر ▾ يطوي شريط المعلومات.<br>💾 صدّر كود حفظك من السجل 🧾، و🔠 يكبّر الخط.<br>🏆 الهدف الأول سنة كاملة، ثم إرث خمس سنوات مصنّف S–D. والموت عند الصفر نهائي.</div>
   <button class="buyBtn" id="helpOk" style="width:100%;padding:14px">فهمت — أكمل الحياة</button>`);
   $('helpOk').onclick=closePanel;}
-$('bJournal').onclick=()=>{if(playing)journalPanel();};
-$('bQuests').onclick=()=>{if(playing)questsPanel();};
-$('bHelp').onclick=()=>{if(playing)helpPanel();};
-$('bMap').onclick=()=>{if(playing)mapPanel();};
+const hudGuard=fn=>()=>{if(!playing)return;if(decisionOpen){toast('⚖️ هذا قرار مصيري — اختر أولًا');return;}fn();};
+$('bJournal').onclick=hudGuard(journalPanel);
+$('bQuests').onclick=hudGuard(()=>questsPanel());
+$('bHelp').onclick=hudGuard(helpPanel);
+$('bMap').onclick=hudGuard(mapPanel);
 function applyBigFont(){document.body.classList.toggle('bigfont',!!(S&&S.bigFont));}
 $('bFont').onclick=()=>{if(!S)return;S.bigFont=!S.bigFont;applyBigFont();save();
   toast(S.bigFont?'🔠 خط كبير مفعّل':'🔠 خط عادي');};
-$('bSound').onclick=()=>{soundOn=!soundOn;$('bSound').textContent=soundOn?'🔊':'🔇';if(S){S.sound=soundOn;save();}};
+$('bSound').onclick=()=>{soundOn=!soundOn;$('bSound').textContent=soundOn?'🔊':'🔇';if(S){S.sound=soundOn;save();}
+  if(soundOn)startAmbient();else stopAmbient();};
+$('hudToggle').onclick=()=>{if(!S)return;const cur=document.body.classList.contains('hudFold');
+  S.hudFold=!cur;applyHudFold();save();};
 function checkQuests(){for(const q of QUESTS){if(S.questsDone.includes(q.id))continue;
   if(q.check()){S.questsDone.push(q.id);earn(q.reward,'مكافأة مهمة: '+q.t);sfx.good();
     toast('🎯 أكملت مهمة «'+q.t+'» وكسبت '+fmtAr(q.reward),4200);
@@ -841,23 +1113,29 @@ function newDay(){S.day++;
   if(S.family.partner){const up=(3+S.family.kids*2)*HOUR;if(S.balance>up){S.balance-=up;log('مصروف العائلة',-up);S.family.happiness=clamp(S.family.happiness+rnd(-3,4),0,100);}
     else S.family.happiness=clamp(S.family.happiness-18,0,100);}
   if(S.insuranceUntil===S.day-1)toast('🛡️ انتهت وثيقة تأمينك — جددها قبل الكارثة',4200);
+  BONDS.forEach(([a,b])=>{S.bonds[bondKey(a,b)]=clamp(bondOf(a,b)+irnd(-2,3),0,100);});
   S.weather=pick(['clear','clear','clear','rain','fog','heat']);
   if(Math.random()<.75){eventTxt=pick(EVENTS)();$('tickerTxt').textContent=eventTxt+' — طقس اليوم '+weatherName();}
   save();checkQuests();
   if(S.balance<=0)die('استيقظت المدينة على يوم جديد… ولم تستيقظ أنت');}
 function endStats(){const lg=legacyGrade(),close=closestRelation();
-  return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، مهنتك ${esc(S.career.title)} مستوى ${S.career.level}، أسهمك ${S.stocks}، عقارك ${S.property?'نعم':'لا'}، سيارتك ${S.car?'نعم':'لا'}، عائلتك ${esc(S.family.partner||'لا')}، وسمعتك ${S.rep}.<br>🧭 مهام جانبية ${S.sideDone} — 🏅 إنجازات ${S.achievements.length}/${ACH.length} — ⚖️ قرارات ${Object.keys(S.decisions).length}/3${close?' — 💞 أقرب إنسان لقلبك '+esc(close.name):''}<br><b style="color:#fde047;font-size:19px">🏛️ إرثك في مدينة الوقت: ${lg.grade}</b> <span style="color:#94a3b8">(${lg.score} نقطة إرث)</span>`;}
+  const branchTxt={mercy:'⛲ فرع الرحمة: اسمك على نافورة ساعة الحياة',shadow:'🕶️ فرع الظل: أسطورة تخيف المدينة وتغريها',
+   assets:'🏙️ فرع الأصول: المدينة تعمل لأجلك',family:'🏠 فرع العائلة: غنى يقاس بمن حولك',
+   survivor:'⏳ فرع الناجي: ذكاء أبقاك حيًا',death:'🕯️ فرع الشمعة: ذكرى تبقى بعد العدّاد'}[endingBranch()];
+  return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، مهنتك ${esc(S.career.title)} مستوى ${S.career.level}، أسهمك ${S.stocks}، عقارك ${S.property?'نعم':'لا'}، سيارتك ${S.car?'نعم':'لا'}، عائلتك ${esc(S.family.partner||'لا')}، وسمعتك ${S.rep}.<br>🧭 مهام جانبية ${S.sideDone} — 🏅 إنجازات ${S.achievements.length}/${ACH.length} — ⚖️ قرارات ${Object.keys(S.decisions).length}/3 — 💞 قصص شخصية ${S.personalDone} — 🕶️ فضح السمسار ${S.rival?S.rival.defeated:0} مرة${close?' — 💞 أقرب إنسان لقلبك '+esc(close.name):''}<br>${branchTxt}<br><b style="color:#fde047;font-size:19px">🏛️ إرثك في مدينة الوقت: ${lg.grade}</b> <span style="color:#94a3b8">(${lg.score} نقطة إرث)</span>`;}
 function die(cause){if(S.dead)return;S.dead=true;playing=false;sfx.die();closePanel();
   localStorage.removeItem('timeCityArV1');
+  $('endScene').innerHTML=endSceneSVG('death');
   $('endTitle').textContent='💀 وصل عدّادك إلى الصفر';
   $('endSub').textContent=cause;
   $('endStats').innerHTML=endStats()+'<br><span style="color:#94a3b8">في مدينة الوقت، الفقر ليس نقص مال… بل نهاية العمر.</span>';
   $('keepBtn').classList.add('hidden');$('endScr').classList.remove('hidden');}
 function winGame(){if(S.won)return;S.won=true;sfx.good();
   const tier=S.balance>=5*YEAR?'🏛️ مؤسس إرث الوقت':S.family.partner&&S.family.happiness>=75?'👨‍👩‍👧 غني بالعمر والعائلة':S.property&&S.car?'🏙️ سيد أصول المدينة':S.gangJobs>=3?'🕶️ أسطورة عصابة الظل':S.rep>=20?'👑 ملك الوقت الرحيم':S.stolen>3?'🦹 لص الوقت الأسطوري':'⏳ ناجي مدينة الوقت';
+  $('endScene').innerHTML=endSceneSVG(endingBranch());
   $('endTitle').textContent='🏆 سنة كاملة من العمر!';
   $('endSub').textContent='لقبك: '+tier;
-  $('endStats').innerHTML=endStats()+'<br>عدّادك الآن <b style="color:#67e8f9">'+fmt(S.balance)+'</b> — من خمسة أيام إلى سنة.';
+  $('endStats').innerHTML=endStats()+'<br>عدّادك الآن <b style="color:#67e8f9">'+fmt(S.balance)+'</b> — من خمسة أيام إلى سنة. أكمل اللعب لمهام «إرث حي» بعد السنة 🏛️.';
   $('keepBtn').classList.remove('hidden');$('endScr').classList.remove('hidden');playing=false;}
 $('againBtn').onclick=()=>startGame(true);
 $('keepBtn').onclick=()=>{$('endScr').classList.add('hidden');playing=true;};
@@ -921,9 +1199,21 @@ function update(dt){if(!playing||S.dead)return;S.playSec=(S.playSec||0)+dt;tickM
     if(n.balance<=0){n.balance=0;n.dead=true;n.deadT=14;sfx.alarm();
       if(dist(S.px,S.py,n.x,n.y)<520)toast('💀 نفد وقت '+n.name+' أمامك وسقط ميتًا…',4600);
       continue;}
+    if(n.celebrateT>0)n.celebrateT-=dt;
     n.t-=dt;
     if(n.t<=0){n.t=rnd(2.5,7);
-      if(Math.random()<.35){const p=pick(PLACES);n.tx=p.x+p.w/2+rnd(-90,90);n.ty=p.y+p.h+rnd(30,80);n.queue=p.id;}
+      if(Math.random()<.62){const hr=S.clock/HOUR;
+        const byRole={'طبيب':'hospital','معلم':'university','سائق':'station','تاجر':'market','طالب':'university',
+         'مهندس':'office','عامل':'factory','متقاعد':'family','فنان':'cinema','شرطي':'police','بائع':'market','ممرضة':'hospital'};
+        let pid=byRole[n.role]||'market';
+        if(hr>=12&&hr<15)pid=pick(['restaurant','market','family']);
+        else if(hr>=18||hr<6)pid=pick(['home','cinema','family','restaurant']);
+        const bp2=bondPartner(n.name);let toMate=false;
+        if(bp2&&bondOf(n.name,bp2.name)>=55&&Math.random()<.4){
+          const mate=npcs.find(x=>x.name===bp2.name&&!x.dead&&x!==n);
+          if(mate){n.tx=mate.x+rnd(-46,46);n.ty=mate.y+rnd(-10,34);n.queue=null;toMate=true;}}
+        if(!toMate){const p=PLACES.find(x=>x.id===pid)||pick(PLACES);
+          n.tx=p.x+p.w/2+rnd(-90,90);n.ty=p.y+p.h+rnd(30,80);n.queue=p.id;}}
       else{n.tx=rnd(90,WORLD.w-90);n.ty=rnd(90,WORLD.h-90);n.queue=null;}}
     const d=dist(n.x,n.y,n.tx||n.x,n.ty||n.y);
     if(d>14){const vx=(n.tx-n.x)/d,vy=(n.ty-n.y)/d;
@@ -989,6 +1279,24 @@ function drawBuilding(p,cx,cy,nf){const x=p.x-cx,y=p.y-cy;
   ctx.fillStyle='#1f2937';rr(dx,dy,52,64,6);ctx.fill();
   ctx.fillStyle=nf>.3?'#fbbf24':'#38bdf8';rr(dx+6,dy+6,40,34,4);ctx.fill();
   ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(dx+44,dy+46,3.4,0,7);ctx.fill();
+  /* معالم نوع المبنى */
+  ctx.save();ctx.translate(x+p.w/2,y-16);
+  if(p.kind==='hospital'){ctx.fillStyle='#dc2626';ctx.fillRect(-5,-30,10,30);ctx.fillRect(-15,-20,30,10);}
+  else if(p.kind==='university'){ctx.fillStyle=shade(p.c,1.25);ctx.beginPath();ctx.arc(0,0,34,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#facc15';ctx.fillRect(-2,-46,4,14);ctx.beginPath();ctx.arc(0,-48,5,0,7);ctx.fill();}
+  else if(p.kind==='bank'){ctx.fillStyle='#e2e8f0';for(let i=-2;i<=2;i++)ctx.fillRect(i*26-5,-34,10,34);}
+  else if(p.kind==='exchange'){ctx.strokeStyle='#4ade80';ctx.lineWidth=5;ctx.beginPath();
+    ctx.moveTo(-44,-6);ctx.lineTo(-18,-20);ctx.lineTo(4,-12);ctx.lineTo(34,-36);ctx.stroke();
+    ctx.fillStyle='#4ade80';ctx.beginPath();ctx.moveTo(34,-44);ctx.lineTo(46,-30);ctx.lineTo(28,-28);ctx.fill();}
+  else if(p.kind==='court'){ctx.strokeStyle='#fde68a';ctx.lineWidth=4;ctx.beginPath();
+    ctx.moveTo(0,-40);ctx.lineTo(0,-8);ctx.moveTo(-34,-32);ctx.lineTo(34,-32);ctx.stroke();
+    ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(-34,-22,13,0,Math.PI);ctx.arc(34,-22,13,0,Math.PI);ctx.fill();}
+  else if(p.kind==='factory'){ctx.fillStyle='#44403c';ctx.fillRect(-46,-52,20,52);ctx.fillRect(24,-42,18,42);
+    ctx.fillStyle='rgba(226,232,240,.75)';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(-36+i*7,-60-i*13,9+i*3,0,7);ctx.fill();}}
+  else if(p.kind==='station'){ctx.fillStyle='#e2e8f0';rr(-52,-38,104,24,10);ctx.fill();
+    ctx.fillStyle='#6d28d9';for(let i=0;i<5;i++)ctx.fillRect(-44+i*20,-32,14,12);}
+  else if(p.kind==='gang'||p.kind==='black'){ctx.font='30px system-ui';ctx.textAlign='center';ctx.fillText('🕶️',0,-14);}
+  ctx.restore();
   /* لافتة */
   ctx.fillStyle='rgba(2,6,16,.88)';const tw=ctx.measureText(p.name).width;
   ctx.font='bold 19px system-ui';const sw=Math.max(150,ctx.measureText(p.name).width+64);
@@ -1001,7 +1309,8 @@ function drawBuilding(p,cx,cy,nf){const x=p.x-cx,y=p.y-cy;
   q.slice(0,5).forEach((n,i)=>{ctx.fillStyle='rgba(250,204,21,.85)';
     ctx.beginPath();ctx.arc(x+p.w/2-60+i*30,y+p.h+52,4,0,7);ctx.fill();});}
 function pickHijab(o){return o.shirt;}
-function drawPerson(x,y,o){const s=o.scale||1;const bob=o.moving?Math.abs(Math.sin(o.walk))*3.2:Math.sin(performance.now()/700+x)*.7;
+function drawPerson(x,y,o){const s=o.scale||1;const cel=o.celebrateT>0?Math.abs(Math.sin(performance.now()/130))*13:0;
+  const bob=(o.moving?Math.abs(Math.sin(o.walk))*3.2:Math.sin(performance.now()/700+x)*.7)+cel;
   const sw=o.moving?Math.sin(o.walk)*13:0;
   ctx.save();ctx.translate(x,y-bob);ctx.scale(s*o.dir,s);
   /* ظل */
@@ -1021,10 +1330,12 @@ function drawPerson(x,y,o){const s=o.scale||1;const bob=o.moving?Math.abs(Math.s
   if(o.female&&!o.hijab){ctx.fillStyle=shade(o.shirt,.9);ctx.beginPath();ctx.moveTo(-13,-38);ctx.lineTo(13,-38);ctx.lineTo(18,-18);ctx.lineTo(-18,-18);ctx.closePath();ctx.fill();}
   /* ذراعان ويدان */
   for(const side of[-1,1]){const ax=side*15,ay=-62+sw*side*.5;
+    const wave=cel>0&&side>0?Math.sin(performance.now()/110)*7:0;
+    const hy=cel>0&&side>0?-92+wave:ay+31;
     ctx.strokeStyle=shade(o.shirt,.85);ctx.lineWidth=9;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(ax,-62);ctx.lineTo(ax+side*3,ay+22);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ax,-62);ctx.lineTo(ax+side*3,cel>0&&side>0?-80:ay+22);ctx.stroke();
     ctx.strokeStyle=o.skin;ctx.lineWidth=7.5;
-    ctx.beginPath();ctx.moveTo(ax+side*3,ay+22);ctx.lineTo(ax+side*4,ay+31);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(ax+side*3,cel>0&&side>0?-80:ay+22);ctx.lineTo(ax+side*4,hy);ctx.stroke();}
   /* رقبة ورأس */
   ctx.fillStyle=shade(o.skin,.9);ctx.fillRect(-4.5,-74,9,10);
   const hg=ctx.createRadialGradient(-4,-88,4,0,-84,17);hg.addColorStop(0,shade(o.skin,1.14));hg.addColorStop(1,shade(o.skin,.86));
@@ -1155,7 +1466,11 @@ function draw(){const nf=S?nightF():0;
       if(n.dead){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/2.15);
         drawPerson(0,0,{...n,moving:false,balance:undefined,mood:-1});ctx.restore();
         ctx.font='22px system-ui';ctx.textAlign='center';ctx.fillText('💀',x,y-34);return;}
-      drawPerson(x,y,{...n,mood:n.balance<DAY?-1:n.balance>YEAR?1:0});}});
+      drawPerson(x,y,{...n,mood:n.balance<DAY?-1:n.balance>YEAR?1:0});
+      const bp3=bondPartner(n.name);
+      if(bp3&&bp3.val>=55){const mate=npcs.find(m2=>m2.name===bp3.name&&!m2.dead);
+        if(mate&&dist(n.x,n.y,mate.x,mate.y)<120){ctx.font='17px system-ui';ctx.textAlign='center';
+          ctx.fillText('💗',x,y-148-Math.sin(performance.now()/300)*3);}}}});
   /* تظليل الليل */
   if(nf>0){ctx.fillStyle=`rgba(4,8,30,${nf*.42})`;ctx.fillRect(0,0,W,H);}
   /* طقس */
@@ -1202,7 +1517,7 @@ function migrateSave(raw){const base=newState(),m=Object.assign(base,raw||{});
   m.family=Object.assign({partner:'',kids:0,happiness:55},raw&&raw.family||{});
   m.family.partner=String(m.family.partner||'').slice(0,30);
   m.family.kids=Math.floor(num(m.family.kids,0,20,0));m.family.happiness=num(m.family.happiness,0,100,55);
-  m.relations={};if(raw&&raw.relations)for(const n in raw.relations){const r=raw.relations[n];
+  m.relations={};if(raw&&raw.relations)for(const n in raw.relations){if(!NAMES.includes(n))continue;const r=raw.relations[n];
     if(r&&typeof r==='object')m.relations[n]={rel:num(r.rel,0,100,0),
       mem:Array.isArray(r.mem)?r.mem.slice(0,6).map(x=>({t:String(x&&x.t||'').slice(0,120),day:Math.floor(num(x&&x.day,1,100000,1))})):[],met:Math.floor(num(r.met,0,1e5,0))};
     else m.relations[n]={rel:num(r,0,100,0),mem:[],met:0};}
@@ -1217,15 +1532,35 @@ function migrateSave(raw){const base=newState(),m=Object.assign(base,raw||{});
   m.conseqDone=Array.isArray(m.conseqDone)?m.conseqDone.filter(id=>DECISIONS.some(d=>d.id===id)):[];
   m.visited={};if(raw&&raw.visited)for(const p of PLACES)if(raw.visited[p.id])m.visited[p.id]=1;
   m.bigFont=!!m.bigFont;m.dead=!!m.dead;m.won=!!m.won;
+  m.bonds={};if(raw&&raw.bonds)for(const[a,b]of BONDS){const k=bondKey(a,b);
+    if(raw.bonds[k]!==undefined)m.bonds[k]=num(raw.bonds[k],0,100,30);}
+  m.deepDay={};if(raw&&raw.deepDay)for(const nm of NAMES)
+    if(raw.deepDay[nm]!==undefined)m.deepDay[nm]=Math.floor(num(raw.deepDay[nm],0,100000,0));
+  m.deepCount=Math.floor(num(m.deepCount,0,1e6,0));
+  m.personal={};if(raw&&raw.personal)for(const p of PERSONAL){const st=raw.personal[p.id];
+    if(st&&typeof st==='object')m.personal[p.id]={stage:Math.floor(num(st.stage,0,3,0)),
+      progress:Math.floor(num(st.progress,0,99,0)),
+      deadlineDay:Math.floor(num(st.deadlineDay,1,100000,m.day+3)),done:!!st.done};}
+  m.personalDone=Math.floor(num(m.personalDone,0,1e5,0));
+  const rr2=(raw&&raw.rival&&typeof raw.rival==='object')?raw.rival:{};
+  m.rival={plan:RIVAL_PLANS.some(p=>p.id===rr2.plan)?rr2.plan:'',
+    level:Math.floor(num(rr2.level,0,1e5,0)),lastAt:num(rr2.lastAt,-9999,1e9,-9999),
+    silencedUntil:num(rr2.silencedUntil,0,1e9,0),defeated:Math.floor(num(rr2.defeated,0,1e5,0)),
+    log:Array.isArray(rr2.log)?rr2.log.slice(0,6).filter(x=>x&&typeof x==='object')
+      .map(x=>({day:Math.floor(num(x.day,1,100000,1)),txt:String(x.txt||'').slice(0,140)})):[]};
+  const pp=(raw&&raw.post&&typeof raw.post==='object')?raw.post:{};
+  m.post={stage:Math.floor(num(pp.stage,0,3,0)),progress:num(pp.progress,0,999,0),done:!!pp.done};
+  m.hudFold=(raw&&typeof raw.hudFold==='boolean')?raw.hudFold:null;
+  m.ambOn=!(raw&&raw.ambOn===false);
   m.chaptersSeen=Math.floor(num(m.chaptersSeen,1,5,1));m.story=Math.floor(num(m.story,1,5,1));
-  m.version=3;return m;}
+  m.version=4;return m;}
 function startGame(fresh){S=fresh||!loadSave()?newState():migrateSave(loadSave());
   soundOn=S.sound!==false;$('bSound').textContent=soundOn?'🔊':'🔇';
-  applyBigFont();ensureSideQuests();
+  applyBigFont();applyHudFold();ensureSideQuests();ensurePersonal();
   try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();}catch(e){}
   initNPCs();$('tickerTxt').textContent=eventTxt;
   $('startScr').classList.add('hidden');$('endScr').classList.add('hidden');
-  playing=true;updateQuestBar();updateHUD();findNear();save();
+  playing=true;updateQuestBar();updateHUD();findNear();save();startAmbient();
   toast('⏳ عدّادك بدأ ينزف: '+fmt(S.balance)+' — اعمل وكُل وعِش قبل الصفر!',5200);}
 $('startBtn').onclick=()=>startGame(true);
 $('contBtn').onclick=()=>startGame(false);
@@ -1241,11 +1576,12 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
     if(swReloaded)return;swReloaded=true;
     if(!$('startScr').classList.contains('hidden'))location.reload();});}
 /* خطافات اختبار المحاكاة */
-window.__game={get S(){return S},get npcs(){return npcs},startGame,interact,closePanel,mapPanel,weatherName,migrateSave,DISTRICTS,SIDE_TYPES,ACH,CHAPTERS,DECISIONS,tickSystems,ensureSideQuests,exportSaveCode,importSaveCode,legacyGrade,relVal,decisionPanel,pendingDecision,
+window.__game={get S(){return S},get npcs(){return npcs},get panelOpen(){return panelOpen},get decisionOpen(){return decisionOpen},get playing(){return playing},get nearPlace(){return nearPlace},get nearNPC(){return nearNPC},startGame,interact,closePanel,mapPanel,weatherName,migrateSave,DISTRICTS,SIDE_TYPES,ACH,CHAPTERS,DECISIONS,tickSystems,ensureSideQuests,exportSaveCode,importSaveCode,legacyGrade,relVal,decisionPanel,pendingDecision,
+  BONDS,PERSONAL,POST_QUESTS,RIVAL_PLANS,bondOf,bondPartner,deepDialogue,confrontRival,portraitSVG,endSceneSVG,endingBranch,questsPanel,npcPanel,applyHudFold,
   fmt,GOODS,PLACES,priceOf,sellPriceOf,checkQuests,earn,spend,
   teleport:id=>{const p=PLACES.find(x=>x.id===id);S.px=p.x+p.w/2;S.py=p.y+p.h+60;findNear();},
   setBalance:v=>{S.balance=v;updateHUD();}};
-S=migrateSave(loadSave()||newState());initNPCs();updateHUD();updateQuestBar();applyBigFont();ensureSideQuests();
+S=migrateSave(loadSave()||newState());initNPCs();updateHUD();updateQuestBar();applyBigFont();applyHudFold();ensureSideQuests();ensurePersonal();
 $('tickerTxt').textContent=eventTxt;
 requestAnimationFrame(loop);
 </script>
