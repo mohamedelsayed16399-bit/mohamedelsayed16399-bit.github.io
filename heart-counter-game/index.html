@@ -190,6 +190,12 @@ body.bigfont .choiceBtn{font-size:19px}body.bigfont .rules{font-size:17px}
 .slotBtns button{flex:1;min-height:48px;border-radius:12px;font-weight:900;font-size:15px;
  background:#eef6ff;border:2px solid #9fd0ff;color:#26324a}
 .slotBtns button:disabled{opacity:.45}
+.slotName{width:100%;min-height:48px;margin-top:8px;padding:10px 12px;border:2px solid #ffd3e0;
+ border-radius:12px;font-size:16px;font-weight:800;color:#26324a;background:#fff8fb;box-sizing:border-box}
+.choiceGroup{margin-top:10px;padding:7px 12px;border-radius:10px;background:#ffe9f1;color:#c9184a;
+ font-weight:900;font-size:15px;text-align:right}
+.searchBox{width:100%;min-height:52px;padding:12px 14px;border:2px solid #ffd3e0;border-radius:14px;
+ font-size:17px;font-weight:800;color:#26324a;background:#fff8fb;box-sizing:border-box;margin:8px 0}
 #dlgPortrait.anim-jump svg{animation:portraitJump .7s ease}
 #dlgPortrait.anim-wave svg{animation:portraitWave .8s ease}
 #dlgPortrait.anim-bow svg{animation:portraitBow .8s ease}
@@ -297,7 +303,12 @@ body.bigfont .choiceBtn{font-size:19px}body.bigfont .rules{font-size:17px}
       🚶 <b>مرافقة متحركة:</b> رافق شخصية تمشي خلفك إلى وجهتها في المدينة لمكافأة، مرة لكل شخصية يوميًا.<br>
       💌 <b>مبادرات:</b> من علاقته بك قوية قد يأتي إليك بنفسه مرة في اليوم بهدية أو طلب.<br>
       🌈 <b>أيام هادئة:</b> بعد الخاتمة مهام لطيفة متجددة في المدينة من القائمة واليوميات.<br>
-      💾 <b>فتحات حفظ:</b> 3 فتحات في القائمة فوق الحفظ التلقائي وكود HC5.
+      🌿 <b>تفرع القصص:</b> في المرحلة الثانية من قصة كل شخصية تختار ردك (دافئ/جريء) فيتغير مشهد ختام قصتها.<br>
+      🧭 <b>مرافقة متسلسلة:</b> جولات من 3 محطات مع منى ويوسف والأستاذة نادية تمشي فيها الشخصية خلفك محطة محطة.<br>
+      🌟 <b>ليلة النجوم:</b> بعد الخاتمة جولة ليلية قابلة للعب مع ريم ومنى: نافورة ومقهى وحديقة وبيت.<br>
+      🔍 <b>بحث المدينة:</b> في اليوميات ابحث بالعربية (بلا همزات أو تشكيل) في اليوميات والإنجازات والقصص والأدلة والأماكن.<br>
+      🎭 <b>أسلوب لعبك:</b> المدينة تتعلم أسلوبك (رومانسي/مساعد/مستمع/محقق/لاعب/اجتماعي) وتعلق عليه وتكافئه.<br>
+      💾 <b>فتحات حفظ:</b> 3 فتحات قابلة للتسمية والحذف في القائمة فوق الحفظ التلقائي وكود HC6.
     </div>
     <button class="menuBtn" data-close="helpPanel">فهمت، هيّا بنا!</button>
   </div>
@@ -362,6 +373,7 @@ body.bigfont .choiceBtn{font-size:19px}body.bigfont .rules{font-size:17px}
     <button class="menuBtn ghost" id="menuPostBtn">🎊 مهام احتفال ما بعد النهاية</button>
     <button class="menuBtn ghost" id="menuEpiBtn">🌅 خاتمة ما بعد الاحتفال</button>
     <button class="menuBtn ghost" id="menuGentleBtn">🌈 أيام هادئة: مهمة لطيفة متجددة</button>
+    <button class="menuBtn ghost" id="menuStarBtn">🌟 ليلة النجوم مع ريم ومنى (بعد الخاتمة)</button>
     <h3 class="sectionTitle">💾 فتحات الحفظ الثلاث</h3>
     <div class="slotGrid" id="slotBox"></div>
     <button class="menuBtn ghost" id="menuAmbBtn">🌊 أصوات البيئة: تعمل</button>
@@ -420,6 +432,9 @@ body.bigfont .choiceBtn{font-size:19px}body.bigfont .rules{font-size:17px}
     <button class="closeX" data-close="journalPanel">✕</button>
     <h2>📔 اليوميات والإنجازات</h2>
     <p id="journalSummary"></p>
+    <input class="searchBox" id="journalSearch" type="search" aria-label="بحث المدينة"
+      placeholder="🔍 ابحث في المدينة… (مثال: ورده، قصيده، مرافقه)">
+    <div id="searchResults" aria-live="polite"></div>
     <h3 class="sectionTitle">💌 مهام شخصية متسلسلة</h3>
     <div id="personalQuests"></div>
     <h3 class="sectionTitle">🧭 مهام جانبية بمهل</h3>
@@ -430,7 +445,7 @@ body.bigfont .choiceBtn{font-size:19px}body.bigfont .rules{font-size:17px}
     <div id="sideGoals"></div>
     <h3 class="sectionTitle">🏆 إنجازات</h3>
     <div id="achievementsList"></div>
-    <h3 class="sectionTitle">🌈 حياة المدينة: مرافقة ومبادرات وأيام هادئة</h3>
+    <h3 class="sectionTitle">🌈 حياة المدينة: مرافقة وجولات ومبادرات وليلة نجوم</h3>
     <div id="cityLifeList"></div>
     <h3 class="sectionTitle">📝 يوميات سامي</h3>
     <div id="journalList"></div>
@@ -927,7 +942,13 @@ const ACHIEVEMENTS=[
  {id:'escort4',icon:'🧭',name:'دليل المدينة',desc:'أكمل 4 مرافقات متحركة',reward:18,test:()=>!!(S.escort&&S.escort.done>=4)},
  {id:'arc1',icon:'📖',name:'قصة اكتملت',desc:'أكمل قصة شخصية من 3 مراحل عبر الأيام',reward:16,test:()=>Object.values(S.arcs||{}).some(a=>a&&a.stage>=3)},
  {id:'initiative3',icon:'💌',name:'محبوب يُزار',desc:'استقبل 3 مبادرات من شخصيات تأتي إليك',reward:14,test:()=>!!(S.initiative&&S.initiative.done>=3)},
- {id:'gentle3',icon:'🌈',name:'أيام هادئة',desc:'أكمل 3 مهام لطيفة بعد الخاتمة',reward:16,test:()=>!!(S.gentle&&S.gentle.done>=3)}
+ {id:'gentle3',icon:'🌈',name:'أيام هادئة',desc:'أكمل 3 مهام لطيفة بعد الخاتمة',reward:16,test:()=>!!(S.gentle&&S.gentle.done>=3)},
+ {id:'branch3',icon:'🌿',name:'ردّ يغيّر القصة',desc:'اختر تفرعًا في قصص 3 شخصيات',reward:16,test:()=>Object.values(S.arcs||{}).filter(a=>a&&a.branch).length>=3},
+ {id:'chain1',icon:'🧭',name:'جولة ثلاث محطات',desc:'أكمل مرافقة متسلسلة كاملة',reward:16,test:()=>!!(S.chain&&S.chain.done>=1)},
+ {id:'chainAll',icon:'🗺️',name:'دليل الجولات',desc:'أكمل الجولات المتسلسلة الثلاث',reward:26,test:()=>!!(S.chain&&S.chain.completed&&S.chain.completed.length>=3)},
+ {id:'starNight',icon:'🌟',name:'ليلة النجوم',desc:'أكمل جولة ليلة النجوم بعد الخاتمة',reward:24,test:()=>!!(S.star&&S.star.done)},
+ {id:'styleKnown',icon:'🎭',name:'أسلوب معروف',desc:'اجعل أسلوب لعبك واضحًا للمدينة',reward:14,test:()=>playStyle().score>=12},
+ {id:'searcher',icon:'🔍',name:'باحث المدينة',desc:'ابحث في المدينة 3 مرات',reward:10,test:()=>!!(S.stats&&S.stats.searches>=3)}
 ];
 /* أوزان الأدلة لكل مشتبهة + الخيوط المضللة */
 const DEDUCTION_WEIGHTS={
@@ -970,7 +991,7 @@ const POST_TASKS=[
 ];
 const RELATION_BASE={omar:20,layla:12,karim:6,reem:18,salma:14,nadia:12,youssef:10,fadi:12,mona:35,mom:40};
 function freshDaily(day){return{day:day||1,actions:{},eventDone:false,eventChoice:null,
-  complimented:{},helped:{},gifted:{},deepTalked:{},escorted:{}};}
+  complimented:{},helped:{},gifted:{},deepTalked:{},escorted:{},chained:{}};}
 function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[],trust:0,
   flags:{},playing:false,finished:false,extraDone:false,freeRoam:false,
   player:{x:15.5,y:21.5},
@@ -978,11 +999,12 @@ function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[
   coins:20,popularity:0,energy:100,relations:Object.assign({},RELATION_BASE),
   daily:freshDaily(1),journal:[],achievements:{},miniBest:{catch:0,bouquet:0,memory:0},
   miniPlays:{catch:0,bouquet:0,memory:0},post:{step:0,done:false,started:false},
-  memory:{},stats:{compliments:0,helps:0,gifts:0,placeActions:0,accusations:0,miniWins:0,deepTalks:0,arcs:0,escorts:0,initiatives:0,gentle:0},
+  memory:{},stats:{compliments:0,helps:0,gifts:0,placeActions:0,accusations:0,miniWins:0,deepTalks:0,arcs:0,escorts:0,initiatives:0,gentle:0,chains:0,branches:0,starNights:0,searches:0},
   side:{active:[],done:0,failed:0,seq:0},decisions:{},consequences:[],legacy:null,
   bonds:defaultBonds(),pq:{active:[],done:[],failed:0},epi:{step:0,done:false,started:false},
   arcs:{},escort:{active:null,done:0,completed:[]},
-  initiative:{done:0,lastDay:0,pending:null},gentle:{done:0,active:null,seq:0}};}
+  initiative:{done:0,lastDay:0,pending:null},gentle:{done:0,active:null,seq:0},
+  chain:{active:null,done:0,completed:[]},star:{active:false,stop:0,done:false,count:0}};}
 /* ترحيل آمن: يحافظ على day/step/clues وكل حقول الحفظ القديم كما هي،
    ويضيف الحقول الجديدة فقط إن غابت، دون كسر فهارس القصة. */
 function migrateState(sv){
@@ -1080,7 +1102,7 @@ function migrateState(sv){
   out.consequences=(Array.isArray(sv.consequences)?sv.consequences:[])
     .filter(c=>c&&DECISIONS.some(d=>d.id===c.id)&&(c.choice===0||c.choice===1))
     .map(c=>({id:c.id,choice:c.choice,day:clamp(Math.round(c.day)||8,1,9)}));
-  ['actions','complimented','helped','gifted','deepTalked','escorted'].forEach(k=>{
+  ['actions','complimented','helped','gifted','deepTalked','escorted','chained'].forEach(k=>{
     const src=out.daily[k],clean={};
     if(src&&typeof src==='object')Object.keys(src).forEach(key=>{
       if(k==='actions')clean[key]=clamp(Math.round(src[key])||0,0,99);
@@ -1132,6 +1154,33 @@ function migrateState(sv){
   }
   ['deepTalks','arcs','escorts','initiatives','gentle'].forEach(k=>{
     out.stats[k]=Math.max(0,Math.round(out.stats[k])||0);});
+  /* v6: تطهير تفرع القصص والجولات المتسلسلة وليلة النجوم */
+  Object.keys(out.arcs).forEach(id=>{
+    out.arcs[id].branch=['warm','bold'].includes(sv.arcs[id]&&sv.arcs[id].branch)
+      ?sv.arcs[id].branch:null;});
+  out.chain={active:null,done:0,completed:[]};
+  if(sv.chain&&typeof sv.chain==='object'){
+    out.chain.done=clamp(Math.round(sv.chain.done)||0,0,999);
+    if(Array.isArray(sv.chain.completed))
+      out.chain.completed=[...new Set(sv.chain.completed
+        .filter(id=>CHAIN_DEFS.some(d=>d.id===id)))].slice(0,3);
+    const ca=sv.chain.active;
+    if(ca&&typeof ca==='object'&&CHAIN_DEFS.some(d=>d.id===ca.id))
+      out.chain.active={id:ca.id,stop:clamp(Math.round(ca.stop)||0,0,2)};
+  }
+  out.star={active:false,stop:0,done:false,count:0};
+  if(sv.star&&typeof sv.star==='object'){
+    out.star.active=!!sv.star.active;
+    out.star.stop=clamp(Math.round(sv.star.stop)||0,0,3);
+    out.star.done=!!sv.star.done;
+    out.star.count=clamp(Math.round(sv.star.count)||0,0,999);
+  }
+  ['chains','branches','starNights','searches'].forEach(k=>{
+    out.stats[k]=Math.max(0,Math.round(out.stats[k])||0);});
+  const chSrc=out.daily.chained,chClean={};
+  if(chSrc&&typeof chSrc==='object')Object.keys(chSrc).forEach(key=>{
+    if(NPCS[key])chClean[key]=!!chSrc[key];});
+  out.daily.chained=chClean;
   return out;
 }
 function ensureDaily(){
@@ -1342,21 +1391,28 @@ function computeLegacy(){
   const escortDone=(S.escort&&S.escort.done)||0;
   const initDone=(S.initiative&&S.initiative.done)||0;
   const gentleDone=(S.gentle&&S.gentle.done)||0;
+  const chainDone=(S.chain&&S.chain.done)||0;
+  const branchCount=Object.values(S.arcs||{}).filter(a=>a&&a.branch).length;
+  const starDone=!!(S.star&&S.star.done);
+  const systemsUsed=[arcStages>0,escortDone>0,initDone>0,gentleDone>0,chainDone>0,
+    starDone,pqDone>0,((S.side&&S.side.done)||0)>0].filter(Boolean).length;
   /* سقوف لكل مكوّن جديد: القصة وحدها لا تصنع S أبدًا */
   const score=Math.round(S.clues.length*4+(S.trust||0)*2+Math.max(0,S.attempts)*5
     +(S.popularity||0)+avgRel/2+((S.side&&S.side.done)||0)*6
     +Object.keys(S.decisions||{}).length*4+((S.post&&S.post.step)||0)*5
     +pqDone*5+((S.epi&&S.epi.step)||0)*5+avgBond()/4
     +Math.min(24,arcStages*2)+Math.min(15,escortDone*3)
-    +Math.min(10,initDone*2)+Math.min(10,gentleDone*2));
-  const grade=score>=330?'S':score>=240?'A':score>=155?'B':'C';
+    +Math.min(10,initDone*2)+Math.min(10,gentleDone*2)
+    +Math.min(12,chainDone*4)+Math.min(10,branchCount*2)
+    +(starDone?8:0)+Math.min(8,systemsUsed));
+  const grade=score>=355?'S':score>=240?'A':score>=155?'B':'C';
   const title={S:'إرث ذهبي 🏅',A:'إرث لامع ✨',B:'إرث دافئ 💛',C:'إرث بداية 🌱'}[grade];
   const best=Object.entries(S.relations||{}).sort((a,b)=>b[1]-a[1])[0];
   return{score,grade,title,avgRel:Math.round(avgRel),
     bestFriend:best?NPCS[best[0]].name+' ('+best[1]+')':'—',
     sideDone:(S.side&&S.side.done)||0,pqDone,avgBond:Math.round(avgBond()),
     decisions:Object.keys(S.decisions||{}).length,
-    memories:totalMemories(),arcStages,escortDone,initDone,gentleDone};
+    memories:totalMemories(),arcStages,escortDone,initDone,gentleDone,chainDone,branchCount,starDone,systemsUsed};
 }
 function legacyHtml(){
   const lg=computeLegacy();S.legacy=lg;
@@ -1366,7 +1422,9 @@ function legacyHtml(){
     ' • قرارات قلبية '+lg.decisions+
     '<br>متوسط روابط الشخصيات '+lg.avgBond+' • ذكريات محفوظة عند الشخصيات '+lg.memories+
     '<br>مراحل قصص الشخصيات '+lg.arcStages+' • مرافقات '+lg.escortDone+
-    ' • مبادرات '+lg.initDone+' • أيام هادئة '+lg.gentleDone+'</div>';
+    ' • مبادرات '+lg.initDone+' • أيام هادئة '+lg.gentleDone+
+    '<br>جولات متسلسلة '+lg.chainDone+' • تفرعات قصص '+lg.branchCount+
+    ' • ليلة النجوم '+(lg.starDone?'✅':'⏳')+' • أنظمة مستخدمة '+lg.systemsUsed+'/8</div>';
 }
 function saveChecksum(str){
   let x=7;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;
@@ -1374,15 +1432,15 @@ function saveChecksum(str){
 }
 function exportSaveCode(){
   S.player={x:player.x,y:player.y};
-  const payload=JSON.stringify({v:5,save:S});
-  const code='HC5.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
+  const payload=JSON.stringify({v:6,save:S});
+  const code='HC6.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
   const el=$('saveCode');if(el)el.value=code;
   return code;
 }
 function importSaveCode(code){
   try{
     const parts=String(code||'').trim().split('.');
-    if(parts.length!==3||!/^HC[2345]$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
+    if(parts.length!==3||!/^HC[23456]$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
     const payload=decodeURIComponent(escape(atob(parts[1])));
     if(saveChecksum(payload)!==parts[2])return{ok:false,reason:'مجموع التحقق لا يطابق — الكود تالف'};
     const data=JSON.parse(payload);
@@ -1656,8 +1714,15 @@ const ARC_DEFS={
 };
 function arcState(id){
   if(!S.arcs)S.arcs={};
-  if(!S.arcs[id])S.arcs[id]={stage:0,lastDay:0};
+  if(!S.arcs[id])S.arcs[id]={stage:0,lastDay:0,branch:null};
   return S.arcs[id];
+}
+function arcStageLines(id,stage){
+  const base=ARC_DEFS[id].stages[stage]||[];
+  const a=(S.arcs&&S.arcs[id])||{};
+  if(stage===2&&a.branch&&ARC_BRANCH[id]&&ARC_BRANCH[id][a.branch])
+    return base.concat(ARC_BRANCH[id][a.branch]);
+  return base;
 }
 function advanceArc(id){
   if(!NPCS[id]||!ARC_DEFS[id])return{ok:false,reason:'شخصية غير معروفة'};
@@ -1674,7 +1739,7 @@ function advanceArc(id){
   remember(id,'قصة شخصية','سمعت المرحلة '+(stage+1)+' من قصتي «'+ARC_DEFS[id].title+'»');
   addJournal('📖','مرحلة '+(stage+1)+'/3 من قصة '+NPCS[id].name+' «'+ARC_DEFS[id].title+'».');
   triggerAnim(id);checkAchievements();updateHUD();saveGame(true);
-  return{ok:true,stage:stage+1,lines:ARC_DEFS[id].stages[stage]};
+  return{ok:true,stage:stage+1,lines:arcStageLines(id,stage)};
 }
 /* مرافقة متحركة: شخصية تمشي خلف سامي حتى وجهتها */
 const ESCORT_DEFS=[
@@ -1692,6 +1757,8 @@ function startEscort(id){
   if(!def)return{ok:false,reason:'لا مرافقة لهذه الشخصية'};
   if(S.escort&&S.escort.active)
     return{ok:false,reason:'ترافق '+NPCS[S.escort.active].name+' الآن؛ أوصله أولًا 🚶'};
+  if(S.chain&&S.chain.active)return{ok:false,reason:'أنت في جولة متسلسلة الآن 🧭'};
+  if(S.star&&S.star.active)return{ok:false,reason:'أنت في ليلة النجوم الآن 🌟'};
   if(S.daily.escorted[id])
     return{ok:false,reason:'رافقت '+NPCS[id].name+' اليوم بالفعل؛ غدًا من جديد 🚶'};
   S.daily.escorted[id]=true;
@@ -1759,6 +1826,11 @@ function resolveInitiative(accept){
     S.initiative.done++;S.stats.initiatives=(S.stats.initiatives||0)+1;
     gainCoins(5);gainPop(2);gainRelation(id,5);
     S.energy=clamp((S.energy||0)+10,0,100);
+    const sty=playStyle();
+    if(sty.score>=6){if(sty.id==='helper')gainCoins(3);
+      else if(sty.id==='social')gainPop(2);
+      else if(sty.id==='romantic')gainRelation(id,2);
+      else S.energy=clamp((S.energy||0)+5,0,100);}
     remember(id,'مبادرة','جئت إليك بنفسي وقبلت هديتي وطلبي');
     addJournal('💌','مبادرة '+NPCS[id].name+': هدية وطلب لطيف، +5 عملات و+2 شعبية و+10 طاقة.');
     burstHearts(player.x,player.y,18);AudioSys.heart();triggerAnim(id);
@@ -1829,27 +1901,295 @@ function runGentle(){
      checkAchievements();updateHUD();saveGame(true);
    });
 }
-/* فتحات حفظ ثلاث فوق الحفظ التلقائي */
+
+/* ================= v6: تفرع قصص + جولات متسلسلة + ليلة نجوم + أسلوب لعب + بحث ================= */
+const ARC_BRANCH={
+ omar:{warm:[L('عمر','ردّك الدافئ يومها هو اللي شجعني أقول لليلى بنفسي.')],bold:[L('عمر','تحديك الجريء يومها ولّع شجاعتي، قلتها لليلى خلاص!')]},
+ layla:{warm:[L('ليلى','حنيّتك يومها خلتني أثق إن قلبي يستاهل يختار.')],bold:[L('ليلى','جرأتك يومها علمتني أقول اللي عايزاه بصوت عالٍ.')]},
+ karim:{warm:[L('كريم','كلامك الدافئ يومها طفّى نار المقارنة جوايا.')],bold:[L('كريم','صدمتك الجريئة يومها صحّتني من سباق العدّادات.')]},
+ reem:{warm:[L('ريم','دفء ردك يومها كان أول بيت في قصيدتي المكتملة.')],bold:[L('ريم','جرأتك يومها خلت قلبي يدق وأنا بكتب البيت الأخير.')]},
+ salma:{warm:[L('سلمى','دفئك يومها أكد لي إن مقهاي بيت الحي كله.')],bold:[L('سلمى','جرأتك يومها شجعتني أعمل ركن القصص فورًا!')]},
+ nadia:{warm:[L('الأستاذة نادية','دفء ردك يومها درسٌ لا يُدرَّس في الكتب.')],bold:[L('الأستاذة نادية','جرأتك يومها ذكّرتني بشبابي، فبدأت الديوان.')]},
+ youssef:{warm:[L('يوسف','دفئك يومها هو النغمة اللي كانت ناقصة اللحن.')],bold:[L('يوسف','تحديك الجريء يومها خلاني أعزف اللحن كاملًا أول مرة.')]},
+ fadi:{warm:[L('عم فادي','حنيّتك يومها طمّنت قلبي على ريم أكثر.')],bold:[L('عم فادي','جرأتك يومها أثبتت لي إنك راجل يعتمد عليه.')]},
+ mona:{warm:[L('منى','حضنك الدافئ يومها رسمته في أول صفحة بدفتري!')],bold:[L('منى','تحديك الجريء يومها خلاني أرسم لوحة أكبر مني!')]},
+ mom:{warm:[L('أمي','حنيّتك يومها ردّت لي دعائي أضعافًا يا حبيبي.')],bold:[L('أمي','جرأتك يومها خلتني أشوف الراجل اللي بقيته.') ]}
+};
+function chooseArcBranch(id,kind){
+  if(!NPCS[id]||!['warm','bold'].includes(kind))return{ok:false};
+  const a=arcState(id);
+  if(a.branch)return{ok:false,reason:'اخترت تفرع قصة '+NPCS[id].name+' بالفعل'};
+  a.branch=kind;S.stats.branches=(S.stats.branches||0)+1;
+  if(kind==='warm')gainRelation(id,4);else gainPop(3);
+  remember(id,'تفرع قصة',kind==='warm'?'ردّيت عليّ بدفء غيّر ختام قصتي':'تحدّيتني بجرأة غيّرت ختام قصتي');
+  addJournal('🌿','تفرع قصة '+NPCS[id].name+': '+(kind==='warm'?'رد دافئ 💛':'رد جريء 🔥')+'.');
+  triggerAnim(id);checkAchievements();updateHUD();saveGame(true);
+  return{ok:true,branch:kind};
+}
+function openArcBranch(id){
+  const n=NPCS[id];
+  openDialogue([L(n.name,'كلامي ده… هترد عليّا إزاي يا سامي؟ ردّك هيغيّر ختام قصتي.')],
+   [{t:'💛 رد دافئ: «أنا جنبك دايمًا» (+علاقة)',group:'🌿 تفرع القصة',
+     effect:()=>chooseArcBranch(id,'warm'),
+     reply:[L(n.name,'دفئك وصل قلبي… ختام قصتي هيبقى على قد حنيّتك.')]},
+    {t:'🔥 رد جريء: «يلا، خطوة شجاعة دلوقتي!» (+شعبية)',group:'🌿 تفرع القصة',
+     effect:()=>chooseArcBranch(id,'bold'),
+     reply:[L(n.name,'جرأتك ولّعت فيّا الشجاعة… ختام قصتي هيبقى ناري!')]}]);
+}
+/* جولات مرافقة متسلسلة: 3 محطات والشخصية تمشي خلف سامي */
+const CHAIN_DEFS=[
+ {id:'chainMona',npc:'mona',icon:'🎀',title:'جولة منى الكبيرة',
+  stops:[{place:'park',lines:[L('منى','الحديقة! أول محطة في جولتي الكبيرة، بالونات وضحك!'),L('سامي','محطة أولى تمت يا بطلة، يلا على اللي بعدها.')]},
+         {place:'flowers',lines:[L('عم فادي','منى وسامي في محل الورد؟ أجمل زباين!'),L('منى','عايزة وردة لأمي يا عم فادي، وسامي هيدفع… بهزر!')]},
+         {place:'home',lines:[L('منى','وصلنا البيت! جولتي الكبيرة كملت بفضل أحلى أخ.'),L('سامي','ثلاث محطات وقلب واحد كبير يا منى.')]}]},
+ {id:'chainYoussef',npc:'youssef',icon:'🎵',title:'جولة يوسف الموسيقية',
+  stops:[{place:'cafe',lines:[L('سلمى','يوسف وسامي! قهوة على حسابي قبل الجولة.'),L('يوسف','نبدأ من المقهى، قلب الحي الموسيقي.')]},
+         {place:'fountain',lines:[L('يوسف','عند النافورة اللحن بيبقى أنقى… اسمع خرير المية.'),L('سامي','محطة تانية تمت، واللحن بيكمل.')]},
+         {place:'park',lines:[L('يوسف','الحديقة آخر محطة، وهنا أعزف «قلبان وعائلة» للكل!'),L('سامي','جولة موسيقية كاملة يا فنان.')]}]},
+ {id:'chainNadia',npc:'nadia',icon:'📚',title:'جولة الأستاذة نادية',
+  stops:[{place:'library',lines:[L('الأستاذة نادية','المكتبة أول محطة: نختار قصائد ديوان الحي.'),L('سامي','اختيارك دايمًا الأجمل يا أستاذة.')]},
+         {place:'school',lines:[L('الأستاذة نادية','المدرسة محطتنا الثانية: نعلّق إعلان الديوان للطلاب.'),L('سامي','الطلاب هيفرحوا جدًا.')]},
+         {place:'cafe',lines:[L('سلمى','أستاذة نادية وسامي! ركن القصص جاهز لاستقبال الديوان.'),L('الأستاذة نادية','جولة كاملة من المكتبة إلى قلب الحي. شكرًا يا سامي.')]}]}
+];
+function chainDef(id){return CHAIN_DEFS.find(d=>d.id===id)||null;}
+function chainForNpc(npc){return CHAIN_DEFS.find(d=>d.npc===npc)||null;}
+function startChain(chainId){
+  ensureDaily();
+  const def=chainDef(chainId);
+  if(!def)return{ok:false,reason:'جولة غير معروفة'};
+  if(S.chain&&S.chain.active)return{ok:false,reason:'أنت في جولة متسلسلة الآن؛ أكملها أولًا 🧭'};
+  if(S.escort&&S.escort.active)return{ok:false,reason:'ترافق '+NPCS[S.escort.active].name+' الآن؛ أوصله أولًا 🚶'};
+  if(S.star&&S.star.active)return{ok:false,reason:'أنت في ليلة النجوم الآن 🌟'};
+  if(S.daily.chained[def.npc])return{ok:false,reason:'قمت بجولة '+NPCS[def.npc].name+' اليوم؛ غدًا من جديد 🧭'};
+  S.daily.chained[def.npc]=true;
+  S.chain.active={id:def.id,stop:0};
+  addJournal(def.icon,'بدأت جولة متسلسلة: '+def.title+' (3 محطات).');
+  toast(def.icon+' '+def.title+' — المحطة 1/3: '+PLACES[def.stops[0].place].name,3800);
+  AudioSys.heart();updateHUD();saveGame(true);
+  return{ok:true,def};
+}
+function cancelChain(){
+  if(!S.chain||!S.chain.active)return false;
+  const def=chainDef(S.chain.active.id);S.chain.active=null;
+  if(def)addJournal('🧭','أوقفت جولة «'+def.title+'» قبل اكتمالها.');
+  updateHUD();saveGame(true);return true;
+}
+function chainTargetPos(){
+  if(!S.chain||!S.chain.active)return null;
+  const def=chainDef(S.chain.active.id);if(!def)return null;
+  const stop=def.stops[S.chain.active.stop];if(!stop)return null;
+  const p=PLACES[stop.place];
+  return{x:p.door.x,y:p.door.y,label:p.name+' مع '+NPCS[def.npc].name+
+    ' (محطة '+(S.chain.active.stop+1)+'/3)'};
+}
+function checkChainArrival(){
+  if(!S.chain||!S.chain.active||dlg)return false;
+  const def=chainDef(S.chain.active.id);if(!def)return false;
+  const stopIdx=S.chain.active.stop,stop=def.stops[stopIdx];
+  const door=PLACES[stop.place].door,r=npcRt[def.npc];
+  if(dist(player,door)>2.9||dist(r,door)>3.6)return false;
+  const last=stopIdx>=def.stops.length-1;
+  if(last){
+    S.chain.active=null;S.chain.done++;
+    if(!S.chain.completed.includes(def.id))S.chain.completed.push(def.id);
+    S.stats.chains=(S.stats.chains||0)+1;
+    S.hour=Math.min(20,S.hour+1);
+    gainCoins(18);gainPop(7);gainRelation(def.npc,8);
+    const sb=strongestBond(def.npc);if(sb)gainBond(def.npc,sb.other,4);
+    remember(def.npc,'جولة متسلسلة','مشيت معايا ثلاث محطات في «'+def.title+'»');
+    addJournal(def.icon,'أكملت جولة «'+def.title+'» بثلاث محطات: +18 عملات و+7 شعبية.');
+    burstHearts(door.x,door.y,30);AudioSys.heart();triggerAnim(def.npc);
+    toast(def.icon+' جولة اكتملت! +18🪙 +7⭐',3800);
+  }else{
+    S.chain.active.stop++;
+    gainCoins(4);gainPop(2);gainRelation(def.npc,3);
+    addJournal(def.icon,'محطة '+(stopIdx+1)+'/3 من «'+def.title+'» في '+PLACES[stop.place].name+'.');
+    burstHearts(door.x,door.y,16);AudioSys.heart();triggerAnim(def.npc);
+    toast(def.icon+' محطة '+(stopIdx+1)+'/3 تمت! التالية: '+
+      PLACES[def.stops[stopIdx+1].place].name,3600);
+  }
+  checkAchievements();updateHUD();saveGame(true);
+  openDialogue(stop.lines,[{t:last?'🧭 جولة لا تُنسى!':'🧭 يلا على المحطة التالية',
+    reply:[L(NPCS[def.npc].name,last?'شكرًا يا سامي، دي أحلى جولة في حياتي!':'امشِ قدامي وأنا وراك يا سامي.')]}]);
+  return true;
+}
+/* ليلة النجوم: مشهد ما بعد نهاية قابل للعب أطول مع ريم ومنى */
+const STAR_STOPS=[
+ {place:'fountain',icon:'⛲',title:'أمنية النجوم عند النافورة',
+  lines:[L('ريم','ليلة النجوم بدأت من نافورتنا… أمنية جديدة يا سامي؟'),L('منى','أنا أتمنى بالونات أكتر!')],
+  choices:[{t:'🌟 «أتمنى نفضل كده على طول»',reply:[L('ريم','وأنا أتمنى نفس الأمنية… بالحرف.')],trust:1},
+           {t:'🎀 «أمنية منى أولًا: بالونات!»',reply:[L('منى','هيييه! أحلى أخ في الدنيا!')]}]},
+ {place:'cafe',icon:'☕',title:'كاكاو ليلي في مقهى النجوم',
+  lines:[L('سلمى','ليلة النجوم عندي كاكاو سخن على حساب المقهى لأحلى عيلة.'),L('ريم','دفء المقهى في الليل حاجة تانية.')],
+  choices:[{t:'☕ اشكر سلمى وارفع كوبك',reply:[L('سلمى','بالهنا يا بطل القلوب!')],trust:1},
+           {t:'💙 شارك ريم الكاكاو',reply:[L('ريم','كوب واحد وقلبان… زي عدّادك بالظبط.')]}]},
+ {place:'park',icon:'🌳',title:'نجوم الحديقة وأغنية بعيدة',
+  lines:[L('منى','بصوا! نجمة بتلمع فوق الشجرة الكبيرة!'),L('ريم','المدينة كلها بتلمع لما بنمشي مع بعض.')],
+  choices:[{t:'✨ عدّوا النجوم معًا',reply:[L('منى','واحد… اتنين… زي عدّادك يا سامي!')],trust:1},
+           {t:'🎶 غنّوا أغنية يوسف بهدوء',reply:[L('ريم','«قلبان وعائلة»… أغنيتنا.')]}]},
+ {place:'home',icon:'🏠',title:'ختام الليلة عند باب البيت',
+  lines:[L('أمي','رجعتوا يا حبايبي؟ ليلة النجوم نورها باين على وشوشكم.'),L('سامي','عدّادي اتنين، ولياليّا كلها نجوم بفضلكم.')],
+  choices:[{t:'🌟 اختم الليلة بعناق عائلي',reply:[L('الجميع','ليلة نجوم لا تُنسى في مدينة القلوب! 💗')],trust:2},
+           {t:'💙 وعد ريم بليلة نجوم كل أسبوع',reply:[L('ريم','وعد؟ هحاسبك عليه يا سامي… بابتسامة.')]}]}
+];
+function starEligible(){return !!(S.epi&&S.epi.done);}
+function startStarNight(){
+  if(!starEligible()){toast('🌟 ليلة النجوم تُفتح بعد خاتمة ما بعد الاحتفال 🌅',3400);return false;}
+  if(S.star&&S.star.active){toast('🌟 ليلة النجوم جارية: المحطة '+(S.star.stop+1)+'/4',3400);return true;}
+  if(S.chain&&S.chain.active){toast('🧭 أكمل جولتك المتسلسلة أولًا',3400);return false;}
+  if(S.escort&&S.escort.active){toast('🚶 أوصِل '+NPCS[S.escort.active].name+' أولًا',3400);return false;}
+  S.star.active=true;S.star.stop=0;S.freeRoam=true;
+  addJournal('🌟','بدأت ليلة النجوم مع ريم ومنى: أربع محطات ليلية.');
+  toast('🌟 ليلة النجوم بدأت! المحطة 1/4: النافورة — ريم ومنى خلفك',4000);
+  AudioSys.heart();updateHUD();saveGame(true);return true;
+}
+function starTargetPos(){
+  if(!S.star||!S.star.active)return null;
+  const stop=STAR_STOPS[S.star.stop];if(!stop)return null;
+  const p=PLACES[stop.place];
+  return{x:p.door.x,y:p.door.y,label:p.name+' (ليلة النجوم '+(S.star.stop+1)+'/4)'};
+}
+function checkStarArrival(){
+  if(!S.star||!S.star.active||dlg)return false;
+  const stopIdx=S.star.stop,stop=STAR_STOPS[stopIdx];
+  const door=PLACES[stop.place].door;
+  if(dist(player,door)>2.9||dist(npcRt.reem,door)>5.2||dist(npcRt.mona,door)>5.2)return false;
+  const last=stopIdx>=STAR_STOPS.length-1;
+  const firstTime=!S.star.done;
+  if(last){
+    S.star.active=false;S.star.stop=0;S.star.done=true;S.star.count++;
+    S.stats.starNights=(S.stats.starNights||0)+1;
+    gainCoins(firstTime?20:10);gainPop(firstTime?8:4);
+    gainRelation('reem',6);gainRelation('mona',6);gainRelation('mom',3);
+    remember('reem','ليلة النجوم','مشينا ليلة النجوم معًا أربع محطات');
+    remember('mona','ليلة النجوم','عدّينا النجوم معًا في ليلة النجوم');
+    addJournal('🌟','أكملت ليلة النجوم بأربع محطات: +'+(firstTime?20:10)+' عملات و+'+(firstTime?8:4)+' شعبية.');
+    burstHearts(door.x,door.y,40);burstHearts(player.x,player.y,30);
+    AudioSys.heart();triggerAnim('reem');triggerAnim('mona');
+    toast('🌟 ليلة النجوم اكتملت! +'+(firstTime?20:10)+'🪙 +'+(firstTime?8:4)+'⭐',4200);
+  }else{
+    S.star.stop++;gainPop(1);
+    addJournal(stop.icon,'محطة '+(stopIdx+1)+'/4 من ليلة النجوم: '+stop.title+'.');
+    burstHearts(door.x,door.y,18);AudioSys.heart();
+    toast('🌟 محطة '+(stopIdx+1)+'/4 تمت! التالية: '+PLACES[STAR_STOPS[stopIdx+1].place].name,3600);
+  }
+  checkAchievements();updateHUD();saveGame(true);
+  openDialogue(stop.lines,stop.choices);
+  return true;
+}
+/* تعلم أسلوب اللعب من إحصائيات حقيقية */
+function playStyle(){
+  const st=S.stats||{};
+  const miniTotal=Object.values(S.miniPlays||{}).reduce((a,b)=>a+(b||0),0);
+  const cand=[
+   {id:'romantic',icon:'💞',label:'رومانسي',score:(st.compliments||0)+(st.gifts||0)*2,
+    desc:'مجاملات وهدايا تفتح القلوب',comment:'أسلوبك الرومانسي بقى معروف في الحي كله يا سامي!'},
+   {id:'helper',icon:'🤝',label:'مساعد',score:(st.helps||0)*2+(st.escorts||0)+(st.chains||0)*2,
+    desc:'مساعدة ومرافقة وجولات للناس',comment:'الناس بتقول: سامي أول من يساعد وآخر من يمشي.'},
+   {id:'listener',icon:'🗣️',label:'مستمع',score:(st.deepTalks||0)+(st.arcs||0),
+    desc:'حوارات عميقة وقصص شخصيات',comment:'انت المستمع اللي كل واحد بيحكيله قصته يا سامي.'},
+   {id:'detective',icon:'🕵️',label:'محقق',score:(S.clues?S.clues.length:0)*2,
+    desc:'أدلة واستنتاج بلا كلل',comment:'عين المحقق بتاعتك بقت أسطورة في المدينة!'},
+   {id:'player',icon:'🎲',label:'لاعب',score:miniTotal+(st.miniWins||0),
+    desc:'ألعاب مصغرة ومرح دائم',comment:'بطل الألعاب المصغرة وصل! الحي كله بيتحداك.'},
+   {id:'social',icon:'🎉',label:'اجتماعي',score:(st.initiatives||0)*2+(st.gentle||0)+(st.starNights||0)*2,
+    desc:'مبادرات وأيام هادئة وليالٍ نجمية',comment:'وجودك بيجمع الحي كله يا سامي، دي موهبة.'}
+  ].sort((a,b)=>b.score-a.score);
+  const top=cand[0];
+  if(!top||top.score<6)return{id:'forming',icon:'🌱',label:'يتشكّل',score:top?top.score:0,
+    desc:'العب أكثر وستتعلم المدينة أسلوبك',comment:''};
+  return top;
+}
+/* بحث عربي مطبّع: همزات وتاء مربوطة وألف مقصورة وتشكيل */
+function normalizeArabic(t){
+  return String(t==null?'':t)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'')
+    .toLowerCase().trim();
+}
+function searchCity(query){
+  const q=normalizeArabic(query);
+  if(q.length<2)return[];
+  const out=[];
+  const hit=(kind,icon,title,text)=>{if(normalizeArabic(title+' '+text).includes(q))
+    out.push({kind,icon,title,text});};
+  Object.entries(NPCS).forEach(([id,n])=>hit('شخصية','💞',n.name,n.role+' • '+ARC_DEFS[id].title));
+  Object.entries(PLACES).forEach(([id,p])=>hit('مكان',p.icon,p.name,PLACE_SCENES[id]?PLACE_SCENES[id].furniture:''));
+  Object.entries(CLUES).forEach(([id,c])=>hit('دليل',c.icon,c.name,c.desc));
+  ACHIEVEMENTS.forEach(a=>hit('إنجاز',a.icon,a.name,a.desc));
+  CHAIN_DEFS.forEach(d=>hit('جولة',d.icon,d.title,'مرافقة متسلسلة ثلاث محطات مع '+NPCS[d.npc].name));
+  STAR_STOPS.forEach(st=>hit('ليلة النجوم',st.icon,st.title,'محطة ليلة النجوم'));
+  (S.journal||[]).forEach(j=>hit('يومية',j.icon,'اليوم '+j.day,j.text));
+  return out.slice(0,20);
+}
+function renderSearchResults(){
+  const input=$('journalSearch'),box=$('searchResults');
+  if(!input||!box)return;
+  const q=input.value.trim();
+  box.innerHTML='';
+  if(normalizeArabic(q).length<2)return;
+  if(input.dataset.counted!==q){input.dataset.counted=q;
+    S.stats.searches=(S.stats.searches||0)+1;checkAchievements();saveGame(true);}
+  const res=searchCity(q);
+  const head=document.createElement('div');head.className='goalRow';
+  head.textContent=res.length?('🔍 وجدت '+res.length+' نتيجة عن «'+q+'»:')
+    :('🔍 لا نتائج عن «'+q+'» — جرّب كلمة أخرى بلا همزات.');
+  box.appendChild(head);
+  res.forEach(r=>{
+    const row=document.createElement('div');row.className='journalRow';
+    row.textContent=r.icon+' ['+r.kind+'] '+r.title+' — '+r.text;
+    box.appendChild(row);
+  });
+}
+
+/* فتحات حفظ ثلاث قابلة للتسمية والحذف فوق الحفظ التلقائي */
 const SLOT_KEY='heartCounterSlotsV1';
+function cleanSlotName(name){
+  return String(name==null?'':name).replace(/[<>&"']/g,'').trim().slice(0,24);
+}
 function readSlots(){
   try{const raw=localStorage.getItem(SLOT_KEY);
     const arr=raw?JSON.parse(raw):[];
-    return Array.isArray(arr)?arr.slice(0,3):[];}catch(e){return[];}
+    if(!Array.isArray(arr))return[];
+    return arr.slice(0,3).map(sl=>(sl&&typeof sl==='object'&&sl.save&&typeof sl.save==='object')
+      ?{at:typeof sl.at==='string'?sl.at:'',name:cleanSlotName(sl.name),save:sl.save}:null);
+  }catch(e){return[];}
 }
 function slotInfo(i){
   const s=readSlots()[i];
   if(!s||typeof s!=='object'||!s.save)return null;
   return{day:clamp(Math.round(s.save.day)||1,1,8),
     hearts:clamp(Math.round(s.save.heroHearts)||0,0,2),
-    coins:Math.max(0,Math.round(s.save.coins)||0),at:s.at||''};
+    coins:Math.max(0,Math.round(s.save.coins)||0),at:s.at||'',name:cleanSlotName(s.name)};
 }
-function saveSlot(i){
+function saveSlot(i,name){
   if(i<0||i>2)return false;
   S.player={x:player.x,y:player.y};
   const slots=readSlots();
-  slots[i]={at:new Date().toISOString(),save:JSON.parse(JSON.stringify(S))};
+  const clean=cleanSlotName(name!==undefined?name:(slots[i]&&slots[i].name));
+  slots[i]={at:new Date().toISOString(),name:clean,save:JSON.parse(JSON.stringify(S))};
   try{localStorage.setItem(SLOT_KEY,JSON.stringify(slots));}catch(e){return false;}
-  toast('💾 حُفظ تقدّمك في الفتحة '+(i+1),2600);
+  toast('💾 حُفظ تقدّمك في الفتحة '+(i+1)+(clean?' «'+clean+'»':''),2600);
+  renderSlots();return true;
+}
+function renameSlot(i,name){
+  if(i<0||i>2)return false;
+  const slots=readSlots();
+  if(!slots[i])return false;
+  slots[i].name=cleanSlotName(name);
+  try{localStorage.setItem(SLOT_KEY,JSON.stringify(slots));}catch(e){return false;}
+  toast('✏️ سُمّيت الفتحة '+(i+1)+(slots[i].name?' «'+slots[i].name+'»':''),2600);
+  renderSlots();return true;
+}
+function deleteSlot(i){
+  if(i<0||i>2)return false;
+  const slots=readSlots();
+  if(!slots[i])return false;
+  const label=slots[i].name?' «'+slots[i].name+'»':'';
+  slots[i]=null;
+  try{localStorage.setItem(SLOT_KEY,JSON.stringify(slots));}catch(e){return false;}
+  toast('🗑️ حُذفت الفتحة '+(i+1)+label,2600);
   renderSlots();return true;
 }
 function loadSlot(i){
@@ -1870,15 +2210,29 @@ function renderSlots(){
   for(let i=0;i<3;i++){
     const info=slotInfo(i);
     const row=document.createElement('div');row.className='slotRow';
-    row.innerHTML='<b>فتحة '+(i+1)+'</b> — '+(info?
+    row.innerHTML='<b>فتحة '+(i+1)+(info&&info.name?' «'+esc(info.name)+'»':'')+'</b> — '+(info?
       'اليوم '+info.day+' • عدّاد ❤ '+info.hearts+' • 🪙 '+info.coins:'فارغة');
+    const nameInput=document.createElement('input');
+    nameInput.className='slotName';nameInput.type='text';nameInput.maxLength=24;
+    nameInput.placeholder='✏️ اسم الفتحة (مثال: قبل الاعتراف)';
+    nameInput.setAttribute('aria-label','اسم فتحة الحفظ '+(i+1));
+    nameInput.value=info?info.name:'';
+    row.appendChild(nameInput);
     const btns=document.createElement('div');btns.className='slotBtns';
     const bs=document.createElement('button');bs.textContent='💾 احفظ هنا';
-    bs.onclick=()=>{AudioSys.click();saveSlot(i);};
+    bs.onclick=()=>{AudioSys.click();saveSlot(i,nameInput.value);};
     const bl=document.createElement('button');bl.textContent='📥 حمّل';
     bl.disabled=!info;
     bl.onclick=()=>{AudioSys.click();loadSlot(i);};
-    btns.appendChild(bs);btns.appendChild(bl);row.appendChild(btns);
+    const br=document.createElement('button');br.textContent='✏️ سمِّ';
+    br.disabled=!info;
+    br.onclick=()=>{AudioSys.click();renameSlot(i,nameInput.value);};
+    const bd=document.createElement('button');bd.textContent='🗑️ احذف';
+    bd.disabled=!info;
+    bd.onclick=()=>{AudioSys.click();
+      if(confirm('حذف فتحة الحفظ '+(i+1)+' نهائيًا؟'))deleteSlot(i);};
+    btns.appendChild(bs);btns.appendChild(bl);btns.appendChild(br);btns.appendChild(bd);
+    row.appendChild(btns);
     box.appendChild(row);
   }
 }
@@ -1890,7 +2244,8 @@ function renderArcs(){
     const row=document.createElement('div');row.className='relRow';
     row.innerHTML='<span class="portraitMini">'+portraitSvg(id)+'</span>'+
       '<b>📖 '+esc(ARC_DEFS[id].title)+'</b> — '+esc(n.name)+
-      '<br>المراحل: <b>'+a.stage+'/3</b>'+(a.stage>=3?' ✅ اكتملت':
+      '<br>المراحل: <b>'+a.stage+'/3</b>'+(a.branch?' • تفرع '+(a.branch==='warm'?'دافئ 💛':'جريء 🔥'):'')+
+      (a.stage>=3?' ✅ اكتملت':
         (S.day<8&&a.lastDay===S.day?' • المرحلة التالية غدًا':' • تحدث معه واختر «قصته»'))+
       '<div class="bar"><i style="width:'+Math.round(a.stage/3*100)+'%"></i></div>';
     box.appendChild(row);
@@ -1899,7 +2254,10 @@ function renderArcs(){
   escRow.textContent='🚶 مرافقات مكتملة: '+((S.escort&&S.escort.done)||0)+
     ' • 💌 مبادرات استُقبلت: '+((S.initiative&&S.initiative.done)||0)+
     ' • 🌈 أيام هادئة: '+((S.gentle&&S.gentle.done)||0)+
-    (gentleEligible()?'':' (الأيام الهادئة بعد الخاتمة)');
+    (gentleEligible()?'':' (الأيام الهادئة بعد الخاتمة)')+
+    ' • 🧭 جولات متسلسلة: '+((S.chain&&S.chain.done)||0)+'/3'+
+    ' • 🌟 ليلة النجوم: '+((S.star&&S.star.done)?'✅ اكتملت':'⏳ بعد الخاتمة')+
+    ' • 🎭 أسلوبك: '+playStyle().icon+' '+playStyle().label;
   box.appendChild(escRow);
 }
 let relTab='people';
@@ -2830,6 +3188,8 @@ function render(t){
   const epiTask=currentEpiTask();
   if(S.playing&&epiTask){const pos=epiTargetPos(epiTask);if(pos)drawMarker(pos,t);}
   if(S.playing){const epos=escortTargetPos();if(epos)drawMarker(epos,t);
+    const cpos=chainTargetPos();if(cpos)drawMarker(cpos,t);
+    const spos=starTargetPos();if(spos)drawMarker(spos,t);
     const gpos=gentleTargetPos();if(gpos)drawMarker(gpos,t);}
   /* جسيمات القلوب */
   particles=particles.filter(pt=>pt.life>0);
@@ -2872,10 +3232,12 @@ function updateHUD(){
   ensurePersonalQuests();
   const pq=S.pq.active[0],pqDef=pq?PERSONAL_QUESTS.find(x=>x.id===pq.id):null;
   $('pqPill').textContent=pqDef?'💌 '+pqDef.icon+' '+pq.prog+'/'+pqDef.need+' • يوم '+pq.deadline:'💌 شخصية ✓';
-  const ep=$('escortPill'),epos=escortTargetPos();
-  if(ep){ep.classList.toggle('hidden',!epos);
-    if(epos)ep.textContent='🚶 رافق '+NPCS[S.escort.active].name+' ← '+epos.label+
-      ' ('+Math.round(dist(player,epos)*10)+'م)';}
+  const ep=$('escortPill'),epos=escortTargetPos(),cpos=chainTargetPos(),spos=starTargetPos();
+  if(ep){const pos=cpos||spos||epos;
+    ep.classList.toggle('hidden',!pos);
+    if(pos)ep.textContent=(cpos?'🧭 جولة ':'')+(spos?'🌟 ليلة النجوم ':'')+
+      (epos&&!cpos&&!spos?'🚶 رافق '+NPCS[S.escort.active].name+' ':'')+
+      '← '+pos.label+' ('+Math.round(dist(player,pos)*10)+'م)';}
   layoutQuestBanner();
   updateQuest();
 }
@@ -2902,6 +3264,16 @@ function updateQuest(){
       postTask.icon+' '+postTask.title+(pos?' <span style="opacity:.85">('+pos.label+' • '+d+'م)</span>':'');
     return;
   }
+  const cpos2=chainTargetPos();
+  if(cpos2){const cdef=chainDef(S.chain.active.id);
+    q.innerHTML='🧭 <b>جولة متسلسلة '+(S.chain.active.stop+1)+'/3:</b> '+cdef.icon+' '+cdef.title+
+      ' <span style="opacity:.85">('+cpos2.label+' • '+Math.round(dist(player,cpos2)*10)+'م)</span>';
+    return;}
+  const spos2=starTargetPos();
+  if(spos2){const sstop=STAR_STOPS[S.star.stop];
+    q.innerHTML='🌟 <b>ليلة النجوم '+(S.star.stop+1)+'/4:</b> '+sstop.icon+' '+sstop.title+
+      ' <span style="opacity:.85">('+spos2.label+' • '+Math.round(dist(player,spos2)*10)+'م)</span>';
+    return;}
   if(S.gentle&&S.gentle.active){
     const gdef=GENTLE_DEFS.find(d=>d.id===S.gentle.active),gpos=gentleTargetPos();
     q.innerHTML='🌈 <b>يوم هادئ:</b> '+gdef.icon+' '+gdef.title+
@@ -2945,7 +3317,11 @@ function renderDlg(){
   const last=dlg.i>=dlg.lines.length-1;
   if(last&&dlg.choices&&!dlg.chosen){
     $('dlgNext').classList.add('hidden');
+    let lastGroup=null;
     dlg.choices.forEach(ch=>{
+      if(ch.group&&ch.group!==lastGroup){lastGroup=ch.group;
+        const h=document.createElement('div');h.className='choiceGroup';
+        h.textContent=ch.group;box.appendChild(h);}
       const b=document.createElement('button');b.className='choiceBtn';b.textContent=ch.t;
       b.onclick=()=>{AudioSys.click();dlg.chosen=true;
         if(ch.effect)ch.effect();
@@ -3073,10 +3449,10 @@ function openNpcDialogue(id){
   const rel=S.relations[id]||0;
   const mems=(S.memory&&S.memory[id])||[];
   const choices=[
-    {t:'🧠 فكّرني بذكرياتنا ('+mems.length+')',
+    {group:'💬 حديث وذكريات',t:'🧠 فكّرني بذكرياتنا ('+mems.length+')',
      reply:[L(n.name,mems.length?mems.slice(-3).map(m=>'اليوم '+m.day+': '+m.text).join(' • ')
        :'لسه ما عندناش ذكريات يا سامي… اصنع واحدة النهاردة!')]},
-    {t:S.daily.complimented[id]?'💬 مجاملة (تمت اليوم)':'💬 مجاملة لطيفة (+علاقة +شعبية)',
+    {group:'🤝 مجاملة ومساعدة وهدية',t:S.daily.complimented[id]?'💬 مجاملة (تمت اليوم)':'💬 مجاملة لطيفة (+علاقة +شعبية)',
      effect:()=>{const res=socialAction(id,'compliment');if(res.ok)AudioSys.heart();},
      reply:[L(n.name,S.daily.complimented[id]&&rel>0?'كلامك الحلو وصلني من أول مرة النهاردة يا سامي. شكرًا!':'إيه الكلام الحلو ده؟ شكرًا يا سامي، يومي بقى أجمل.') ]},
     {t:S.daily.helped[id]?'🤝 مساعدة (تمت اليوم)':'🤝 اعرض المساعدة (-10 طاقة، +عملات وعلاقة)',
@@ -3085,7 +3461,7 @@ function openNpcDialogue(id){
     {t:S.daily.gifted[id]?'🎁 هدية (تمت اليوم)':'🎁 قدّم هدية (6 عملات قلوب، +علاقة كبيرة)',
      effect:()=>{const res=socialAction(id,'gift');if(res.ok){AudioSys.heart();burstHearts(r.x,r.y,14);}},
      reply:[L(n.name,S.coins<6&&!S.daily.gifted[id]?'نيتك وصلت يا سامي، بس عملاتك مش كفاية للهدية النهاردة.':'هدية ليا؟! ذوقك جميل يا سامي، هحتفظ بيها قريب من قلبي.')]},
-    {t:S.daily.deepTalked[id]?'🆘 اطلب مساعدة عميقة (تمت اليوم)':'🆘 اطلب مساعدة/نصيحة عميقة (مرة يوميًا)',
+    {group:'🗣️ حوار عميق',t:S.daily.deepTalked[id]?'🆘 اطلب مساعدة عميقة (تمت اليوم)':'🆘 اطلب مساعدة/نصيحة عميقة (مرة يوميًا)',
      effect:()=>{deepTalk(id,'help');},
      reply:S.daily.deepTalked[id]?[L(n.name,'تحدثنا بعمق اليوم يا سامي، نكمل بكرة.')]:deepLines(id,'help')},
     {t:S.daily.deepTalked[id]?'🤫 اسمعه على انفراد (تمت اليوم)':'🤫 اسمعه على انفراد (سرّ علاقته)',
@@ -3096,31 +3472,50 @@ function openNpcDialogue(id){
      reply:S.daily.deepTalked[id]?[L(n.name,'تشجيعك وصلني اليوم يا سامي.')]:deepLines(id,'cheer')},
     (()=>{const a=(S.arcs&&S.arcs[id])||{stage:0,lastDay:0};
       const can=S.day>=8||a.lastDay!==S.day;
-      return{t:a.stage>=3?'📖 قصته اكتملت ✅':
+      return{group:'📖 قصة ومرافقة وجولة',t:a.stage>=3?'📖 قصته اكتملت ✅':
         '📖 اسمع قصته: '+ARC_DEFS[id].title+' (مرحلة '+(a.stage+1)+'/3'+(can?'':' — غدًا')+')',
        effect:()=>{advanceArc(id);},
+       then:(can&&a.stage===1&&!a.branch)?()=>openArcBranch(id):null,
        reply:a.stage>=3?[L(n.name,'قصتي اكتملت بسماعك يا سامي، شكرًا.')]:
         (!can?[L(n.name,'نكمل قصتي غدًا يا سامي، كل مرحلة لها يومها.')]:
-         ARC_DEFS[id].stages[a.stage])};})(),
+         arcStageLines(id,a.stage))};})(),
+    (()=>{const def=chainForNpc(id);
+      if(!def)return null;
+      if(S.chain&&S.chain.active&&S.chain.active.id===def.id)
+        return{group:'📖 قصة ومرافقة وجولة',t:'🧭 إلغاء الجولة المتسلسلة الحالية',
+          effect:()=>{cancelChain();},
+          reply:[L(n.name,'تمام يا سامي، نكمل الجولة وقت تاني.')]};
+      if((S.chain&&S.chain.active)||(S.escort&&S.escort.active)||(S.star&&S.star.active))
+        return{group:'📖 قصة ومرافقة وجولة',t:'🧭 جولة متسلسلة (مشغول الآن)',
+          reply:[L(n.name,'أنهِ مشوارك الحالي الأول يا سامي.')]};
+      if(S.daily.chained&&S.daily.chained[id])
+        return{group:'📖 قصة ومرافقة وجولة',t:'🧭 جولتنا اليوم تمت ✅',
+          reply:[L(n.name,'جولتنا النهاردة كانت أحلى جولة، غدًا من جديد.')]};
+      return{group:'📖 قصة ومرافقة وجولة',
+        t:def.icon+' '+def.title+' — جولة 3 محطات',
+        effect:()=>{startChain(def.id);},
+        reply:[L(n.name,'يلا بينا! ثلاث محطات وأنا وراك خطوة بخطوة يا سامي.')]};})(),
     (()=>{const def=escortDef(id);
-      if(!def)return{t:'👋 وداعًا الآن',reply:[L(n.name,'إلى اللقاء يا سامي!')]};
+      if(!def)return{group:'📖 قصة ومرافقة وجولة',t:'🚶 لا مرافقة لهذه الشخصية اليوم',reply:[L(n.name,'مشاويري النهاردة خلصت يا سامي.')] };
       if(S.escort&&S.escort.active===id)
-        return{t:'🚶 إلغاء المرافقة الحالية',
+        return{group:'📖 قصة ومرافقة وجولة',t:'🚶 إلغاء المرافقة الحالية',
           effect:()=>{cancelEscort();},
           reply:[L(n.name,'تمام يا سامي، نكملها وقت تاني.')]};
       if(S.escort&&S.escort.active)
-        return{t:'🚶 مرافقة (مشغول مع '+NPCS[S.escort.active].name+')',
+        return{group:'📖 قصة ومرافقة وجولة',t:'🚶 مرافقة (مشغول مع '+NPCS[S.escort.active].name+')',
           reply:[L(n.name,'أوصِل '+NPCS[S.escort.active].name+' الأول يا سامي.')]};
       if(S.daily.escorted&&S.daily.escorted[id])
-        return{t:'🚶 رافقته اليوم ✅',reply:[L(n.name,'مشوارنا النهاردة كان جميل، غدًا من جديد.')]};
-      return{t:def.icon+' '+def.title,
+        return{group:'📖 قصة ومرافقة وجولة',t:'🚶 رافقته اليوم ✅',reply:[L(n.name,'مشوارنا النهاردة كان جميل، غدًا من جديد.')]};
+      return{group:'📖 قصة ومرافقة وجولة',t:def.icon+' '+def.title,
         effect:()=>{startEscort(id);},
         reply:[L(n.name,'امشِ قدامي يا سامي وأنا وراك لحد '+PLACES[def.dest].name+'.')]};})(),
-    {t:'👋 وداعًا الآن',reply:[L(n.name,'إلى اللقاء يا سامي!')]}
-  ];
+    {group:'👋 وداع',t:'👋 وداعًا الآن',reply:[L(n.name,'إلى اللقاء يا سامي!')]}
+  ].filter(Boolean);
   const lines=[L(n.name,line)];
   const ml=memoryLine(id);if(ml)lines.push(L(n.name,ml));
   const pl=personalLine(id);if(pl)lines.push(L(n.name,pl));
+  const sty=playStyle();
+  if(sty.score>=12&&sty.comment)lines.push(L(n.name,sty.icon+' '+sty.comment));
   lines.push(L('💞 العلاقة',n.name+' — '+n.role+' • العدّاد ❤ '+npcHearts(id)+
       ' • علاقتكما '+rel+'/100 ('+relationLevel(rel)+') • شعبيتك ⭐ '+S.popularity+' • عملاتك 🪙 '+S.coins));
   openDialogue(lines,choices);
@@ -3323,8 +3718,10 @@ function sideGoals(){
 function renderJournal(){
   checkAchievements(true);
   const w=weatherForDay(S.day),ev=DAILY_EVENTS[clamp(S.day,1,8)];
+  const sty=playStyle();
   $('journalSummary').innerHTML='اليوم <b>'+Math.min(S.day,8)+'</b> • الطقس '+w.icon+' <b>'+w.name+'</b> — '+w.desc+
-    '<br>حدث اليوم: '+ev.icon+' <b>'+ev.title+'</b> — '+(S.daily.eventDone?'✅ تم':'⏳ لم يتم بعد (زر حدث اليوم)');
+    '<br>حدث اليوم: '+ev.icon+' <b>'+ev.title+'</b> — '+(S.daily.eventDone?'✅ تم':'⏳ لم يتم بعد (زر حدث اليوم)')+
+    '<br>🎭 أسلوب لعبك: '+sty.icon+' <b>'+sty.label+'</b> — '+sty.desc+' ('+sty.score+')';
   renderPersonalQuests();
   ensureSideQuests();
   const sq=$('sideQuests');sq.innerHTML='';
@@ -3386,13 +3783,26 @@ function renderJournal(){
     (S.initiative&&S.initiative.pending?' • '+esc(NPCS[S.initiative.pending].name)+' قادم إليك الآن!':'')+
     '<br>🌈 أيام هادئة <b>'+((S.gentle&&S.gentle.done)||0)+'</b> '+
     (gentleEligible()?(S.gentle.active?'• الحالية: '+esc(GENTLE_DEFS.find(d=>d.id===S.gentle.active).title)
-      :'• ابدأ مهمة لطيفة جديدة من الزر أسفل'):'• تُفتح بعد خاتمة ما بعد الاحتفال');
+      :'• ابدأ مهمة لطيفة جديدة من الزر أسفل'):'• تُفتح بعد خاتمة ما بعد الاحتفال')+
+    '<br>🧭 جولات متسلسلة <b>'+((S.chain&&S.chain.done)||0)+'</b> (مكتملة الأنواع '+
+    ((S.chain&&S.chain.completed)?S.chain.completed.length:0)+'/3)'+
+    (S.chain&&S.chain.active?' • الآن: '+esc(chainDef(S.chain.active.id).title)+' محطة '+(S.chain.active.stop+1)+'/3':'')+
+    '<br>🌟 ليلة النجوم <b>'+((S.star&&S.star.count)||0)+'</b> '+
+    (starEligible()?(S.star.active?'• جارية الآن محطة '+(S.star.stop+1)+'/4':'• ابدأها من الزر أسفل أو القائمة')
+      :'• تُفتح بعد خاتمة ما بعد الاحتفال')+
+    '<br>🌿 تفرعات قصص <b>'+Object.values(S.arcs||{}).filter(a=>a&&a.branch).length+'/10</b>';
   cl.appendChild(clRow);
   if(gentleEligible()&&!S.gentle.active){
     const gb=document.createElement('button');gb.className='choiceBtn';
     gb.textContent='🌈 ابدأ مهمة يوم هادئ جديدة';
     gb.onclick=()=>{$('journalPanel').classList.add('hidden');startGentle();};
     cl.appendChild(gb);
+  }
+  if(starEligible()&&!(S.star&&S.star.active)){
+    const sb2=document.createElement('button');sb2.className='choiceBtn';
+    sb2.textContent='🌟 ابدأ ليلة النجوم مع ريم ومنى (4 محطات)';
+    sb2.onclick=()=>{$('journalPanel').classList.add('hidden');startStarNight();};
+    cl.appendChild(sb2);
   }
   const list=$('journalList');list.innerHTML='';
   if(!S.journal.length){
@@ -3910,7 +4320,7 @@ function renderMap(){
   Object.values(npcRt).forEach(r=>{m.fillStyle='rgba(38,50,74,.75)';
     m.beginPath();m.arc(r.x*sc,r.y*sc,4,0,7);m.fill();});
   const st=currentStep();
-  const pos=escortTargetPos()||gentleTargetPos()||
+  const pos=chainTargetPos()||starTargetPos()||escortTargetPos()||gentleTargetPos()||
     (currentPostTask()?postTargetPos(currentPostTask()):(!S.freeRoam?stepTargetPos(st):null));
   if(pos){m.fillStyle='#ffb703';m.strokeStyle='#fff';m.lineWidth=2;
     m.beginPath();m.arc(pos.x*sc,pos.y*sc,10,0,7);m.fill();m.stroke();
@@ -3987,6 +4397,8 @@ $('menuEventBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hi
 $('menuPostBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');startPostCelebration();};
 $('menuEpiBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');startEpilogue();};
 $('menuGentleBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');startGentle();};
+$('menuStarBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');startStarNight();};
+$('journalSearch').addEventListener('input',renderSearchResults);
 document.querySelectorAll('[data-reltab]').forEach(b=>b.onclick=()=>{
   AudioSys.click();setRelTab(b.getAttribute('data-reltab'));});
 function toggleAmbient(){AudioSys.ensure();AudioSys.toggleAmbient();refreshSoundButtons();
@@ -4107,6 +4519,28 @@ function updateNpcs(dt,t){
       (epiTask&&epiTask.target.kind==='npc'&&epiTask.target.npc===id));
     r.moving=false;
     if(dlg)return;
+    /* جولة متسلسلة / ليلة نجوم: الشخصية تمشي خلف سامي */
+    const chainNpc=(S.chain&&S.chain.active&&chainDef(S.chain.active.id)&&
+      chainDef(S.chain.active.id).npc===id);
+    const starNpc=(S.star&&S.star.active&&(id==='reem'||id==='mona'));
+    if(chainNpc||starNpc){
+      const off=id==='mona'?{x:-1.2,y:1.2}:{x:1.2,y:1.2};
+      const tx=player.x+off.x,ty=player.y+off.y;
+      const d=dist(r,{x:tx,y:ty});
+      if(dist(r,player)>6){r.x=tx;r.y=ty;}
+      else if(d>.4){
+        const vx=(tx-r.x)/d*4.6*dt,vy=(ty-r.y)/d*4.6*dt;
+        let moved=false;
+        if(!collides(r.x+vx,r.y)){r.x+=vx;moved=true;}
+        if(!collides(r.x,r.y+vy)){r.y+=vy;moved=true;}
+        if(!moved){/* انزلاق حول العائق حتى لا تعلق المرافقة */
+          if(!collides(r.x-vy,r.y+vx)){r.x-=vy;r.y+=vx;}
+          else if(!collides(r.x+vy,r.y-vx)){r.x+=vy;r.y-=vx;}
+          else{r.x=tx;r.y=ty;}}
+        r.moving=true;r.walk+=dt*2.2;r.dir=player.x<r.x?-1:1;
+      }
+      return;
+    }
     /* مرافقة: الشخصية تمشي خلف سامي وتُلحق به إن ابتعدت حتى لا تعلق */
     if(S.escort&&S.escort.active===id){
       const d=dist(r,player);
@@ -4170,7 +4604,7 @@ function loop(now){
   uiTick+=dt;
   if(uiTick>.18){uiTick=0;
     if(S.playing&&!$('hud').classList.contains('hidden')){
-      checkEscortArrival();maybeInitiativeDialogue();
+      checkEscortArrival();checkChainArrival();checkStarArrival();maybeInitiativeDialogue();
       updateQuest();AudioSys.updateAmbient();
       const it=findInteract(),btn=$('interactBtn');
       if(it){btn.disabled=false;btn.textContent=it.label;}
