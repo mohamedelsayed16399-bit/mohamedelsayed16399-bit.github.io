@@ -96,6 +96,12 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
 .ach{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;text-align:right;font-size:12px;line-height:1.55;opacity:.55}
 .ach.on{opacity:1;border-color:rgba(255,215,106,.7);background:rgba(245,158,11,.14)}
 .ach b{display:block;font-size:13px}
+.subtabs{display:flex;gap:6px;margin:10px 0}
+.subtab{flex:1;min-height:48px;border-radius:13px;border:1px solid rgba(125,211,252,.55);background:rgba(255,255,255,.08);color:#fff;font-weight:900;font-size:15px;cursor:pointer}
+.subtab[aria-selected="true"]{background:linear-gradient(90deg,#0e7490,#155e75);border-color:#ffd76a;color:#fff}
+.slotrow{display:flex;gap:6px;margin:6px 0}
+.slotrow button{flex:1;min-height:46px;border-radius:12px;border:1px solid rgba(255,215,106,.55);background:rgba(255,255,255,.10);color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.slotrow button:disabled{opacity:.38}
 </style>
 </head>
 <body>
@@ -134,13 +140,13 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
   <div class="card">
     <div class="legend">💧 🪨 🔥 🌪️</div>
     <h1>حارس العناصر</h1>
-    <h2>أسطورة التوازن — الإصدار الثالث</h2>
+    <h2>أسطورة التوازن — الإصدار الرابع</h2>
     <p>إمبراطورية اللهب الأسود احتلت أمم الماء والأرض والهواء. أنت «سليم»، آخر حارس يستطيع تعلّم العناصر الأربعة. سافر عبر الثلج والجبال والمعابد والبراكين، تعلّم التسخير، حرّر الأمم، وواجه الإمبراطور «جمر» في قصره البركاني.</p>
     <button class="bigbtn" id="btnNew">▶️ ابدأ المغامرة</button>
     <button class="ghostbtn hidden" id="btnContinue">💾 أكمل من الحفظ</button>
     <button class="bigbtn" id="installBtn">📲 ثبّت التطبيق على موبايلك</button>
     <button class="ghostbtn" id="btnHelp">🎮 طريقة اللعب</button>
-    <p>الجديد في الثالث: حوارات رفقاء متفرعة وعلاقة بينهما، مهام أمم ورفقاء خاصة، تكتيك أعداء مضاد لعنصرك المفضل، مشاهد مرسومة، تحديات ما بعد النهاية وإنجازات.</p>
+    <p>الجديد في الرابع: مهام إنقاذ ومرافقة متحركة، حوارات رفقاء بثلاث مراحل وردود أثناء القتال، أهالٍ متنوعو الوجوه في الأمم، عدو يتعلم أسلوبك ويخدعك بكرات روح وهمية ويتفادى ضرباتك، فروع قصة حسب قراراتك، تصنيف إرث S–D بمشهد ختامي مختلف، تبويبات فرعية و٣ فتحات حفظ.</p>
     <p class="small">تحكم: جويستيك للحركة والقفز • ⚔️ هجوم وكومبو • 🛡️ صد • 💨 تفادٍ • 🔄 تبديل العنصر • ✨ حالة الحارس عند امتلاء الشريط</p>
   </div>
 </div>
@@ -173,11 +179,18 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
 </div></div>
 
 <div class="overlay hidden" id="compScr" role="dialog" aria-label="الرفقاء والمهام الجانبية"><div class="card">
-  <h2>👥 الرفقاء والمهام الجانبية</h2>
+  <h2>👥 الرفقاء والمهام</h2>
+  <div class="subtabs" role="tablist" aria-label="أقسام الرفقاء والمهام">
+    <button class="subtab" data-ctab="comp" role="tab" aria-selected="true">👥 رفقاء</button>
+    <button class="subtab" data-ctab="missions" role="tab" aria-selected="false">🎯 مهام</button>
+    <button class="subtab" data-ctab="ach" role="tab" aria-selected="false">🏆 إنجازات</button>
+  </div>
+  <div id="ctabComp">
   <div id="compList"></div>
-  <div id="talkBox">💬 اختر حوارًا مع رفيق: اطلب خطة، اسمعه على انفراد، أو شدّ حيله. علاقة ليان ورعد ببعضهما تقوّي الفريق كله.</div>
-  <div id="sideBox"></div>
-  <div id="achBox"></div>
+  <div id="talkBox">💬 اختر حوارًا مع رفيق: اطلب خطة، اسمعه على انفراد، أو شدّ حيله. الحوارات تتعمق عبر ثلاث مراحل، وعلاقة ليان ورعد ببعضهما تقوّي الفريق كله.</div>
+  </div>
+  <div id="ctabMissions" class="hidden"><div id="sideBox"></div></div>
+  <div id="ctabAch" class="hidden"><div id="achBox"></div></div>
   <p class="small">ثقة الرفقاء تقوّي علاج ليان وضربات رعد. المهام الجانبية لها مهلة ومكافأة، وفشلها يهز الثقة.</p>
   <button class="bigbtn" data-close="compScr">إغلاق</button>
 </div></div>
@@ -200,6 +213,10 @@ textarea.savecode{width:100%;min-height:64px;border-radius:12px;border:1px solid
   <button class="ghostbtn" id="btnAmbient">🌿 الصوت البيئي: يعمل</button>
   <button class="ghostbtn" id="btnVoice">🗣️ أصوات الرفقاء: تعمل</button>
   <button class="ghostbtn" id="btnTrialPause">🏟️ تحدي ما بعد النهاية</button>
+  <p class="small" style="text-align:right">💾 فتحات حفظ (تحميلها يمر بالترحيل والتطهير):</p>
+  <div class="slotrow"><button data-slot-save="1">حفظ ١</button><button data-slot-load="1">تحميل ١</button></div>
+  <div class="slotrow"><button data-slot-save="2">حفظ ٢</button><button data-slot-load="2">تحميل ٢</button></div>
+  <div class="slotrow"><button data-slot-save="3">حفظ ٣</button><button data-slot-load="3">تحميل ٣</button></div>
   <textarea class="savecode" id="saveCode" aria-label="كود الحفظ" placeholder="كود الحفظ يظهر هنا للتصدير، أو الصق كودًا للاستيراد"></textarea>
   <button class="ghostbtn" id="btnExport">📤 تصدير كود الحفظ</button>
   <button class="ghostbtn" id="btnImport">📥 استيراد كود الحفظ</button>
@@ -263,10 +280,11 @@ const ETYPES={
 };
 let S=null;
 function newState(){
- return {ver:3,mode:'start',time:0,dayT:.32,cam:0,shake:0,quest:0,phase:'go',pts:0,kills:0,deaths:0,combo:0,comboT:0,playSec:0,lastX:180,zoneName:'',
+ return {ver:4,mode:'start',time:0,dayT:.32,cam:0,shake:0,quest:0,phase:'go',pts:0,kills:0,deaths:0,combo:0,comboT:0,playSec:0,lastX:180,zoneName:'',
   trust:{layan:50,raad:50},bond:50,memory:[],decisions:{},side:null,sideDone:0,sideFailed:0,orbs:[],orbT:6,bubbleCd:0,
-  special:null,specialDone:0,specialFailed:0,ach:{},elemUse:{air:0,water:0,earth:0,fire:0},tactic:null,talkCd:{layan:0,raad:0},compBoostT:0,trial:0,trialActive:false,dying:[],
-  stats:{blocks:0,dodges:0,maxCombo:0,healed:0,dist:0,avatarUses:0,orbs:0,dialogues:0,trials:0},bigFont:false,music:true,ambient:true,compVoice:true,hudCollapsed:null,ending:null,
+  special:null,specialDone:0,specialFailed:0,ach:{},elemUse:{air:0,water:0,earth:0,fire:0},tactic:null,talkCd:{layan:0,raad:0},talkStage:{layan:0,raad:0},compBoostT:0,trial:0,trialActive:false,dying:[],
+  rescue:null,rescueDone:0,rescueFailed:0,rescueCd:25,compTab:'comp',tacticStreak:0,lastFav:null,reactCd:0,dodgeSeen:false,
+  stats:{blocks:0,dodges:0,maxCombo:0,healed:0,dist:0,avatarUses:0,orbs:0,dialogues:0,trials:0,rescues:0,fakes:0},bigFont:false,music:true,ambient:true,compVoice:true,hudCollapsed:null,ending:null,
   learned:{air:true,water:false,earth:false,fire:false},elem:'air',avatarUnlocked:false,avatarT:0,avatarMeter:0,
   skills:{dmg:0,hp:0,en:0,spd:0},sound:true,free:false,ended:false,
   p:{x:180,y:0,vy:0,vx:0,face:1,hp:100,maxhp:100,en:100,maxen:100,atkCd:0,block:false,dodgeT:0,dodgeCd:0,hurtT:0,anim:0,ground:true,castT:0},
@@ -276,11 +294,12 @@ S=newState();
 function groundY(){return H*(W<H?0.68:0.82);}
 const SAVE_KEY='elementGuardianSave';
 function saveData(){
- return {ver:3,quest:S.quest,learned:S.learned,elem:S.elem,avatarUnlocked:S.avatarUnlocked,avatarMeter:S.avatarMeter,
+ return {ver:4,quest:S.quest,learned:S.learned,elem:S.elem,avatarUnlocked:S.avatarUnlocked,avatarMeter:S.avatarMeter,
   pts:S.pts,kills:S.kills,deaths:S.deaths,skills:S.skills,sound:S.sound,music:S.music,bigFont:S.bigFont,px:S.p.x,free:S.free,
   trust:S.trust,bond:S.bond,memory:S.memory.slice(-8),decisions:S.decisions,sideDone:S.sideDone,sideFailed:S.sideFailed,
   specialDone:S.specialDone,specialFailed:S.specialFailed,ach:S.ach,elemUse:S.elemUse,tactic:S.tactic,
-  ambient:S.ambient,compVoice:S.compVoice,hudCollapsed:S.hudCollapsed,trial:S.trial,
+  ambient:S.ambient,compVoice:S.compVoice,hudCollapsed:S.hudCollapsed,trial:S.trial,talkStage:S.talkStage,
+  rescueDone:S.rescueDone,rescueFailed:S.rescueFailed,compTab:S.compTab,tacticStreak:S.tacticStreak,lastFav:S.lastFav,
   stats:S.stats,ending:S.ending,playSec:Math.round(S.playSec)};
 }
 function saveGame(silent){
@@ -312,10 +331,16 @@ function applySave(d){
  if(d.elemUse&&typeof d.elemUse==='object')for(const k in S.elemUse)S.elemUse[k]=Math.round(num(d.elemUse[k],0,1e7,0));
  S.tactic=null;
  if(d.tactic&&typeof d.tactic==='object'&&ELEMS[d.tactic.counter]&&ELEMS[d.tactic.fav])
-   S.tactic={counter:d.tactic.counter,fav:d.tactic.fav,quest:Math.round(num(d.tactic.quest,0,99,0))};
+   S.tactic={counter:d.tactic.counter,fav:d.tactic.fav,quest:Math.round(num(d.tactic.quest,0,99,0)),streak:Math.round(num(d.tactic.streak,1,9,1))};
  S.sideDone=Math.round(num(d.sideDone,0,9999,0));S.sideFailed=Math.round(num(d.sideFailed,0,9999,0));
  if(d.stats&&typeof d.stats==='object')for(const k in S.stats)S.stats[k]=num(d.stats[k],0,1e9,S.stats[k]||0);
  S.ending=(d.ending==='mercy'||d.ending==='exile')?d.ending:null;S.playSec=num(d.playSec,0,1e7,0);
+ S.talkStage={layan:0,raad:0};
+ if(d.talkStage&&typeof d.talkStage==='object')for(const k in S.talkStage)S.talkStage[k]=Math.round(num(d.talkStage[k],0,2,0));
+ S.rescueDone=Math.round(num(d.rescueDone,0,9999,0));S.rescueFailed=Math.round(num(d.rescueFailed,0,9999,0));
+ S.compTab=['comp','missions','ach'].includes(d.compTab)?d.compTab:'comp';
+ S.tacticStreak=Math.round(num(d.tacticStreak,0,9,0));
+ S.lastFav=ELEMS[d.lastFav]?d.lastFav:null;
  S.p.x=num(d.px,60,WORLD-60,180);S.lastX=S.p.x;
  applySkills(true);S.phase=S.free?'free':'go';return true;
 }
@@ -326,22 +351,43 @@ function loadSave(){
 function checksum(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h.toString(36);}
 function exportSave(){
  const raw=JSON.stringify(saveData());
- return 'EG3.'+btoa(unescape(encodeURIComponent(raw)))+'.'+checksum(raw);
+ return 'EG4.'+btoa(unescape(encodeURIComponent(raw)))+'.'+checksum(raw);
 }
 function importSave(code){
  try{
   let parts=String(code||'').trim().split('.');
-  if(parts[0]==='EG3')parts=parts.slice(1);
+  if(parts[0]==='EG4'||parts[0]==='EG3')parts=parts.slice(1);
   else if(parts.length===3)return false;
   if(parts.length!==2)return false;
   const raw=decodeURIComponent(escape(atob(parts[0])));
   if(checksum(raw)!==parts[1])return false;
   const d=JSON.parse(raw);
   if(!applySave(d))return false;
-  S.enemies=[];S.projs=[];S.dying=[];S.side=null;S.special=null;rollSide();rollSpecial();applyHud();
+  S.enemies=[];S.projs=[];S.dying=[];S.side=null;S.special=null;S.rescue=null;rollSide();rollSpecial();applyHud();
   document.body.classList.toggle('bigfont',S.bigFont);
   updateQuestUI();saveGame(true);return true;
  }catch(e){return false;}
+}
+function saveSlot(n){
+ try{localStorage.setItem('elementGuardianSlot'+n,JSON.stringify({savedAt:Date.now(),quest:S.quest,data:saveData()}));
+  toast('💾 حُفظ في الفتحة '+n);refreshSlots();return true;}catch(e){return false;}
+}
+function loadSlot(n){
+ try{const raw=localStorage.getItem('elementGuardianSlot'+n);if(!raw){toast('⚠️ الفتحة '+n+' فارغة');return false;}
+  const box=JSON.parse(raw);const d=box&&box.data?box.data:box;
+  if(!applySave(d))return false;
+  S.enemies=[];S.projs=[];S.dying=[];S.side=null;S.special=null;S.rescue=null;S.mode='play';
+  rollSide();rollSpecial();applyHud();document.body.classList.toggle('bigfont',S.bigFont);
+  $('pauseScr').classList.add('hidden');updateQuestUI();saveGame(true);
+  toast('📥 حُمّلت الفتحة '+n);return true;}catch(e){toast('⚠️ حفظ الفتحة تالف');return false;}
+}
+function refreshSlots(){
+ document.querySelectorAll('[data-slot-load]').forEach(b=>{
+  let label='تحميل '+b.dataset.slotLoad,empty=true;
+  try{const raw=localStorage.getItem('elementGuardianSlot'+b.dataset.slotLoad);
+   if(raw){const box=JSON.parse(raw);empty=false;label+=' (مهمة '+(((box.data&&box.data.quest)||box.quest||0)+1)+')';}}catch(e){empty=false;label+=' (تالف)';}
+  b.textContent=label;b.disabled=empty;
+ });
 }
 function applySkills(full){
  S.p.maxhp=100+S.skills.hp*25;S.p.maxen=100+S.skills.en*25;
@@ -412,8 +458,9 @@ function spawnEnemy(type,x){
  const t=ETYPES[type];
  const e={type,x,y:0,vy:0,face:x>S.p.x?-1:1,hp:t.hp,maxhp:t.hp,dmg:t.dmg,speed:t.speed,robe:t.robe,color:t.color,
   elem:t.elem,range:t.range,atkCd:rnd(.6,1.6),hurtT:0,anim:rnd(0,9),slow:0,burn:0,boss:type==='boss',phase:1,castT:0,kx:0,
-  resist:(!S.tactic||type==='boss')?null:S.tactic.fav};
- if(e.resist){e.hp=Math.round(e.hp*1.12);e.maxhp=e.hp;}
+  resist:(!S.tactic||type==='boss')?null:S.tactic.fav,dodgeCd:rnd(1,2.4)};
+ e.resistMul=(S.tactic&&(S.tactic.streak||1)>=2)?.38:.45;
+ if(e.resist){e.hp=Math.round(e.hp*((S.tactic.streak||1)>=2?1.22:1.12));e.maxhp=e.hp;}
  S.enemies.push(e);if(e.boss)S.bossRef=e;return e;
 }
 function nearestEnemy(maxD){
@@ -439,7 +486,7 @@ function attack(){
  burst(p.x+p.face*30,groundY()-78+p.y,el.color,10,190,.45,5,0);
 }
 function enemyAttack(e){
- const p=S.p;e.castT=.3;
+ const p=S.p;e.castT=.34;e.atkAnimT=.34;
  if(e.range<80){
   if(Math.abs(p.x-e.x)<64&&Math.abs(p.y-e.y)<90)hurtPlayer(e.dmg,e.x);
   burst(e.x+e.face*30,groundY()-70+e.y,'#fca5a5',8,170,.35,5,0);
@@ -456,6 +503,12 @@ function hurtPlayer(dmg,fromX){
  let d=dmg;
  if(p.block){d*=.22;S.stats.blocks++;burst(p.x+(fromX>p.x?24:-24),groundY()-76+p.y,'#93c5fd',12,220,.4,5,0);beep(520,.12,'triangle',.07);}
  p.hp-=d;p.hurtT=.3;S.shake=Math.max(S.shake,p.block?3:7);S.combo=0;
+ if(S.mode==='play'&&S.reactCd<=0&&p.hp>0&&p.hp<p.maxhp*.35){
+  S.reactCd=14;
+  if(S.bond>=60)bubble('ليان','سليم! أنا ورعد معك، لا تسقط ونحن هنا!',true);
+  else if(S.trust.layan<35)bubble('ليان','تراجع يا سليم... أخشى أن نخسرك كما خسرنا كثيرين.',true);
+  else compSay('lowhp');
+ }
  floatText(p.x,groundY()-140+p.y,'-'+Math.round(d),'#fca5a5');sfx('hurt');
  if(p.hp<=0)die();
 }
@@ -514,11 +567,23 @@ $('dlgNext').onclick=()=>{
   const cb=S.dlgCb;S.dlgCb=null;if(cb)cb();
  }else{$('dlgName').textContent=S.dlg.lines[S.dlg.i][0];$('dlgText').textContent=S.dlg.lines[S.dlg.i][1];}
 };
+function branchLines(idx){
+ const d=S.decisions,out=[];
+ if(idx===2&&d[1]==='a')out.push(['جندي مُعفى عنه','سليم! عفوك عنا جعلنا نترك جيش اللهب. جئنا بإمدادات لعمال المناجم.']);
+ if(idx===2&&d[1]==='b')out.push(['الحدّاد صخر','سمعنا أنك سلّمت الأسرى للمحاكمة. عدلُك يسبقك يا حارس.']);
+ if(idx===4&&d[3]==='a')out.push(['الراهبة نسيم','أدوات الفلاحين التي صنعتها من حديد الحرب أطعمت قرانا. التوازن يُزرع قبل أن يُقاتل.']);
+ if(idx===4&&d[3]==='b')out.push(['الراهبة نسيم','سيوف ثوار الأرض تحرس طرقنا الآن. اخترتَ حدًّا، فاحمله بحكمة.']);
+ if(idx===6&&d[5]==='a')out.push(['شعلة','أقود الهجوم كما وعدت. أعرف ثغرة في البوابة، سأفتحها لكم!']);
+ if(idx===6&&d[5]==='b')out.push(['شعلة','خريطتي السرية أوصلتكم إلى قلب البوابة دون إنذار.']);
+ if(idx===7&&d[1]==='a')out.push(['الإمبراطور جمر','جنودي الذين عفوتَ عنهم هربوا من جيشي... رحمتك تنخر إمبراطوريتي!']);
+ if(idx===7&&d[5]==='a')out.push(['شعلة','جمر! أنا الدليل أن نارك لا تحكم قلوبنا بعد اليوم.']);
+ return out;
+}
 function triggerQuest(){
  const q=QUESTS[S.quest];if(!q)return;
  S.phase='dlg';
  if(q.fight||q.boss)planTactic();
- let lines=q.dlg;
+ let lines=q.dlg.concat(branchLines(S.quest));
  if(q.boss)lines=lines.concat([['الإمبراطور جمر','سمعت عن قراراتك يا حارس: '+decisionSummary()+'. هل تظن أن الرحمة والعدل يهزمان النار؟'],['الإمبراطور جمر','وأعرف عنصرك المفضل: '+ELEMS[S.tactic?S.tactic.fav:S.elem].name+'. جنودي مدرّعون ضده، فبدّل تسخيرك إن استطعت!'],['ليان','قراراتك جمعت الأمم خلفك يا سليم. نحن معك حتى النهاية.']]);
  startDialogue(lines,()=>{
   if(q.learn&&!S.learned[q.learn]){
@@ -533,7 +598,11 @@ function triggerQuest(){
   if(q.boss){spawnEnemy('boss',q.x+240);toast('🌋 الإمبراطور جمر!');S.phase='fight';compSay('boss');}
   else if(q.fight){
    let off=190;
-   for(const [type,n] of q.fight)for(let i=0;i<n;i++){spawnEnemy(type,q.x+off);off+=95;}
+   let fight=q.fight.map(([t,n])=>[t,n]);
+   if(S.quest===6&&S.decisions[5]==='a'){fight=fight.map(([t,n])=>t==='elite'?[t,Math.max(1,n-1)]:[t,n]);toast('🔥 شعلة فتح ثغرة: نخبة أقل عند البوابة');}
+   if(S.quest===6&&S.decisions[5]==='b'){S.p.hp=clamp(S.p.hp+40,0,S.p.maxhp);toast('🗺️ الخريطة السرية: وصلت مرتاحًا (+صحة)');}
+   if(S.quest===2&&S.decisions[1]==='a'){S.p.hp=S.p.maxhp;S.p.en=S.p.maxen;toast('🎒 إمدادات الجنود المُعفى عنهم: صحة وطاقة كاملتان');}
+   for(const [type,n] of fight)for(let i=0;i<n;i++){spawnEnemy(type,q.x+off);off+=95;}
    S.phase='fight';toast('⚔️ قاتل لتحرير المنطقة!');compSay('fight');
   }else completeQuest();
   updateQuestUI();saveGame(true);
@@ -558,14 +627,30 @@ function showFinalDecision(){
  $('decisionScr').classList.remove('hidden');
  pendingDecision={idx:'final',after:null};
 }
+function legacyScore(){
+ const parts={
+  story:Math.min(S.quest,8)/8*20,
+  decisions:Object.keys(S.decisions).filter(k=>k!=='final').length/3*10,
+  trust:(S.trust.layan+S.trust.raad)/2/100*15,
+  bond:S.bond/100*10,
+  side:Math.min(S.sideDone,8)/8*12,
+  special:Math.min(S.specialDone,6)/6*12,
+  rescue:Math.min(S.rescueDone,3)/3*8,
+  ach:Object.keys(S.ach).length/ACH_DEFS.length*8,
+  combo:Math.min(S.stats.maxCombo,25)/25*5};
+ const total=Object.values(parts).reduce((a,b)=>a+b,0);
+ const rank=total>=85?'S':total>=70?'A':total>=55?'B':total>=40?'C':'D';
+ return {total:Math.round(total),rank,parts};
+}
 function legacyText(){
- return 'قراراتك: '+decisionSummary()+' • ثقة ليان '+Math.round(S.trust.layan)+'٪ ورعد '+Math.round(S.trust.raad)+'٪'
-  +' • مهام جانبية '+S.sideDone+' • كرات روح '+(S.stats.orbs||0)+' • أعلى كومبو ×'+S.stats.maxCombo
+ const lg=legacyScore();
+ return 'تصنيف الإرث '+lg.rank+' ('+lg.total+'/100) • قراراتك: '+decisionSummary()+' • ثقة ليان '+Math.round(S.trust.layan)+'٪ ورعد '+Math.round(S.trust.raad)+'٪'
+  +' • مهام جانبية '+S.sideDone+' • خاصة '+S.specialDone+' • إنقاذ '+S.rescueDone+' • كرات روح '+(S.stats.orbs||0)+' • أعلى كومبو ×'+S.stats.maxCombo
   +' • وقت اللعب '+Math.floor(S.playSec/60)+' دقيقة';
 }
 function winGame(){
  S.ended=true;S.mode='end';sfx('win');checkAch();
- $('endScene').innerHTML=sceneSVG(S.ending==='exile'?'exile':'mercy');
+ const lg2=legacyScore();$('endScene').innerHTML=sceneSVG((S.ending==='exile'?'exile':'mercy')+'_'+lg2.rank);
  $('btnTrial').classList.remove('hidden');
  $('endEmoji').textContent='🌅💧🪨🔥🌪️';
  $('endTitle').textContent='عاد التوازن إلى العالم';
@@ -630,7 +715,15 @@ function portraitSVG(c,trust){
   +'<path d="'+mouth+'" stroke="rgba(0,0,0,.7)" stroke-width="3" fill="none" stroke-linecap="round"/>'
   +'<text x="50" y="104" text-anchor="middle" font-size="15">'+ELEMS[c.elem].icon+'</text></svg>';
 }
+function applyCompTab(){
+ const tab=S.compTab||'comp';
+ document.querySelectorAll('[data-ctab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ctab===tab?'true':'false'));
+ $('ctabComp').classList.toggle('hidden',tab!=='comp');
+ $('ctabMissions').classList.toggle('hidden',tab!=='missions');
+ $('ctabAch').classList.toggle('hidden',tab!=='ach');
+}
 function renderCompanions(){
+ applyCompTab();
  const list=$('compList');list.innerHTML='';
  const defs=[{c:COMPANIONS[0],key:'layan',role:'معالجة الماء 💧 — تشفيك وتطلق الماء',pow:()=>Math.round(12+S.trust.layan*.12+Math.max(0,S.bond-50)*.08)},
              {c:COMPANIONS[1],key:'raad',role:'مقاتل الأرض 🪨 — صخور ثقيلة على الأعداء',pow:()=>Math.round(10+S.trust.raad*.14+Math.max(0,S.bond-50)*.08)}];
@@ -639,7 +732,7 @@ function renderCompanions(){
   const row=document.createElement('div');row.className='comprow';
   row.innerHTML=portraitSVG(d.c,t)+'<div style="flex:1"><b style="font-size:17px">'+esc(d.c.name)+'</b> — الثقة '+t+'٪ ('+esc(trustWord(t))+')'
    +'<div class="trustbar"><i style="width:'+t+'%"></i></div>'
-   +'<small>'+esc(d.role)+' • القوة الحالية: '+d.pow()+'</small>'
+   +'<small>'+esc(d.role)+' • القوة الحالية: '+d.pow()+' • مرحلة الحوار '+((S.talkStage[d.key]||0)+1)+'/3</small>'
    +'<div class="talkrow">'
    +'<button class="talkbtn" data-talk="'+d.key+':plan">🗺️ اطلب خطة</button>'
    +'<button class="talkbtn" data-talk="'+d.key+':private">🤫 على انفراد</button>'
@@ -651,12 +744,15 @@ function renderCompanions(){
   b.disabled=S.playSec<(S.talkCd[k]||0);
   b.onclick=()=>talkCompanion(k,kind);
  });
- const box=$('sideBox');
- let html='<div class="siderow">💞 <b>علاقة ليان ورعد ببعضهما:</b> '+Math.round(S.bond)+'٪ '
+ const bondRow=document.createElement('div');bondRow.className='siderow';
+ bondRow.innerHTML='💞 <b>علاقة ليان ورعد ببعضهما:</b> '+Math.round(S.bond)+'٪ '
   +(S.bond>=75?'(قلبان وجبل ونهر — قوة الفريق في ذروتها)':S.bond>=50?'(ودّ ينمو مع الحوارات والمهام)':'(توتر يحتاج حوارًا على انفراد)')
   +'<div class="bondbar"><i style="width:'+Math.round(S.bond)+'%"></i></div>'
-  +'<small>العلاقة فوق 50 تقوّي علاج ليان وضربات رعد.</small></div>';
- html+='<div class="siderow">'+esc(tacticText())+'<br><small>عنصرك المفضل: '+ELEMS[favoriteElem()].icon+' '+ELEMS[favoriteElem()].name+' — الأعداء يدرّعون ضده، فنوّع تسخيرك.</small></div>';
+  +'<small>العلاقة فوق 50 تقوّي علاج ليان وضربات رعد، وردودهما أثناء القتال تتغير معها.</small>';
+ list.appendChild(bondRow);
+ const box=$('sideBox');
+ let html='';
+ html+='<div class="siderow">🛡️ <b>تكتيك العدو:</b> '+esc(tacticText())+'<br><small>عنصرك المفضل: '+ELEMS[favoriteElem()].icon+' '+ELEMS[favoriteElem()].name+' — الأعداء يدرّعون ضده، فنوّع تسخيرك.</small></div>';
  if(S.side){
   const sd=SIDE_DEFS[S.side.kind];
   html+='<div class="siderow"><b>🎯 مهمة جانبية:</b> '+esc(sd.label(S.side))+'<br>التقدم: '+sideProgress()+' / '+S.side.goal
@@ -666,6 +762,9 @@ function renderCompanions(){
   html+='<div class="siderow"><b>'+(sd2?sd2.icon+' '+esc(sd2.title):'🏅 مهمة خاصة')+':</b> '+(sd2?esc(sd2.label(S.special)):'')
    +'<br>التقدم: '+specialProgress()+' / '+S.special.goal+' • المهلة: '+Math.ceil(S.special.t)+' ثانية • المكافأة: '+S.special.reward+'⭐</div>';
  }
+ if(S.rescue)html+='<div class="siderow"><b>🆘 مهمة إنقاذ:</b> '+(S.rescue.state==='captive'?'حرّر '+esc(S.rescue.name)+' من الحارسين':'رافِق '+esc(S.rescue.name)+' لمنطقة الأمان 🏳️')
+  +' • المهلة: '+Math.ceil(S.rescue.t)+' ثانية • المكافأة: 8⭐</div>';
+ html+='<div class="siderow">🆘 عمليات إنقاذ ناجحة: '+S.rescueDone+' • فاشلة: '+S.rescueFailed+'</div>';
  html+='<div class="siderow">🏅 مهام خاصة منجزة: '+S.specialDone+' • فاشلة: '+S.specialFailed
   +(S.ending?' • 🏟️ تحديات ما بعد النهاية: '+S.stats.trials:'')+'</div>';
  html+='<div class="siderow">🏆 مهام جانبية منجزة: '+S.sideDone+' • فاشلة: '+S.sideFailed
@@ -782,14 +881,28 @@ function musicTick(){
   const z=zoneAt(S.p.x),scale=MUSIC_SCALES[z.weather]||MUSIC_SCALES.wind;
   const fight=S.phase==='fight'&&S.enemies.length>0;
   const boss=!!S.bossRef;
-  const idx=[0,2,4,3,2,4,1,2][musicStep%8];
-  const f=scale[idx%scale.length]*(boss?0.5:1);
+  const PAT=[0,2,4,3,2,4,1,2,0,2,4,4,3,2,1,2,0,3,4,2,4,3,2,1,2,4,3,2,1,0,1,2];
+  const idx=PAT[musicStep%32];
+  const f=scale[idx%scale.length]*(boss?0.5:1)*(musicStep>=32&&Math.floor(musicStep/32)%2?1.5:1);
   const o=AC.createOscillator(),g=AC.createGain();
   o.type=boss?'sawtooth':'triangle';o.frequency.value=f;
   const vol=boss?.045:fight?.035:.022;
   g.gain.setValueAtTime(vol,AC.currentTime);
   g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(fight?.5:.9));
   o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+1);
+  if(musicStep%4===2){ // هارموني
+   const o3=AC.createOscillator(),g3=AC.createGain();
+   o3.type='sine';o3.frequency.value=f*1.5;
+   g3.gain.setValueAtTime(.012,AC.currentTime);
+   g3.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.8);
+   o3.connect(g3);g3.connect(AC.destination);o3.start();o3.stop(AC.currentTime+.9);
+  }
+  if(musicStep%16===8&&S.ambient&&!fight){ // أصوات أمم مميزة
+   if(z.weather==='snow'){beep(1568,.7,'sine',.03);setTimeout(()=>beep(2093,.6,'sine',.02),180);} // جرس ماء
+   else if(z.weather==='dust'){beep(740,.12,'square',.025,-300);setTimeout(()=>beep(620,.1,'square',.02,-240),140);} // مطرقة منجم
+   else if(z.weather==='wind'){[1318,1568,1760].forEach((ff,i)=>setTimeout(()=>beep(ff,.5,'sine',.02),i*110));} // أجراس هواء
+   else{beep(180,.5,'sawtooth',.02,320);} // نفخ مصهر
+  }
   if(musicStep%4===0){
    const o2=AC.createOscillator(),g2=AC.createGain();
    o2.type='sine';o2.frequency.value=scale[0]/2;
@@ -809,7 +922,7 @@ const input={x:0,jump:false};
 function update(dt){
  S.time+=dt;S.dayT=(S.dayT+dt/240)%1;
  if(S.mode==='play'){
-  S.playSec+=dt;S.bubbleCd=Math.max(0,S.bubbleCd-dt);S.compBoostT=Math.max(0,S.compBoostT-dt);tickSpecial(dt);checkAch();
+  S.playSec+=dt;S.bubbleCd=Math.max(0,S.bubbleCd-dt);S.compBoostT=Math.max(0,S.compBoostT-dt);S.reactCd=Math.max(0,(S.reactCd||0)-dt);tickSpecial(dt);tickRescue(dt);checkAch();
   S.stats.dist+=Math.abs(S.p.x-S.lastX);S.lastX=S.p.x;
   tickSide(dt);
   const zn=zoneAt(S.p.x).name;
@@ -820,10 +933,20 @@ function update(dt){
   S.orbT-=dt;
   if(S.orbT<=0&&S.orbs.length<5){
    S.orbT=rnd(5,9);
-   S.orbs.push({x:clamp(S.p.x+rnd(-420,520),60,WORLD-60),y:rnd(-120,-40),ph:rnd(0,9)});
+   S.orbs.push({x:clamp(S.p.x+rnd(-420,520),60,WORLD-60),y:rnd(-120,-40),ph:rnd(0,9),fake:!!(S.tactic&&(S.tactic.streak||1)>=2&&S.quest>=2&&Math.random()<.3)});
   }
   S.orbs=S.orbs.filter(o=>{
    if(Math.abs(o.x-S.p.x)<46&&Math.abs((groundY()+o.y)-(groundY()-70+S.p.y))<96){
+    if(o.fake){
+     S.stats.fakes++;S.shake=Math.max(S.shake,9);
+     burst(o.x,groundY()+o.y,'#ef4444',34,320,.7,7,200);
+     floatText(o.x,groundY()+o.y-36,'🪤 كرة وهمية! كمين!','#fca5a5');
+     toast('🪤 خدعة العدو: كرة روح وهمية استدعت كمينًا!');
+     bubble('ليان','كانت فخًا! الكرات الوامضة بالأحمر وهمية، ابتعد عنها!',true);
+     spawnEnemy('soldier',clamp(o.x-240,60,WORLD-60));spawnEnemy('fire',clamp(o.x+240,60,WORLD-60));
+     hurtPlayer(10,o.x);checkAch();saveGame(true);
+     return false;
+    }
     S.stats.orbs++;S.pts+=1;S.avatarMeter=clamp(S.avatarMeter+6,0,100);
     burst(o.x,groundY()+o.y,'#ffd76a',18,200,.6,6,-80);
     floatText(o.x,groundY()+o.y-30,'+1⭐ كرة روح','#ffd76a');beep(880,.18,'sine',.06,220);
@@ -833,6 +956,7 @@ function update(dt){
   });
  }
  const p=S.p,gy=groundY();
+ tickVillagers(dt);
  if(S.mode==='play'){
   const spd=(300+S.skills.spd*28)*(S.avatarT>0?1.25:1);
   p.block=!!input.block&&p.ground;
@@ -850,7 +974,7 @@ function update(dt){
   if(S.avatarT>0){S.avatarT-=dt;burst(p.x+rnd(-24,24),gy-100+p.y+rnd(-30,40),EORDER[Math.floor(rnd(0,4))]&&ELEMS[EORDER[Math.floor(rnd(0,4))]].color,2,60,.6,6,-160);}
   S.comboT-=dt;if(S.comboT<=0)S.combo=0;
   // الهدف
-  if(!S.free&&S.phase==='go'&&S.quest<QUESTS.length){
+  if(!S.free&&S.phase==='go'&&S.quest<QUESTS.length&&!(S.rescue&&S.rescue.state==='follow')){
    const q=QUESTS[S.quest];
    if(Math.abs(p.x-q.x)<70)triggerQuest();
   }
@@ -880,7 +1004,18 @@ function update(dt){
  }
  // الأعداء
  for(const e of S.enemies){
-  e.anim+=dt*8;e.hurtT-=dt;e.castT-=dt;e.atkCd-=dt;
+  e.anim+=dt*8;e.hurtT-=dt;e.castT-=dt;e.atkCd-=dt;e.dodgeCd=Math.max(0,(e.dodgeCd||0)-dt);e.atkAnimT=Math.max(0,(e.atkAnimT||0)-dt);
+  if(e.y<0||e.vy){e.vy+=1900*dt;e.y+=e.vy*dt;if(e.y>=0){e.y=0;e.vy=0;}}
+  // ذكاء: النخبة والجنود المدرّعون يتفادون مقذوف عنصرك المقاوَم بالقفز
+  if(S.mode==='play'&&e.resist&&(e.type==='elite'||e.type==='soldier')&&e.y===0&&e.dodgeCd<=0){
+   for(const pr of S.projs){
+    if(pr.friendly&&!pr.comp&&pr.elem===e.resist&&Math.abs(pr.x-e.x)<150&&Math.sign(pr.vx)===Math.sign(e.x-pr.x)){
+     e.vy=-540;e.dodgeCd=2.6;
+     if(!S.dodgeSeen){S.dodgeSeen=true;bubble('رعد','يتفادون ضربات '+ELEMS[e.resist].name+' بالقفز! بدّل العنصر أو قرّب المسافة.',true);}
+     break;
+    }
+   }
+  }
   if(e.kx){e.x=clamp(e.x+e.kx*dt,40,WORLD-40);e.kx*=Math.pow(.001,dt);if(Math.abs(e.kx)<6)e.kx=0;}
   if(e.burn>0){e.burn-=dt;e.hp-=dt*7;if(Math.random()<.4)burst(e.x+rnd(-14,14),gy-70+e.y,'#fb923c',2,70,.4,6,-120);}
   if(e.slow>0)e.slow-=dt;
@@ -925,11 +1060,12 @@ function update(dt){
     if(Math.abs(pr.x-e.x)<(e.boss?52:34)&&Math.abs(pr.y-(gy-76+e.y))<(e.boss?96:66)){
      let dmg=pr.dmg;
      const resisted=e.resist&&pr.elem===e.resist&&!pr.comp;
-     if(resisted)dmg*=.45;
+     if(resisted)dmg*=(e.resistMul||.45);
      if(pr.comp)dmg=Math.max(0,Math.min(dmg,e.hp-e.maxhp*.22));
      e.hp-=dmg;e.hurtT=.3;e.kx=Math.sign(pr.vx||1)*(pr.elem==='earth'?260:pr.elem==='air'?340:150);pr.life=0;
-     if(resisted)floatText(e.x,gy-176+e.y,'🛡️ مقاومة '+ELEMS[e.resist].name,'#fca5a5');
-     if(!pr.comp){S.combo++;S.comboT=2.2;S.stats.maxCombo=Math.max(S.stats.maxCombo,S.combo);S.avatarMeter=clamp(S.avatarMeter+3.2,0,100);}
+     if(resisted)floatText(e.x,gy-176+e.y,'🛡️ مقاومة '+ELEMS[e.resist].name+' '+Math.round((e.resistMul||.45)*100)+'٪','#fca5a5');
+     if(!pr.comp){S.combo++;S.comboT=2.2;S.stats.maxCombo=Math.max(S.stats.maxCombo,S.combo);S.avatarMeter=clamp(S.avatarMeter+3.2,0,100);
+      if((S.combo===12||S.combo===24)&&S.reactCd<=0){S.reactCd=12;bubble(S.bond>=60?'رعد':'ليان',S.bond>=60?'كومبو ×'+S.combo+'! هكذا يقاتل فريق التوازن!':'كومبو ×'+S.combo+'، واصل يا حارس!',true);}}
      if(pr.elem==='water'){e.slow=1.6;if(!pr.comp){p.hp=clamp(p.hp+1.2,0,p.maxhp);S.stats.healed+=1.2;}}
      if(pr.elem==='fire')e.burn=2.2;
      if(pr.elem==='air')e.x+=Math.sign(pr.vx)*ELEMS.air.push*.14;
@@ -975,6 +1111,42 @@ function update(dt){
  tickTrial();updateHudSummary();
  const cb=$('combo');
  if(S.combo>=3){cb.textContent='🔥 كومبو ×'+S.combo;cb.style.opacity=1;}else cb.style.opacity=0;
+}
+
+// ---------- أهالي الأمم: وجوه متنوعة تتجول وتهرب من القتال ----------
+const VILLAGERS=[];
+(function(){
+ const skins=['#f1c27d','#e8b07d','#c68642','#8d5524','#a0663a'];
+ const robes={snow:['#0369a1','#0e7490','#155e75'],dust:['#92400e','#b45309','#78350f'],wind:['#0f766e','#65a30d','#047857'],ember:['#7c2d12','#991b1b','#9a3412']};
+ const hairs=['#111827','#292524','#4a2c14','#6b7280','#1f2937'];
+ const lines={snow:'الماء يعود نقيًا بفضلك يا حارس!',dust:'المناجم صارت لنا من جديد!',wind:'ريح المعبد تحمل اسمك!',ember:'النار صارت دفئًا لا خوفًا!'};
+ let seedI=0;
+ for(const z of ZONES.slice(0,4)){
+  for(let i=0;i<4;i++){
+   seedI++;
+   const home=z.x+180+seeded(seedI*7)*(z.w-360);
+   VILLAGERS.push({home,x:home,face:1,anim:rnd(0,9),ph:seeded(seedI*13)*9,
+    skin:skins[seedI%skins.length],robe:robes[z.weather][seedI%3],hair:hairs[seedI%hairs.length],
+    glasses:seedI%4===0,hat:seedI%3===0?robes[z.weather][(seedI+1)%3]:null,beard:seedI%5===0,bun:seedI%2===0,
+    line:lines[z.weather],greetCd:0});
+  }
+ }
+})();
+function tickVillagers(dt){
+ for(const v of VILLAGERS){
+  v.greetCd=Math.max(0,v.greetCd-dt);
+  let tx=v.home+Math.sin(S.time*.24+v.ph)*130;
+  const danger=S.enemies.some(e=>Math.abs(e.x-v.x)<230);
+  if(danger)tx=v.x+(v.x<S.p.x?-1:1)*220;
+  const dx=tx-v.x;
+  v.face=dx>=0?1:-1;
+  if(Math.abs(dx)>6)v.x+=Math.sign(dx)*Math.min(Math.abs(dx),(danger?215:52)*dt);
+  v.x=clamp(v.x,60,WORLD-60);
+  v.anim+=dt*(Math.abs(dx)>20?(danger?12:6):1.6);
+  if(S.mode==='play'&&!danger&&v.greetCd<=0&&Math.abs(v.x-S.p.x)<92&&S.bubbleCd<=0){
+   v.greetCd=26;bubble('من الأهالي',v.line);
+  }
+ }
 }
 
 // ---------- الرسم ----------
@@ -1092,13 +1264,33 @@ function drawWorld(){
  for(const o of S.orbs){
   const oy=gy+o.y+Math.sin(S.time*3+o.ph)*8;
   const og=ctx.createRadialGradient(o.x,oy,2,o.x,oy,34);
-  og.addColorStop(0,'rgba(255,255,255,.95)');og.addColorStop(.4,'rgba(255,215,106,.8)');og.addColorStop(1,'rgba(255,215,106,0)');
+  if(o.fake){const fl=.55+.45*Math.sin(S.time*11+o.ph);
+   og.addColorStop(0,'rgba(255,255,255,.95)');og.addColorStop(.4,'rgba(239,68,68,'+(.75*fl)+')');og.addColorStop(1,'rgba(239,68,68,0)');}
+  else{og.addColorStop(0,'rgba(255,255,255,.95)');og.addColorStop(.4,'rgba(255,215,106,.8)');og.addColorStop(1,'rgba(255,215,106,0)');}
   ctx.fillStyle=og;ctx.beginPath();ctx.arc(o.x,oy,34,0,7);ctx.fill();
-  ctx.fillStyle='#fff7cc';ctx.beginPath();ctx.arc(o.x,oy,9,0,7);ctx.fill();
-  ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('✨',o.x,oy+5);
+  ctx.fillStyle=o.fake?'#fecaca':'#fff7cc';ctx.beginPath();ctx.arc(o.x,oy,9,0,7);ctx.fill();
+  ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText(o.fake?'❓':'✨',o.x,oy+5);
  }
  // الشخصيات مرتبة بالعمق
  const actors=[];
+ for(const v of VILLAGERS)if(v.x>S.cam-80&&v.x<S.cam+W+80)
+  actors.push({y:0,fn:()=>drawPerson(v.x,gy,v.face,v.anim,{robe:v.robe,skin:v.skin,hair:v.hair,glasses:v.glasses,hat:v.hat,beard:v.beard,bun:v.bun,scale:.92,trim:'#e7e5e4'})});
+ if(S.rescue){const r=S.rescue;
+  actors.push({y:0,fn:()=>{
+   drawPerson(r.x,gy,r.face,r.anim,{robe:r.robe,skin:r.skin,hair:r.hair,scale:.9,trim:'#fde68a'});
+   if(r.state==='captive'){
+    ctx.strokeStyle='rgba(30,20,14,.92)';ctx.lineWidth=5;
+    for(let bx=-34;bx<=34;bx+=17){ctx.beginPath();ctx.moveTo(r.x+bx,gy);ctx.lineTo(r.x+bx,gy-128);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(r.x-42,gy-128);ctx.lineTo(r.x+42,gy-128);ctx.stroke();
+    ctx.font='900 20px system-ui';ctx.textAlign='center';ctx.fillText('🆘',r.x,gy-142+Math.sin(S.time*5)*5);
+   }else{ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.fillText('💚',r.x,gy-132+Math.sin(S.time*5)*4);}
+  }});
+  // منطقة الأمان
+  ctx.fillStyle='rgba(74,222,128,.20)';ctx.beginPath();ctx.ellipse(r.safeX,gy+5,74,16,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(74,222,128,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(r.safeX,gy+5,74,16,0,0,7);ctx.stroke();
+  ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#bbf7d0';
+  ctx.fillText('🏳️ أمان',r.safeX,gy-26);
+ }
  for(const c of COMPANIONS)actors.push({y:0,fn:()=>drawPerson(c.x,gy,c.face,c.anim,{robe:c.robe,skin:c.skin,hair:c.hair,cast:c.castT,elem:c.elem,scale:.96})});
  for(const e of S.enemies)actors.push({y:e.y,fn:()=>drawEnemy(e,gy)});
  for(const d of S.dying)actors.push({y:1,fn:()=>drawDying(d,gy)});
@@ -1156,6 +1348,10 @@ function pagoda(x,gy,s,wall,roof,night){
   for(let k=-1;k<=1;k++){
    ctx.fillStyle=night>.25?'rgba(255,205,110,.95)':'rgba(30,50,80,.75)';
    ctx.fillRect(k*w*.3-9,y-44,18,26);
+   if(night>.25){ctx.fillStyle='rgba(60,35,15,.85)';
+    ctx.beginPath();ctx.arc(k*w*.3,y-33,4.6,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(k*w*.3,y-21,7,5,0,Math.PI,0);ctx.fill();
+    ctx.fillStyle='rgba(120,60,20,.55)';ctx.fillRect(k*w*.3-9,y-44,4,26);}
    ctx.strokeStyle='rgba(60,35,15,.8)';ctx.lineWidth=2;ctx.strokeRect(k*w*.3-9,y-44,18,26);
   }
   // سقف منحني
@@ -1177,6 +1373,10 @@ function hut(x,gy,s,wall,roof,night){
  ctx.fillStyle='#3f2a18';ctx.fillRect(-13,-44,26,44);
  ctx.fillStyle=night>.25?'rgba(255,205,110,.95)':'rgba(30,50,80,.75)';
  ctx.fillRect(-38,-46,18,20);ctx.fillRect(20,-46,18,20);
+ if(night>.25){ctx.fillStyle='rgba(60,35,15,.85)';
+  ctx.beginPath();ctx.arc(-29,-37,4,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(-29,-27,6,4.4,0,Math.PI,0);ctx.fill();
+  ctx.fillRect(20,-46,4,20);ctx.fillRect(34,-46,4,20);}
  ctx.restore();
 }
 function drawStructures(gy,night){
@@ -1415,6 +1615,9 @@ function drawPerson(x,gy,face,anim,o){
   if(o.arrow){ctx.fillStyle='rgba(125,211,252,.9)';
    ctx.beginPath();ctx.moveTo(14,hy-13);ctx.lineTo(2,hy-19);ctx.lineTo(6,hy-7);ctx.closePath();ctx.fill();}
  }
+ if(o.beard){ctx.fillStyle=o.hair||'#292524';ctx.beginPath();ctx.ellipse(8,hy+15,10,11,.2,0,7);ctx.fill();}
+ if(o.glasses){ctx.strokeStyle='#1f2937';ctx.lineWidth=2;ctx.beginPath();ctx.arc(10,hy-2,7,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(3,hy-3);ctx.lineTo(-10,hy-4);ctx.stroke();}
+ if(o.hat){ctx.fillStyle=o.hat;ctx.beginPath();ctx.ellipse(1,hy-13,21,5.5,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(1,hy-14,12,Math.PI,0);ctx.fill();}
  // ذراع أمامية (تسخير)
  if(cast){
   limb(8,shY+10,26,shY+16,10,robe);
@@ -1471,6 +1674,23 @@ function drawEnemy(e,gy){
   cast:e.castT,elem:e.elem,angry:true,scale:boss?1.62:e.type==='elite'?1.16:1.02,
   pants:'#292524',eye:'#dc2626',bun:e.type==='water'});
  ctx.restore();
+ if(e.atkAnimT>0){
+  const k=1-e.atkAnimT/.34,ex=e.x,ey=gy-84+e.y;
+  ctx.save();ctx.globalAlpha=.9*(1-k*.5);
+  if(e.type==='soldier'){ctx.strokeStyle='#fca5a5';ctx.lineWidth=4;ctx.lineCap='round';
+   for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(ex+e.face*(18+k*26),ey+i*17);ctx.lineTo(ex+e.face*(52+k*34),ey+i*17);ctx.stroke();}}
+  else if(e.type==='fire'||e.boss){const g2=ctx.createRadialGradient(ex+e.face*44,ey,2,ex+e.face*44,ey,26+k*30);
+   g2.addColorStop(0,'rgba(255,247,204,.95)');g2.addColorStop(.5,'rgba(251,146,60,.8)');g2.addColorStop(1,'rgba(251,146,60,0)');
+   ctx.fillStyle=g2;ctx.beginPath();ctx.arc(ex+e.face*44,ey,26+k*30,0,7);ctx.fill();}
+  else if(e.type==='earth'){ctx.strokeStyle='rgba(214,163,92,.95)';ctx.lineWidth=6;
+   ctx.beginPath();ctx.ellipse(ex,gy+4,24+k*66,8+k*15,0,0,7);ctx.stroke();
+   ctx.fillStyle='#8a6b45';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(ex+(i-2)*22,gy-6-k*26*(1-Math.abs(i-2)/3),5,0,7);ctx.fill();}}
+  else if(e.type==='water'){ctx.strokeStyle='rgba(56,189,248,.95)';ctx.lineWidth=6;ctx.lineCap='round';
+   ctx.beginPath();ctx.arc(ex+e.face*20,ey+16,30+k*30,e.face>0?-.9:Math.PI-.9,e.face>0?.9:Math.PI+.9);ctx.stroke();}
+  else if(e.type==='elite'){ctx.strokeStyle='rgba(183,139,255,.95)';ctx.lineWidth=5;
+   ctx.beginPath();ctx.ellipse(ex,ey,26+k*40,44+k*26,S.time*9,0,7);ctx.stroke();}
+  ctx.restore();
+ }
  if(e.resist){ctx.font='17px system-ui';ctx.textAlign='center';
   ctx.fillText('🛡️'+ELEMS[e.resist].icon,e.x,gy-(boss?262:182)+e.y);}
  if(e.hurtT>0){ctx.fillStyle='rgba(255,255,255,.4)';
@@ -1511,6 +1731,9 @@ function drawProj(pr){
 
 // ---------- مشاهد مرسومة SVG أصلية ----------
 function sceneSVG(kind){
+ const rankM=/_(S|A|B|C|D)$/.exec(kind||'');
+ const rank=rankM?rankM[1]:null;
+ if(rank)kind=kind.slice(0,-2);
  const P={snow:['#7dd3fc','#e0f2fe','#0369a1','#ffffff','❄️'],dust:['#fcd9a0','#fef3c7','#92400e','#d6a35c','⛰️'],
   wind:['#a5f3fc','#ecfdf5','#0f766e','#6ee7b7','🌪️'],ember:['#7c2d12','#f59e0b','#431407','#fb923c','🔥'],
   boss:['#1a0b2e','#7c2d12','#2b1620','#fb923c','🌋'],mercy:['#7dd3fc','#fef9c3','#0f766e','#ffd76a','🕊️'],
@@ -1532,6 +1755,11 @@ function sceneSVG(kind){
   +fig(150,'#0f766e','#e8b07d')+fig(196,'#0e7490','#c68642')+fig(318,'#65a30d','#8d5524')
   +(kind==='boss'?fig(392,'#1c0a0a','#d99a5b'):'')
   +'<text x="36" y="52" font-size="34">'+P[4]+'</text>'
+  +(rank==='S'?'<g><circle cx="90" cy="46" r="4" fill="#ffd76a"/><circle cx="120" cy="30" r="3" fill="#f472b6"/><circle cx="370" cy="36" r="4" fill="#7dd3fc"/><circle cx="410" cy="58" r="3" fill="#ffd76a"/><path d="M90,46 L70,26 M90,46 L110,26 M90,46 L90,20 M370,36 L350,18 M370,36 L392,18" stroke="#ffd76a" stroke-width="2"/><g transform="translate(240,158)"><rect x="-7" y="-46" width="14" height="46" fill="#94a3b8"/><circle cx="0" cy="-56" r="10" fill="#cbd5e1"/><rect x="-20" y="0" width="40" height="8" fill="#64748b"/></g><text x="240" y="30" text-anchor="middle" font-size="26" font-weight="900" fill="#ffd76a">👑 إرث S</text></g>'
+   :rank==='A'?'<g><path d="M60,20 L90,44 L120,20 L150,44 L180,20" stroke="#f472b6" stroke-width="4" fill="none"/><path d="M300,20 L330,44 L360,20 L390,44 L420,20" stroke="#38bdf8" stroke-width="4" fill="none"/><text x="240" y="30" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">🎉 إرث A</text></g>'
+   :rank==='B'||rank==='C'?'<g fill="rgba(255,255,255,.75)"><ellipse cx="110" cy="40" rx="52" ry="16"/><ellipse cx="360" cy="34" rx="60" ry="18"/></g><text x="240" y="30" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">إرث '+rank+'</text>'
+   :rank==='D'?'<g stroke="rgba(125,211,252,.8)" stroke-width="3">'+Array.from({length:14},(_,i)=>'<line x1="'+(30+i*33)+'" y1="8" x2="'+(20+i*33)+'" y2="42"/>').join('')+'</g><rect width="480" height="190" fill="rgba(2,6,16,.38)"/><text x="240" y="30" text-anchor="middle" font-size="24" font-weight="900" fill="#cbd5e1">🌧️ إرث D</text>'
+   :'')
   +'<circle cx="150" cy="86" r="9" fill="'+P[3]+'"/><circle cx="196" cy="80" r="7" fill="#38bdf8"/><circle cx="318" cy="84" r="8" fill="#d6a35c"/>'
   +'</svg>';
 }
@@ -1544,23 +1772,35 @@ function favoriteElem(){
 function planTactic(){
  const fav=favoriteElem();
  const counter={fire:'water',water:'earth',earth:'air',air:'earth'}[fav];
- S.tactic={counter,fav,quest:S.quest};
- toast('🛡️ تكتيك العدو: دروع ضد '+ELEMS[fav].icon+' '+ELEMS[fav].name+' — بدّل عنصرك!');
- bubble('رعد','انتبه! دروعهم مضادة ل'+ELEMS[fav].name+'، عنصرك المفضل. نوّع تسخيرك!',true);
+ S.tacticStreak=(S.lastFav===fav)?Math.min(9,(S.tacticStreak||0)+1):1;
+ S.lastFav=fav;
+ S.tactic={counter,fav,quest:S.quest,streak:S.tacticStreak};
+ if(S.tacticStreak>=2){
+  toast('🧠 العدو تعلّم أسلوبك! دروع أشد ضد '+ELEMS[fav].icon+' '+ELEMS[fav].name+' وكرات روح وهمية في الطريق');
+  bubble('ليان','يقرؤون أسلوبك يا سليم، وزرعوا كرات روح وهمية وامضة بالأحمر. لا تلمسها!',true);
+ }else{
+  toast('🛡️ تكتيك العدو: دروع ضد '+ELEMS[fav].icon+' '+ELEMS[fav].name+' — بدّل عنصرك!');
+  bubble('رعد','انتبه! دروعهم مضادة ل'+ELEMS[fav].name+'، عنصرك المفضل. نوّع تسخيرك!',true);
+ }
  updateHudSummary();
 }
 function tacticText(){
- return S.tactic?('🛡️ دروع ضد '+ELEMS[S.tactic.fav].name+' — بدّل العنصر'):'🛡️ لا تكتيك مضاد بعد';
+ return S.tactic?('🛡️ دروع ضد '+ELEMS[S.tactic.fav].name+((S.tactic.streak||1)>=2?' (تعلّم أسلوبك ×'+S.tactic.streak+' + كرات وهمية)':'')+' — بدّل العنصر'):'🛡️ لا تكتيك مضاد بعد';
 }
 // ---------- حوارات رفقاء متفرعة + علاقة بينهما ----------
-const TALK={
- layan:{plan:'ليان ترسم خطة ماء: «أشفيك الآن وأعيد طاقتك، ثم اضرب وأنت ثابت».',private:'ليان تهمس: «رعد يبدو صلبًا، لكنه يخاف أن يفقد أحدًا آخر. لا تخبره أنني قلت هذا».',boost:'ليان تبتسم: «كلماتك تصلني كالمطر. لن أتأخر عنك».'},
- raad:{plan:'رعد يضرب الأرض: «أجمع لك روح العناصر، فعّل حالة الحارس في اللحظة الحاسمة».',private:'رعد يخفض صوته: «ليان أنقذت قريتي مرة. أثق بها أكثر مما أثق بالجبال».',boost:'رعد يضحك: «ها! الآن تسمع الأرض خطواتنا أسرع».'}
-};
+const TALK=[
+ {layan:{plan:'ليان ترسم خطة ماء: «أشفيك الآن وأعيد طاقتك، ثم اضرب وأنت ثابت».',private:'ليان تهمس: «رعد يبدو صلبًا، لكنه يخاف أن يفقد أحدًا آخر. لا تخبره أنني قلت هذا».',boost:'ليان تبتسم: «كلماتك تصلني كالمطر. لن أتأخر عنك».'},
+  raad:{plan:'رعد يضرب الأرض: «أجمع لك روح العناصر، فعّل حالة الحارس في اللحظة الحاسمة».',private:'رعد يخفض صوته: «ليان أنقذت قريتي مرة. أثق بها أكثر مما أثق بالجبال».',boost:'رعد يضحك: «ها! الآن تسمع الأرض خطواتنا أسرع».'}},
+ {layan:{plan:'ليان: «لاحظت أنك تكرر عنصرًا واحدًا. بدّل كل ضربتين، ودعني أغطي ظهرك بالماء».',private:'ليان: «كنت أعالج جنود اللهب سرًا قبل أن ألقاك. الرحمة ليست ضعفًا، أليس كذلك؟»',boost:'ليان تضحك: «حتى رعد صار يبتسم حين تشجعنا. لا تخبره».'},
+  raad:{plan:'رعد: «النخبة تقفز فوق ضربات عنصرك المقاوَم. اقترب واصدّ، ثم اضرب من قرب».',private:'رعد: «أخي كان عامل منجم. كل قفص أراه يذكرني به... لن نترك أسيرًا خلفنا».',boost:'رعد يرفع صخرة صغيرة بيد واحدة: «جاهز. قل أين، وأنا هناك».'}},
+ {layan:{plan:'ليان: «خطتنا الأخيرة: أنا أجمع روحك، ورعد يثبّت الأرض، وأنت تصير العناصر الأربعة».',private:'ليان تمسك يدك لحظة: «بعد التوازن... أريد أن أرى البحر دون جنود. معك».',boost:'ليان بعينين لامعتين: «نحن عائلة الآن يا سليم. عائلة التوازن».'},
+  raad:{plan:'رعد: «عهد الجبل: لا أسير يُترك، ولا رفيق يسقط وحده. هذه خطتنا دائمًا».',private:'رعد: «حين ينتهي كل هذا، سأبني بيتًا قرب النهر. ليان تختار المكان، وأنا أرفع الحجارة».',boost:'رعد يهتف: «للتوازن! وللأمم! وللحارس الذي جمعنا!»'}}
+];
 function talkCompanion(key,kind){
  const name=key==='layan'?'ليان':'رعد';
  if(S.playSec<(S.talkCd[key]||0)){toast('💬 '+name+' يحتاج لحظة — حاول بعد '+Math.ceil(S.talkCd[key]-S.playSec)+' ثانية');return false;}
  S.talkCd[key]=S.playSec+60;S.stats.dialogues++;
+ const stage=Math.min(2,S.talkStage[key]||0);
  let extra='';
  if(kind==='plan'){
   if(key==='layan'){const h=Math.round(34+S.trust.layan*.2);S.p.hp=clamp(S.p.hp+h,0,S.p.maxhp);S.p.en=S.p.maxen;extra=' +'+h+' صحة وطاقة كاملة.';}
@@ -1573,9 +1813,12 @@ function talkCompanion(key,kind){
   S.compBoostT=22;S.bond=clamp(S.bond+2,0,100);addTrust(key,3,'شدّدت حيل '+name);
   extra=' الرفقاء أسرع إطلاقًا وعلاجًا لمدة 22 ثانية.';
  }
- const txt=TALK[key][kind]+extra;
+ if(stage>=2){S.bond=clamp(S.bond+4,0,100);extra+=' حوار المرحلة الثالثة: علاقة الرفيقين +4.';}
+ if((S.talkStage[key]||0)<2)S.talkStage[key]=(S.talkStage[key]||0)+1;
+ const line=TALK[stage][key][kind];
+ const txt=line+extra+' (مرحلة الحوار '+(stage+1)+'/3)';
  const box=$('talkBox');if(box)box.innerHTML='<b style="color:#7dd3fc">'+esc(name)+':</b> '+esc(txt);
- bubble(name,TALK[key][kind],true);
+ bubble(name,line,true);
  renderCompanions();checkAch();saveGame(true);
  return true;
 }
@@ -1618,6 +1861,61 @@ function tickSpecial(dt){
   S.special=null;rollSpecial();saveGame(true);
  }
 }
+// ---------- مهام إنقاذ ومرافقة متحركة ----------
+const RESCUE_NAMES=['الطفلة ندى الصغيرة','العامل حجر','الراهبة سحاب','الصياد موج','الحدّادة بريق','المعلّم ريحان'];
+function startRescue(force){
+ if(S.rescue||S.mode!=='play')return false;
+ if(!force&&(S.phase==='fight'||S.rescueCd>0||(!S.free&&S.quest<1)))return false;
+ const dir=S.p.x<WORLD-900?1:-1;
+ const cx=clamp(S.p.x+dir*560,180,WORLD-180);
+ const zone=zoneAt(cx);
+ const name=RESCUE_NAMES[Math.floor(Math.random()*RESCUE_NAMES.length)];
+ S.rescue={x:cx,safeX:clamp(cx-dir*760,120,WORLD-120),state:'captive',t:280,name,nation:zone.name,
+  skin:['#e8b07d','#c68642','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],
+  robe:['#0e7490','#92400e','#0f766e','#b45309'][Math.floor(Math.random()*4)],
+  hair:['#1f2937','#111827','#4a2c14','#6b7280'][Math.floor(Math.random()*4)],anim:rnd(0,9),face:-dir};
+ const g1=spawnEnemy('soldier',clamp(cx-150,60,WORLD-60));g1.rescueGuard=true;
+ const g2=spawnEnemy(zone.weather==='ember'?'fire':'earth',clamp(cx+150,60,WORLD-60));g2.rescueGuard=true;
+ toast('🆘 أسير في '+zone.name+': حرّر '+name+' من الحارسين ثم رافقه لمنطقة الأمان!');
+ bubble('ليان','سمعت صراخًا! أسير محبوس قريب، حرّره ورافقه للأمان.',true);
+ updateHudSummary();saveGame(true);
+ return true;
+}
+function tickRescue(dt){
+ if(S.mode!=='play')return;
+ S.rescueCd=Math.max(0,(S.rescueCd||0)-dt);
+ if(!S.rescue){if(S.rescueCd<=0)startRescue(false);return;}
+ const r=S.rescue;r.t-=dt;r.anim+=dt*9;
+ if(r.state==='captive'){
+  if(!S.enemies.some(e=>e.rescueGuard)){
+   r.state='follow';
+   toast('🔓 تحرّر '+r.name+'! رافقه إلى منطقة الأمان الخضراء');
+   bubble('رعد','حرّ! ابقَ قريبًا منه حتى يصل للأمان.',true);
+   burst(r.x,groundY()-80,'#4ade80',36,260,.8,6,-100);
+  }
+ }else{
+  const dx=S.p.x-r.x;
+  r.face=dx>=0?1:-1;
+  if(Math.abs(dx)>64)r.x+=Math.sign(dx)*Math.min(Math.abs(dx)-40,265*dt);
+  if(Math.abs(r.x-r.safeX)<64&&Math.abs(S.p.x-r.safeX)<420){
+   S.rescueDone++;S.stats.rescues++;S.pts+=8;
+   S.bond=clamp(S.bond+5,0,100);
+   addTrust('layan',6,'أنقذت '+r.name+' ورافقته للأمان');addTrust('raad',6);
+   toast('🆘 وصل '+r.name+' للأمان! +8⭐ وثقة الرفيقين ارتفعت');
+   sfx('win');compSay('sideWin');
+   burst(r.x,groundY()-90,'#ffd76a',50,320,1,7,-120);
+   S.rescue=null;S.rescueCd=55;checkAch();saveGame(true);updateHudSummary();
+   return;
+  }
+ }
+ if(r.t<=0){
+  S.rescueFailed++;addTrust('layan',-5,'فاتت مهلة إنقاذ أسير');addTrust('raad',-5);
+  toast('⏳ فاتت مهلة الإنقاذ... نُقل الأسير بعيدًا');
+  S.enemies=S.enemies.filter(e=>!e.rescueGuard);
+  S.rescue=null;S.rescueCd=55;saveGame(true);updateHudSummary();
+ }
+}
+
 // ---------- إنجازات ----------
 const ACH_DEFS=[
  {id:'first_kill',icon:'⚔️',name:'أول نصر',desc:'اهزم أول عدو',test:()=>S.kills>=1},
@@ -1633,7 +1931,11 @@ const ACH_DEFS=[
  {id:'blocks20',icon:'🛡️',name:'جدار الحارس',desc:'اصدّ 20 ضربة',test:()=>S.stats.blocks>=20},
  {id:'ending',icon:'🌅',name:'عاد التوازن',desc:'أنهِ القصة',test:()=>!!S.ending},
  {id:'trial1',icon:'🏟️',name:'حارس ما بعد الأسطورة',desc:'أكمل تحدي ما بعد النهاية',test:()=>S.stats.trials>=1},
- {id:'all_elems',icon:'🌈',name:'العناصر الأربعة',desc:'تعلّم العناصر كلها',test:()=>EORDER.every(e=>S.learned[e])}
+ {id:'all_elems',icon:'🌈',name:'العناصر الأربعة',desc:'تعلّم العناصر كلها',test:()=>EORDER.every(e=>S.learned[e])},
+ {id:'rescue3',icon:'🆘',name:'محرّر الأسرى',desc:'أنقذ ورافق 3 أسرى للأمان',test:()=>S.rescueDone>=3},
+ {id:'talk_deep',icon:'💞',name:'عائلة التوازن',desc:'حوارات المرحلة الثالثة مع الرفيقين',test:()=>S.talkStage.layan>=2&&S.talkStage.raad>=2},
+ {id:'decoy',icon:'🪤',name:'كاشف الخداع',desc:'انجُ من كرة روح وهمية',test:()=>S.stats.fakes>=1},
+ {id:'legacy_s',icon:'👑',name:'إرث أسطوري',desc:'تصنيف إرث S عند النهاية',test:()=>!!S.ending&&legacyScore().rank==='S'}
 ];
 function checkAch(){
  for(const a of ACH_DEFS){
@@ -1679,7 +1981,8 @@ function updateHudSummary(){
   :(S.free||S.quest>=QUESTS.length?'🌍 التجول الحر':'📜 '+(S.quest+1)+'/'+QUESTS.length+' '+QUESTS[S.quest].title);
  const side=S.side?('🎯 '+sideProgress()+'/'+S.side.goal):'🎯 —';
  const sp=S.special?('🏅 '+specialProgress()+'/'+S.special.goal):'🏅 —';
- el.innerHTML='❤️ <b>'+Math.ceil(S.p.hp)+'</b> • '+esc(q)+' • '+side+' • '+sp+' • '+esc(tacticText());
+ const rs=S.rescue?(' • 🆘 '+(S.rescue.state==='captive'?'حرّر الأسير':'رافقه للأمان')+' ⏳'+Math.ceil(S.rescue.t)):' • 🆘 '+S.rescueDone;
+ el.innerHTML='❤️ <b>'+Math.ceil(S.p.hp)+'</b> • '+esc(q)+' • '+side+' • '+sp+rs+' • '+esc(tacticText());
 }
 // ---------- موت مميز لكل نوع ----------
 function drawDying(d,gy){
@@ -1764,9 +2067,12 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{
 $('btnHelp').onclick=()=>$('helpScr').classList.remove('hidden');
 $('btnMap').onclick=()=>{drawMap();$('mapScr').classList.remove('hidden');};
 $('btnSkills').onclick=()=>{renderSkills();$('skillScr').classList.remove('hidden');};
-$('btnPause').onclick=()=>{if(S.mode==='play')S.mode='pause';refreshPauseLabels();$('pauseScr').classList.remove('hidden');};
+$('btnPause').onclick=()=>{if(S.mode==='play')S.mode='pause';refreshPauseLabels();refreshSlots();$('pauseScr').classList.remove('hidden');};
 $('btnSave').onclick=()=>saveGame(false);
 $('btnComp').onclick=()=>{renderCompanions();$('compScr').classList.remove('hidden');};
+document.querySelectorAll('[data-ctab]').forEach(b=>b.onclick=()=>{S.compTab=b.dataset.ctab;renderCompanions();saveGame(true);});
+document.querySelectorAll('[data-slot-save]').forEach(b=>b.onclick=()=>saveSlot(+b.dataset.slotSave));
+document.querySelectorAll('[data-slot-load]').forEach(b=>b.onclick=()=>loadSlot(+b.dataset.slotLoad));
 $('decA').onclick=()=>chooseDecision('a');
 $('decB').onclick=()=>chooseDecision('b');
 function refreshPauseLabels(){
@@ -1805,7 +2111,7 @@ function startGame(continueSave){
  S.mode='play';S.phase=S.free?'free':'go';
  for(const c of COMPANIONS)c.x=S.p.x+c.off;
  document.body.classList.toggle('bigfont',S.bigFont);
- S.side=null;S.special=null;rollSide();rollSpecial();applyHud();startMusic();ensureAmbient();checkAch();
+ S.side=null;S.special=null;S.rescue=null;S.rescueCd=25;rollSide();rollSpecial();applyHud();startMusic();ensureAmbient();checkAch();
  $('startScr').classList.add('hidden');$('endScr').classList.add('hidden');
  $('btnSound').textContent=S.sound?'🔊':'🔇';
  updateQuestUI();
@@ -1898,7 +2204,8 @@ if('serviceWorker' in navigator){
 window.__game={get S(){return S;},attack,switchElem,activateAvatar,startGame,saveGame,loadSave,QUESTS,ELEMS,
  COMPANIONS,DECISIONS,SIDE_DEFS,rollSide,sideProgress,exportSave,importSave,showDecision,chooseDecision,
  renderCompanions,decisionSummary,legacyText,completeQuest,triggerQuest,spawnEnemy,talkCompanion,rollSpecial,specialProgress,SPECIAL_DEFS,ACH_DEFS,checkAch,startTrial,sceneSVG,favoriteElem,planTactic,tacticText,applyHud,updateHudSummary,
- get fps(){return fps;},teleport:x=>{S.p.x=x;S.lastX=x;},hurt:hurtPlayer};
+ get fps(){return fps;},teleport:x=>{S.p.x=x;S.lastX=x;},hurt:hurtPlayer,
+ startRescue,tickRescue,legacyScore,branchLines,saveSlot,loadSlot,refreshSlots,applyCompTab,VILLAGERS};
 </script>
 </body>
 </html>
