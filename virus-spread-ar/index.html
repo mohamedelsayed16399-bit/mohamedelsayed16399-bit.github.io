@@ -18,7 +18,7 @@ button{font-family:inherit;cursor:pointer}
 h1{font-size:30px;margin:6px 0 2px}
 .sub{color:var(--mut);font-size:14px;line-height:1.7}
 .card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-#apkBtn{display:block;width:100%;margin:12px 0 4px;padding:16px;border-radius:16px;font-size:20px;font-weight:900;color:#231400;text-align:center;text-decoration:none;background:linear-gradient(145deg,#ffd166,#fb8500);box-shadow:0 8px 22px rgba(251,133,0,.5);border:3px solid #fff}
+#apkBtn{display:flex;align-items:center;justify-content:center;min-height:58px;width:100%;margin:12px 0 4px;padding:16px;border-radius:16px;font-size:20px;font-weight:900;color:#231400;text-align:center;text-decoration:none;background:linear-gradient(145deg,#ffd166,#fb8500);box-shadow:0 8px 22px rgba(251,133,0,.5);border:3px solid #fff}
 #apkBtn:active{transform:scale(.97)}
 @media (display-mode:standalone){#apkBtn{display:none!important}}
 .modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -113,6 +113,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 textarea{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#0e2739;color:var(--ink);font-size:13px;min-height:96px;direction:ltr;text-align:left}
 body.large #app{zoom:1.14}
 body.large #bottomBar .in{zoom:1.08}
+.newsTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 2px}
+.newsTabs button{min-height:48px;border-radius:13px;border:1.5px solid var(--line);background:#0e2739;color:var(--mut);font-weight:900;font-size:13px;padding:6px 2px}
+.newsTabs button.sel{background:var(--amber);color:#231400;border-color:var(--amber)}
+.sceneBox{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0e2739}
+.sceneBox svg{display:block;width:100%;height:auto}
+.advGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.advMini{border:1.5px solid var(--line);background:#0e2739;border-radius:14px;padding:10px;text-align:center}
+.advMini svg{width:58px;height:58px;border-radius:50%}
+.advMini .nm{font-weight:900;font-size:13.5px;display:block;margin-top:2px}
+.advMini .rl{color:var(--mut);font-size:11.5px;font-weight:700;display:block}
+.advMini button{width:100%;min-height:44px;margin-top:6px;border-radius:10px;border:1.5px solid var(--line);background:#122c40;color:var(--ink);font-weight:800;font-size:12.5px}
+.advMini button:disabled{opacity:.45}
+.relBar{height:9px;background:#071522;border-radius:999px;overflow:hidden;margin:4px 0 8px}
+.relBar>i{display:block;height:100%;background:linear-gradient(90deg,#38b6ff,#2ee6a8)}
+.rivalCard{border:2px solid #b388ff;background:linear-gradient(160deg,#241a3d,#122c40)}
+.confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:80;pointer-events:none;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.15}}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.tw{animation:twinkle 2.2s ease-in-out infinite}
+.fl{animation:floaty 3.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -163,7 +184,7 @@ body.large #bottomBar .in{zoom:1.08}
         <button class="ghostBtn" id="achBtnStart">🏆 الإنجازات</button>
         <button class="ghostBtn" id="soundBtnStart">🔊 الصوت: يعمل</button>
       </div>
-      <p class="small">الإصدار الثالث: مستشارون ومهام وسجل قصة ونهايات مصنّفة. لعبة خيالية تعليمية بالكامل: لا أسماء ممرضات حقيقية ولا تفاصيل بيولوجية، فقط أرقام مجردة (انتقال/شدة/تخفي) لتجربة قرارات الانتشار والاحتواء. تعمل دون إنترنت بعد أول فتح، وتُحفظ الجولة تلقائيًا.</p>
+      <p class="small">الإصدار الرابع: خصم «شبكة الهمس» يخطط ويتذكر ويغيّر خطته، حوارات مستشارين متفرعة وعلاقات بينهم، مهام مدن خاصة، قرارات مصيرية تعود عواقبها، ومشاهد مرسومة حية وختامية. لعبة خيالية تعليمية بالكامل: لا أسماء ممرضات حقيقية ولا تفاصيل بيولوجية، فقط أرقام مجردة (انتقال/شدة/تخفي) لتجربة قرارات الانتشار والاحتواء. تعمل دون إنترنت بعد أول فتح، وتُحفظ الجولة تلقائيًا.</p>
     </div>
   </section>
 
@@ -235,23 +256,52 @@ body.large #bottomBar .in{zoom:1.08}
     </div>
 
     <div id="panelNews" class="hidden">
-      <div class="card">
-        <b style="font-size:17px">🧭 غرفة العمليات — مستشاروك</b>
-        <div id="advisorCard" style="margin-top:10px"></div>
+      <div class="newsTabs" role="tablist" aria-label="أقسام غرفة العمليات">
+        <button data-ntab="ops" class="sel" aria-selected="true">🧭 العمليات</button>
+        <button data-ntab="missions" aria-selected="false">🎯 المهام</button>
+        <button data-ntab="policies" aria-selected="false">🗞️ القرارات</button>
+        <button data-ntab="feed" aria-selected="false">📰 الأخبار</button>
       </div>
-      <div class="card">
-        <b style="font-size:17px">🎯 المهام الجارية</b>
-        <p class="small">ثلاث مهام بمهل ومكافآت؛ إنجازها يمنح نقاطًا/ميزانية، وانتهاء مهلتها يستبدلها.</p>
-        <div id="missionList"></div>
+      <div id="ntab-ops">
+        <div class="card">
+          <b style="font-size:17px">🏙️ المدينة الآن</b>
+          <div class="sceneBox" id="sceneBox" style="margin-top:10px" role="img" aria-label="مشهد مرسوم حي لمدينة وغرفة عمليات يتغير مع حالة الموجة والاقتصاد والخوف"></div>
+          <p class="small" id="sceneCap"></p>
+        </div>
+        <div class="card rivalCard">
+          <b style="font-size:17px">🎭 الخصم — شبكة الهمس</b>
+          <div id="rivalCard" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <b style="font-size:17px">🧭 غرفة العمليات — مستشاروك</b>
+          <div id="advisorCard" style="margin-top:10px"></div>
+          <div id="advisorTalk"></div>
+        </div>
       </div>
-      <div class="card">
-        <b style="font-size:17px">🗞️ قرارات سريعة</b>
-        <p class="small" id="policyHint"></p>
-        <div id="policyBtns"></div>
+      <div id="ntab-missions" class="hidden">
+        <div class="card">
+          <b style="font-size:17px">🎯 المهام الجارية</b>
+          <p class="small">ثلاث مهام بمهل ومكافآت؛ إنجازها يمنح نقاطًا/ميزانية، وانتهاء مهلتها يستبدلها.</p>
+          <div id="missionList"></div>
+        </div>
+        <div class="card">
+          <b style="font-size:17px">🏙️ مهام المدن الخاصة</b>
+          <p class="small">مهمتان لمدينتين بعينهما بمهلة ومكافأة؛ انتهاء المهلة له عاقبة على الثقة/الرضا.</p>
+          <div id="cityMissionList"></div>
+        </div>
       </div>
-      <div class="card">
-        <b style="font-size:17px">📰 سجل الأخبار</b>
-        <div id="newsFeed"></div>
+      <div id="ntab-policies" class="hidden">
+        <div class="card">
+          <b style="font-size:17px">🗞️ قرارات سريعة</b>
+          <p class="small" id="policyHint"></p>
+          <div id="policyBtns"></div>
+        </div>
+      </div>
+      <div id="ntab-feed" class="hidden">
+        <div class="card">
+          <b style="font-size:17px">📰 سجل الأخبار</b>
+          <div id="newsFeed"></div>
+        </div>
       </div>
     </div>
 
@@ -287,6 +337,8 @@ body.large #bottomBar .in{zoom:1.08}
         <button class="ghostBtn" id="volumeBtn" style="width:100%">🔉 مستوى الصوت: متوسط</button>
         <div style="height:8px"></div>
         <button class="ghostBtn" id="musicBtn" style="width:100%">🎵 الموسيقى الخلفية: صامتة</button>
+        <div style="height:8px"></div>
+        <button class="ghostBtn" id="ambientBtn" style="width:100%">🌃 طبقة بيئية (مدينة/هواء): تعمل</button>
         <div style="height:8px"></div>
         <button class="ghostBtn" id="fontBtn" style="width:100%">🔠 حجم الخط: عادي</button>
         <div style="height:8px"></div>
@@ -371,7 +423,11 @@ const ACHIEVEMENTS=[
  ['challenge','🎯','متحدٍّ','الفوز مع تحدي إضافي مفعّل'],['win','🏆','انتصار كامل','الفوز في أي طور'],
  ['missions5','🎯','منجز المهام','إنجاز 5 مهام في جولة واحدة'],['decisions10','🧭','قائد حاسم','اتخاذ 10 قرارات في جولة'],
  ['fastWin','🚀','حسم سريع','الفوز قبل اليوم 100'],['cleanContain','✨','احتواء نظيف','الفوز بالاحتواء وذروة الإصابة أقل من 2٪'],
- ['vax80','💉','تحصين شامل','تغطية لقاح 80٪ من العالم'],['journal','📖','قصة كاملة','فتح فصول سجل القصة الخمسة في جولة']
+ ['vax80','💉','تحصين شامل','تغطية لقاح 80٪ من العالم'],['journal','📖','قصة كاملة','فتح فصول سجل القصة الخمسة في جولة'],
+ ['rivalRebut','🎭','رد علني ناجح','نجاح الرد العلني على شبكة الهمس'],
+ ['fate3','🧭','قرارات مصيرية','اتخاذ القرارات المصيرية الثلاثة في جولة'],
+ ['cityMissions3','🏙️','بطل المدن','إنجاز 3 مهام مدن خاصة في جولة'],
+ ['advisorTalk','💬','مجلس المستشارين','التحدث مع المستشارين الأربعة في جولة']
 ];
 const NEWS={
  start:['رُصدت أول حالة غامضة والأطباء يراقبون الوضع.','تقارير عن أعراض غير مفسرة في مدينة واحدة.'],
@@ -519,7 +575,7 @@ function checkMissions(){
     const m=MISSIONS.find(x=>x.id===ms.id);if(!m)return false;
     if(m.metric(G)>=m.target){
       G.points+=m.reward;G.missionsDone=(G.missionsDone||0)+1;G.missionsSeen.push(m.id);changed=true;
-      toast('🎯 مهمة منجزة: '+m.t+' (+'+m.reward+')');pushNews('calm','مهمة منجزة: '+m.t);chime(true);
+      toast('🎯 مهمة منجزة: '+m.t+' (+'+m.reward+')');celebrate();pushNews('calm','مهمة منجزة: '+m.t);chime(true);
       return false;
     }
     if(G.day>ms.deadline){
@@ -555,16 +611,335 @@ function checkChapters(){
     }
   }
 }
+
+/* ===== الخصم: شبكة الهمس (شخصية خيالية تخطط وتتذكر وتغيّر خطتها) ===== */
+const RIVAL_PLANS=[
+ {id:'trust',mode:'contain',t:'ضرب الثقة',weak:g=>100-g.trust,fixed:g=>g.trust>=68,
+  hint:'ارفع الثقة فوق 68٪ بمؤتمر شفاف وبيانات مفتوحة فيغيّر خطته.',
+  attack:g=>{g.trust-=5;g.misinfo+=9;return 'همسات تقوّض الثقة: ثقة −5، شائعات +9';}},
+ {id:'compliance',mode:'contain',t:'كسر الامتثال',weak:g=>100-g.compliance,fixed:g=>g.compliance>=68,
+  hint:'ارفع الامتثال فوق 68٪ بالتوعية والثقة فيغيّر خطته.',
+  attack:g=>{g.compliance-=6;g.fear+=4;return 'دعوات لتجاهل الإجراءات: امتثال −6، خوف +4';}},
+ {id:'econ',mode:'contain',t:'إنهاك الاقتصاد',weak:g=>100-g.econ,fixed:g=>g.econ>=78,
+  hint:'ارفع الاقتصاد فوق 78٪ بدعم المدن المغلقة فيغيّر خطته.',
+  attack:g=>{g.econ-=6;g.approval-=4;return 'ذعر أسواق مصنوع: اقتصاد −6، رضا −4';}},
+ {id:'hosp',mode:'contain',t:'إرهاق الطواقم',weak:g=>g.staffFatigue+globalOccupancy()*30,fixed:g=>g.staffFatigue<30&&globalOccupancy()<.6,
+  hint:'خفف إرهاق الطواقم وإشغال المستشفيات فيغيّر خطته.',
+  attack:g=>{g.staffFatigue+=10;g.trust-=3;return 'إشاعات عن انهيار المستشفيات: إرهاق +10، ثقة −3';}},
+ {id:'research',mode:'contain',t:'تشكيك في الأبحاث',weak:g=>100-g.cure,fixed:g=>g.cure>=75,
+  hint:'ادفع الأبحاث فوق 75٪ فيفقد تشكيكه أثره ويغيّر خطته.',
+  attack:g=>{g.cure=Math.max(0,g.cure-2.5);g.misinfo+=6;return 'تشكيك في المختبرات: أبحاث −2.5٪، شائعات +6';}},
+ {id:'expose',mode:'spread',t:'فضح الموجة',weak:g=>g.media+(g.detected?30:0),fixed:g=>g.media<35,
+  hint:'اخفض اهتمام الإعلام بالتخفي والتشويش فيغيّر خطته.',
+  attack:g=>{g.media+=9;g.cure=Math.min(100,g.cure+2);return 'تسريبات تكشف الموجة: إعلام +9، أبحاث +2٪';}},
+ {id:'stealth',mode:'spread',t:'كسر التخفي',weak:g=>60-g.traits.stealth*25,fixed:g=>g.traits.stealth>=1.6,
+  hint:'طوّر التخفي فوق 1.6 فيفقد أثرك ويغيّر خطته.',
+  attack:g=>{g.traits.stealth=Math.max(0,g.traits.stealth-.25);g.fear+=5;return 'رصد مبكر يقصّ التخفي: تخفي −0.25، خوف +5';}},
+ {id:'travel',mode:'spread',t:'قطع المسارات',weak:g=>70-infectedCities()*3,fixed:g=>infectedCities()>=18,
+  hint:'أوصل الموجة إلى 18 مدينة فتصبح قطع المسارات بلا جدوى.',
+  attack:g=>{const w=[...g.cities].filter(c=>c.inf>100&&c.closed===0).sort((a,b)=>b.inf-a.inf)[0];
+    if(w)w.closed=10;g.econ-=3;return 'ضغط لإغلاق '+(w?w.name:'المسارات')+': إغلاق 10 أيام';}},
+ {id:'cure',mode:'spread',t:'تسريع العلاج',weak:g=>g.cure,fixed:g=>g.traits.resist>=.7,
+  hint:'طوّر مقاومة العلاج فوق 0.7 فيغيّر خطته.',
+  attack:g=>{g.cure=Math.min(100,g.cure+3);return 'حشد تمويل للمختبرات: أبحاث +3٪';}}];
+function rivalPlanObj(id){return RIVAL_PLANS.find(x=>x.id===id)||null;}
+function chooseRivalPlan(){
+  const pool=RIVAL_PLANS.filter(x=>x.mode===G.mode);
+  const cur=rivalPlanObj(G.rival.plan);
+  const sorted=[...pool].sort((a,b)=>b.weak(G)-a.weak(G));
+  const best=sorted[0];
+  if(cur&&cur.fixed(G)&&best.id!==cur.id){
+    G.rival.memory.push({day:G.day,text:'أصلحتَ «'+cur.t+'» فغيّرتُ خطتي إلى «'+best.t+'»'});
+    G.rival.memory=G.rival.memory.slice(-6);
+    pushNewsText('🎭 شبكة الهمس غيّرت خطتها: من «'+cur.t+'» إلى «'+best.t+'» بعد أن أصلحتَ المؤشر.');
+    G.rival.plan=best.id;return best;
+  }
+  if(!cur)G.rival.plan=best.id;
+  return rivalPlanObj(G.rival.plan)||best;
+}
+function rivalTick(){
+  if(!G||G.over||G.day<20)return;
+  const plan=chooseRivalPlan();
+  if(G.day<G.rival.cooldownUntil)return;
+  if(G.day-G.rival.lastAttack<10)return;
+  G.rival.lastAttack=G.day;G.rival.attacks++;
+  G.rival.strength=clamp(G.rival.strength+2,0,100);
+  const txt=plan.attack(G);clampMetrics();
+  G.rival.lastText='اليوم '+G.day+': خطة «'+plan.t+'» — '+txt;
+  const lastDec=G.advisorLog&&G.advisorLog.length?G.advisorLog[G.advisorLog.length-1]:null;
+  G.rival.memory.push({day:G.day,text:'هاجمتُ عبر «'+plan.t+'»'+(lastDec?' وأنا أتذكر قرارك: «'+lastDec.text+'»':'')});
+  G.rival.memory=G.rival.memory.slice(-6);
+  pushNewsText('🎭 شبكة الهمس: '+txt);
+}
+function rebutRival(){
+  if(!G||G.over)return false;
+  const cost=12;
+  if(G.day<G.rival.cooldownUntil){toast('الرد العلني متاح مجددًا في اليوم '+G.rival.cooldownUntil);return false;}
+  if(G.points<cost){toast('لا تكفي النقاط/الميزانية للرد العلني (12)');beep(180,.15);return false;}
+  G.points-=cost;G.spent+=cost;G.decisions++;G.rival.rebuttals++;
+  G.rival.cooldownUntil=G.day+14;
+  const chance=G.mode==='contain'?.25+G.trust/100*.65:.3+Math.min(.5,G.traits.stealth*.22);
+  const ok=rnd()<chance;
+  if(ok){
+    G.misinfo=Math.max(0,G.misinfo-25);G.trust+=6;G.compliance+=4;G.rival.strength=clamp(G.rival.strength-18,0,100);
+    G.rival.lastText='اليوم '+G.day+': ردّك العلني نجح، وانكشفت همسات الشبكة.';
+    G.rival.memory.push({day:G.day,text:'ردّك العلني أوجعني؛ سأصمت أسبوعين وأعيد الحساب'});
+    toast('🎭 رد علني ناجح: شائعات −25، ثقة +6');pushNewsText('🎭 الرد العلني على شبكة الهمس نجح والجمهور التفّ حول الخطة.');
+    unlockAch('rivalRebut');celebrate();
+  }else{
+    G.fear+=5;G.trust-=3;G.rival.strength=clamp(G.rival.strength+6,0,100);
+    G.rival.lastText='اليوم '+G.day+': ردّك العلني ارتدّ عليك جزئيًا.';
+    G.rival.memory.push({day:G.day,text:'ردّك العلني لم يقنع الجمهور؛ ذاكرتي أطول من مؤتمرك'});
+    toast('🎭 الرد العلني لم يقنع الجمهور: خوف +5، ثقة −3');pushNewsText('🎭 شبكة الهمس سخرت من الرد العلني وزادت همساتها.');
+  }
+  G.rival.memory=G.rival.memory.slice(-6);
+  clampMetrics();chime(ok);renderAll();saveGame(true);
+  return ok;
+}
+/* ===== قرارات مصيرية متسلسلة العواقب ===== */
+const FATES=[
+ {id:'fate1',day:24,
+  t:g=>g.mode==='contain'?'🧭 قرار مصيري: البيانات الخام':'🧭 قرار مصيري: أثر التسريب',
+  d:g=>g.mode==='contain'?'تملك بيانات تفصيلية عن الموجة. نشرها كاملة يبني ثقة لكنه يرفع الخوف، وتلخيصها يهدئ الجمهور لكنه يفتح باب الشائعات. سيعود أثر اختيارك بعد أسبوعين.'
+    :'ظهرت تسريبات عن نمط انتشار غامض. تعميق التخفي يحميك الآن لكنه يكلّف زخمًا، وترك الضجيج يتصاعد يشتت الحكومات لكنه يسرّع أبحاثها. سيعود الأثر بعد أسبوعين.',
+  choices:[
+   {label:g=>g.mode==='contain'?'نشر البيانات كاملة':'تعميق التخفي فورًا',e:'ثقة/تخفٍّ +، خوف/كلفة زخم',
+    now:g=>{if(g.mode==='contain'){g.trust+=8;g.fear+=5;}else{g.traits.stealth+=.3;g.points=Math.max(0,g.points-6);}},
+    later:g=>{if(g.mode==='contain'){g.compliance+=7;g.misinfo=Math.max(0,g.misinfo-15);return 'البيانات الكاملة صارت مرجعًا موثوقًا: امتثال +7، شائعات −15';}
+      g.media=Math.max(0,g.media-12);return 'التخفي العميق أخّر الرصد: إعلام −12';}},
+   {label:g=>g.mode==='contain'?'نشر ملخص مطمئن':'ترك الضجيج يتصاعد',e:'هدوء الآن، مخاطرة لاحقة',
+    now:g=>{if(g.mode==='contain'){g.fear-=6;g.approval+=4;}else{g.fear+=7;g.media+=8;}},
+    later:g=>{if(g.mode==='contain'){g.misinfo+=16;g.trust-=6;return 'الملخص المطمئن انقلب شائعات: شائعات +16، ثقة −6';}
+      g.cure=Math.min(100,g.cure+4);return 'الضجيج حشد المختبرات: أبحاث +4٪';}}]},
+ {id:'fate2',day:54,
+  t:g=>g.mode==='contain'?'🧭 قرار مصيري: أولوية الحماية':'🧭 قرار مصيري: وجهة القفزة',
+  d:g=>g.mode==='contain'?'الموارد لا تكفي الجميع. حماية المدن الكبرى تحمي الاقتصاد، وحماية الأشد إصابة تخفف المستشفيات. العاقبة تعود بعد أسبوعين.'
+    :'طاقتك تكفي قفزة كبرى واحدة: نحو مدن السفر الكبرى لزخم سريع، أو نحو الجزر والمدن الهادئة لبقاء أطول. العاقبة تعود بعد أسبوعين.',
+  choices:[
+   {label:g=>g.mode==='contain'?'أولوية المدن الكبرى':'قفزة مدن السفر',e:'اقتصاد/زخم الآن',
+    now:g=>{if(g.mode==='contain'){g.econ+=7;g.approval+=4;}else{g.traits.travel+=.35;g.media+=6;}},
+    later:g=>{if(g.mode==='contain'){g.staffFatigue+=10;g.trust-=4;return 'المدن الأشد إصابة شعرت بالترك: إرهاق +10، ثقة −4';}
+      const w=[...g.cities].filter(c=>c.inf>100&&c.closed===0)[0];if(w)w.closed=12;
+      return 'مدن السفر أُغلقت احترازيًا: إغلاق مدينة مصابة 12 يومًا';}},
+   {label:g=>g.mode==='contain'?'أولوية الأشد إصابة':'التمدد الهادئ للجزر',e:'مستشفيات/بقاء أطول',
+    now:g=>{if(g.mode==='contain'){g.staffFatigue=Math.max(0,g.staffFatigue-12);g.trust+=5;}else{g.traits.stealth+=.25;g.traits.travel+=.15;}},
+    later:g=>{if(g.mode==='contain'){g.econ-=5;g.compliance+=6;return 'الاقتصاد تألم لكن الامتثال تماسك: اقتصاد −5، امتثال +6';}
+      g.points+=14;return 'التمدد الهادئ أثمر نقاط تطور +14';}}]},
+ {id:'fate3',day:88,
+  t:g=>g.mode==='contain'?'🧭 قرار مصيري: لحظة الانفتاح':'🧭 قرار مصيري: الموجة الأخيرة',
+  d:g=>g.mode==='contain'?'الضغط لإعادة فتح كل شيء يتصاعد. الانفتاح المبكر ينعش الاقتصاد ويخاطر بموجة جديدة، والانتظار يحمي الصحة ويُتعب الجمهور. العاقبة تعود بعد أسبوعين وتظهر في النهاية.'
+    :'اقترب الحسم. موجة أخيرة صاخبة قد تحسم سريعًا أو تستنفر العالم ضدك، والزحف الصامت أبطأ وأأمن. العاقبة تعود بعد أسبوعين وتظهر في النهاية.',
+  choices:[
+   {label:g=>g.mode==='contain'?'انفتاح مبكر محسوب':'موجة أخيرة صاخبة',e:'مكسب سريع ومخاطرة',
+    now:g=>{if(g.mode==='contain'){g.econ+=9;g.approval+=5;g.relaxDays=10;}else{for(const c of g.cities)if(c.inf>0){c.inf=clamp(c.inf*1.18,0,c.pop*.97);updateAge(c);}g.fear+=8;g.media+=10;}},
+    later:g=>{if(g.mode==='contain'){g.fear+=6;g.compliance-=5;return 'الانفتاح المبكر أيقظ قلقًا جديدًا: خوف +6، امتثال −5';}
+      g.cure=Math.min(100,g.cure+5);return 'الصخب استنفر المختبرات: أبحاث +5٪';}},
+   {label:g=>g.mode==='contain'?'الانتظار حتى الانحسار':'زحف صامت حتى النهاية',e:'أمان أطول وكلفة صبر',
+    now:g=>{if(g.mode==='contain'){g.compliance+=6;g.econ-=4;}else{g.traits.stealth+=.3;g.media=Math.max(0,g.media-8);}},
+    later:g=>{if(g.mode==='contain'){g.trust+=7;g.fear-=6;return 'الصبر كوفئ بثقة راسخة: ثقة +7، خوف −6';}
+      g.points+=12;return 'الزحف الصامت جمع نقاط تطور +12';}}]}];
+function fateTick(){
+  if(!G||G.over)return;
+  /* عواقب عائدة */
+  G.fateQueue=G.fateQueue.filter(q=>{
+    if(G.day<q.day)return true;
+    const f=FATES.find(x=>x.id===q.id);if(!f)return false;
+    const txt=f.choices[q.choice].later(G);clampMetrics();
+    G.journal.push({day:G.day,t:'عاقبة قرار مصيري',text:txt});
+    pushNewsText('🧭 عادت عاقبة قرارك: '+txt);toast('🧭 عاقبة قرار مصيري عادت');
+    return false;
+  });
+  if(G.pendingEvent||G.fatePending)return;
+  const next=FATES.find(f=>G.day>=f.day&&!G.fate.some(x=>x.id===f.id));
+  if(next)showFate(next);
+}
+function showFate(f){
+  G.fatePending=f.id;speedBeforeEvent=speed||1;setSpeed(0);
+  $('eventSheet').innerHTML='<div class="endTitle">'+f.t(G)+'</div><p class="sub">'+f.d(G)+'</p>'+
+    '<p class="small">⏸️ توقف الوقت. هذا قرار مصيري: أثره يعود بعد 14 يومًا ويُذكر في نهاية الجولة.</p>'+
+    f.choices.map((ch,i)=>'<button class="choiceBtn" data-fate="'+i+'">'+ch.label(G)+'<span class="e">'+ch.e+'</span></button>').join('');
+  $('eventModal').classList.remove('hidden');
+  $('eventSheet').querySelectorAll('[data-fate]').forEach(b=>b.onclick=()=>resolveFate(+b.dataset.fate));
+  beep(392,.3,'triangle');
+}
+function resolveFate(idx){
+  const f=FATES.find(x=>x.id===G.fatePending);if(!f)return false;
+  const ch=f.choices[idx]||f.choices[0];
+  ch.now(G);clampMetrics();G.decisions++;
+  G.fate.push({id:f.id,choice:ch.label(G),day:G.day});
+  G.fateQueue.push({id:f.id,choice:idx,day:G.day+14});
+  G.fatePending=null;
+  G.journal.push({day:G.day,t:f.t(G),text:'اخترت: '+ch.label(G)});
+  G.advisorLog.push({day:G.day,text:ch.label(G)});G.advisorLog=G.advisorLog.slice(-8);
+  $('eventModal').classList.add('hidden');
+  pushNewsText('🧭 قرار مصيري: '+ch.label(G));toast('🧭 '+ch.label(G));chime(true);
+  if(G.fate.length>=3)unlockAch('fate3');
+  checkAch();renderAll();saveGame(true);
+  if(!G.over)setSpeed(speedBeforeEvent||1);
+  return true;
+}
+/* ===== حوارات المستشارين المتفرعة وعلاقاتهم ===== */
+const ADV_REL=[['doc','log','تحالف الميدان'],['doc','media','تحالف الثقة'],['media','econ','خصومة الأرقام والعناوين'],['econ','log','خصومة الميزانية واللوجستيات']];
+function advisorTalk(id,act){
+  const a=ADVISORS.find(x=>x.id===id);if(!a||!G||G.over)return false;
+  const ready=G.advisorTalk[id]||0;
+  if(G.day<ready){toast(a.name+' متاح للحوار مجددًا في اليوم '+ready);return false;}
+  G.advisorTalk[id]=G.day+7;
+  if(!G.advisorTalked.includes(id))G.advisorTalked.push(id);
+  const rel=G.advisorRel;let msg='';
+  const ally=ADV_REL.find(r=>(r[0]===id||r[1]===id)&&r[2].startsWith('تحالف'));
+  const foe=ADV_REL.find(r=>(r[0]===id||r[1]===id)&&r[2].startsWith('خصومة'));
+  if(act==='plan'){
+    rel[id]=clamp(rel[id]+4,0,100);
+    if(id==='doc'){G.staffFatigue=Math.max(0,G.staffFatigue-8);msg=a.name+' وضعت خطة مستشفيات: إرهاق الطواقم −8';}
+    else if(id==='econ'){G.econ+=4;msg=a.name+' قدّم خطة إنعاش: اقتصاد +4';}
+    else if(id==='media'){G.misinfo=Math.max(0,G.misinfo-14);G.trust+=3;msg=a.name+' أطلقت خطة رسائل: شائعات −14، ثقة +3';}
+    else{G.compliance+=5;msg=a.name+' أعاد جدولة الفرق: امتثال +5';}
+    if(ally){const other=ally[0]===id?ally[1]:ally[0];
+      if(rel[other]>=55){G.trust+=2;msg+=' — و'+ADVISORS.find(x=>x.id===other).name+' دعم الخطة ('+ally[2]+'): ثقة +2';}}
+  }else if(act==='private'){
+    rel[id]=clamp(rel[id]+6,0,100);G.trust+=2;
+    const relTxt=ADV_REL.filter(r=>r[0]===id||r[1]===id).map(r=>{
+      const other=r[0]===id?r[1]:r[0];
+      return r[2]+' مع '+ADVISORS.find(x=>x.id===other).name+' (علاقته بك '+Math.round(rel[other])+'٪)';}).join('، ');
+    msg=a.name+' على انفراد: «'+relTxt+'». ثقة +2';
+  }else{ /* scold */
+    rel[id]=clamp(rel[id]-9,0,100);
+    if(id==='doc'){G.staffFatigue=Math.max(0,G.staffFatigue-5);msg='وبّخت '+a.name+' فشدّت حيلها: إرهاق −5، لكنها تحملها لك';}
+    else if(id==='econ'){G.econ+=3;msg='وبّخت '+a.name+' فأغلق تسربًا: اقتصاد +3، لكنه يحملها لك';}
+    else if(id==='media'){G.misinfo=Math.max(0,G.misinfo-10);msg='وبّخت '+a.name+' فاشتدت حملتها: شائعات −10، لكنها تحملها لك';}
+    else{G.compliance+=4;msg='وبّخت '+a.name+' فسرّع الفرق: امتثال +4، لكنه يحملها لك';}
+    if(foe){const other=foe[0]===id?foe[1]:foe[0];
+      if(rel[other]<45){G.approval-=3;msg+=' — و'+ADVISORS.find(x=>x.id===other).name+' اعترض علنًا ('+foe[2]+'): رضا −3';}}
+  }
+  clampMetrics();toast('💬 '+msg);pushNewsText('💬 '+msg);chime(true);
+  if(G.advisorTalked.length>=4)unlockAch('advisorTalk');
+  renderAll();saveGame(true);
+  return true;
+}
+/* ===== مهام مدن خاصة ===== */
+function seedCityMissions(){
+  G.cityMissions=G.cityMissions||[];
+  let guard=0;
+  while(G.cityMissions.length<2&&guard++<40){
+    const sorted=[...G.cities].sort((a,b)=>b.inf/b.pop-a.inf/a.pop);
+    let m=null;
+    if(G.mode==='contain'){
+      const hot=sorted.find(c=>c.inf/c.pop>.01&&!G.cityMissions.some(x=>x.cityId===c.id));
+      const clean=[...G.cities].filter(c=>c.inf<100&&!G.cityMissions.some(x=>x.cityId===c.id));
+      if(hot&&rnd()<.65)m={kind:'calm',cityId:hot.id,target:Math.max(.004,hot.inf/hot.pop*.45),
+        t:'تهدئة '+hot.name,d:'اخفض إصابة '+hot.name+' إلى '+(Math.max(.004,hot.inf/hot.pop*.45)*100).toFixed(1)+'٪ أو أقل',reward:18,deadline:G.day+28};
+      else if(clean.length){const c=clean[Math.floor(rnd()*clean.length)];
+        m={kind:'shield',cityId:c.id,target:.3,t:'درع '+c.name,d:'وسّع أسِرّة '+c.name+' (توسعة واحدة على الأقل) قبل وصول الموجة',reward:15,deadline:G.day+28};}
+    }else{
+      const clean=[...G.cities].filter(c=>c.inf<20&&!G.cityMissions.some(x=>x.cityId===c.id));
+      const hot=sorted.find(c=>c.inf>100&&c.inf/c.pop<.5&&!G.cityMissions.some(x=>x.cityId===c.id));
+      if(clean.length&&rnd()<.6){const c=clean[Math.floor(rnd()*clean.length)];
+        m={kind:'seed',cityId:c.id,target:10,t:'باب جديد: '+c.name,d:'أوصل الموجة إلى '+c.name+' النظيفة',reward:16,deadline:G.day+30};}
+      else if(hot)m={kind:'surge',cityId:hot.id,target:Math.min(.8,hot.inf/hot.pop*2+.05),
+        t:'إغراق '+hot.name,d:'ارفع إصابة '+hot.name+' إلى '+(Math.min(.8,hot.inf/hot.pop*2+.05)*100).toFixed(0)+'٪',reward:18,deadline:G.day+30};
+    }
+    if(m&&!G.cityMissionsSeen.includes(m.kind+m.cityId+Math.floor(G.day/30)))G.cityMissions.push(m);
+    else if(m)G.cityMissions.push(m);
+    else break;
+  }
+}
+function cityMissionProgress(m){
+  const c=G.cities[m.cityId];if(!c)return 0;
+  if(m.kind==='calm')return clamp((1-(c.inf/c.pop)/Math.max(.001,m.target*2.2))*100,0,100);
+  if(m.kind==='shield')return clamp(c.bedBonus/m.target*100,0,100);
+  if(m.kind==='seed')return c.inf>m.target?100:clamp(c.inf/m.target*100,0,100);
+  if(m.kind==='surge')return clamp((c.inf/c.pop)/m.target*100,0,100);
+  return 0;
+}
+function cityMissionDone(m){
+  const c=G.cities[m.cityId];if(!c)return false;
+  if(m.kind==='calm')return c.inf/c.pop<=m.target;
+  if(m.kind==='shield')return c.bedBonus>=m.target;
+  if(m.kind==='seed')return c.inf>m.target;
+  if(m.kind==='surge')return c.inf/c.pop>=m.target;
+  return false;
+}
+function checkCityMissions(){
+  if(!G.cityMissions||!G.cityMissions.length)seedCityMissions();
+  let changed=false;
+  G.cityMissions=[...G.cityMissions].filter(m=>{
+    if(cityMissionDone(m)){
+      G.points+=m.reward;G.cityMissionsDone++;changed=true;
+      G.cityMissionsSeen.push(m.kind+m.cityId+Math.floor(G.day/30));
+      toast('🏙️ مهمة مدينة منجزة: '+m.t+' (+'+m.reward+')');
+      pushNewsText('🏙️ مهمة مدينة منجزة: '+m.t);chime(true);celebrate();
+      if(G.cityMissionsDone>=3)unlockAch('cityMissions3');
+      return false;
+    }
+    if(G.day>m.deadline){
+      changed=true;G.cityMissionsSeen.push(m.kind+m.cityId+Math.floor(G.day/30));
+      if(G.mode==='contain'){G.trust=Math.max(0,G.trust-3);G.approval=Math.max(0,G.approval-3);}
+      else{G.fear+=4;G.media+=4;}
+      toast('⌛ انتهت مهلة مهمة مدينة: '+m.t);
+      pushNewsText('⌛ انتهت مهلة مهمة مدينة: '+m.t+' — عاقبة على '+(G.mode==='contain'?'الثقة والرضا':'الخوف والإعلام'));
+      return false;
+    }
+    return true;
+  });
+  if(changed)seedCityMissions();
+}
+/* ===== مشاهد مرسومة حية وختامية (SVG أصلي) ===== */
+function sceneSVG(){
+  const wf=worldFrac(),occ=globalOccupancy();
+  const sky=G.fear>60?'#3d2b4d':wf>.25?'#5c2e3e':G.econ>70?'#1d6f8e':'#274b63';
+  const sun=G.fear>60?'<circle cx="330" cy="42" r="20" fill="#e8e4ff"/><circle cx="322" cy="36" r="17" fill="'+sky+'"/>'
+    :'<circle cx="330" cy="42" r="22" fill="#ffd166" class="fl"/>';
+  let buildings='',windows='';
+  const heights=[86,120,70,140,96,128,78,112,92,132,74,104];
+  heights.forEach((h,i)=>{
+    const x=8+i*32,w=27,y=196-h;
+    buildings+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+(i%3?'#173950':'#1d4a66')+'" stroke="#2b6a8f"/>';
+    const lit=Math.round(clamp(G.econ,0,100)/100*6);
+    for(let r2=0;r2<6;r2++)for(let c2=0;c2<2;c2++){
+      const on=((i*7+r2*3+c2)%6)<lit;
+      windows+='<rect x="'+(x+5+c2*12)+'" y="'+(y+9+r2*Math.max(11,(h-16)/6))+'" width="7" height="8" rx="1.5" fill="'+(on?'#ffd166':'#0e2739')+'" '+(on?'class="tw" style="animation-delay:'+((i+r2)%5)*.4+'s"':'')+'/>';
+    }
+  });
+  const hosp='<g><rect x="168" y="96" width="58" height="100" rx="6" fill="#eaf6ff"/><rect x="190" y="108" width="14" height="38" fill="'+(occ>1?'#ff3355':'#2ee6a8')+'"/><rect x="178" y="120" width="38" height="14" fill="'+(occ>1?'#ff3355':'#2ee6a8')+'"/><text x="197" y="168" text-anchor="middle" font-size="13" font-weight="900" fill="#123">مستشفى '+(occ*100).toFixed(0)+'٪</text></g>';
+  let crowd='';const nCrowd=Math.round(4+G.fear/100*16);
+  for(let i=0;i<nCrowd;i++){const cx=18+((i*53)%360),cy=206+((i*29)%16);
+    crowd+='<circle cx="'+cx+'" cy="'+cy+'" r="4.5" fill="'+(i%4?'#ffd9a0':'#ff9db0')+'"/><rect x="'+(cx-3.5)+'" y="'+(cy+4)+'" width="7" height="10" rx="3" fill="'+['#38b6ff','#2ee6a8','#ffb703','#b388ff'][i%4]+'"/>';}
+  let particles='';const nP=Math.round(wf*40);
+  for(let i=0;i<nP;i++){const cx=14+((i*67)%372),cy=18+((i*41)%120);
+    particles+='<g class="fl" style="animation-delay:'+(i%6)*.35+'s"><circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#ff5470" opacity=".85"/><circle cx="'+(cx-2)+'" cy="'+(cy-2)+'" r="1.6" fill="#ffd3dc"/></g>';}
+  const ops='<g><rect x="8" y="8" width="118" height="52" rx="10" fill="#0b1e2dee" stroke="#2ee6a8"/><text x="67" y="29" text-anchor="middle" font-size="13" font-weight="900" fill="#2ee6a8">غرفة العمليات</text><text x="67" y="49" text-anchor="middle" font-size="12" fill="#eaf6ff">اليوم '+G.day+' • '+(wf*100).toFixed(1)+'٪</text></g>';
+  return '<svg viewBox="0 0 400 232" aria-hidden="true"><rect width="400" height="232" fill="'+sky+'"/>'+sun+particles+buildings+windows+hosp+
+    '<rect y="196" width="400" height="36" fill="#0a2233"/>'+crowd+ops+'</svg>';
+}
+function endSceneSVG(won,rank){
+  const mode=G.mode;
+  let sky,ground,extra='',label='';
+  if(won&&mode==='contain'){sky='#2a9d8f';ground='#14532d';label='شروق الاحتواء';
+    extra='<circle cx="200" cy="86" r="34" fill="#ffd166" class="fl"/>'+
+      Array.from({length:18},(_,i)=>'<rect x="'+(16+i*21)+'" y="'+(24+(i*37)%70)+'" width="7" height="11" rx="2" fill="'+['#ffb703','#38b6ff','#ff5470','#2ee6a8'][i%4]+'" class="fl" style="animation-delay:'+(i%5)*.3+'s"/>').join('');}
+  else if(won&&mode==='spread'){sky='#5c1a2e';ground='#2b0f18';label='موجة غطت الأفق';
+    extra=Array.from({length:22},(_,i)=>'<g class="fl" style="animation-delay:'+(i%6)*.3+'s"><circle cx="'+(18+(i*53)%364)+'" cy="'+(26+(i*43)%110)+'" r="'+(7+(i%4)*3)+'" fill="#ff3355" opacity=".9"/><circle cx="'+(15+(i*53)%364)+'" cy="'+(23+(i*43)%110)+'" r="2.4" fill="#ffd3dc"/></g>').join('');}
+  else if(mode==='contain'){sky='#334155';ground='#1e293b';label='مطر ما بعد الموجة';
+    extra=Array.from({length:26},(_,i)=>'<line x1="'+(10+i*15)+'" y1="'+((i*29)%60)+'" x2="'+(4+i*15)+'" y2="'+(34+(i*29)%60)+'" stroke="#7fd8ff" stroke-width="2.4" opacity=".7"/>').join('');}
+  else{sky='#155e75';ground='#0b2e3d';label='مختبرات حسمت السباق';
+    extra='<g><rect x="160" y="52" width="80" height="104" rx="10" fill="#eaf6ff"/><path d="M186 52 L186 96 Q186 116 200 128 Q214 116 214 96 L214 52" fill="#2ee6a8" opacity=".85"/><rect x="178" y="44" width="44" height="12" rx="5" fill="#38b6ff"/><text x="200" y="176" text-anchor="middle" font-size="14" font-weight="900" fill="#eaf6ff">علاج مكتمل</text></g>';}
+  let buildings='';[70,104,58,124,84,112,66,96,78,118,62,90].forEach((h,i)=>{
+    buildings+='<rect x="'+(8+i*32)+'" y="'+(196-h)+'" width="27" height="'+h+'" rx="4" fill="#102a3d" stroke="#2b6a8f"/>';});
+  return '<div class="sceneBox" role="img" aria-label="مشهد ختامي: '+label+'"><svg viewBox="0 0 400 232" aria-hidden="true"><rect width="400" height="232" fill="'+sky+'"/>'+extra+buildings+
+    '<rect y="196" width="400" height="36" fill="'+ground+'"/><text x="200" y="220" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">'+label+' • تصنيف '+rank+'</text></svg></div>';
+}
+
 function pushNewsText(text){
   $('newsText').textContent=text;
   if(G){G.newsFeed.unshift({day:G.day,text});G.newsFeed=G.newsFeed.slice(0,40);}
 }
 let G=null, speed=1, timer=null, selMode='spread', selScenario='coast', selDiff='normal', selChallenge='none';
 let curTab='trans', curPanel='Upgrades', mapOpts={routes:true,labels:true,ports:true};
-let soundOn=true, volume=.08, audioCtx=null, musicOn=false, fontLarge=false, musicNodes=null;
+let soundOn=true, volume=.08, audioCtx=null, musicOn=false, fontLarge=false, musicNodes=null, ambientOn=true, newsTab='ops';
 const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-try{const s=JSON.parse(localStorage.getItem('virusSpreadArSettings')||'{}');if(typeof s.soundOn==='boolean')soundOn=s.soundOn;if(s.volume)volume=s.volume;if(typeof s.musicOn==='boolean')musicOn=s.musicOn;if(typeof s.fontLarge==='boolean')fontLarge=s.fontLarge;}catch(e){}
-function saveSettings(){try{localStorage.setItem('virusSpreadArSettings',JSON.stringify({soundOn,volume,musicOn,fontLarge}));}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('virusSpreadArSettings')||'{}');if(typeof s.soundOn==='boolean')soundOn=s.soundOn;if(s.volume)volume=s.volume;if(typeof s.musicOn==='boolean')musicOn=s.musicOn;if(typeof s.fontLarge==='boolean')fontLarge=s.fontLarge;if(typeof s.ambientOn==='boolean')ambientOn=s.ambientOn;}catch(e){}
+function saveSettings(){try{localStorage.setItem('virusSpreadArSettings',JSON.stringify({soundOn,volume,musicOn,fontLarge,ambientOn}));}catch(e){}}
 const SAVE_KEY='virusSpreadArV1', ACH_KEY='virusSpreadArAch';
 function beep(f,d,type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
   const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f||660;o.type=type||'sine';
@@ -574,15 +949,52 @@ function chime(ok){beep(ok?740:220,.14);setTimeout(()=>beep(ok?990:180,.18),110)
 function startMusic(){
   if(!musicOn||musicNodes)return;
   try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
-    const g=audioCtx.createGain();g.gain.value=volume*.35;g.connect(audioCtx.destination);
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const g=audioCtx.createGain();g.gain.value=volume*.32;g.connect(audioCtx.destination);
     const oscs=[196,294,392].map((f,i)=>{const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=f;
-      const og=audioCtx.createGain();og.gain.value=i===0?.5:.22;o.connect(og).connect(g);o.start();return o;});
+      const og=audioCtx.createGain();og.gain.value=i===0?.42:.18;o.connect(og).connect(g);o.start();return o;});
     const lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
-    lfo.frequency.value=.07;lg.gain.value=volume*.16;lfo.connect(lg).connect(g.gain);lfo.start();
-    musicNodes={g,oscs,lfo};
+    lfo.frequency.value=.07;lg.gain.value=volume*.13;lfo.connect(lg).connect(g.gain);lfo.start();
+    /* لحن متسلسل طويل يتغير سلّمه مع الخوف وحالة الموجة */
+    const calmScale=[392,440,523.25,587.33,659.25,587.33,523.25,440,392,329.63,392,440,493.88,440,392,0];
+    const tenseScale=[392,415.3,466.16,415.3,392,349.23,392,466.16,523.25,466.16,415.3,392,349.23,311.13,349.23,0];
+    let step=0;
+    const melody=setInterval(()=>{
+      if(!musicNodes||!soundOn)return;
+      const tense=G&&(G.fear>55||worldFrac()>.25);
+      const f=(tense?tenseScale:calmScale)[step%16];step++;
+      if(!f)return;
+      try{const o=audioCtx.createOscillator(),og=audioCtx.createGain();
+        o.type='triangle';o.frequency.value=f;
+        og.gain.setValueAtTime(volume*.5,audioCtx.currentTime);
+        og.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.62);
+        o.connect(og).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.65);}catch(e){}
+    },640);
+    /* طبقة بيئية منخفضة: هواء/مدينة (ضجيج مرشح) بكتم مستقل */
+    let noise=null,noiseGain=null;
+    if(ambientOn){
+      const len=audioCtx.sampleRate*2,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
+      let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
+      noise=audioCtx.createBufferSource();noise.buffer=buf;noise.loop=true;
+      const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=420;
+      noiseGain=audioCtx.createGain();noiseGain.gain.value=volume*.55;
+      noise.connect(filt).connect(noiseGain).connect(audioCtx.destination);noise.start();
+    }
+    musicNodes={g,oscs,lfo,melody,noise,noiseGain};
   }catch(e){}
 }
-function stopMusic(){if(!musicNodes)return;try{musicNodes.oscs.forEach(o=>o.stop());musicNodes.lfo.stop();musicNodes.g.disconnect();}catch(e){}musicNodes=null;}
+function stopMusic(){if(!musicNodes)return;try{musicNodes.oscs.forEach(o=>o.stop());musicNodes.lfo.stop();
+  if(musicNodes.melody)clearInterval(musicNodes.melody);
+  if(musicNodes.noise)musicNodes.noise.stop();
+  musicNodes.g.disconnect();}catch(e){}musicNodes=null;}
+function celebrate(){
+  if(reducedMotion)return;
+  const colors=['#2ee6a8','#ffb703','#38b6ff','#ff5470','#b388ff'];
+  for(let i=0;i<26;i++){const d=document.createElement('div');d.className='confetti';
+    d.style.left=(4+Math.random()*92)+'vw';d.style.background=colors[i%colors.length];
+    d.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(d);
+    setTimeout(()=>d.remove(),3400);}
+}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),2800);}
@@ -610,17 +1022,20 @@ const TRAIT_DEFAULTS={trans:1,sev:.6,stealth:0,travel:1,hot:0,cold:0,humid:0,den
   hospCare:0,recover:0,sevCut:0,emergency:0,icu:0,staffCare:0,detect:0,data:0,trust:0,coop:0,mutWatch:0,
   antiRumor:0,campaign:0,reopen:0,production:0,coldChain:0};
 function defaultState(){
-  return {version:3,mode:'spread',scenario:'coast',diff:'normal',challenge:'none',name:'موجة-٧',day:1,points:10,
+  return {version:4,mode:'spread',scenario:'coast',diff:'normal',challenge:'none',name:'موجة-٧',day:1,points:10,
     totalPoints:0,spent:0,cure:0,fear:5,econ:100,trust:62,compliance:55,media:20,misinfo:10,approval:60,
     staffFatigue:10,vaxCoverage:0,vaxStock:0,teams:3,decisions:0,maxOccupancy:0,over:false,won:false,
     traits:{...TRAIT_DEFAULTS},owned:{},history:[],peak:0,ach:{},govLevel:0,detected:false,newsFeed:[],
     pendingEvent:null,nextEventDay:12,policyCd:{},festivalDays:0,portBoost:0,schoolDays:0,relaxDays:0,strictDays:0,
-    missions:[],missionsDone:0,missionsSeen:[],chapters:[],journal:[],advisorLog:[],chainEvent:null,lastBrief:null,score:null,rank:null,cities:[]};
+    missions:[],missionsDone:0,missionsSeen:[],chapters:[],journal:[],advisorLog:[],chainEvent:null,lastBrief:null,score:null,rank:null,cities:[],
+    rival:{plan:null,attacks:0,rebuttals:0,lastAttack:0,cooldownUntil:0,strength:50,memory:[],lastText:''},
+    fate:[],fatePending:null,fateQueue:[],advisorRel:{doc:55,econ:50,media:52,log:54},advisorTalk:{},advisorTalked:[],
+    cityMissions:[],cityMissionsDone:0,cityMissionsSeen:[]};
 }
 /* ترحيل آمن: يحافظ على مفاتيح الحفظ القديمة ويكمل الحقول الجديدة دون مسح التقدم */
 function normalizeSave(raw){
   const d=defaultState(), g=Object.assign(d,raw||{});
-  g.version=3;g.traits=Object.assign({...TRAIT_DEFAULTS},raw&&raw.traits||{});
+  g.version=4;g.traits=Object.assign({...TRAIT_DEFAULTS},raw&&raw.traits||{});
   g.owned=raw&&raw.owned||{};g.ach=raw&&raw.ach||{};g.policyCd=raw&&raw.policyCd||{};
   g.newsFeed=Array.isArray(raw&&raw.newsFeed)?raw.newsFeed:[];
   if(!g.challenge)g.challenge='none';
@@ -643,6 +1058,40 @@ function normalizeSave(raw){
   g.advisorLog=Array.isArray(raw&&raw.advisorLog)?raw.advisorLog.slice(-8):[];
   if(!g.chainEvent||!EVENTS.some(e=>e.id===g.chainEvent.id))g.chainEvent=null;
   if(typeof g.strictDays!=='number')g.strictDays=0;
+  /* تطهير قيم تالفة/مستحيلة من أي حفظ قديم أو معدّل */
+  const num=(v,lo,hi,fb)=>(typeof v==='number'&&isFinite(v))?clamp(v,lo,hi):fb;
+  g.day=Math.max(1,Math.round(num(g.day,1,400,1)));
+  g.points=num(g.points,0,100000,10);g.cure=num(g.cure,0,100,0);
+  const FB={fear:5,trust:62,compliance:55,media:20,misinfo:10,approval:60,staffFatigue:10,vaxCoverage:0};
+  Object.keys(FB).forEach(k=>g[k]=num(g[k],0,100,FB[k]));
+  g.econ=num(g.econ,0,110,100);g.peak=num(g.peak,0,1,0);g.govLevel=Math.round(num(g.govLevel,0,5,0));
+  g.teams=Math.round(num(g.teams,0,30,3));g.decisions=Math.round(num(g.decisions,0,10000,0));
+  g.name=String(g.name||'موجة-٧').slice(0,24);
+  if(!['spread','contain'].includes(g.mode))g.mode='spread';
+  Object.keys(g.traits).forEach(k=>g.traits[k]=num(g.traits[k],-2,8,TRAIT_DEFAULTS[k]||0));
+  Object.keys(g.owned).forEach(k=>{g.owned[k]=Math.round(num(g.owned[k],0,20,0));if(!g.owned[k])delete g.owned[k];});
+  g.cities.forEach(c=>{c.inf=num(c.inf,0,c.pop*.97,0);c.rec=num(c.rec,0,c.pop,0);
+    c.closed=Math.round(num(c.closed,0,60,0));c.teamDays=Math.round(num(c.teamDays,0,60,0));
+    c.bedBonus=num(c.bedBonus,0,3,0);c.beds=Math.max(10,Math.round(num(c.beds,10,1e7,c.beds||1000)));
+    c.staff=Math.max(0,Math.round(num(c.staff,0,1e7,c.staff||800)));});
+  /* حقول v4 */
+  const rv=(raw&&raw.rival)||{};
+  g.rival={plan:typeof rv.plan==='string'?rv.plan:null,attacks:Math.round(num(rv.attacks,0,999,0)),
+    rebuttals:Math.round(num(rv.rebuttals,0,999,0)),lastAttack:Math.round(num(rv.lastAttack,0,400,0)),
+    cooldownUntil:Math.round(num(rv.cooldownUntil,0,450,0)),strength:num(rv.strength,0,100,50),
+    memory:Array.isArray(rv.memory)?rv.memory.filter(x=>x&&typeof x.text==='string').slice(-6):[],
+    lastText:String(rv.lastText||'').slice(0,220)};
+  g.fate=Array.isArray(raw&&raw.fate)?raw.fate.filter(x=>x&&typeof x.id==='string'&&typeof x.choice==='string').slice(0,3):[];
+  g.fatePending=(raw&&typeof raw.fatePending==='string')?raw.fatePending:null;
+  g.fateQueue=Array.isArray(raw&&raw.fateQueue)?raw.fateQueue.filter(x=>x&&typeof x.id==='string'&&typeof x.day==='number').slice(0,3):[];
+  g.advisorRel={doc:55,econ:50,media:52,log:54};
+  if(raw&&raw.advisorRel)Object.keys(g.advisorRel).forEach(k=>g.advisorRel[k]=num(raw.advisorRel[k],0,100,g.advisorRel[k]));
+  g.advisorTalk=(raw&&raw.advisorTalk&&typeof raw.advisorTalk==='object')?raw.advisorTalk:{};
+  Object.keys(g.advisorTalk).forEach(k=>g.advisorTalk[k]=Math.round(num(g.advisorTalk[k],0,450,0)));
+  g.advisorTalked=Array.isArray(raw&&raw.advisorTalked)?raw.advisorTalked.filter(x=>ADVISORS.some(a=>a.id===x)):[];
+  g.cityMissions=Array.isArray(raw&&raw.cityMissions)?raw.cityMissions.filter(m=>m&&typeof m.kind==='string'&&g.cities[m.cityId]).slice(0,2):[];
+  g.cityMissionsDone=Math.round(num(raw&&raw.cityMissionsDone,0,999,0));
+  g.cityMissionsSeen=Array.isArray(raw&&raw.cityMissionsSeen)?raw.cityMissionsSeen.slice(-30):[];
   return g;
 }
 function totalPop(){return G.cities.reduce((a,c)=>a+c.pop,0)}
@@ -686,7 +1135,7 @@ function newGame(){
   const s=G.cities[sc.idx];
   s.inf=selMode==='contain'?2600:120;s.known=selMode==='contain';
   updateAge(s);
-  G.history.push(histPoint());seedMissions();checkChapters();G.lastBrief={day:1,inf:s.inf,cure:0,econ:G.econ,trust:G.trust};
+  G.history.push(histPoint());seedMissions();seedCityMissions();chooseRivalPlan();checkChapters();G.lastBrief={day:1,inf:s.inf,cure:0,econ:G.econ,trust:G.trust};
   $('cityModal').classList.add('hidden');$('eventModal').classList.add('hidden');hideInfo();
   $('startScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('bottomBar').classList.remove('hidden');
   syncModeLabels();showPanel('Upgrades');pushNews('start',s.name);renderAll();window.scrollTo(0,0);setSpeed(1);beep(520,.2);startMusic();
@@ -833,14 +1282,14 @@ function tick(){
   else if(G.day%14===0)pushNews(G.fear>55?'fear':G.econ<60?'econ':'calm');
   G.peak=Math.max(G.peak,wf);
   G.history.push(histPoint());if(G.history.length>400)G.history.shift();
-  checkMissions();checkChapters();
+  checkMissions();checkCityMissions();checkChapters();rivalTick();fateTick();
   if(G.day%7===0&&G.lastBrief&&G.lastBrief.day<G.day){
     const b=G.lastBrief;
     pushNewsText('📋 موجز أسبوعي (اليوم '+G.day+'): مصابون '+fmt(totalInf())+' ('+(totalInf()>=b.inf?'▲':'▼')+')، أبحاث '+G.cure.toFixed(0)+'٪، اقتصاد '+G.econ.toFixed(0)+'٪، ثقة '+G.trust.toFixed(0)+'٪، مهام منجزة '+G.missionsDone+'.');
     G.lastBrief={day:G.day,inf:totalInf(),cure:G.cure,econ:G.econ,trust:G.trust};
   }
   checkAch();checkEnd();
-  if(!G.over&&!G.pendingEvent&&((G.chainEvent&&G.day>=G.chainEvent.day)||G.day>=G.nextEventDay))triggerEvent();
+  if(!G.over&&!G.pendingEvent&&!G.fatePending&&((G.chainEvent&&G.day>=G.chainEvent.day)||G.day>=G.nextEventDay))triggerEvent();
   renderAll();
   if(G.day%5===0)saveGame(true);
 }
@@ -864,13 +1313,13 @@ function computeScore(){
   let sc=G.won?420:130;
   if(G.mode==='spread')sc+=wf*340+infectedCities()*4-Math.max(0,G.day-110)*.7;
   else sc+=(1-Math.min(1,G.peak*3))*220+G.trust*.8+G.econ*.7+G.cure*.4-Math.min(120,G.maxOccupancy*45)-Math.max(0,G.day-140)*.5;
-  sc+=G.decisions*3+(G.missionsDone||0)*14+(G.chapters?G.chapters.length*5:0);
+  sc+=G.decisions*3+(G.missionsDone||0)*14+(G.chapters?G.chapters.length*5:0)+(G.cityMissionsDone||0)*10+(G.rival?G.rival.rebuttals*8:0)+(G.fate?G.fate.length*6:0);
   sc=Math.round(clamp(sc,0,1000));
   const rank=sc>=850?'S':sc>=700?'A':sc>=550?'B':sc>=400?'C':'D';
   return {score:sc,rank};
 }
 function endGame(won,title,text){
-  G.over=true;G.won=won;G.pendingEvent=null;$('eventModal').classList.add('hidden');$('cityModal').classList.add('hidden');setSpeed(0);
+  G.over=true;G.won=won;G.pendingEvent=null;G.fatePending=null;$('eventModal').classList.add('hidden');$('cityModal').classList.add('hidden');setSpeed(0);
   const sr=computeScore();G.score=sr.score;G.rank=sr.rank;
   let variant='';
   if(won&&G.mode==='contain'&&G.peak<.03)variant='✨ احتواء نظيف بذروة شبه معدومة.';
@@ -879,7 +1328,10 @@ function endGame(won,title,text){
   else if(!won&&G.mode==='spread'&&G.cure>=100)variant='🔬 سباق المختبرات كان أسرع من الموجة.';
   else if(!won&&G.mode==='contain')variant='📉 درس قاسٍ: الثقة والامتثال كانا خط الدفاع الأول.';
   checkAch();saveGame(true);chime(won);
-  showInfo('<div style="text-align:center"><span class="rankBadge">'+sr.rank+'</span>'+
+  if(won)celebrate();
+  const fateTxt=(G.fate&&G.fate.length)?G.fate.map(f=>'«'+esc(f.choice)+'» (يوم '+f.day+')').join('، '):'لا قرارات مصيرية';
+  const rivalTxt=G.rival?('هجمات الهمس '+G.rival.attacks+' • ردودك العلنية '+G.rival.rebuttals+' • قوة الشبكة '+Math.round(G.rival.strength)+'٪'):'';
+  showInfo(endSceneSVG(won,sr.rank)+'<div style="text-align:center;margin-top:10px"><span class="rankBadge">'+sr.rank+'</span>'+
    '<div class="endTitle">'+title+'</div><p class="sub">'+text+'</p>'+
    '<p class="sub"><b>النقاط: '+sr.score+'/1000 • التصنيف '+sr.rank+'</b>'+(variant?'<br>'+variant:'')+'</p></div>'+
    '<div class="kv"><span>الأيام</span><b>'+G.day+'</b></div>'+
@@ -891,6 +1343,9 @@ function endGame(won,title,text){
    '<div class="kv"><span>قرارات اتخذتها</span><b>'+G.decisions+'</b></div>'+
    '<div class="kv"><span>مهام منجزة / فصول قصة</span><b>'+(G.missionsDone||0)+' / '+(G.chapters?G.chapters.length:0)+'/5</b></div>'+
    '<div class="kv"><span>الثقة / الاقتصاد</span><b>'+G.trust.toFixed(0)+'٪ / '+G.econ.toFixed(0)+'٪</b></div>'+
+   '<div class="kv"><span>مهام مدن منجزة</span><b>'+(G.cityMissionsDone||0)+'</b></div>'+
+   '<div class="kv"><span>🎭 شبكة الهمس</span><b>'+rivalTxt+'</b></div>'+
+   '<div class="kv"><span>🧭 قراراتك المصيرية</span><b>'+fateTxt+'</b></div>'+
    '<div style="height:14px"></div><button class="bigBtn" id="againBtn">🔄 العب جولة جديدة</button>'+
    '<div style="height:8px"></div><button class="ghostBtn" id="endHomeBtn" style="width:100%">🏠 الشاشة الرئيسية</button>');
   $('againBtn').onclick=()=>{hideInfo();goHome();};
@@ -1156,9 +1611,15 @@ function drawMap(){
       if(c.teamDays>0)x.fillText('🚑',cx,cy+r+34);
     }
     if(mapOpts.labels){
-      const LO={1:[0,44],2:[30,50],3:[46,-16],4:[34,44],6:[-66,-20],9:[26,38],10:[-8,-22],12:[0,42],13:[0,-16],8:[0,46],17:[-34,50],18:[-66,18],19:[0,-16],23:[-24,42]}[c.id]||[0,0];
-      x.font='bold 23px system-ui';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=7;x.fillStyle='#ffffff';
-      x.fillText(c.name,cx+LO[0],Math.max(28,cy-r-12+LO[1]));
+      const LO={0:[-30,52],1:[6,52],2:[44,58],3:[58,-24],4:[44,76],5:[30,58],6:[-78,-28],7:[-6,58],9:[34,46],10:[-26,-30],11:[6,-14],12:[-14,54],13:[10,-24],14:[-10,54],15:[-24,54],16:[0,58],17:[-44,58],18:[-78,26],19:[4,-24],20:[-30,-16],21:[-52,64],22:[-16,54],23:[-34,50],8:[6,54]}[c.id]||[0,0];
+      x.font='bold 22px system-ui';
+      const lx=clamp(cx+LO[0],78,W-78),ly=clamp(cy-r-12+LO[1],30,H-16);
+      const tw2=x.measureText(c.name).width;
+      x.shadowBlur=0;x.fillStyle='rgba(5,22,36,.72)';
+      x.beginPath();x.roundRect(lx-tw2/2-8,ly-24,tw2+16,32,10);x.fill();
+      x.strokeStyle='rgba(160,220,255,.35)';x.lineWidth=1.5;x.stroke();
+      x.shadowColor='rgba(0,0,0,.9)';x.shadowBlur=4;x.fillStyle='#ffffff';
+      x.fillText(c.name,lx,ly);
       if(frac>0){x.font='bold 23px system-ui';x.fillStyle='#ffe3ea';
         x.fillText((frac*100).toFixed(frac<.01?1:0)+'٪',cx,cy+r+24);}
     }
@@ -1217,12 +1678,61 @@ function renderMissions(){
      '<div class="bar"><i style="width:'+pct+'%;background:linear-gradient(90deg,#38b6ff,#2ee6a8)"></i></div></div>';
   }).join('')+'<p class="small">مهام منجزة في هذه الجولة: '+(G.missionsDone||0)+'</p>';
 }
+function renderRival(){
+  const plan=chooseRivalPlan(),rv=G.rival;
+  const lastDec=G.advisorLog&&G.advisorLog.length?G.advisorLog[G.advisorLog.length-1]:null;
+  const cd=G.day<rv.cooldownUntil;
+  $('rivalCard').innerHTML=
+   '<div class="advisor"><svg viewBox="0 0 100 100" role="img" aria-label="المُهمِس قائد شبكة الهمس الخيالية"><circle cx="50" cy="50" r="49" fill="#1b1230"/><path d="M14 100 Q20 78 50 77 Q80 78 86 100Z" fill="#5b3a8e"/><path d="M24 58 Q22 16 50 14 Q78 16 76 58 L70 84 L30 84Z" fill="#2d1b4d"/><ellipse cx="50" cy="50" rx="19" ry="22" fill="#c9a186"/><path d="M31 46 L43 50 M69 46 L57 50" stroke="#1c1410" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="54" r="2.6" fill="#1c1410"/><circle cx="60" cy="54" r="2.6" fill="#1c1410"/><path d="M41 69 Q50 63 59 69" stroke="#5b2333" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'+
+   '<div><span class="who">المُهمِس — قائد شبكة تضليل خيالية</span><br><span class="role">يخطط ضد أضعف مؤشر عندك ويتذكر قراراتك</span>'+
+   '<div class="say">خطته الحالية: <b>«'+plan.t+'»</b> — يهاجم كل 10 أيام من اليوم 20. قوته '+Math.round(rv.strength)+'٪، هجماته '+rv.attacks+'.</div>'+
+   '<div class="small">💡 مضادها: '+plan.hint+'</div>'+
+   (rv.lastText?'<div class="small">'+esc(rv.lastText)+'</div>':'')+
+   (lastDec?'<div class="small">🎭 يتذكر قرارك في اليوم '+lastDec.day+': «'+esc(lastDec.text)+'»</div>':'')+
+   (rv.memory.length?'<div class="small">ذاكرته: '+esc(rv.memory[rv.memory.length-1].text)+'</div>':'')+
+   '</div></div>'+
+   '<div class="bar"><i style="width:'+clamp(rv.strength,0,100)+'%;background:linear-gradient(90deg,#b388ff,#ff5470)"></i></div>'+
+   '<button class="ghostBtn" id="rebutBtn" style="width:100%;min-height:48px" '+(cd||G.points<12||G.over?'disabled':'')+'>📣 رد علني على شبكة الهمس ('+(G.mode==='spread'?'🧬':'💰')+'12'+(cd?' • متاح يوم '+rv.cooldownUntil:' • فترة انتظار 14 يومًا')+')</button>';
+  const rb=$('rebutBtn');if(rb)rb.onclick=()=>rebutRival();
+}
+function renderAdvisorTalk(){
+  const rel=G.advisorRel;
+  $('advisorTalk').innerHTML='<p class="small" style="margin-top:12px"><b>حوارات متفرعة</b> — لكل مستشار حوار كل 7 أيام: اطلب خطة، اسمعه على انفراد فيكشف علاقاته، أو وبّخه فيشد حيله ويحملها لك. التحالفات تدعم والخصومات تعترض.</p>'+
+   '<div class="advGrid">'+ADVISORS.map(a=>{
+     const ready=G.advisorTalk[a.id]||0,cd=G.day<ready;
+     return '<div class="advMini">'+portraitSVG(a,'calm')+'<span class="nm">'+a.name+'</span><span class="rl">'+a.role+'</span>'+
+      '<span class="small">علاقته بك '+Math.round(rel[a.id])+'٪'+(cd?' • حوار يوم '+ready:'')+'</span>'+
+      '<div class="relBar"><i style="width:'+clamp(rel[a.id],0,100)+'%"></i></div>'+
+      '<button data-talk="plan" data-adv="'+a.id+'" '+(cd?'disabled':'')+'>📋 اطلب خطة</button>'+
+      '<button data-talk="private" data-adv="'+a.id+'" '+(cd?'disabled':'')+'>🤫 اسمعه على انفراد</button>'+
+      '<button data-talk="scold" data-adv="'+a.id+'" '+(cd?'disabled':'')+'>⚡ وبّخه</button></div>';
+   }).join('')+'</div>'+
+   '<p class="small">'+ADV_REL.map(r=>r[2]+': '+ADVISORS.find(x=>x.id===r[0]).name.split(' ').slice(-1)[0]+' × '+ADVISORS.find(x=>x.id===r[1]).name.split(' ').slice(-1)[0]).join(' • ')+'</p>';
+  $('advisorTalk').querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>advisorTalk(b.dataset.adv,b.dataset.talk));
+}
+function renderCityMissions(){
+  if(!G.cityMissions||!G.cityMissions.length)seedCityMissions();
+  $('cityMissionList').innerHTML=G.cityMissions.map(m=>{
+    const c=G.cities[m.cityId],pct=cityMissionProgress(m),left=m.deadline-G.day;
+    return '<div class="mission"><span class="t">🏙️ '+m.t+'</span> <span class="small">مكافأة +'+m.reward+' • باقي '+Math.max(0,left)+' يومًا</span>'+
+     '<div class="d">'+m.d+' — الآن إصابة '+c.name+' '+(c.inf/c.pop*100).toFixed(1)+'٪</div>'+
+     '<div class="bar"><i style="width:'+pct+'%;background:linear-gradient(90deg,#ffb703,#ff5470)"></i></div>'+
+     '<button class="ghostBtn" data-citygo="'+m.cityId+'" style="min-height:44px">اذهب إلى '+c.name+' ←</button></div>';
+  }).join('')+'<p class="small">مهام مدن منجزة في هذه الجولة: '+(G.cityMissionsDone||0)+'</p>';
+  $('cityMissionList').querySelectorAll('[data-citygo]').forEach(b=>b.onclick=()=>openCity(+b.dataset.citygo));
+}
 function renderNews(){
-  renderAdvisor();renderMissions();
+  document.querySelectorAll('[data-ntab]').forEach(b=>{
+    b.classList.toggle('sel',b.dataset.ntab===newsTab);
+    b.setAttribute('aria-selected',b.dataset.ntab===newsTab?'true':'false');});
+  ['ops','missions','policies','feed'].forEach(t=>$('ntab-'+t).classList.toggle('hidden',t!==newsTab));
+  $('sceneBox').innerHTML=sceneSVG();
+  $('sceneCap').textContent='نوافذ مضيئة بقدر الاقتصاد ('+G.econ.toFixed(0)+'٪)، جمهور بقدر الخوف ('+G.fear.toFixed(0)+'٪)، جسيمات بقدر إصابة العالم، ولون المستشفى بقدر إشغاله.';
+  renderRival();renderAdvisor();renderAdvisorTalk();renderMissions();renderCityMissions();
   const wrap=$('policyBtns');wrap.innerHTML='';
   POLICIES.forEach(p=>{
     const ready=G.policyCd[p.id]||0,cd=G.day<ready;
-    const b=document.createElement('button');b.className='ghostBtn';b.style.cssText='width:100%;text-align:right;margin:5px 0';
+    const b=document.createElement('button');b.className='ghostBtn';b.style.cssText='width:100%;text-align:right;margin:5px 0;min-height:48px';
     b.innerHTML=p.t+' <span class="small">('+(G.mode==='spread'?'🧬':'💰')+p.cost+(cd?' • متاح يوم '+ready:'')+') — '+p.d+'</span>';
     b.disabled=cd||G.points<p.cost||G.over;
     b.onclick=()=>runPolicy(p.id);
@@ -1278,7 +1788,7 @@ function renderStats(){
     ?G.journal.map(j=>'<div class="journalItem"><span class="d" style="color:var(--mut);font-size:12px;font-weight:800">اليوم '+j.day+'</span><br><b>'+j.t+'</b><br>'+j.text+'</div>').join('')
     :'<p class="small">ستُكتب فصول القصة هنا مع تقدم الجولة.</p>';
   renderAch($('achList'));
-  $('menuInfo').textContent='الإصدار الثالث • الطور: '+(G.mode==='spread'?'قيادة الانتشار':'قيادة الاحتواء')+' • السيناريو: '+((SCENARIOS[G.scenario]||{}).label||G.scenario)+
+  $('menuInfo').textContent='الإصدار الرابع • الطور: '+(G.mode==='spread'?'قيادة الانتشار':'قيادة الاحتواء')+' • السيناريو: '+((SCENARIOS[G.scenario]||{}).label||G.scenario)+
     ' • الفيروس الخيالي: '+G.name+' • اليوم '+G.day+' • '+containPhase();
 }
 function renderAch(el){
@@ -1324,7 +1834,7 @@ function howTo(){
   '<b>🌍 قيادة الانتشار:</b> فيروس خيالي يبدأ في مدينة. اكسب نقاط تطور وطوّر الانتقال والشدة والتخفي والقدرات — ولكل تطوير مقايضة: الشدة تكسب نقاطًا لكنها تنبّه الحكومات والإعلام وتسرّع العلاج، والتخفي يؤخر الاكتشاف لكنه يقلل النقاط. الفوز بإصابة 70٪ قبل اكتمال العلاج.<br><br>'+
   '<b>🛡️ قيادة الاحتواء:</b> ميزانية يومية تُنفق على الوقاية والعلاج والمراقبة واللقاح، وفرق ميدانية تنشرها في المدن، وتوسعة أسِرّة وطواقم. الأبحاث تمر بخمس مراحل حتى الإنتاج والتوزيع والتحصين. الفوز بإطفاء الموجة أو اكتمال اللقاح والموجة تحت 10٪ (الأبحاث تتسارع باستثمارك في التدخلات)، والخسارة عند 45٪.<br><br>'+
   '<b>العالم حي:</b> فئات عمرية (كبار السن أشد تأثرًا)، مستشفيات بسعة وطواقم وإرهاق، مطارات وموانئ ومسارات سفر، حكومات وثقة وامتثال وإعلام وشائعات واقتصاد ورضا سياسي. أحداث تفاعلية توقف الوقت لقرارك، وقرارات سريعة في تبويب الأخبار.<br><br>'+
-  '<b>غرفة العمليات:</b> أربعة مستشارين بوجوه ونصيحة حسب أخطر مؤشر وذاكرة لقراراتك، وثلاث مهام بمهل ومكافآت في تبويب الأخبار، وسجل قصة من خمسة فصول في الإحصاء، ونهاية مصنّفة S–D بالنقاط.<br><br>'+
+  '<b>غرفة العمليات:</b> أربعة مستشارين بحوارات متفرعة (خطة/انفراد/توبيخ) وعلاقات تحالف وخصومة بينهم، وخصم «شبكة الهمس» يهاجم أضعف مؤشر عندك ويغيّر خطته إذا أصلحته ويتذكر قراراتك — ردّ عليه علنًا بكلفة وفترة انتظار. مهام عامة ومهام مدن خاصة بمهل ومكافآت وعواقب، وقرارات مصيرية في الأيام 24 و54 و88 تعود عواقبها بعد أسبوعين وتُذكر في النهاية، وسجل قصة من خمسة فصول، ونهاية مصنّفة S–D بمشهد ختامي مرسوم.<br><br>'+
   'المس أي مدينة على الخريطة أو من قائمتها. بدّل السرعة من الأعلى. تُحفظ الجولة تلقائيًا وتعمل اللعبة دون إنترنت.</p>'+
   '<button class="bigBtn" id="howClose">فهمت، هيّا نلعب</button>');
   $('howClose').onclick=hideInfo;
@@ -1343,9 +1853,10 @@ function loadGame(){
     $('startScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('bottomBar').classList.remove('hidden');
     syncModeLabels();showPanel('Upgrades');
     pushNews('calm','استُؤنفت الجولة في اليوم '+G.day);
-    if(!G.missions.length&&!G.over)seedMissions();
+    if(!G.missions.length&&!G.over)seedMissions();if((!G.cityMissions||!G.cityMissions.length)&&!G.over)seedCityMissions();chooseRivalPlan();
     renderAll();window.scrollTo(0,0);startMusic();
-    if(G.pendingEvent&&!G.over){const ev=EVENTS.find(e=>e.id===G.pendingEvent);if(ev)showEvent(ev);else{G.pendingEvent=null;setSpeed(1);}}
+    if(G.fatePending&&!G.over){const f=FATES.find(x=>x.id===G.fatePending);if(f)showFate(f);else{G.fatePending=null;setSpeed(1);}}
+    else if(G.pendingEvent&&!G.over){const ev=EVENTS.find(e=>e.id===G.pendingEvent);if(ev)showEvent(ev);else{G.pendingEvent=null;setSpeed(1);}}
     else setSpeed(G.over?0:1);
     saveGame(true); /* كتابة النسخة المرحّلة بنفس المفتاح */
     return true;
@@ -1356,7 +1867,9 @@ function refreshContinue(){
   $('continueBtn').classList.toggle('hidden',!has);
 }
 function exportSave(){
-  const code=btoa(unescape(encodeURIComponent(JSON.stringify(G))));
+  const raw64=btoa(unescape(encodeURIComponent(JSON.stringify(G))));
+  let sum=0;for(let i=0;i<raw64.length;i++)sum=(sum*31+raw64.charCodeAt(i))>>>0;
+  const code='VS4.'+raw64+'.'+sum.toString(36);
   showInfo('<div class="endTitle">📤 كود الحفظ</div><p class="sub">انسخ هذا الكود واحتفظ به؛ الصقه في «استيراد كود حفظ» على أي جهاز لاستكمال الجولة نفسها.</p>'+
    '<textarea id="exportCode" readonly></textarea><div style="height:10px"></div>'+
    '<button class="bigBtn" id="copyCode">📋 نسخ الكود</button><div style="height:8px"></div>'+
@@ -1370,7 +1883,14 @@ function exportSave(){
 }
 function importSave(code){
   try{
-    const raw=JSON.parse(decodeURIComponent(escape(atob(String(code).trim()))));
+    let body=String(code).trim();
+    if(body.startsWith('VS4.')){
+      const parts=body.split('.');if(parts.length!==3)throw new Error('bad');
+      let sum=0;for(let i=0;i<parts[1].length;i++)sum=(sum*31+parts[1].charCodeAt(i))>>>0;
+      if(sum.toString(36)!==parts[2])throw new Error('checksum');
+      body=parts[1];
+    }
+    const raw=JSON.parse(decodeURIComponent(escape(atob(body))));
     if(!raw||!Array.isArray(raw.cities))throw new Error('bad');
     localStorage.setItem(SAVE_KEY,JSON.stringify(raw));
     hideInfo();
@@ -1406,6 +1926,7 @@ function syncSoundLabels(){
   $('soundBtn').textContent=t;$('soundBtnStart').textContent=t;
   $('volumeBtn').textContent='🔉 مستوى الصوت: '+(volume<=.04?'منخفض':volume<=.09?'متوسط':'عالٍ');
   $('musicBtn').textContent=musicOn?'🎵 الموسيقى الخلفية: تعمل':'🎵 الموسيقى الخلفية: صامتة';
+  $('ambientBtn').textContent=ambientOn?'🌃 طبقة بيئية (مدينة/هواء): تعمل':'🌃 طبقة بيئية (مدينة/هواء): صامتة';
   $('fontBtn').textContent=fontLarge?'🔠 حجم الخط: كبير':'🔠 حجم الخط: عادي';
 }
 function toggleSound(){soundOn=!soundOn;saveSettings();syncSoundLabels();if(soundOn)beep(700,.12);}
@@ -1423,6 +1944,8 @@ $('importBtn').onclick=()=>{
   $('importClose').onclick=hideInfo;
 };
 $('musicBtn').onclick=()=>{musicOn=!musicOn;saveSettings();syncSoundLabels();if(musicOn)startMusic();else stopMusic();};
+$('ambientBtn').onclick=()=>{ambientOn=!ambientOn;saveSettings();syncSoundLabels();if(musicNodes){stopMusic();startMusic();}beep(700,.1);};
+document.querySelectorAll('[data-ntab]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.ntab;renderNews();beep(620,.07);});
 $('fontBtn').onclick=()=>{fontLarge=!fontLarge;document.body.classList.toggle('large',fontLarge);saveSettings();syncSoundLabels();beep(700,.1);};
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
@@ -1458,14 +1981,14 @@ if('serviceWorker' in navigator){
   let swReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(swReloaded)return;swReloaded=true;
-    if(sessionStorage.getItem('virusSwV3'))return;
-    sessionStorage.setItem('virusSwV3','1');location.reload();
+    if(sessionStorage.getItem('virusSwV4'))return;
+    sessionStorage.setItem('virusSwV4','1');location.reload();
   });
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 window.__game={get G(){return G},tick,newGame,buyUpgrade,cityAction,runPolicy,resolveEvent,setSpeed,normalizeSave,
   setMode:m=>{selMode=m},setScenario:s=>{selScenario=s},setDiff:d=>{selDiff=d},setChallenge:c=>{selChallenge=c},
-  worldFrac,totalInf,globalOccupancy,researchPhase,UPGRADES,ACHIEVEMENTS,EVENTS,POLICIES,ADVISORS,MISSIONS,CHAPTERS,advisorAdvice,computeScore,exportSave,importSave,portraitSVG};
+  worldFrac,totalInf,globalOccupancy,researchPhase,UPGRADES,ACHIEVEMENTS,EVENTS,POLICIES,ADVISORS,MISSIONS,CHAPTERS,advisorAdvice,computeScore,exportSave,importSave,portraitSVG,RIVAL_PLANS,FATES,chooseRivalPlan,rebutRival,advisorTalk,resolveFate,sceneSVG,endSceneSVG,cityMissionProgress,seedCityMissions};
 </script>
 </body>
 </html>
