@@ -177,11 +177,18 @@ BUILDINGS.forEach(function(b){makeBuilding(b,false);});
   var walls=['#ffe3c2','#ffd6e7','#d7f0ff','#e6ffd9','#fff3b0','#f3d9ff','#ffe0d6'];
   var roofs=['#e76f51','#2a9d8f','#7b5cff','#c9184a','#457b9d','#fb8500','#588157'];
   var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
-  var placed=0;
-  for(var i=0;i<260&&placed<90;i++){
-    var x=-38+rnd()*116,y=-38+rnd()*116;
-    if(x>-4&&x<44&&y>-4&&y<44)continue; /* خارج منطقة اللعب */
+  var placed=0,rects=[];
+  for(var i=0;i<900&&placed<90;i++){
+    /* داخل أرض المدينة بالكامل مع طرق طرفية سالكة حول الأحياء، فلا مبنى
+       يخرج عن الأرض ولا يسدّ حافة المدينة؛ والمشي حر بينها كلها. */
     var w=4+rnd()*4,d=4+rnd()*3.5,h=2.2+rnd()*3.4;
+    var x=-36+rnd()*(112-w),y=-36+rnd()*(112-d);
+    if(x+w>-4&&x<44&&y+d>-4&&y<44)continue; /* خارج منطقة اللعب الأساسية */
+    var overlap=false;
+    for(var j=0;j<rects.length;j++){var r=rects[j];
+      if(x<r.x+r.w+1.6&&x+w+1.6>r.x&&y<r.y+r.d+1.6&&y+d+1.6>r.y){overlap=true;break;}}
+    if(overlap)continue; /* ممرات سالكة بين المباني، لا جيوب مغلقة */
+    rects.push({x:x,y:y,w:w,d:d});
     makeBuilding({x:x,y:y,w:w,d:d,h:h,wall:walls[placed%walls.length],
       roof:roofs[placed%roofs.length],sign:'حي النور'},true);
     placed++;
@@ -273,6 +280,9 @@ FLOWERS.forEach(function(f){
   decorM('house-c',-26,0,26,7,2.6);decorM('building-a',28,0,25,6,3.4);
   decorM('sedan',2.8,0,-27,1.42,0);decorM('taxi',-2.8,0,27,1.42,Math.PI);
   decorM('suv',27,0,2.8,1.42,Math.PI/2);
+  /* تصادم بيوت/مبنى الأحياء المزخرفة نفسها (مراكزها بإحداثيات اللعب) */
+  [[-7,-5],[47,-4],[-6,46],[48,45]].forEach(function(c){
+    buildingMeshes.push({grp:null,b:{x:c[0]-3,y:c[1]-3,w:6,d:6},mats:[],decorative:true});});
 })();
 /* ---------- شخصية 3D مفصلة متحركة ---------- */
 function textSprite(draw,w,h,scaleX,scaleY){
@@ -565,7 +575,6 @@ function render3d(t){
 
   /* شفافية المبنى إذا وقف سامي أو شخصية خلفه فلا يختفي أحد تحته */
   buildingMeshes.forEach(function(rec){
-    if(rec.decorative)return;
     var b=rec.b;
     var behind=function(px,py){
       return px>b.x-1.6&&px<b.x+b.w+1.6&&py>b.y-1.6&&py<b.y+b.d+1.6&&
@@ -573,6 +582,14 @@ function render3d(t){
     };
     var occ=behind(player.x,player.y);
     if(!occ)for(var id in npcRt){if(behind(npcRt[id].x,npcRt[id].y)){occ=true;break;}}
+    if(!occ){
+      /* مبنى بين الكاميرا وسامي (كما عند أركان المدينة) يصبح شفافًا أيضًا */
+      var gx=cam.x+camDist*0.62,gy=cam.y+camDist*0.62;
+      for(var s=0.08;s<0.96&&!occ;s+=0.04){
+        var qx=gx+(player.x-gx)*s,qy=gy+(player.y-gy)*s;
+        if(qx>b.x-0.4&&qx<b.x+b.w+0.4&&qy>b.y-0.4&&qy<b.y+b.d+0.4)occ=true;
+      }
+    }
     var target=occ?0.32:1;
     rec.mats.forEach(function(m){m.opacity=target;m.depthWrite=m.opacity>0.9;});
   });

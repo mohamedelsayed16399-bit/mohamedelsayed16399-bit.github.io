@@ -773,6 +773,9 @@ function refreshSoundButtons(){
 
 /* ---------------- المدينة: الأماكن والمباني ---------------- */
 const WORLD=40;
+/* المدينة المرئية كاملة في مشهد 3D: أرض 120×120 من ‎-40‎ إلى 80 في إحداثيات اللعب.
+   المشي حر في كلها؛ الحد الوحيد حافة أرض المدينة نفسها، والتصادم للمباني فقط. */
+const CITY_MIN=-39.2,CITY_MAX=79.2;
 const PLACES={
   home:   {name:'بيت سامي',        icon:'🏠',x:5, y:5, w:5,d:4,h:2.6,wall:'#ffd9a0',roof:'#e76f51',sign:'بيت سامي', door:{x:7.5,y:10}, desc:'بيت دافئ تفوح منه رائحة الخبز. أمي وأختي منى في الداخل غالبًا.'},
   school: {name:'المدرسة',         icon:'🏫',x:29,y:4, w:7,d:5,h:3.4,wall:'#ffe8b3',roof:'#2a9d8f',sign:'المدرسة', door:{x:32.5,y:10}, desc:'مدرسة الحي. الأستاذة نادية تعرف خط يد كل طالب فيها!'},
@@ -1285,8 +1288,8 @@ function migrateState(sv){
     out.miniPlays[k]=clamp(Math.round(out.miniPlays[k])||0,0,9999);});
   out.post.step=clamp(Math.round(out.post.step)||0,0,POST_TASKS.length);
   out.post.started=!!out.post.started;out.post.done=!!out.post.done;
-  out.player={x:clamp(typeof out.player.x==='number'?out.player.x:15.5,1.5,WORLD-1.5),
-              y:clamp(typeof out.player.y==='number'?out.player.y:21.5,1.5,WORLD-1.5)};
+  out.player={x:clamp(typeof out.player.x==='number'?out.player.x:15.5,CITY_MIN,CITY_MAX),
+              y:clamp(typeof out.player.y==='number'?out.player.y:21.5,CITY_MIN,CITY_MAX)};
   out.flags={confessed:!!out.flags.confessed,
     endingBranch:typeof out.flags.endingBranch==='string'
       ?out.flags.endingBranch.slice(0,24):undefined,
@@ -4689,6 +4692,14 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.playing)saveGame(true);});
 
 function collides(x,y){
+  /* في مشهد 3D: مشي حر في المدينة المرئية كلها (120×120)، بلا حدود وهمية حول
+     منطقة اللعب القديمة 40×40، والتصادم للمباني فقط (الأساسية ومباني الأحياء). */
+  if(window.__heart3d){
+    if(x<CITY_MIN||y<CITY_MIN||x>CITY_MAX||y>CITY_MAX)return true; /* حافة أرض المدينة */
+    return window.__heart3d.buildings.some(rec=>{const b=rec.b;
+      return x>b.x-.38&&x<b.x+b.w+.38&&y>b.y-.38&&y<b.y+b.d+.38;});
+  }
+  /* رجوع 2D عند غياب WebGL: المدينة المرسومة هي 40×40 فقط */
   if(x<1.4||y<1.4||x>WORLD-1.4||y>WORLD-1.4)return true;
   if(Math.hypot(x-20,y-20)<2.5)return true; /* النافورة */
   return BUILDINGS.some(b=>x>b.x-.45&&x<b.x+b.w+.45&&y>b.y-.45&&y<b.y+b.d+.45);
