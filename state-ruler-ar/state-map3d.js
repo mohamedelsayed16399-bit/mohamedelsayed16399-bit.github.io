@@ -4,7 +4,9 @@
    لا تغيّر منطق اللعب ولا الحفظ ولا زر APK. */
 (function(){
 "use strict";
-var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:2,assets:false};
+var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:3,assets:false,quality:'auto',pixelRatio:1.2,shadows:true};
+function qualityMode(){try{var q=window.__srQuality||localStorage.getItem('srQuality');return ['auto','high','light'].indexOf(q)>=0?q:'auto';}catch(e){return 'auto';}}
+function qualityPR(q){return q==='light'?.75:q==='high'?1.25:1.1;}
 function tintOf(h,amt){return new THREE.Color(happyColor(h)).lerp(new THREE.Color(0xffffff),amt==null?.42:amt).getHex();}
 var BIOME={capital:'pavement',port:'sand',north:'grass',east:'cobble',desert:'sand',south:'grass',west:'pavement',island:'sand'};
 window.__sr3d=api;
@@ -50,8 +52,9 @@ function init(){
   var host=document.getElementById("sr3dHost"),info=document.getElementById("sr3dInfo");
   var renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){fail(e);return;}
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.2));
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  var q0=qualityMode();api.quality=q0;api.pixelRatio=Math.min(devicePixelRatio||1,qualityPR(q0));
+  renderer.setPixelRatio(api.pixelRatio);
+  renderer.shadowMap.enabled=q0!=='light';api.shadows=renderer.shadowMap.enabled;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.domElement.style.cssText="display:block;width:100%;height:100%";
   renderer.domElement.setAttribute("role","img");
   renderer.domElement.setAttribute("aria-label","خريطة ثلاثية الأبعاد مجسمة لمحافظات نيراليا");
@@ -60,7 +63,12 @@ function init(){
   var camera=new THREE.PerspectiveCamera(46,1,.1,120);var CAMY=9.6,CAMZ=12.4;camera.position.set(0,CAMY,CAMZ);camera.lookAt(0,0,.9);
   scene.add(new THREE.HemisphereLight(0xd8fff2,0x1a4a40,1.4));
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
-  if(window.Shared3D){api.assets=true;Shared3D.env(scene,renderer,'day',.55,false);Shared3D.adaptive(renderer);}
+  if(window.Shared3D){api.assets=true;Shared3D.env(scene,renderer,'day',.55,false);if(q0==='auto')Shared3D.adaptive(renderer);}
+  api.setQuality=function(q){if(['auto','high','light'].indexOf(q)<0)q='auto';api.quality=q;
+    api.pixelRatio=Math.min(devicePixelRatio||1,qualityPR(q));renderer.setPixelRatio(api.pixelRatio);
+    var sh=q!=='light';if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;api.shadows=sh;
+      scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});}
+    if(renderer.domElement&&renderer.domElement.parentNode)renderer.setSize(renderer.domElement.parentNode.clientWidth,renderer.domElement.parentNode.clientHeight);};
   var sun=new THREE.DirectionalLight(0xffe3a3,3.0);sun.position.set(6,10,4);sun.castShadow=true;
   sun.shadow.mapSize.set(512,512);sun.shadow.camera.left=-9;sun.shadow.camera.right=9;
   sun.shadow.camera.top=9;sun.shadow.camera.bottom=-9;sun.shadow.bias=-0.0004;scene.add(sun);
