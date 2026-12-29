@@ -859,11 +859,13 @@ function skyForHour(){
 }
 function resize3d(){
   var w=window.innerWidth,h=window.innerHeight;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  var q='auto';try{q=(JSON.parse(localStorage.getItem('heartCounterPrefs14')||'{}').quality)||'auto';}catch(e){}
+  if(window.__hcQuality)q=window.__hcQuality;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q==='light'?1:1.5));
   renderer.setSize(w,h);
   camera.aspect=w/h;camera.updateProjectionMatrix();
 }
-window.addEventListener('resize',resize3d);resize3d();
+window.addEventListener('resize',resize3d);window.__heart3dResize=resize3d;resize3d();
 
 var lastTarget=null;
 function targetPos(){
