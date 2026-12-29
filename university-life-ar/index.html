@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>حياة جامعية — أربع سنوات حتى التخرج</title>
-<meta name="description" content="لعبة محاكاة حياة جامعية عربية موسعة v7: مبانٍ بهوية وتفاصيل ووجوه معبّرة وأيقونات مرسومة وصوت بيئي لكل مكان ومشاركة نتيجة، فوق مرافقات وحفل تخرج قابل للعب وفتحات حفظ مسماة.">
+<meta name="description" content="لعبة محاكاة حياة جامعية عربية موسعة v9: قوس ليان عبر السنوات الأربع، وكريم المنافس يتذكر أسلوبك عبر الحيوات، وخريطة مصغرة للحرم، وتباين عالٍ ومستوى صوت محفوظان، وخاتمة «سنة بعد الجامعة» — فوق عالم ثلاثي الأبعاد ومرافقات وحفل تخرج قابل للعب.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0e5a6d">
@@ -131,6 +131,20 @@ body.bigFont #panel h2{font-size:27px}
 .slotName{width:100%;min-height:48px;border:2px solid #bcd9e2;border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;margin-top:8px}
 .slotDel{background:linear-gradient(135deg,#e63946,#b71c3c);color:#fff}
 @media(max-width:480px){#start h1{font-size:33px}.bar{min-width:62px}}
+
+body.hiContrast{background:#000}
+body.hiContrast #panel,body.hiContrast .card{background:#000!important;color:#fff!important;border:2px solid #fff}
+body.hiContrast .desc,body.hiContrast td,body.hiContrast p{color:#fff!important}
+body.hiContrast .pill,body.hiContrast .chipBtn,body.hiContrast .hbtn{background:#000!important;color:#ffe600!important;border:2px solid #ffe600}
+body.hiContrast .act{background:#111!important;color:#fff!important;border:2px solid #fff}
+body.hiContrast .btn{background:#ffe600!important;color:#000!important}
+body.hiContrast .btn2{background:#000!important;color:#ffe600!important;border:2px solid #ffe600}
+body.hiContrast input,body.hiContrast textarea{background:#000!important;color:#fff!important;border:2px solid #fff}
+#minimap{position:fixed;bottom:170px;left:10px;z-index:9;width:112px;height:94px;border-radius:12px;border:2px solid #ffffffcc;box-shadow:0 4px 14px #0006;background:#bfe8c9;cursor:pointer}
+#minimap.big{width:224px;height:188px}
+@media (max-width:430px){#minimap{width:92px;height:77px;bottom:158px}#minimap.big{width:200px;height:167px}}
+.v9row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.v9row input[type=range]{flex:1;min-height:44px;accent-color:#0e7c86}
 </style>
 
 <style id="w3dStyle">
@@ -316,7 +330,7 @@ const FOUNTAIN={x:900,y:790,r:56};
 
 let S=null; // حالة اللعبة
 function newState(cfg){
- return {v:6,escort:null,escortDone:0,escortDay:{},profArcs:{},rival:{},healed:0,ceremony:{active:false,step:0,done:false,choices:''},style:{study:0,work:0,social:0,sport:0,project:0,help:0,club:0,prof:0},arcs:{},facQuest:null,facQuestDone:0,facQuestCd:0,bubbleDay:{},name:cfg.name,gender:cfg.gender,skin:cfg.skin,shirt:cfg.shirt,hair:cfg.hair||HAIRS[0],look:cfg.look||'casual',fac:cfg.fac,year:1,term:1,weather:'sun',housing:1,jobLevel:1,profRel:{},npcRel:{},memories:{},profMem:{},sideQuests:[],sideDone:0,sideFailed:0,decisions:{},music:true,bigFont:false,bonds:{},deepDay:{},deepCount:0,clubQuest:null,clubQuestDone:0,clubQuestCd:0,profQuest:null,profQuestDone:0,profQuestCd:0,ambient:true,hudOpen:null,postGrad:{active:false,step:0,talked:[],done:false},budgetDay:0,termEnded:false,helped:0,tournaments:0,trips:0,offers:0,termHistory:[],cumulative:0,
+ return {v:9,hiContrast:false,vol:80,minimap:true,lian:{ch:0,choices:''},rivalWins:0,rivalLosses:0,rivalWeek:0,epilogue:{step:0,done:false,choices:''},escort:null,escortDone:0,escortDay:{},profArcs:{},rival:{},healed:0,ceremony:{active:false,step:0,done:false,choices:''},style:{study:0,work:0,social:0,sport:0,project:0,help:0,club:0,prof:0},arcs:{},facQuest:null,facQuestDone:0,facQuestCd:0,bubbleDay:{},name:cfg.name,gender:cfg.gender,skin:cfg.skin,shirt:cfg.shirt,hair:cfg.hair||HAIRS[0],look:cfg.look||'casual',fac:cfg.fac,year:1,term:1,weather:'sun',housing:1,jobLevel:1,profRel:{},npcRel:{},memories:{},profMem:{},sideQuests:[],sideDone:0,sideFailed:0,decisions:{},music:true,bigFont:false,bonds:{},deepDay:{},deepCount:0,clubQuest:null,clubQuestDone:0,clubQuestCd:0,profQuest:null,profQuestDone:0,profQuestCd:0,ambient:true,hudOpen:null,postGrad:{active:false,step:0,talked:[],done:false},budgetDay:0,termEnded:false,helped:0,tournaments:0,trips:0,offers:0,termHistory:[],cumulative:0,
   week:1,day:1,hour:8,money:600,energy:90,hunger:80,mood:75,friends:20,knowledge:15,skill:15,
   project:0,lectures:0,sections:0,shifts:0,sports:0,clubActs:0,club:null,midterm:null,final:null,
   gpa:0,xp:0,level:1,ach:[],log:[],px:900,py:672,sound:true,internship:false,scholarship:false,
@@ -348,6 +362,13 @@ function normalizeSave(s){if(!s||typeof s!=='object'||Array.isArray(s))return nu
  o.log=Array.isArray(s.log)?s.log.slice(-30).map(x=>String(x).slice(0,140)):[];
  o.px=num(s.px,30,WORLD.w-30,900);o.py=num(s.py,60,WORLD.h-30,672);
  for(const k of['sound','music','bigFont','internship','scholarship','attendedToday','done','termEnded'])o[k]=s[k]===undefined?d[k]:!!s[k];
+ o.hiContrast=!!s.hiContrast;o.minimap=s.minimap===undefined?true:!!s.minimap;o.vol=Math.round(num(s.vol,0,100,80));
+ o.lian={ch:Math.round(num(s.lian&&s.lian.ch,0,4,0)),choices:String((s.lian&&s.lian.choices)||'').replace(/[^01]/g,'').slice(0,4)};
+ if(o.lian.choices.length<o.lian.ch)o.lian.ch=o.lian.choices.length;
+ o.rivalWins=Math.round(num(s.rivalWins,0,999,0));o.rivalLosses=Math.round(num(s.rivalLosses,0,999,0));o.rivalWeek=Math.round(num(s.rivalWeek,0,99999,0));
+ o.epilogue={step:Math.round(num(s.epilogue&&s.epilogue.step,0,3,0)),done:!!(s.epilogue&&s.epilogue.done),choices:String((s.epilogue&&s.epilogue.choices)||'').replace(/[^012]/g,'').slice(0,3)};
+ if(o.epilogue.done&&o.epilogue.step<3){o.epilogue.done=false;o.epilogue.step=o.epilogue.choices.length}
+ if(o.epilogue.done&&!(o.ceremony&&o.ceremony.done))o.epilogue.done=false;
  const relMap=m=>{const r={};if(m&&typeof m==='object')for(const k in m)r[String(k).slice(0,40)]=Math.round(num(m[k],0,100,0));return r};
  o.profRel=relMap(s.profRel);o.npcRel=relMap(s.npcRel);
  const memMap=m=>{const r={};if(m&&typeof m==='object')for(const k in m)if(Array.isArray(m[k]))
@@ -443,7 +464,7 @@ function checkAch(){if(S.lectures>=1)unlock('first_lecture');if(S.money>=3000)un
 let AC=null;
 function sfx(f){if(!S||!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';
- g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);
+ g.gain.setValueAtTime(.12*volF(),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);
  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.25)}catch(e){}}
 
 
@@ -559,17 +580,18 @@ function legacy(){calcGPA();const cum=S.cumulative||S.gpa;
   Math.min(typeof arcsDone==='function'?arcsDone():0,8)*1.5+Math.min(S.facQuestDone||0,3)*2+
   Math.min(S.escortDone||0,6)*1.5+Math.min(typeof profArcsDone==='function'?profArcsDone():0,3)*2+
   ((S.ceremony&&S.ceremony.done)?4:0)+Math.min(S.healed||0,3)*1.5+
-  Math.min(typeof styleProfile==='function'?styleProfile().diverse:0,6)*.5);
- const grade=score>=155?'S':score>=100?'A':score>=75?'B':score>=48?'C':'D';
+  Math.min(typeof styleProfile==='function'?styleProfile().diverse:0,6)*.5+
+  Math.min((S.lian&&S.lian.ch)||0,4)*2+Math.min(S.rivalWins||0,4)*1.5+((S.epilogue&&S.epilogue.done)?5:0));
+ const grade=score>=188?'S':score>=100?'A':score>=75?'B':score>=48?'C':'D';
  return{score,grade}}
 function legacyHTML(){const L=legacy(),cf=closestFriend();
  return `<br>👑 إرثك الجامعي: <b>${L.grade}</b> (${L.score} نقطة) · مهام جانبية: ${S.sideDone} · قرارات: ${Object.keys(S.decisions).length} · ذكريات: ${memCount()}`+
   (cf?`<br>💚 أقرب صديق لقلبك: ${esc(cf.name)} ❤ ${cf.rel}`:'')+`<br>🌟 أقواس مكتملة: ${typeof arcsDone==='function'?arcsDone():0}/16 · 🏛️ مهام كلية: ${S.facQuestDone||0}`+
   `<br>🧭 مرافقات: ${S.escortDone||0} · 📜 أقواس أساتذة: ${typeof profArcsDone==='function'?profArcsDone():0}/3 · 🕊️ خصومات أصلحتها: ${S.healed||0} · 🎊 حفل التخرج: ${S.ceremony&&S.ceremony.done?'اكتمل':'لسه'}`}
 function checksum(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)}
-function exportCode(){const j=JSON.stringify(S);return 'UNI6.'+btoa(unescape(encodeURIComponent(j)))+'.'+checksum(j)}
+function exportCode(){const j=JSON.stringify(S);return 'UNI7.'+btoa(unescape(encodeURIComponent(j)))+'.'+checksum(j)}
 function importCode(code){try{const p=String(code||'').trim().split('.');
-  if(p.length!==3||!['UNI2','UNI3','UNI4','UNI5','UNI6'].includes(p[0]))return null;
+  if(p.length!==3||!['UNI2','UNI3','UNI4','UNI5','UNI6','UNI7'].includes(p[0]))return null;
   const j=decodeURIComponent(escape(atob(p[1])));
   if(checksum(j)!==p[2])return null;
   return normalizeSave(JSON.parse(j))}catch(e){return null}}
@@ -589,7 +611,7 @@ function musicNote(){if(!S||!S.music||!S.sound||document.hidden)return;
   const mel=S.week>=8?MELODIES.exam:S.hour>=19?MELODIES.night:S.weather==='rain'?MELODIES.rain:MELODIES.day;
   const semi=mel[musicStep%32];musicStep++;
   const tone=(f,vol,type,dur)=>{const o=AC.createOscillator(),g=AC.createGain();
-   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,AC.currentTime);
+   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol*volF(),AC.currentTime);
    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+dur+.05)};
   tone(root*Math.pow(2,semi/12),.05,'triangle',.85);
@@ -1950,6 +1972,7 @@ function updateHUD(){if(!S)return;calcGPA();
   +(S.clubQuest?' · 🎪':'')+(S.profQuest?' · 👨‍🏫':'');
  applyHud();updateAmbient();
  document.body.classList.toggle('bigFont',!!S.bigFont);
+  document.body.classList.toggle('hiContrast',!!S.hiContrast);if(typeof v9Tick==='function')v9Tick();
  const mb=$('btnMusic');if(mb)mb.classList.toggle('off',!S.music);
  const ab=$('btnAmbient');if(ab)ab.classList.toggle('off',!S.ambient);
  const sb=$('btnSound');if(sb)sb.classList.toggle('off',!S.sound);
@@ -2293,7 +2316,7 @@ function nextTerm(passed){$('endScreen').classList.add('hidden');
  S.energy=90;S.hunger=80;S.mood=clamp(S.mood+10,0,100);S.sideQuests=[];rollWeather();player.x=900;player.y=672;
  ensureClubQuest();ensureProfQuest();
  updateHUD();save();checkAch();toast('🎓 سنة '+S.year+' ترم '+S.term+' — جدول ومواد جديدة! محاضرة اليوم: '+subjectToday());}
-function graduate(){S.done=true;calcGPA();unlock('grad');
+function graduate(){S.done=true;calcGPA();unlock('grad');if(typeof recordRivalMemory==='function')recordRivalMemory();
  if(['S','A'].includes(legacy().grade))unlock('legacy');save();
  const g=S.gpa;let title,msg;
  if(S.final==null){title='😞 لم تدخل الامتحان النهائي';msg='فاتك الامتحان النهائي، ستعيد الترم. في المرة القادمة وازن وقتك ولا تؤجل.'}
@@ -2362,9 +2385,10 @@ $('btnStats').onclick=()=>{calcGPA();
  ${S.postGrad&&(S.postGrad.active||S.postGrad.done)?'<button class="btn" id="postGradBtn">🎓 مهام ما بعد التخرج</button>':''}
  ${S.ceremony&&!S.ceremony.done&&(S.postGrad&&(S.postGrad.active||S.postGrad.done))?'<button class="btn" id="ceremonyBtn2">🎊 حفل التخرج (5 محطات)</button>':''}</div>
  ${styleHTML()}
+ ${typeof v9StatsHTML==='function'?v9StatsHTML():''}
  <h3>💾 نسخة احتياطية من حفظك</h3>
  <p class="desc">انسخ الكود واحفظه بره اللعبة، والصقه هنا لاسترجاعه على أي جهاز. الكود التالف بيترفض من غير ما يمس حفظك الحالي.</p>
- <textarea class="code" id="saveCode" aria-label="كود الحفظ" placeholder="UNI6.… (يقبل UNI5/UNI4/UNI3/UNI2 القديم)"></textarea>
+ <textarea class="code" id="saveCode" aria-label="كود الحفظ" placeholder="UNI7.… (يقبل UNI6/UNI5/UNI4/UNI3/UNI2 القديم)"></textarea>
  <div class="row" style="margin-top:8px"><button class="btn btn2" id="exportBtn">📤 اعرض كود حفظي</button>
  <button class="btn" id="importBtn">📥 استرجع من الكود</button></div>
  ${slotsHTML()}
@@ -2480,6 +2504,152 @@ if('serviceWorker' in navigator){let swReloaded=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(!swReloaded&&!$('start').classList.contains('hidden')){swReloaded=true;location.reload()}});
  navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== v9: قوس ليان + ذاكرة منافس + خريطة مصغرة + تباين/صوت + خاتمة ===== */
+function volF(){return S?clamp((S.vol==null?80:S.vol),0,100)/100:0.8}
+ACHS.push(
+ {id:'lian_arc',icon:'🌸',name:'رفيقة السنوات',desc:'أكمل فصول قوس ليان الأربعة عبر السنوات'},
+ {id:'rival_win',icon:'⚔️',name:'كسرت كريم',desc:'اكسب تحدي كريم المنافس الأسبوعي'},
+ {id:'rival_memory',icon:'🧠',name:'ذاكرة لا تنام',desc:'اكسب كريم وهو يتذكر أسلوبك من حياة سابقة'},
+ {id:'epilogue',icon:'🌅',name:'سنة بعد الجامعة',desc:'أكمل خاتمة سنة بعد الجامعة بمحطاتها الثلاث'});
+const LIAN_CH=[
+ {y:1,t:'الفصل الأول — مقعد المكتبة',b:'ليان، زميلتك من أول يوم، حجزت لك مقعدًا جنبها في المكتبة وقالت: «أنا براقبك من أول محاضرة… إنت من النوع اللي بيكمل للآخر، صح؟»',opts:[
+  ['أذاكر معها كل أسبوع',s=>{s.knowledge=clamp(s.knowledge+6,0,100);s.npcRel['ليان']=clamp((s.npcRel['ليان']||0)+10,0,100);return 'صارت جلسة المكتبة موعدًا ثابتًا، ودرجاتكما تتحسن معًا.'}],
+  ['أعزمها على قهوة الأول',s=>{s.money=Math.max(0,s.money-40);s.mood=clamp(s.mood+8,0,100);s.npcRel['ليان']=clamp((s.npcRel['ليان']||0)+8,0,100);return 'ضحكت وقالت إنك تعرف ترتيب الأولويات: قهوة ثم مذاكرة.'}]]},
+ {y:2,t:'الفصل الثاني — مشروع مشترك',b:'في السنة الثانية اختارتك ليان شريكًا في مشروع الكلية، لكن خلافًا على الفكرة كاد يفرّق الفريق قبل التسليم بأسبوع.',opts:[
+  ['أتنازل وأبني على فكرتها',s=>{s.project=clamp(s.project+12,0,100);s.npcRel['ليان']=clamp((s.npcRel['ليان']||0)+10,0,100);return 'فكرتها نجحت، وكتبت اسمك أولًا على غلاف المشروع.'}],
+  ['أقنعها بدمج الفكرتين',s=>{s.skill=clamp(s.skill+7,0,100);s.project=clamp(s.project+8,0,100);s.npcRel['ليان']=clamp((s.npcRel['ليان']||0)+7,0,100);return 'الدمج طلع أقوى من كل فكرة لوحدها، والدكتور أشاد بالفريق.'}]]},
+ {y:3,t:'الفصل الثالث — عرض بعيد',b:'في السنة الثالثة جاء ليان عرض تدريب في مدينة بعيدة ترمًا كاملًا. سألتك بصراحة: «أروح ولا أفضل؟»',opts:[
+  ['شجعها تروح وتجرب',s=>{s.mood=clamp(s.mood-4,0,100);s.npcRel['ليان']=clamp((s.npcRel['ليان']||0)+12,0,100);return 'راحت ورجعت بخبرة كبيرة، وأول ما وصلت كلمتك إنت.'}],
+  ['اطلب منها تفضل جنبك',s=>{s.friends=clamp(s.friends+6,0,100);s.npcRel['ليان']=clamp((s.npcRel['ليان']||0)+5,0,100);return 'فضلت، لكن ظل سؤال «ماذا لو» يزورها أحيانًا.'}]]},
+ {y:4,t:'الفصل الرابع — قبل التخرج',b:'قبل التخرج بأيام، جلست ليان معك عند النافورة: «أربع سنين عدّت… إيه أول حاجة هتعملها بعد الجامعة؟»',opts:[
+  ['نبدأ مشروعنا معًا',s=>{s.skill=clamp(s.skill+6,0,100);s.money+=300;s.npcRel['ليان']=clamp((s.npcRel['ليان']||0)+12,0,100);return 'اتفقتما على أول خطوة، وبدأ الحلم يأخذ شكلًا حقيقيًا.'}],
+  ['كل واحد طريقه ونتقابل دايمًا',s=>{s.mood=clamp(s.mood+10,0,100);s.npcRel['ليان']=clamp((s.npcRel['ليان']||0)+10,0,100);return 'وعدٌ بسيط وصادق: الطرق تختلف والرفقة تبقى.'}]]}];
+function lianAvail(){return S&&S.lian&&S.lian.ch<4&&S.year>=LIAN_CH[S.lian.ch].y}
+function openLian(){if(!lianAvail()){toast(S.lian.ch>=4?'🌸 قوس ليان اكتمل عبر السنوات الأربع':'🌸 فصل ليان القادم يفتح في السنة '+LIAN_CH[S.lian.ch].y);return}
+ const ch=LIAN_CH[S.lian.ch];
+ openPanel(`<h2>🌸 ${ch.t}</h2><p class="desc">${ch.b}</p><p class="desc">فصل ${S.lian.ch+1} من 4 · علاقة ليان ❤ ${S.npcRel['ليان']||0}</p>`+
+  ch.opts.map((o,i)=>`<button class="act" data-lian="${i}"><span><b>${o[0]}</b></span></button>`).join('')+
+  `<button class="btn btn2" onclick="closePanel()">لاحقًا</button>`);
+ document.querySelectorAll('[data-lian]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lian;const msg=ch.opts[i][1](S);
+  S.lian.ch++;S.lian.choices+=String(i);remember('ليان',ch.t+' — '+msg);
+  if(S.lian.ch>=4)unlock('lian_arc');sfx(880);save();updateHUD();
+  openPanel(`<h2>🌸 ${ch.t}</h2><p class="desc">${msg}</p><p class="desc">تقدم القوس: ${S.lian.ch}/4 فصول</p><button class="btn" onclick="closePanel()">أكمل</button>`)});}
+const RIVAL_KEY='uniLifeRivalV1';
+function rivalMemory(){try{const m=JSON.parse(localStorage.getItem(RIVAL_KEY));if(m&&typeof m==='object')
+ return{style:String(m.style||'').slice(0,20),grade:String(m.grade||'').slice(0,2),lives:Math.round(num(m.lives,0,9999,0))}}catch(e){}return null}
+function dominantStyle(){try{const p=styleProfile();return p&&p.top&&p.total>=5?p.top.k:''}catch(e){return ''}}
+function recordRivalMemory(){try{const prev=rivalMemory();
+ localStorage.setItem(RIVAL_KEY,JSON.stringify({style:dominantStyle(),grade:legacy().grade,lives:(prev?prev.lives:0)+1}))}catch(e){}}
+function rivalWeekKey(){return S.year*100+S.term*10+S.week}
+function rivalAvail(){return S&&S.week>=2&&S.rivalWeek!==rivalWeekKey()&&!S.done}
+function rivalChallenge(){const types=[
+ {id:'study',t:'تحدي المذاكرة',icon:'📚',mine:()=>S.knowledge+S.skill},
+ {id:'social',t:'تحدي الشعبية',icon:'🤝',mine:()=>S.friends+Math.max(0,...Object.values(S.npcRel||{}))},
+ {id:'sport',t:'تحدي اللياقة',icon:'🏃',mine:()=>S.energy+S.sports*6}];
+ const ty=types[(S.year+S.term+S.week)%3];const mem=rivalMemory();const dom=dominantStyle();
+ const remembered=!!(mem&&mem.style&&dom&&mem.style===dom);
+ const switched=!!(mem&&mem.style&&dom&&mem.style!==dom);
+ const base=55+S.week*7+S.year*6+(remembered?16:0)-(switched?8:0);
+ return{ty,mem,remembered,switched,base,mine:Math.round(ty.mine())}}
+function openRival(){if(!rivalAvail()){toast(S.week<2?'⚔️ تحدي كريم يبدأ من الأسبوع الثاني':'⚔️ تحدي كريم هذا الأسبوع انتهى — يعود الأسبوع القادم');return}
+ const c=rivalChallenge();
+ const memLine=c.mem?`كريم يتذكرك من حياة سابقة (درجتك كانت ${esc(c.mem.grade)||'؟'} وأسلوبك «${esc((STYLE_CATS[c.mem.style]||[])[1]||c.mem.style)}»). `+(c.remembered?'لأن أسلوبك لم يتغير، حضّر ضدك جيدًا (+16 له). بدّل أسلوبك لتفاجئه!':c.switched?'أسلوبك تغيّر عن حياتك السابقة فأربكته (−8 له).':''):'أول مرة يواجهك كريم — لا ذاكرة سابقة له عنك بعد.';
+ openPanel(`<h2>⚔️ ${c.ty.icon} ${c.ty.t} — كريم المنافس</h2><p class="desc">${memLine}</p>
+ <p class="desc">قوتك الحالية: <b>${c.mine}</b> · قوة كريم: <b>${c.base}</b> · انتصاراتك عليه: ${S.rivalWins} · خسائرك: ${S.rivalLosses}</p>
+ <button class="btn" id="rivalGo" style="width:100%">واجه كريم الآن</button>
+ <button class="btn btn2" onclick="closePanel()">أستعد أولًا</button>`);
+ $('rivalGo').onclick=()=>{S.rivalWeek=rivalWeekKey();const win=c.mine>=c.base;let msg;
+  if(win){S.rivalWins++;S.money+=150;S.mood=clamp(S.mood+8,0,100);S.xp+=30;unlock('rival_win');if(c.remembered)unlock('rival_memory');
+   msg='🏆 كسبت كريم! +150 جنيهًا وخبرة، واعترف أمام الجميع أنك الأقوى هذا الأسبوع.'}
+  else{S.rivalLosses++;S.mood=clamp(S.mood-6,0,100);S.knowledge=clamp(S.knowledge+3,0,100);
+   msg='😤 كريم كسب هذه المرة، لكنك تعلمت من أسلوبه. قوِّ نفسك وبدّل أسلوبك إن كان يتذكرك، وارجع الأسبوع القادم.'}
+  remember('كريم',c.ty.t+': '+(win?'كسبته':'خسرت أمامه')+' ('+c.mine+' ضد '+c.base+')');
+  sfx(win?990:220);save();updateHUD();
+  openPanel(`<h2>⚔️ نتيجة التحدي</h2><p class="desc">${msg}</p><p class="desc">سجلّك ضد كريم: ${S.rivalWins} فوز · ${S.rivalLosses} خسارة</p><button class="btn" onclick="closePanel()">أكمل</button>`)};}
+const EPILOGUE=[
+ {t:'المحطة الأولى — أول شغل',b:'بعد سنة من التخرج، أول مرتب في يدك وأول قرار كبير: تستثمر في نفسك أم تساعد أهلك؟',opts:[
+  ['كورسات وتطوير',s=>{s.skill=clamp(s.skill+8,0,100);return 'شهادة جديدة فتحت باب ترقية أسرع.'}],
+  ['أرد جميل أهلي',s=>{s.mood=clamp(s.mood+10,0,100);s.friends=clamp(s.friends+5,0,100);return 'فرحة أهلك كانت أغلى من أي ترقية.'}],
+  ['أبدأ مشروعي الصغير',s=>{s.money+=500;return 'مشروعك الصغير بدأ يربح من أول شهر.'}]]},
+ {t:'المحطة الثانية — لمّة الدفعة',b:'دفعتك اجتمعت بعد سنة عند نافورة الجامعة. ليان وكريم وكل الوجوه القديمة…',opts:[
+  ['أحكي قصتي وألهمهم',s=>{s.friends=clamp(s.friends+8,0,100);return 'قصتك شجعت زملاء أصغر منك على الإكمال.'}],
+  ['أسمع أكثر ما أتكلم',s=>{s.mood=clamp(s.mood+8,0,100);return 'سمعت حكايات نجاح وفشل، وخرجت أهدأ وأقوى.'}],
+  ['أقترح صندوق دعم للطلبة',s=>{s.money=Math.max(0,s.money-200);s.friends=clamp(s.friends+10,0,100);return 'صندوق الدعم صار حقيقة باسم دفعتكم.'}]]},
+ {t:'المحطة الثالثة — رسالة للمستقبل',b:'طلبت منك الجامعة تكتب رسالة لطالب سنة أولى سيقرأها بعد أربع سنين. ماذا تكتب؟',opts:[
+  ['«وازن بين كل شيء»',s=>{s.knowledge=clamp(s.knowledge+5,0,100);return 'رسالتك صارت تُعلَّق في مدخل المكتبة.'}],
+  ['«اصنع أصدقاء حقيقيين»',s=>{s.friends=clamp(s.friends+6,0,100);return 'طالب جديد قرأها وابتسم… وبدأ رحلته.'}],
+  ['«لا تخف من البدء من جديد»',s=>{s.mood=clamp(s.mood+8,0,100);return 'رسالتك وصلت لقلب كان يحتاجها بالضبط.'}]]}];
+function epilogueAvail(){return S&&S.ceremony&&S.ceremony.done&&S.postGrad&&S.postGrad.done&&S.epilogue&&!S.epilogue.done}
+function openEpilogue(){if(S.epilogue&&S.epilogue.done){toast('🌅 خاتمة سنة بعد الجامعة اكتملت');return}
+ if(!epilogueAvail()){toast('🌅 الخاتمة تفتح بعد إكمال حفل التخرج ومهام ما بعد التخرج');return}
+ const st=EPILOGUE[S.epilogue.step];
+ openPanel(`<h2>🌅 ${st.t}</h2><p class="desc">${st.b}</p><p class="desc">محطة ${S.epilogue.step+1} من 3</p>`+
+  st.opts.map((o,i)=>`<button class="act" data-epi="${i}"><span><b>${o[0]}</b></span></button>`).join('')+
+  `<button class="btn btn2" onclick="closePanel()">لاحقًا</button>`);
+ document.querySelectorAll('[data-epi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.epi;const msg=st.opts[i][1](S);
+  S.epilogue.step++;S.epilogue.choices+=String(i);
+  if(S.epilogue.step>=3){S.epilogue.done=true;unlock('epilogue')}
+  sfx(920);save();updateHUD();
+  openPanel(`<h2>🌅 ${st.t}</h2><p class="desc">${msg}</p>`+
+   (S.epilogue.done?`<p class="desc">🎓 اكتملت خاتمة «سنة بعد الجامعة». إرثك الآن ${legacy().grade} (${legacy().score} نقطة).</p><button class="btn" onclick="closePanel()">النهاية… وبداية جديدة</button>`
+    :`<button class="btn" id="epiNext">المحطة التالية</button> <button class="btn btn2" onclick="closePanel()">لاحقًا</button>`));
+  const nb=$('epiNext');if(nb)nb.onclick=openEpilogue;});}
+function v9StatsHTML(){const mem=rivalMemory();
+ return `<h3>🌸 قوس ليان وكريم والخاتمة</h3>
+ <table>
+ <tr><td>🌸 قوس ليان عبر السنوات</td><td>${S.lian.ch}/4 فصول${lianAvail()?' — فصل جديد متاح الآن!':S.lian.ch<4?' — الفصل القادم في السنة '+LIAN_CH[S.lian.ch].y:' — اكتمل 🏅'}</td></tr>
+ <tr><td>⚔️ كريم المنافس</td><td>${S.rivalWins} فوز · ${S.rivalLosses} خسارة${mem?' · يتذكر أسلوبك «'+esc((STYLE_CATS[mem.style]||[])[1]||mem.style)+'» من حياة سابقة':''}</td></tr>
+ <tr><td>🌅 سنة بعد الجامعة</td><td>${S.epilogue.done?'اكتملت 🏅':epilogueAvail()?'متاحة الآن — محطة '+(S.epilogue.step+1)+'/3':'تفتح بعد حفل التخرج ومهام ما بعد التخرج'}</td></tr>
+ </table>
+ <div class="v9row"><button class="btn btn2" onclick="openLian()">🌸 قوس ليان</button>
+ <button class="btn btn2" onclick="openRival()">⚔️ تحدي كريم</button>
+ <button class="btn btn2" onclick="openEpilogue()">🌅 الخاتمة</button></div>
+ <h3>♿ إمكانية الوصول والصوت</h3>
+ <div class="v9row"><button class="btn btn2" id="contrastBtn" aria-pressed="${!!S.hiContrast}" onclick="toggleContrast()">${S.hiContrast?'◐ تباين عالٍ: يعمل':'◐ تباين عالٍ: مطفي'}</button>
+ <button class="btn btn2" id="minimapBtn" aria-pressed="${!!S.minimap}" onclick="toggleMinimap()">${S.minimap?'🗺️ الخريطة المصغرة: ظاهرة':'🗺️ الخريطة المصغرة: مخفية'}</button></div>
+ <div class="v9row"><label for="volRange" style="font-weight:800">🔊 مستوى الصوت <span id="volVal">${S.vol}%</span></label>
+ <input type="range" id="volRange" min="0" max="100" step="5" value="${S.vol}" aria-label="مستوى الصوت" oninput="setVol(this.value)"></div>`}
+function toggleContrast(){S.hiContrast=!S.hiContrast;updateHUD();save();sfx(700);toast(S.hiContrast?'◐ تباين عالٍ مفعّل':'◐ تباين عادي');$('btnStats').click()}
+function toggleMinimap(){S.minimap=!S.minimap;updateHUD();save();toast(S.minimap?'🗺️ الخريطة المصغرة ظاهرة — اضغطها لتكبيرها':'🗺️ الخريطة المصغرة مخفية');$('btnStats').click()}
+function setVol(v){S.vol=clamp(Math.round(+v||0),0,100);const el=$('volVal');if(el)el.textContent=S.vol+'%';save();sfx(660)}
+/* خريطة مصغرة + شرائح تنبيه */
+let minimapEl=null,lianChipEl=null,rivalChipEl=null,epiChipEl=null;
+function ensureV9UI(){if(minimapEl)return;
+ minimapEl=document.createElement('canvas');minimapEl.id='minimap';minimapEl.width=224;minimapEl.height=188;
+ minimapEl.setAttribute('role','img');minimapEl.setAttribute('aria-label','خريطة مصغرة للحرم — اضغط لتكبيرها');
+ minimapEl.title='خريطة الحرم — اضغط للتكبير';
+ minimapEl.onclick=()=>{minimapEl.classList.toggle('big');drawMinimap()};
+ document.body.appendChild(minimapEl);
+ const row=$('chipsRow');
+ const mk=(id,label,fn)=>{const b=document.createElement('button');b.className='chipBtn hidden';b.id=id;b.textContent=label;b.onclick=fn;row.appendChild(b);return b};
+ lianChipEl=mk('lianChip','🌸 فصل ليان جديد',openLian);
+ rivalChipEl=mk('rivalChip','⚔️ تحدي كريم الأسبوعي',openRival);
+ epiChipEl=mk('epiChip','🌅 خاتمة سنة بعد الجامعة',openEpilogue);}
+function drawMinimap(){if(!minimapEl||!S)return;const c=minimapEl.getContext('2d');const W=minimapEl.width,H=minimapEl.height;
+ const sx=W/WORLD.w,sy=H/WORLD.h;
+ c.fillStyle='#bfe8c9';c.fillRect(0,0,W,H);
+ for(const z of ZONES){c.fillStyle=z.c;c.fillRect(z.x*sx,z.y*sy,z.w*sx,z.h*sy);
+  c.strokeStyle='#00000033';c.strokeRect(z.x*sx,z.y*sy,z.w*sx,z.h*sy)}
+ c.fillStyle='#4db6e2';c.beginPath();c.arc(FOUNTAIN.x*sx,FOUNTAIN.y*sy,5,0,7);c.fill();
+ const tgt=(typeof escortTarget==='function'&&escortTarget())||(typeof ceremonyTarget==='function'&&ceremonyTarget());
+ if(tgt){c.fillStyle='#e63946';c.beginPath();c.arc(tgt.x*sx,tgt.y*sy,6,0,7);c.fill();
+  c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
+ if(typeof npcs!=='undefined')for(const n of npcs){c.fillStyle=n.name==='ليان'?'#e84393':n.name==='كريم'?'#6c3483':'#ffffff';
+  c.beginPath();c.arc(n.x*sx,n.y*sy,n.name==='ليان'||n.name==='كريم'?4:2.5,0,7);c.fill()}
+ c.fillStyle='#ffb703';c.strokeStyle='#3a2400';c.lineWidth=2;
+ c.beginPath();c.arc(player.x*sx,player.y*sy,6,0,7);c.fill();c.stroke();
+ minimapEl.setAttribute('aria-label','خريطة مصغرة: أنت عند '+Math.round(player.x)+','+Math.round(player.y)+' في الحرم');}
+let v9LastDraw=0;
+function v9Tick(){if(!S)return;ensureV9UI();
+ const inGame=!$('hud').classList.contains('hidden');
+ minimapEl.style.display=(inGame&&S.minimap)?'block':'none';
+ if(inGame&&S.minimap&&Date.now()-v9LastDraw>400){v9LastDraw=Date.now();drawMinimap()}
+ if(lianChipEl)lianChipEl.classList.toggle('hidden',!(inGame&&lianAvail()));
+ if(rivalChipEl)rivalChipEl.classList.toggle('hidden',!(inGame&&rivalAvail()));
+ if(epiChipEl)epiChipEl.classList.toggle('hidden',!(inGame&&epilogueAvail()));}
+setInterval(()=>{if(S&&!$('hud').classList.contains('hidden'))v9Tick()},700);
+
 window.GAME={get S(){return S},player,npcs,PROFESSORS,ZONES,doAction,zonePanel,professorPanel,npcPanel,startExam,graduate,termEnd,nextTerm,normalizeSave,sleepDay,advance,closePanel,
  ensureSideQuests,questProgress,checkSideExpiry,openDecision,pendingDecision,checkConsequences,DECISIONS,SIDE_QUEST_TYPES,
  exportCode,importCode,legacy,remember,rememberProf,memCount,absDay,termDay,closestFriend,startMusic,
@@ -2494,7 +2664,7 @@ window.GAME={get S(){return S},player,npcs,PROFESSORS,ZONES,doAction,zonePanel,p
  CEREMONY,ceremonyTarget,startCeremony,objectiveInfo,openSchedule,cleanSlotName,slotName,
  get ambOn(){return !!ambNodes},shareResult,currentZone,get curPlaceId(){return curPlaceId},ZONE_AMB,drawZoneSign,
  get panelLocked(){return panelLocked},
- teleport:(x,y)=>{player.x=x;player.y=y;updateInteract()}};
+ teleport:(x,y)=>{player.x=x;player.y=y;updateInteract()},openLian,lianAvail,openRival,rivalAvail,rivalChallenge,rivalMemory,recordRivalMemory,openEpilogue,epilogueAvail,drawMinimap,volF,LIAN_CH,EPILOGUE};
 </script>
 
 <script>
