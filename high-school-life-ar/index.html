@@ -152,6 +152,31 @@ body.hudFold #hud{padding-bottom:6px}
 @keyframes floatUp{0%,100%{transform:translateY(0) scale(1);opacity:.85}50%{transform:translateY(-16px) scale(1.18);opacity:1}}
 .stageDots{font-size:17px;letter-spacing:3px}
 @media(max-width:380px){#stats{grid-template-columns:repeat(2,1fr)}h1{font-size:29px}}
+
+/* ===== v8: تنقّل/HUD صف واحد بلا التفاف + حوار بمنطقة آمنة + ملصق نسخة ===== */
+#versionBadge{display:inline-block;background:#172554;color:#fff;font-weight:900;font-size:14px;
+ padding:4px 16px;border-radius:99px;margin:2px auto 0;letter-spacing:.5px;direction:rtl}
+#nav{flex-wrap:nowrap;gap:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+#nav button{flex:1 1 0;min-width:0;min-height:52px;font-size:10.5px;line-height:1.15;
+ white-space:nowrap;overflow:hidden;padding:3px 0}
+#nav button b{font-size:17px;line-height:1.1}
+#hudTop{flex-wrap:nowrap}
+#hudName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#objectiveText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+#nextBtn{white-space:nowrap;padding:8px 10px;min-height:46px}
+#hudToggle{min-width:44px;min-height:44px}
+#avatarDot{width:36px;height:36px;font-size:20px}
+/* الحوار/اللوحة: لا طبقة تعتيم تغطي التحكم، البطاقة وحدها قابلة للضغط
+   وتُحصر برمجيًا (fitSheet) أسفل الجويستيك/تفاعل وفوق شريط التنقل */
+.sheet{background:transparent;pointer-events:none;align-items:flex-end}
+.sheetCard{pointer-events:auto;border:2.5px solid #bfdbfe;border-bottom:none;
+ box-shadow:0 -10px 34px rgba(15,23,42,.35);padding:12px 14px 14px;overscroll-behavior:contain}
+.sheetCard .endingArt{font-size:30px;line-height:1.1}
+.sheetCard h2{font-size:19px}
+.sheetCard p{margin:5px 0}
+.sheetCard .choice{padding:11px 12px;margin:6px 0;min-height:48px}
+.sheetCard .bigBtn{padding:13px;margin:7px 0}
+#toast{bottom:auto;top:calc(104px + env(safe-area-inset-top));z-index:70}
 </style>
 </head>
 <body>
@@ -160,6 +185,7 @@ body.hudFold #hud{padding-bottom:6px}
 <div id="startScreen">
  <div class="startWrap">
   <div class="schoolArt">🏫</div>
+  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v8</div>
   <h1>أيام المدرسة</h1>
   <p class="tagline">ترم كامل مضغوط في مدرسة ثانوية: ٤ أسابيع وحصص وبطولات ورحلات وصداقات تتذكرك!</p>
   <div id="firstGoal">🎯 <b>هدفك الأول:</b> ابدأ يومك الأول، اختر قرارك في حدث الصباح، ثم ادخل حصتك الأولى وتعرّف على زملائك.</div>
@@ -242,14 +268,14 @@ body.hudFold #hud{padding-bottom:6px}
 </div>
 
 <nav id="nav" style="display:none" aria-label="أقسام اللعبة">
- <button id="navSchedule"><b>🗓️</b>الجدول</button>
- <button id="navPlaces"><b>🏫</b>الأماكن</button>
- <button id="navHomework"><b>📝</b>الواجبات</button>
- <button id="navClubs"><b>🎯</b>النوادي</button>
- <button id="navFriends"><b>💛</b>الأصدقاء</button>
- <button id="navAchieve"><b>🏆</b>إنجازاتي</button>
- <button id="navTerm"><b>🌦️</b>الترم</button>
- <button id="navHelp"><b>❓</b>مساعدة</button>
+ <button id="navSchedule" aria-label="الجدول"><b>🗓️</b>جدول</button>
+ <button id="navPlaces" aria-label="الأماكن"><b>🏫</b>أماكن</button>
+ <button id="navHomework" aria-label="الواجبات"><b>📝</b>واجبات</button>
+ <button id="navClubs" aria-label="النوادي"><b>🎯</b>نوادٍ</button>
+ <button id="navFriends" aria-label="الأصدقاء"><b>💛</b>أصدقاء</button>
+ <button id="navAchieve" aria-label="إنجازاتي"><b>🏆</b>إنجازات</button>
+ <button id="navTerm" aria-label="الترم"><b>🌦️</b>ترم</button>
+ <button id="navHelp" aria-label="مساعدة"><b>❓</b>مساعدة</button>
 </nav>
 
 <div class="sheet" id="panel"><div class="sheetCard" id="panelCard" role="dialog" aria-modal="true" aria-label="لوحة اللعبة"></div></div>
@@ -2332,7 +2358,7 @@ function render(){
  $("hudSub").textContent="الأسبوع "+(s.week+1)+"/"+TERM_WEEKS+" • "+DAYS[s.day]+" • "+w.icon+" "+w.name+" • "+STEP_LABEL[s.phase]+" • 🪙 "+s.money+" • ⭐ "+s.xp+" • "+style.icon+" أسلوبك: "+style.label+(s.trophies?" • 🏆 "+s.trophies:"")+(s.club.id?" • "+CLUBS[s.club.id].icon+" "+CLUBS[s.club.id].name:"");
  const bars=[["⚡ طاقة",s.stats.energy,"#f59e0b"],["🍎 شبع",s.stats.full,"#16a34a"],["😊 مزاج",s.stats.mood,"#ec4899"],["🌟 شعبية",s.stats.pop,"#2563eb"]];
  $("stats").innerHTML=bars.map(b=>'<div class="stat">'+b[0]+" "+b[1]+'<div class="bar"><i style="width:'+b[1]+"%;background:"+b[2]+'"></i></div></div>').join("");
- $("objectiveText").textContent=HSL.objective().replace(/ — اضغط «التالي»[^:]*$/," — اضغط «التالي»");
+ {const _o=HSL.objective().replace(/ — اضغط «التالي»[^:]*$/," — اضغط «التالي»");$("objectiveText").textContent=_o;$("objectiveText").title=_o;}
  $("nextBtn").textContent=s.phase==="evening"?"🌙 نم":s.phase==="exam"?"🎓 الاختبار":s.phase==="ended"?"🏆 النهاية":"التالي ▶";
  $("placeTag").textContent=PLACES[s.place].icon+" "+PLACES[s.place].name;
  const chips=(s.sideQuests||[]).map(q=>{const d=SIDE_QUESTS.find(x=>x.type===q.type);
@@ -2431,10 +2457,28 @@ document.addEventListener("input",e=>{
  const t=e.target;
  if(t&&t.dataset&&t.dataset.search)applySearch(t.dataset.search);
 });
-function showPanel(name,html){openPanelName=name;$("panelCard").innerHTML='<button class="closeX" data-act="closePanel">✖</button>'+html;$("panel").classList.add("open")}
+function fitSheet(sheet,card){
+ if($("app").style.display==="none")return;
+ hudFold=true;applyHudFold();if(window.scrollY)window.scrollTo(0,0);
+ const joyB=Math.max($("joy").getBoundingClientRect().bottom,$("interactBtn").getBoundingClientRect().bottom);
+ const navT=$("nav").getBoundingClientRect().top;
+ sheet.style.paddingBottom=Math.max(0,Math.round(window.innerHeight-navT+6))+"px";
+ card.style.maxHeight=Math.max(170,Math.floor(navT-joyB-20))+"px";
+ card.scrollTop=0;
+}
+window.addEventListener("resize",()=>{
+ if($("modal").classList.contains("open"))fitSheet($("modal"),$("modalCard"));
+ else if($("panel").classList.contains("open"))fitSheet($("panel"),$("panelCard"));
+});
+/* أثناء حوار ملزم: التنقل/التفاعل ظاهرين غير مغطّيين لكن لا يفتحان فوق الحوار */
+document.addEventListener("click",e=>{
+ if(!$("modal").classList.contains("open"))return;
+ if(e.target.closest&&e.target.closest("#nav,#interactBtn")){e.preventDefault();e.stopPropagation()}
+},true);
+function showPanel(name,html){openPanelName=name;$("panelCard").innerHTML='<button class="closeX" data-act="closePanel">✖</button>'+html;$("panel").classList.add("open");fitSheet($("panel"),$("panelCard"))}
 function closePanel(){openPanelName=null;$("panel").classList.remove("open")}
 let modalKind=null;
-function showModal(html,kind){modalKind=kind||"info";$("modalCard").innerHTML=html;$("modal").classList.add("open")}
+function showModal(html,kind){modalKind=kind||"info";$("modalCard").innerHTML=html;$("modal").classList.add("open");fitSheet($("modal"),$("modalCard"))}
 function closeModal(){modalKind=null;$("modal").classList.remove("open")}
 document.addEventListener("keydown",e=>{
  if(e.key!=="Escape")return;
@@ -2608,7 +2652,7 @@ function panelAchieve(){
  showPanel("achieve",h);applySearch("achieve");
 }
 function panelHelp(){
- showPanel("help","<h2>❓ كيف ألعب؟</h2>"+
+ showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v8</b></p>"+
  "<p>🎯 <b>الهدف:</b> عِش ترمًا مضغوطًا من ٤ أسابيع (الأحد–الخميس كل أسبوع) بجدول متغير وطقس ورحلات وبطولات، واجتز اختبارات الأسابيع واختبار الترم، واحصل على واحدة من ٧ نهايات.</p>"+
  "<p>🕹️ <b>التحكم:</b> جويستيك اللمس أو الأسهم/WASD للحركة، وزر «تفاعل» أو حرف E للحديث واستخدام الأماكن. زر «التالي» يبدأ الحصة/الحدث أو ينتقل للفترة التالية.</p>"+
  "<p>📅 <b>يومك:</b> حدث صباحي ← حصتان (٤ أسئلة) ← فسحة ← حصتان ← نوادٍ وبطولات ← مساء للواجبات والمشروع ← نوم ومصروف جديد (٣٠ جنيهًا). كل أسبوع مشروع واختبار ورحلة، والمتجر المدرسي يبيع أدوات تنفعك طوال الترم.</p>"+
