@@ -2346,7 +2346,7 @@ draw=function(){
  cabG.visible=cam===3;interiorG.visible=cam===4;
  interiorLight.intensity=cam===4?30:nf*9;
  vehicle.visible=cam<3;
- var portrait=camera.aspect<1?1.32:1;
+ var portrait=camera.aspect<1?.8:1;
  if(cam===3){cabG.position.set(0,bobY,frontZ+4.7);
   lever.rotation.x=-.7+(S?S.notch:2)*.23;
   lever2.rotation.x=.45-(S?S.notch:2)*.12;
@@ -2363,10 +2363,10 @@ draw=function(){
   desiredPos.set(-9.2*portrait,3.4,frontZ-8.6*portrait);
   desiredLook.set(0,2.1,frontZ+6)}
  else if(modeKey==="micro"){
-  desiredPos.set(6.4*portrait,3.1+(portrait>1?.8:0),6.0*portrait);
+  desiredPos.set(6.4*portrait,3.1+(portrait<1?-.25:0),6.0*portrait);
   desiredLook.set(-.7,1.7,-9.5)}
  else{
-  desiredPos.set(8.7*portrait,3.85+(portrait>1?1.0:0),(rearZ*.6+4.6)*portrait);
+  desiredPos.set(8.7*portrait,3.85+(portrait<1?-.35:0),(rearZ*.6+4.6)*portrait);
   desiredLook.set(-.9,1.95,-11)}
  if(cam!==lastCam&&(cam>=3||lastCam>=3)){
   camPos.copy(desiredPos);camLook.copy(desiredLook)}
@@ -2375,7 +2375,7 @@ draw=function(){
  camPos.lerp(desiredPos,k);camLook.lerp(desiredLook,k);
  camera.position.set(camPos.x+shX,camPos.y+shY,camPos.z);
  camera.lookAt(camLook.x,camLook.y+shY*.4,camLook.z);
- var baseFov=camera.aspect<.8?64:camera.aspect<1.2?60:56;
+ var baseFov=camera.aspect<.8?57:camera.aspect<1.2?58:56;
  var fovTarget=baseFov+clamp((effSpd-24)/96,0,1)*(cam>=3?8:14);
  if(Math.abs(camera.fov-fovTarget)>.02){
   camera.fov+=(fovTarget-camera.fov)*Math.min(1,dt*3.2);
