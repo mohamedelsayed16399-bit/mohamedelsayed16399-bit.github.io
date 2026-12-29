@@ -1,6 +1,6 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v9';
+const CACHE = 'heart-counter-v10';
 const ASSETS = [
   './',
   'index.html',

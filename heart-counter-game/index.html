@@ -288,6 +288,13 @@ details.fold[open]>summary::after{content:'▴'}
 .hc9suspect b{font-size:17px}
 .hc9clue{background:#fff8e6;border:2px dashed #ffb703;border-radius:12px;padding:8px 10px;margin:6px 0;text-align:right;font-weight:700}
 @media (prefers-reduced-motion:reduce){.hc9girl,.hc9sami,.hc9bubble,.hc9fh{animation:none}}
+
+/* ---------- إصلاح متبقي v8: زر APK ثانوي صغير لا ينافس زر اللعب ---------- */
+#startActions #apkBtn,.apkBtn{display:flex;width:fit-content;max-width:68%;margin:8px auto 4px;
+ padding:8px 14px;min-height:44px;align-items:center;justify-content:center;text-align:center;
+ font-size:14px;font-weight:800;line-height:1.35;color:#9a5b00;text-decoration:none;
+ background:#fff7e8;border:2px solid #f2c879;border-radius:999px;box-shadow:none}
+#startActions #apkBtn:active,.apkBtn:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -363,7 +370,7 @@ details.fold[open]>summary::after{content:'▴'}
     <div id="startActions">
     <button class="menuBtn primaryBtn hidden" id="continueBtn">▶️ أكمل من حيث توقفت</button>
     <button class="menuBtn primaryBtn" id="newGameBtn">🎮 ابدأ اللعب</button>
-    <a id="apkBtn" class="apkBtn" href="apk/heart-counter-game.apk" download>⬇️ ثبّت اللعبة على هاتفك (APK)</a>
+    <a id="apkBtn" class="apkBtn" href="apk/heart-counter-game.apk" download>⬇️ ثبّت التطبيق (APK)</a>
     <button class="menuBtn ghost minorBtn" id="helpBtn">❓ كيف ألعب؟ (٣ خطوات فقط)</button>
     <details class="fold" id="startSettings">
       <summary>⚙️ الصوت والخط والإعدادات</summary>
@@ -486,7 +493,7 @@ details.fold[open]>summary::after{content:'▴'}
     <button class="closeX" data-close="menuPanel">✕</button>
     <h2>☰ القائمة</h2>
     <button class="menuBtn secondary" data-close="menuPanel">▶️ متابعة اللعب</button>
-    <a class="apkBtn" href="apk/heart-counter-game.apk" download>⬇️ ثبّت اللعبة على هاتفك (APK)</a>
+    <a class="apkBtn" href="apk/heart-counter-game.apk" download>⬇️ ثبّت التطبيق (APK)</a>
     <button class="menuBtn ghost" id="saveBtn">💾 حفظ التقدّم الآن</button>
     <button class="menuBtn ghost" id="hc9CaseBtn">🕵️ القضية الثانية: رسالة بلا توقيع</button>
     <button class="menuBtn ghost" id="hc9ShareBtn">📤 شارك نتيجتي (بطاقة صورة)</button>
@@ -2603,8 +2610,8 @@ function completeEpiTask(task){
 }
 /* HUD قابل للطي بحالة محفوظة */
 function hudOpenState(){
-  /* v8: الافتراضي صف واحد مطوي دائمًا (جديد وعائد) — الفتح يدوي فقط بزر ▾ داخل الجلسة */
-  return false;
+  /* إصلاح متبقي v8: الافتراضي صف واحد مطوي، لكن اختيار الطي/التوسع اليدوي يُحفظ ويُستعاد بعد إعادة التحميل */
+  try{return localStorage.getItem(HUD_KEY)==='open';}catch(e){return false;}
 }
 function setHudOpen(open,save){
   const det=$('hudDetails'),btn=$('hudToggle');
@@ -4477,7 +4484,7 @@ function renderMap(){
 /* ---------------- بدء / استكمال / قائمة ---------------- */
 function enterGame(){
   $('startScreen').classList.add('hidden');$('endScreen').classList.add('hidden');
-  $('hud').classList.remove('hidden');setHudOpen(false,false); /* v8: صف واحد افتراضيًا دون طي يدوي */
+  $('hud').classList.remove('hidden');applyHudState(); /* إصلاح متبقي v8: استعد حالة HUD اليدوية المحفوظة (الافتراضي مطوي) */
   requestAnimationFrame(layoutQuestBanner);
   ensurePersonalQuests();updateHUD();
   AudioSys.ensure();AudioSys.updateAmbient();
