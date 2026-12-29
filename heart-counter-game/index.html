@@ -155,7 +155,14 @@ button{font-family:inherit;cursor:pointer;border:none}
 .legacyBox .grade{font-size:30px;color:#c9184a}
 body.bigfont #dlgText{font-size:22px}body.bigfont .card p{font-size:18.5px}
 body.bigfont .hbtn{font-size:16px}body.bigfont #questText{font-size:17px}
-body.bigfont .choiceBtn{font-size:19px}body.bigfont .rules{font-size:17px}
+body.bigfont .choiceBtn{font-size:19px}body.hicontrast .card{background:#fff!important;color:#000!important;border:3px solid #000}
+body.hicontrast .card p,body.hicontrast .rules,body.hicontrast #dlgText{color:#000!important}
+body.hicontrast .menuBtn,body.hicontrast .choiceBtn,body.hicontrast .hbtn{background:#fff!important;color:#000!important;border:2px solid #000!important}
+body.hicontrast .primaryBtn{background:#000!important;color:#fff!important}
+body.hicontrast #questBanner,body.hicontrast .pill{background:#fff!important;color:#000!important;border:2px solid #000}
+.volRow{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:800}
+.volRow input[type=range]{flex:1;min-height:44px;accent-color:#ff5d8f}
+body.bigfont .rules{font-size:17px}
 @media (prefers-reduced-motion:reduce){
  .bigHeart,#eventBtn.pulse,#heroHeartPill.pulse,.catchHeart{animation:none!important}
  #toast{transition:none}}
@@ -378,6 +385,8 @@ details.fold[open]>summary::after{content:'▴'}
       <button class="menuBtn ghost" id="startMusicBtn">🎵 الموسيقى: صامتة</button>
       <button class="menuBtn ghost" id="startFontBtn">🔠 الخط الكبير: مطفأ</button>
       <button class="menuBtn ghost" id="startAmbBtn">🌊 أصوات البيئة: تعمل</button>
+      <button class="menuBtn ghost" id="startContrastBtn" aria-pressed="false">◐ تباين عالٍ: مطفأ</button>
+      <label class="volRow" for="startVol">🔊 مستوى الصوت <input type="range" id="startVol" min="0" max="100" step="5" value="80" aria-label="مستوى الصوت"></label>
     </details>
     </div>
     <p style="font-size:13px;color:#7a8aa5">تعمل دون إنترنت بعد أول فتح • تقدّمك يُحفظ تلقائيًا على جهازك</p>
@@ -509,6 +518,8 @@ details.fold[open]>summary::after{content:'▴'}
     <div class="slotGrid" id="slotBox"></div>
     <button class="menuBtn ghost" id="menuAmbBtn">🌊 أصوات البيئة: تعمل</button>
     <button class="menuBtn ghost" id="menuFontBtn">🔠 الخط الكبير: مطفأ</button>
+    <button class="menuBtn ghost" id="menuContrastBtn" aria-pressed="false">◐ تباين عالٍ: مطفأ</button>
+    <label class="volRow" for="menuVol">🔊 مستوى الصوت <input type="range" id="menuVol" min="0" max="100" step="5" value="80" aria-label="مستوى الصوت"></label>
     <textarea id="saveCode" aria-label="كود الحفظ" placeholder="كود الحفظ يظهر هنا للتصدير، أو الصقه هنا للاستيراد"></textarea>
     <button class="menuBtn ghost" id="exportBtn">📤 تصدير كود الحفظ</button>
     <button class="menuBtn ghost" id="importBtn">📥 استيراد كود الحفظ</button>
@@ -637,13 +648,15 @@ function toggleBigFont(){const on=localStorage.getItem(FONT_KEY)==='on';
 /* ---------------- الصوت (WebAudio) ---------------- */
 const AudioSys={
   ctx:null, enabled:localStorage.getItem(SOUND_KEY)!=='off',
+  volume:(()=>{const v=parseInt(localStorage.getItem('heartCounterVolume'),10);
+    return isNaN(v)?0.8:Math.min(1,Math.max(0,v/100));})(),
   musicEnabled:localStorage.getItem(MUSIC_KEY)==='on', musicTimer:null, musicStep:0,
   ensure(){ if(!this.ctx){ try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} }
     if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume(); },
   tone(f,t0,d,type,vol,force){ if((!this.enabled&&!force)||!this.ctx)return;
     const o=this.ctx.createOscillator(),g=this.ctx.createGain();
     o.type=type||'sine';o.frequency.value=f;
-    g.gain.setValueAtTime(vol||.12,this.ctx.currentTime+t0);
+    g.gain.setValueAtTime((vol||.12)*this.volume,this.ctx.currentTime+t0);
     g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+t0+d);
     o.connect(g).connect(this.ctx.destination);
     o.start(this.ctx.currentTime+t0);o.stop(this.ctx.currentTime+t0+d+.02); },
@@ -1081,7 +1094,10 @@ const ACHIEVEMENTS=[
  {id:'chainAll',icon:'🗺️',name:'دليل الجولات',desc:'أكمل الجولات المتسلسلة الثلاث',reward:26,test:()=>!!(S.chain&&S.chain.completed&&S.chain.completed.length>=3)},
  {id:'starNight',icon:'🌟',name:'ليلة النجوم',desc:'أكمل جولة ليلة النجوم بعد الخاتمة',reward:24,test:()=>!!(S.star&&S.star.done)},
  {id:'styleKnown',icon:'🎭',name:'أسلوب معروف',desc:'اجعل أسلوب لعبك واضحًا للمدينة',reward:14,test:()=>playStyle().score>=12},
- {id:'searcher',icon:'🔍',name:'باحث المدينة',desc:'ابحث في المدينة 3 مرات',reward:10,test:()=>!!(S.stats&&S.stats.searches>=3)}
+ {id:'searcher',icon:'🔍',name:'باحث المدينة',desc:'ابحث في المدينة 3 مرات',reward:10,test:()=>!!(S.stats&&S.stats.searches>=3)},
+ {id:'case1',icon:'✉️',name:'رسالة بلا توقيع',desc:'حل القضية الثانية مرة',reward:14,test:()=>!!(S.case2&&S.case2.solved>=1)},
+ {id:'case3',icon:'🕵️',name:'محقق الرسائل',desc:'حل القضية الثانية 3 مرات بحلول متغيرة',reward:22,test:()=>!!(S.case2&&S.case2.solved>=3)},
+ {id:'chain6',icon:'🌆',name:'ابن المدينة',desc:'أكمل الجولات المتسلسلة الست كلها',reward:34,test:()=>!!(S.chain&&S.chain.completed&&S.chain.completed.length>=6)}
 ];
 /* أوزان الأدلة لكل مشتبهة + الخيوط المضللة */
 const DEDUCTION_WEIGHTS={
@@ -1137,7 +1153,8 @@ function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[
   bonds:defaultBonds(),pq:{active:[],done:[],failed:0},epi:{step:0,done:false,started:false},
   arcs:{},escort:{active:null,done:0,completed:[]},
   initiative:{done:0,lastDay:0,pending:null},gentle:{done:0,active:null,seq:0},
-  chain:{active:null,done:0,completed:[]},star:{active:false,stop:0,done:false,count:0}};}
+  chain:{active:null,done:0,completed:[]},star:{active:false,stop:0,done:false,count:0},
+  case2:{solved:0,played:0,active:null,last:null}};}
 /* ترحيل آمن: يحافظ على day/step/clues وكل حقول الحفظ القديم كما هي،
    ويضيف الحقول الجديدة فقط إن غابت، دون كسر فهارس القصة. */
 function migrateState(sv){
@@ -1296,7 +1313,7 @@ function migrateState(sv){
     out.chain.done=clamp(Math.round(sv.chain.done)||0,0,999);
     if(Array.isArray(sv.chain.completed))
       out.chain.completed=[...new Set(sv.chain.completed
-        .filter(id=>CHAIN_DEFS.some(d=>d.id===id)))].slice(0,3);
+        .filter(id=>CHAIN_DEFS.some(d=>d.id===id)))].slice(0,6);
     const ca=sv.chain.active;
     if(ca&&typeof ca==='object'&&CHAIN_DEFS.some(d=>d.id===ca.id))
       out.chain.active={id:ca.id,stop:clamp(Math.round(ca.stop)||0,0,2)};
@@ -1310,6 +1327,17 @@ function migrateState(sv){
   }
   ['chains','branches','starNights','searches'].forEach(k=>{
     out.stats[k]=Math.max(0,Math.round(out.stats[k])||0);});
+  /* v10: تطهير القضية الثانية (كانت تُحفظ بلا فحص) */
+  out.case2={solved:0,played:0,active:null,last:null};
+  if(sv.case2&&typeof sv.case2==='object'){
+    out.case2.solved=clamp(Math.round(sv.case2.solved)||0,0,9999);
+    out.case2.played=clamp(Math.round(sv.case2.played)||0,0,9999);
+    if(['layla','reem','salma','mona'].includes(sv.case2.last))out.case2.last=sv.case2.last;
+    const ca2=sv.case2.active;
+    if(ca2&&typeof ca2==='object'&&['layla','reem','salma','mona'].includes(ca2.culprit))
+      out.case2.active={culprit:ca2.culprit,left:clamp(Math.round(ca2.left)||0,0,2),
+        done:!!ca2.done,won:!!ca2.won};
+  }
   const chSrc=out.daily.chained,chClean={};
   if(chSrc&&typeof chSrc==='object')Object.keys(chSrc).forEach(key=>{
     if(NPCS[key])chClean[key]=!!chSrc[key];});
@@ -1527,8 +1555,9 @@ function computeLegacy(){
   const chainDone=(S.chain&&S.chain.done)||0;
   const branchCount=Object.values(S.arcs||{}).filter(a=>a&&a.branch).length;
   const starDone=!!(S.star&&S.star.done);
+  const caseSolved=(S.case2&&S.case2.solved)||0;
   const systemsUsed=[arcStages>0,escortDone>0,initDone>0,gentleDone>0,chainDone>0,
-    starDone,pqDone>0,((S.side&&S.side.done)||0)>0].filter(Boolean).length;
+    starDone,pqDone>0,((S.side&&S.side.done)||0)>0,caseSolved>0].filter(Boolean).length;
   /* سقوف لكل مكوّن جديد: القصة وحدها لا تصنع S أبدًا */
   const score=Math.round(S.clues.length*4+(S.trust||0)*2+Math.max(0,S.attempts)*5
     +(S.popularity||0)+avgRel/2+((S.side&&S.side.done)||0)*6
@@ -1536,7 +1565,7 @@ function computeLegacy(){
     +pqDone*5+((S.epi&&S.epi.step)||0)*5+avgBond()/4
     +Math.min(24,arcStages*2)+Math.min(15,escortDone*3)
     +Math.min(10,initDone*2)+Math.min(10,gentleDone*2)
-    +Math.min(12,chainDone*4)+Math.min(10,branchCount*2)
+    +Math.min(18,chainDone*3)+Math.min(10,branchCount*2)+Math.min(10,caseSolved*5)
     +(starDone?8:0)+Math.min(8,systemsUsed));
   const grade=score>=355?'S':score>=240?'A':score>=155?'B':'C';
   const title={S:'إرث ذهبي 🏅',A:'إرث لامع ✨',B:'إرث دافئ 💛',C:'إرث بداية 🌱'}[grade];
@@ -1545,7 +1574,7 @@ function computeLegacy(){
     bestFriend:best?NPCS[best[0]].name+' ('+best[1]+')':'—',
     sideDone:(S.side&&S.side.done)||0,pqDone,avgBond:Math.round(avgBond()),
     decisions:Object.keys(S.decisions||{}).length,
-    memories:totalMemories(),arcStages,escortDone,initDone,gentleDone,chainDone,branchCount,starDone,systemsUsed};
+    memories:totalMemories(),arcStages,escortDone,initDone,gentleDone,chainDone,branchCount,starDone,systemsUsed,caseSolved};
 }
 function legacyHtml(){
   const lg=computeLegacy();S.legacy=lg;
@@ -1557,7 +1586,7 @@ function legacyHtml(){
     '<br>مراحل قصص الشخصيات '+lg.arcStages+' • مرافقات '+lg.escortDone+
     ' • مبادرات '+lg.initDone+' • أيام هادئة '+lg.gentleDone+
     '<br>جولات متسلسلة '+lg.chainDone+' • تفرعات قصص '+lg.branchCount+
-    ' • ليلة النجوم '+(lg.starDone?'✅':'⏳')+' • أنظمة مستخدمة '+lg.systemsUsed+'/8</div>';
+    ' • ليلة النجوم '+(lg.starDone?'✅':'⏳')+' • قضايا ثانية محلولة '+lg.caseSolved+' • أنظمة مستخدمة '+lg.systemsUsed+'/9</div>';
 }
 function saveChecksum(str){
   let x=7;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;
@@ -1565,15 +1594,15 @@ function saveChecksum(str){
 }
 function exportSaveCode(){
   S.player={x:player.x,y:player.y};
-  const payload=JSON.stringify({v:6,save:S});
-  const code='HC6.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
+  const payload=JSON.stringify({v:10,save:S});
+  const code='HC10.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
   const el=$('saveCode');if(el)el.value=code;
   return code;
 }
 function importSaveCode(code){
   try{
     const parts=String(code||'').trim().split('.');
-    if(parts.length!==3||!/^HC[23456]$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
+    if(parts.length!==3||!/^HC(10|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
     const payload=decodeURIComponent(escape(atob(parts[1])));
     if(saveChecksum(payload)!==parts[2])return{ok:false,reason:'مجموع التحقق لا يطابق — الكود تالف'};
     const data=JSON.parse(payload);
@@ -2082,7 +2111,19 @@ const CHAIN_DEFS=[
  {id:'chainNadia',npc:'nadia',icon:'📚',title:'جولة الأستاذة نادية',
   stops:[{place:'library',lines:[L('الأستاذة نادية','المكتبة أول محطة: نختار قصائد ديوان الحي.'),L('سامي','اختيارك دايمًا الأجمل يا أستاذة.')]},
          {place:'school',lines:[L('الأستاذة نادية','المدرسة محطتنا الثانية: نعلّق إعلان الديوان للطلاب.'),L('سامي','الطلاب هيفرحوا جدًا.')]},
-         {place:'cafe',lines:[L('سلمى','أستاذة نادية وسامي! ركن القصص جاهز لاستقبال الديوان.'),L('الأستاذة نادية','جولة كاملة من المكتبة إلى قلب الحي. شكرًا يا سامي.')]}]}
+         {place:'cafe',lines:[L('سلمى','أستاذة نادية وسامي! ركن القصص جاهز لاستقبال الديوان.'),L('الأستاذة نادية','جولة كاملة من المكتبة إلى قلب الحي. شكرًا يا سامي.')]}]},
+ {id:'chainReem',npc:'reem',icon:'🌹',title:'جولة ريم الشعرية',
+  stops:[{place:'flowers',lines:[L('ريم','نبدأ من محل الورد… هنا وُلدت أول قصيدة لي.'),L('سامي','والورد الأزرق شاهد يا ريم.')]},
+         {place:'fountain',lines:[L('ريم','عند النافورة أقرأ بيتًا واحدًا كل غروب. اسمعه معي؟'),L('سامي','أجمل بيت سمعته عند أجمل نافورة.')]},
+         {place:'park',lines:[L('ريم','الحديقة آخر محطة… وهنا أكتب بيت الختام باسمك.'),L('سامي','جولة شعرية كاملة يا ريم، من الورد إلى القلب.')]}]},
+ {id:'chainOmar',npc:'omar',icon:'⚽',title:'جولة عمر والخطة',
+  stops:[{place:'school',lines:[L('عمر','المدرسة أول محطة: هنا رسمت خطتي لليلى على السبورة!'),L('سامي','خطة قلبية من الدرجة الأولى يا عمر.')]},
+         {place:'market',lines:[L('عمر','السوق محطة ثانية: نشتري شريطًا أصفر يليق بضحكتها.'),L('سامي','اختيار موفق، والسوق كله يشهد.')]},
+         {place:'park',lines:[L('عمر','الحديقة آخر محطة… هنا سأقول لها كل شيء غدًا.'),L('سامي','وأنا وراك يا صاحبي، جولة كاملة وخطة جاهزة.')]}]},
+ {id:'chainSalma',npc:'salma',icon:'☕',title:'جولة سلمى وحكايات المقهى',
+  stops:[{place:'cafe',lines:[L('سلمى','نبدأ من مقهاي: هنا تُروى حكايات الحي كلها.'),L('سامي','وأنتِ راوية الحي الأولى يا سلمى.')]},
+         {place:'market',lines:[L('سلمى','السوق محطة ثانية: بنّ طازج وحكاية جديدة من كل دكان.'),L('سامي','رائحة البن والحكايات لا تُقاوم.')]},
+         {place:'fountain',lines:[L('سلمى','النافورة آخر محطة… هنا تنتهي الحكايات وتبدأ القلوب.'),L('سامي','جولة كاملة يا سلمى، من المقهى إلى النافورة.')]}]}
 ];
 function chainDef(id){return CHAIN_DEFS.find(d=>d.id===id)||null;}
 function chainForNpc(npc){return CHAIN_DEFS.find(d=>d.npc===npc)||null;}
@@ -4764,6 +4805,24 @@ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone
    document.referrer.startsWith('android-app://')){
   document.querySelectorAll('.apkBtn').forEach(b=>{b.style.display='none';});
 }
+(function(){ /* v10: تباين عالٍ + مستوى صوت محفوظان */
+  function applyContrast(){const on=localStorage.getItem('heartCounterContrast')==='on';
+    document.body.classList.toggle('hicontrast',on);
+    ['startContrastBtn','menuContrastBtn'].forEach(id=>{const b=$(id);
+      if(b){b.textContent=on?'◐ تباين عالٍ: يعمل':'◐ تباين عالٍ: مطفأ';
+        b.setAttribute('aria-pressed',on?'true':'false');}});return on;}
+  ['startContrastBtn','menuContrastBtn'].forEach(id=>{const b=$(id);
+    if(b)b.onclick=()=>{const on=localStorage.getItem('heartCounterContrast')==='on';
+      localStorage.setItem('heartCounterContrast',on?'off':'on');applyContrast();
+      toast(on?'◐ التباين العادي':'◐ التباين العالي يعمل',1600);};});
+  function syncVol(){const v=Math.round(AudioSys.volume*100);
+    ['startVol','menuVol'].forEach(id=>{const el=$(id);if(el)el.value=v;});}
+  ['startVol','menuVol'].forEach(id=>{const el=$(id);
+    if(el)el.addEventListener('input',()=>{const v=Math.min(100,Math.max(0,parseInt(el.value,10)||0));
+      AudioSys.volume=v/100;localStorage.setItem('heartCounterVolume',String(v));syncVol();});});
+  applyContrast();syncVol();
+  window.__hc10={applyContrast:applyContrast,syncVol:syncVol};
+})();
 refreshSoundButtons();refreshContinue();applyBigFont();applyHudState();updateHUD();
 (function(){
   const gate=$('fontGate');let gateLifted=false;
