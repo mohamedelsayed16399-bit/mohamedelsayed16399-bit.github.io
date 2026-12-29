@@ -1,0 +1,22 @@
+# ألعاب الحارة — نسب الأصول المرخصة (CREDITS)
+
+الخامات والإضاءة البيئية التالية من **Poly Haven** ومرخصة **CC0** (ملك عام):
+الترخيص الرسمي: https://polyhaven.com/license — «Our assets are all licensed as CC0».
+تم التحقق من صفحة الترخيص الرسمية في 2026-12-29. الاستخدام تجاريًا مسموح، والنسب غير مطلوب قانونًا لكنه مذكور هنا تقديرًا.
+
+| الأصل | المؤلف | المصدر |
+|---|---|---|
+| Asphalt 02 (`asphalt_02`) | Rob Tuytel | https://polyhaven.com/a/asphalt_02 |
+| Concrete Pavement (`concrete_pavement`) | Charlotte Baglioni | https://polyhaven.com/a/concrete_pavement |
+| Beige Wall 001 (`beige_wall_001`) | Dimitrios Savva, Rico Cilliers | https://polyhaven.com/a/beige_wall_001 |
+| Clay Roof Tiles (`clay_roof_tiles`) | Amal Kumar | https://polyhaven.com/a/clay_roof_tiles |
+| Grass Ground (`grass_ground`) | Charlotte Baglioni | https://polyhaven.com/a/grass_ground |
+| Coast Sand 01 (`coast_sand_01`) | Rob Tuytel | https://polyhaven.com/a/coast_sand_01 |
+| Large Sandstone Blocks (`large_sandstone_blocks`) | Rob Tuytel | https://polyhaven.com/a/large_sandstone_blocks |
+| Kloofendal 48d Partly Cloudy (Pure Sky) (`kloofendal_48d_partly_cloudy_puresky`) | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
+
+المعالجة: تصغير إلى ≤512px للخامات (diffuse) و256px لخرائط النورمال/الخشونة،
+والـHDRI إلى 1024×512، وتضمينها WebP/JPEG داخل اللعبة للعمل أوفلاين.
+
+## المحرك
+Three.js (MIT). المجسمات والشخصيات أصلية من كود اللعبة.
