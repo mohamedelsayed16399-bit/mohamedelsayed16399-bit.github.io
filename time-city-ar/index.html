@@ -24,6 +24,20 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1220;font
 #myTime{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;color:#ecfeff;text-shadow:0 0 12px rgba(34,211,238,.8);direction:ltr}
 #myTime.low{color:#fca5a5;text-shadow:0 0 14px rgba(239,68,68,.9);animation:pulse .6s infinite alternate}
 @keyframes pulse{from{opacity:1}to{opacity:.55}}
+#vignette15{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(2,6,16,.34) 100%)}
+#interior15{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0b1220,#111c30);display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom));overflow-y:auto}
+#interior15.hidden{display:none}
+#int15Canvas{width:100%;border-radius:16px;border:2px solid #22d3ee;box-shadow:0 10px 34px rgba(0,0,0,.5);touch-action:manipulation}
+.dlgRow15{display:flex;gap:12px;align-items:center;background:rgba(15,23,42,.85);border:1.5px solid #155e75;border-radius:14px;padding:10px;margin:8px 0}
+.dlgFaceWrap15{position:relative;flex:0 0 76px;text-align:center}
+.dlgFace15{width:72px;height:72px;animation:pBounce 1.6s ease-in-out infinite}
+.dlgEyes15{transform-origin:44px 42px;animation:dlgBlink15 3.4s infinite}
+@keyframes dlgBlink15{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.dlgHand15{position:absolute;right:-4px;bottom:2px;font-size:22px;animation:pWave 1.1s ease-in-out infinite;display:inline-block}
+.dlgRow15 .tt b{display:block;margin-bottom:4px}.dlgRow15 .tt small{display:block}.dlgTxt15{font-size:14.5px!important;color:#e2e8f0!important;line-height:1.75}
+.int15Pad{display:grid;grid-template-columns:56px 56px 56px;gap:6px;justify-content:center;margin:8px auto 2px}
+.int15Pad button{min-height:52px;min-width:52px;font-size:20px;border-radius:14px;border:1.5px solid #22d3ee;background:rgba(8,47,73,.9);color:#e0f2fe;cursor:pointer}
+.int15Pad button:active{background:#0369a1}
 #dayInfo{font-size:10.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #needs{flex:1;display:flex;flex-direction:row;gap:4px;min-width:0}
 .need{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px 3px;font-size:11.5px;font-weight:700;background:rgba(5,10,20,.68);border:1px solid rgba(71,85,105,.7);border-radius:10px;padding:4px 4px 5px}
@@ -277,7 +291,7 @@ html.w3d-on #cv{visibility:hidden!important}
   <h2>مدينة الوقت — كل شيء يُشترى بالوقت</h2>
   <p>لا نقود هنا: كل شيء يُدفع من <b style="color:#67e8f9">عدّاد عمرك</b>، والعمل والتجارة يكسبانك عمرًا. <span style="color:#fca5a5;font-weight:700">الصفر يعني الموت.</span> تبدأ بـ<b>٥ أيام</b> — عِش سنة وابنِ إرثًا!</p>
   <div class="goalCard" id="firstGoal">🎯 <b>هدفك: أول لقمة</b> — <span>امشِ إلى 🍽️ مطعم الشبعان واضغط «تفاعل» وكُل (المؤشر أعلى الشاشة يرشدك)</span></div>
-  <p style="font-size:13px;color:#a5f3fc">النسخة المطورة ١٤ — «ميثاق المدينة» بعد مجلس الفجر: خمس محطات قراراتها تغيّر نصوص ما بعدها ونهايتها، مناسبات خاصة بتاريخك الحقيقي، سمسار يتذكر نهاية فرعك البديل عبر الحيوات، وحركة هادية وإعلانات لقارئ الشاشة. حفظك القديم يُرحَّل دون فقدان.</p>
+  <p style="font-size:13px;color:#a5f3fc">النسخة المطورة ١٥ — ادخل مباني المدينة من الداخل وامشِ وتحدث وأنجز مهامها، وفرع ثانٍ أطول «نهر الساعات» بست محطات بعد ساعة الرمل، ووجوه حوار تتحرك وأصوات شارع حية. حفظك القديم يُرحَّل دون فقدان.</p>
   <button class="bigBtn" id="startBtn">▶ ابدأ الحياة</button>
   <button class="bigBtn hidden" id="contBtn">↩ أكمل من حيث توقفت</button>
   <button class="bigBtn" id="apkBtn">📲 ثبّت التطبيق على موبايلك</button>
@@ -293,6 +307,21 @@ html.w3d-on #cv{visibility:hidden!important}
   <button class="bigBtn hidden" id="keepBtn">▶ أكمل اللعب</button>
 </div>
 
+<div id="vignette15" aria-hidden="true"></div>
+<div class="hidden" id="interior15" role="dialog" aria-modal="true" aria-label="داخل المبنى">
+  <h3 id="int15Title" style="margin:2px 0 4px;color:#ecfeff;font-size:20px"></h3>
+  <div class="sub" id="int15Hint" style="color:#a5f3fc;font-size:13px;margin-bottom:8px;line-height:1.7"></div>
+  <div><canvas id="int15Canvas" aria-label="أرضية المبنى من الداخل"></canvas></div>
+  <div id="int15Dlg" aria-live="polite"></div>
+  <div class="int15Pad" role="group" aria-label="أسهم المشي داخل المبنى">
+    <span></span><button id="int15Up" aria-label="امشِ لأعلى">⬆️</button><span></span>
+    <button id="int15Left" aria-label="امشِ لليسار">⬅️</button><button id="int15Down" aria-label="امشِ لأسفل">⬇️</button><button id="int15Right" aria-label="امشِ لليمين">➡️</button>
+  </div>
+  <div class="tabs" style="margin-top:8px">
+    <button class="tab" id="int15Act" style="min-height:52px">تفاعل</button>
+    <button class="tab" id="int15Exit" style="min-height:52px">🚪 اخرج إلى الشارع</button>
+  </div>
+</div>
 <div class="srOnly" id="srLive" aria-live="polite" role="status"></div>
 <div class="panel hidden" id="panel" role="dialog" aria-modal="true" aria-label="لوحة تفاعل" tabindex="-1"><button class="closeX" id="panelX" aria-label="إغلاق">✕</button><div id="panelBody"></div></div>
 
@@ -427,7 +456,7 @@ function newState(){return{
   px:1300,py:1050,dir:1,walk:0,moving:false,running:false,
   inv:{},journal:[],questsDone:[],questIdx:0,loan:0,loanDue:0,deposit:0,
   fine:0,wanted:0,rentPaidDay:1,clothes:0,survived:0,earned:0,spent:0,given:0,
-  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:14,
+  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:15,
   career:{title:'عامل حر',level:1,xp:0},skills:0,stockPrice:2*DAY,stocks:0,stockProfit:0,
   insuranceUntil:0,insuranceClaims:0,property:0,propertyIncome:0,car:0,carTrips:0,
   family:{partner:'',kids:0,happiness:55},relations:{},gangRep:0,gangJobs:0,courtCases:0,
@@ -447,7 +476,8 @@ function newState(){return{
   alt13:{stage:0,path:'',done:false,ending:''},cal13:{doneKeys:[],base:{}},
   afterDawn13:{stage:0,run:null},storyOutcomes13:{},
   volMus:100,volSfx:100,volAmb:100,vibOn:true,quality:'auto',journalTab13:'log',
-  covenant14:{stage:0,path:'',done:false,ending:'',run:null},fest14:{doneKeys:[],base:{}},altMem14:'',calmMotion:false
+  covenant14:{stage:0,path:'',done:false,ending:'',run:null},fest14:{doneKeys:[],base:{}},altMem14:'',calmMotion:false,
+  interiors15:{visited:[],tasks:[],talks:0,talkedIds:[]},river15:{stage:0,path:'',done:false,ending:'',run:null},streetAmb15:true
 };}
 let npcs=[];
 function spawnNPC(low){const rich=Math.random()<.16;
@@ -568,6 +598,10 @@ const ACH=[
  {id:'a_fest14',t:'ابن المناسبات',d:'أكملت مناسبة خاصة في تاريخها الحقيقي',check:()=>!!(S.fest14&&S.fest14.doneKeys.length>=1)},
  {id:'a_altmem14',t:'ظل لا ينساه السمسار',d:'فضحت سمسارًا يتذكر نهاية فرعك البديل من حياة سابقة',check:()=>!!(S.altMem14&&S.rival&&S.rival.defeated>=1)},
  {id:'a_covenantmid14',t:'نصف الميثاق',d:'بلغت المحطة الثالثة من ميثاق المدينة',check:()=>!!(S.covenant14&&S.covenant14.stage>=3)},
+ {id:'a_interior15',t:'باب يُفتح من الداخل',d:'دخلت مبنى من مباني المدينة ومشيت فيه',check:()=>!!(S.interiors15&&S.interiors15.visited.length>=1)},
+ {id:'a_interior3_15',t:'قلب المباني الثلاثة',d:'أنجزت مهام المستشفى والسوق ومركز العائلة من الداخل',check:()=>!!(S.interiors15&&S.interiors15.tasks.length>=3)},
+ {id:'a_river15',t:'نهر الساعات',d:'أكملت الفرع الثاني الأطول بمحطاته الست',check:()=>!!(S.river15&&S.river15.done)},
+ {id:'a_rivermid15',t:'منتصف النهر',d:'بلغت المحطة الثالثة من نهر الساعات',check:()=>!!(S.river15&&S.river15.stage>=3)},
 ];
 function tickAchievements(){for(const a of ACH){if(!S.achievements.includes(a.id)&&a.check()){
   S.achievements.push(a.id);toast('🏅 إنجاز جديد: '+a.t+' — '+a.d,4200);sfx.good();haptic(35);save();}}}
@@ -640,10 +674,12 @@ function legacyScore(){const cap=(v,m)=>Math.min(Math.max(0,v),m);
   +cap(((S.covenant14&&S.covenant14.stage)||0)*12,60)
   +cap(((S.fest14&&S.fest14.doneKeys.length)||0)*8,32)
   +cap(/^[ab]{4}$/.test(S.altMem14||'')?16:0,16)
+  +cap(((S.interiors15&&S.interiors15.visited.length)||0)*6+((S.interiors15&&S.interiors15.tasks.length)||0)*6+Math.min((S.interiors15&&S.interiors15.talks)||0,4),40)
+  +cap(((S.river15&&S.river15.stage)||0)*12,72)
   +cap(((S.moral9?S.moral9.mercy+S.moral9.justice:0)*2-(S.moral9?S.moral9.greed:0)),24)+(S.secretEnd?30:0);}
 function legacyGrade(){const sc=legacyScore();S.legacy=sc;
-  return{score:sc,grade:sc>=1100?'S':sc>=280?'A':sc>=170?'B':sc>=80?'C':'D'};}
-function tickSystems(){ensureSeasonBase();ensureCalBase();ensureFestBase();tickSideQuests();tickPersonal();tickRival();tickAlly();tickAmbient();tickAchievements();tickChapter();tickDecisions();}
+  return{score:sc,grade:(sc>=1250&&S.river15&&S.river15.done&&S.interiors15&&S.interiors15.tasks.length>=3)?'S':sc>=280?'A':sc>=170?'B':sc>=80?'C':'D'};}
+function tickSystems(){ensureSeasonBase();ensureCalBase();ensureFestBase();tickSideQuests();tickPersonal();tickRival();tickAlly();tickAmbient();tickStreet15();tickAchievements();tickChapter();tickDecisions();}
 function log(txt,amt){S.journal.unshift({txt,amt,day:S.day});if(S.journal.length>80)S.journal.pop();}
 function earn(amt,txt){S.balance+=amt;S.earned+=amt;if(txt)log(txt,amt);}
 function spend(amt,txt){if(S.balance<amt)return false;S.balance-=amt;S.spent+=amt;if(txt)log(txt,-amt);return true;}
@@ -1051,6 +1087,303 @@ function covenantRowHTML(){const c=covenantState();const ready=S.afterDawn13&&S.
   <div class="tt"><b>ميثاق المدينة — ما بعد مجلس الفجر</b><small>${c.done?'اكتمل بمسار '+esc(c.path)+' — نهايتك: '+esc(c.ending):ready?'خمس محطات قراراتها تغيّر ما بعدها — أنت في المحطة '+(c.stage+1)+'/٥'+(c.path?' — مسارك '+esc(c.path):'')+(c.run?' — جارية الآن، اتبع السهم الذهبي':''):'يفتح بعد إكمال «مجلس الفجر» بمحطاته الثلاث'}</small>
   <div class="bondBar"><i style="width:${c.done?100:c.stage*20}%"></i></div></div>
   <button class="buyBtn gold" id="cov14Btn" style="min-height:48px" ${ready&&!c.done&&!c.run?'':'disabled'}>${c.done?'وُقّع ✓':c.run?'جارٍ الآن':'ابدأ الميثاق'}</button></div>`;}
+/* ---- v15: دخول مبانٍ من الداخل + فرع ثانٍ أطول «نهر الساعات» + حوار متحرك + أصوات شارع ---- */
+const INTERIORS15={
+ hospital:{place:'hospital',t:'داخل مستشفى الحياة',floor:'#dbeafe',floor2:'#bfdbfe',wall:'#0e7490',rug:'#0e7490',
+  task:{id:'hosp15',x:84,y:30,icon:'💉',t:'عربة الدواء',d:'رتّب عربة الدواء لجناح من نفد وقتهم',reward:14*HOUR},
+  npcs:[{id:'h_nurse',name:'الممرضة سلمى',role:'ممرضة الجناح',x:22,y:32,skin:'#e0ac69',shirt:'#0891b2',hair:'#3b2314',
+    lines:[{mood:'sad',txt:'الجناح ممتلئ الليلة… وكل سرير فوقه عدّاد يصرخ بصمت.'},
+           {mood:'hope',txt:'لكن حين يدخل غريب ويسأل «كيف أساعد؟» يهدأ الجناح كله، كأن الوقت نفسه يتنفس.'}],
+    help:'ساعدتها في توزيع الدواء على الجناح',listen:'سمعت حكاية أول مريض أنقذته'},
+   {id:'h_doc',name:'د. كريم',role:'طبيب الطوارئ',x:62,y:38,skin:'#c68642',shirt:'#e2e8f0',hair:'#111827',
+    lines:[{mood:'think',txt:'أعالج الناس بالساعات، لكن أرخص دواء عندي لا يُباع: أن يجلس أحد بجانب المريض.'},
+           {mood:'smile',txt:'عدّادك أنت أيضًا له صوت… اسمعه قبل أن يصرخ.'}],
+    help:'جلست بجانب مريض وحيد حتى نام',listen:'سمعت نصيحته عن عمر لا يُهدر'}],
+  furn:[{x:8,y:10,w:26,h:9,icon:'🛏️',label:'أسرّة الجناح',c:'#93c5fd'},{x:66,y:8,w:28,h:8,icon:'🩺',label:'محطة التمريض',c:'#67e8f9'},
+        {x:10,y:44,w:24,h:8,icon:'🪑',label:'مقاعد الانتظار',c:'#a5b4fc'},{x:70,y:48,w:24,h:8,icon:'🌿',label:'ركن الهدوء',c:'#86efac'}]},
+ market:{place:'market',t:'داخل سوبر ماركت الوقت',floor:'#fef3c7',floor2:'#fde68a',wall:'#0369a1',rug:'#b45309',
+  task:{id:'mkt15',x:16,y:16,icon:'🧺',t:'سلة العائلة',d:'جهّز سلة طعام لعائلة نفد وقتها',reward:14*HOUR},
+  npcs:[{id:'m_seller',name:'الحاج محمود',role:'بائع الخبز',x:34,y:26,skin:'#8d5524',shirt:'#b45309',hair:'#9ca3af',
+    lines:[{mood:'smile',txt:'الخبز عندي بسعرين: سعر بالوقت… وسعر بالابتسامة لمن لا يملك.'},
+           {mood:'think',txt:'رأيت أغنياء يموتون جوعًا للكلمة الطيبة، وفقراء يعيشون بها أسبوعًا.'}],
+    help:'وزّعت الخبز على الواقفين بلا عدّاد',listen:'سمعت سرّ رغيفه الأول'},
+   {id:'m_cash',name:'نور الكاشير',role:'أمينة الصندوق',x:70,y:34,skin:'#f1c27d',shirt:'#0369a1',hair:'#6b4423',
+    lines:[{mood:'surprise',txt:'كل يوم أرى عدّادات تدفع… وأعدّ في رأسي من سيعود غدًا ومن لن يعود.'},
+           {mood:'hope',txt:'حين يدفع أحدهم عن غريب، أكتب اسمه في دفتري الصغير. الدفتر امتلأ بالأبطال.'}],
+    help:'دفعت عن سيدة عجوز عند الصندوق',listen:'قرأت معها صفحة من دفتر الأبطال'}],
+  furn:[{x:40,y:8,w:34,h:9,icon:'🥖',label:'رفوف الخبز',c:'#fbbf24'},{x:8,y:42,w:28,h:9,icon:'🧃',label:'ثلاجات العصير',c:'#7dd3fc'},
+        {x:64,y:50,w:30,h:8,icon:'🛒',label:'عربات التسوق',c:'#94a3b8'},{x:42,y:52,w:18,h:7,icon:'🍎',label:'ركن الفاكهة',c:'#fca5a5'}]},
+ family:{place:'family',t:'داخل مركز العائلة والمجتمع',floor:'#fce7f3',floor2:'#fbcfe8',wall:'#db2777',rug:'#9d174d',
+  task:{id:'fam15',x:84,y:52,icon:'💌',t:'رسائل الغائبين',d:'رتّب رسائل العائلات وسلّمها لأصحابها',reward:14*HOUR},
+  npcs:[{id:'f_mom',name:'أم ليلى',role:'متطوعة المركز',x:28,y:34,skin:'#e0ac69',shirt:'#db2777',hair:'#3b2314',
+    lines:[{mood:'hope',txt:'هنا لا نشتري الوقت… نصنعه: كل زيارة لعجوز وحيد تصنع له يومًا كاملًا.'},
+           {mood:'smile',txt:'ابنتي ليلى تقول إن المدينة عائلة كبيرة تأخرت عن العشاء.'}],
+    help:'زرت عجوزًا وحيدًا معها وحملت له الطعام',listen:'سمعت حكاية أول مائدة جمعتها'},
+   {id:'f_kid',name:'يوسف الصغير',role:'طفل المركز',x:56,y:28,skin:'#ffdbac',shirt:'#059669',hair:'#111827',
+    lines:[{mood:'surprise',txt:'عدّادي صغير وعدّاد جدي أصغر… هل أستطيع أن أعطيه من لعبي؟'},
+           {mood:'smile',txt:'ماما تقول: من يلعب مع جدي يعطيه عمرًا بلا أن ينقص عمره!'}],
+    help:'لعبت معه ومع جده ساعة كاملة',listen:'سمعت خطته لإنقاذ عدّاد جده'}],
+  furn:[{x:8,y:10,w:28,h:9,icon:'🧸',label:'ركن الأطفال',c:'#f9a8d4'},{x:62,y:8,w:30,h:8,icon:'📚',label:'مكتبة الحكايات',c:'#c4b5fd'},
+        {x:12,y:50,w:26,h:8,icon:'🍲',label:'مطبخ المائدة',c:'#fdba74'},{x:44,y:42,w:20,h:8,icon:'🛋️',label:'مجلس العائلات',c:'#fda4af'}]}};
+function interiorsState(){if(!S.interiors15||typeof S.interiors15!=='object')
+  S.interiors15={visited:[],tasks:[],talks:0,talkedIds:[]};return S.interiors15;}
+let interior15=null; /* {id,px,py,tx,ty,vx,vy,raf,dialogue} */
+function dlgFace15(npc,mood){const mouth=mood==='sad'?'M34 58 Q44 50 54 58':mood==='surprise'?'M40 54 a5 6 0 1 0 10 0 a5 6 0 1 0 -10 0'
+   :mood==='think'?'M36 56 L52 54':'M34 52 Q44 61 54 52';
+  const brows=mood==='sad'?'<path d="M24 37 L36 33 M64 37 L52 33" stroke="#374151" stroke-width="3" stroke-linecap="round"/>'
+   :mood==='surprise'?'<path d="M24 30 Q30 26 36 30 M52 30 Q58 26 64 30" stroke="#374151" stroke-width="3" fill="none" stroke-linecap="round"/>'
+   :'<path d="M24 33 Q30 30 36 33 M52 33 Q58 30 64 33" stroke="#374151" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  return `<svg class="dlgFace15" viewBox="0 0 88 88" role="img" aria-label="وجه ${esc(npc.name)}">
+   <circle cx="44" cy="46" r="34" fill="${npc.skin}"/><path d="M10 42 Q12 10 44 10 Q76 10 78 42 Q64 24 44 25 Q24 24 10 42Z" fill="${npc.hair}"/>
+   ${brows}<g class="dlgEyes15"><circle cx="30" cy="42" r="3.6" fill="#1f2937"/><circle cx="58" cy="42" r="3.6" fill="#1f2937"/></g>
+   <path d="${mouth}" stroke="#9a3412" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+   <circle cx="22" cy="52" r="5" fill="rgba(244,114,182,.45)"/><circle cx="66" cy="52" r="5" fill="rgba(244,114,182,.45)"/></svg>
+   <span class="dlgHand15" aria-hidden="true">👋</span>`;}
+function enterInterior15(id){const def=INTERIORS15[id];if(!def)return false;
+  if(decisionOpen){toast('⚖️ هذا قرار مصيري — اختر أولًا');return false;}
+  const st=interiorsState();
+  if(!st.visited.includes(id))st.visited.push(id);
+  closePanel();panelOpen=true;
+  interior15={id,px:50,py:54,tx:null,ty:null,vx:0,vy:0,raf:0,dialogue:null,walk:0};
+  const ov=$('interior15');ov.classList.remove('hidden');
+  $('int15Title').textContent=def.t;
+  $('int15Hint').textContent='امشِ بالأسهم أو اضغط الأرضية — اقترب من شخص أو '+def.task.icon+' '+def.task.t+' واضغط «تفاعل»، والباب أسفل الشاشة للخروج';
+  int15Dialogue(null);int15Draw();int15Loop();
+  announce(def.t+' — دخلت المبنى من الداخل');sfx.good();haptic(25);save();tickAchievements();
+  return true;}
+function exitInterior15(){if(!interior15)return false;
+  cancelAnimationFrame(interior15.raf);interior15=null;
+  $('interior15').classList.add('hidden');panelOpen=false;
+  toast('🚪 خرجت إلى الشارع — المدينة ما زالت تنبض بعدّاداتها');save();findNear();return true;}
+function int15Near(){if(!interior15)return null;const def=INTERIORS15[interior15.id];
+  let best=null,bd=15;
+  for(const n of def.npcs){const d=Math.hypot(interior15.px-n.x,interior15.py-n.y);
+    if(d<bd){bd=d;best={kind:'npc',npc:n};}}
+  const td=Math.hypot(interior15.px-def.task.x,interior15.py-def.task.y);
+  if(td<bd){bd=td;best={kind:'task'};}
+  const dd=Math.hypot(interior15.px-50,interior15.py-64);
+  if(dd<bd)best={kind:'door'};
+  return best;}
+function int15Interact(){if(!interior15)return false;const def=INTERIORS15[interior15.id];
+  const near=int15Near(),st=interiorsState();
+  if(!near){toast('🧭 اقترب أكثر من شخص أو من '+def.task.icon+' '+def.task.t+' أو من الباب 🚪');return false;}
+  if(near.kind==='door')return exitInterior15();
+  if(near.kind==='task'){const tk=def.task;
+    if(st.tasks.includes(tk.id)){toast(tk.icon+' '+tk.t+' — أنجزتها من قبل، وأهل المبنى يتذكرونك');return true;}
+    st.tasks.push(tk.id);earn(tk.reward,'داخل المبنى: '+tk.d);S.rep+=5;S.helped++;
+    log('مهمة داخلية: '+tk.d,tk.reward);
+    toast(tk.icon+' '+tk.d+' — كسبت '+fmtAr(tk.reward)+' وسمعة',6500);
+    sfx.good();haptic(35);save();tickAchievements();int15Draw();return true;}
+  int15Dialogue({npc:near.npc,line:0});voiceBlip(near.npc.name);return true;}
+function int15Dialogue(dlg){const box=$('int15Dlg');if(!box)return;
+  if(interior15)interior15.dialogue=dlg;
+  if(!dlg){box.innerHTML='<div class="sub" style="margin:0">💬 اقترب من شخص واضغط «تفاعل» لتسمع حكايته — وجوههم تتحرك مع كلامهم</div>';return;}
+  const n=dlg.npc,last=dlg.line>=n.lines.length;
+  if(!last){const ln=n.lines[dlg.line];
+    box.innerHTML=`<div class="dlgRow15"><div class="dlgFaceWrap15">${dlgFace15(n,ln.mood)}</div>
+     <div class="tt"><b>${esc(n.name)} — ${esc(n.role)}</b><small class="dlgTxt15">${esc(ln.txt)}</small></div></div>
+     <button class="buyBtn gold" id="int15Next" style="width:100%;min-height:48px">التالي ▶</button>`;
+    $('int15Next').onclick=()=>{dlg.line++;int15Dialogue(dlg);};
+    announce(n.name+': '+ln.txt);return;}
+  const st=interiorsState(),doneBefore=st.talkedIds.includes(n.id);
+  box.innerHTML=`<div class="dlgRow15"><div class="dlgFaceWrap15">${dlgFace15(n,'smile')}</div>
+   <div class="tt"><b>${esc(n.name)}</b><small class="dlgTxt15">${doneBefore?'شكرًا لعودتك… المبنى يبتسم حين تدخله.':'ماذا تفعل؟'}</small></div></div>
+   <div class="tabs"><button class="tab" id="int15Help" style="min-height:52px">🤲 ${esc(n.help)}</button>
+   <button class="tab" id="int15Listen" style="min-height:52px">👂 ${esc(n.listen)}</button></div>`;
+  const finish=kind=>{st.talks++;S.talked++;
+    if(!doneBefore){st.talkedIds.push(n.id);
+      if(kind==='help'){S.rep+=4;S.helped++;earn(6*HOUR,'مساعدة داخل المبنى: '+n.help);}
+      else{S.energy=clamp(S.energy+10,0,100);S.rep+=2;}}
+    log('حوار داخل المبنى مع '+n.name,0);
+    toast(kind==='help'?'🤲 '+n.help+' — كسبت ٦ ساعات وسمعة':'👂 '+n.listen+' — طاقتك وسمعتك ارتفعتا',6000);
+    sfx.good();haptic(30);save();tickAchievements();int15Dialogue(null);};
+  $('int15Help').onclick=()=>finish('help');
+  $('int15Listen').onclick=()=>finish('listen');}
+function int15Draw(){if(!interior15)return;const def=INTERIORS15[interior15.id];
+  const cv2=$('int15Canvas'),wrap=cv2.parentElement;
+  const wpx=wrap.clientWidth||360,hpx=Math.round(wpx*.68);
+  const dpr=Math.min(devicePixelRatio||1,2);
+  if(cv2.width!==Math.round(wpx*dpr)){cv2.width=Math.round(wpx*dpr);cv2.height=Math.round(hpx*dpr);
+    cv2.style.height=hpx+'px';}
+  const g=cv2.getContext('2d');g.setTransform(cv2.width/100,0,0,cv2.height/68,0,0);
+  const t=performance.now()/1000,calm=!!S.calmMotion;
+  for(let x=0;x<100;x+=10)for(let y=0;y<68;y+=8.5){
+    g.fillStyle=((x/10+y/8.5)%2===0)?def.floor:def.floor2;g.fillRect(x,y,10,8.5);}
+  g.fillStyle=def.wall;g.fillRect(0,0,100,7);
+  g.fillStyle='rgba(186,230,253,.9)';
+  [8,30,58,80].forEach(x=>{g.fillRect(x,1.2,14,4.6);});
+  g.strokeStyle='rgba(2,6,16,.45)';g.lineWidth=.35;
+  [15,37,65,87].forEach(x=>{g.beginPath();g.moveTo(x,1.2);g.lineTo(x,5.8);g.stroke();});
+  const beam=g.createLinearGradient(0,7,0,40);
+  beam.addColorStop(0,'rgba(254,240,138,.30)');beam.addColorStop(1,'rgba(254,240,138,0)');
+  g.fillStyle=beam;[8,30,58,80].forEach(x=>{g.beginPath();g.moveTo(x,7);g.lineTo(x+14,7);g.lineTo(x+20,40);g.lineTo(x-6,40);g.closePath();g.fill();});
+  g.fillStyle=def.rug;g.globalAlpha=.28;g.beginPath();g.ellipse(50,38,26,13,0,0,Math.PI*2);g.fill();g.globalAlpha=1;
+  g.strokeStyle=def.rug;g.lineWidth=.5;g.beginPath();g.ellipse(50,38,26,13,0,0,Math.PI*2);g.stroke();
+  for(const f of def.furn){g.fillStyle='rgba(2,6,16,.22)';g.fillRect(f.x+.8,f.y+f.h-.6,f.w,1.4);
+    g.fillStyle=f.c;g.beginPath();g.roundRect(f.x,f.y,f.w,f.h,1.6);g.fill();
+    g.strokeStyle='rgba(2,6,16,.35)';g.lineWidth=.35;g.stroke();
+    g.font='5.2px sans-serif';g.textAlign='center';g.fillText(f.icon,f.x+f.w/2,f.y+f.h/2+1.2);
+    g.fillStyle='#1e293b';g.font='bold 2.5px sans-serif';g.fillText(f.label,f.x+f.w/2,f.y+f.h+3);}
+  const st=interiorsState(),tk=def.task,done=st.tasks.includes(tk.id);
+  const pulse=calm?0:Math.sin(t*3)*.5;
+  g.fillStyle=done?'rgba(74,222,128,.35)':'rgba(250,204,21,.45)';
+  g.beginPath();g.arc(tk.x,tk.y,5.4+pulse,0,Math.PI*2);g.fill();
+  g.font='6.4px sans-serif';g.textAlign='center';g.fillText(done?'✅':tk.icon,tk.x,tk.y+2.2);
+  g.fillStyle='#1e293b';g.font='bold 2.6px sans-serif';g.fillText(tk.t,tk.x,tk.y+8.4);
+  const drawPerson=(x,y,skin,shirt,hair,name,bob)=>{const b=calm?0:Math.sin(t*4+x)*.35*bob;
+    g.fillStyle='rgba(2,6,16,.28)';g.beginPath();g.ellipse(x,y+4.6,3.4,1.1,0,0,Math.PI*2);g.fill();
+    g.fillStyle=shirt;g.beginPath();g.roundRect(x-2.6,y+.4+b,5.2,4.6,1.6);g.fill();
+    g.fillStyle=skin;g.beginPath();g.arc(x,y-1.8+b,2.7,0,Math.PI*2);g.fill();
+    g.fillStyle=hair;g.beginPath();g.arc(x,y-2.7+b,2.7,Math.PI,Math.PI*2);g.fill();
+    g.fillStyle='#0f172a';g.font='bold 2.7px sans-serif';g.textAlign='center';
+    g.fillText(name,x,y-6.4+b);};
+  for(const n of def.npcs)drawPerson(n.x,n.y,n.skin,n.shirt,n.hair,n.name,1);
+  drawPerson(interior15.px,interior15.py,'#f1c27d','#0369a1','#111827','أنت',interior15.moving?2.2:.6);
+  g.fillStyle='#78350f';g.fillRect(44,63.4,12,4.6);
+  g.fillStyle='#fde68a';g.font='bold 3px sans-serif';g.textAlign='center';g.fillText('🚪 خروج',50,66.8);
+  const near=int15Near();
+  $('int15Act').textContent=near?(near.kind==='door'?'اخرج 🚪':near.kind==='task'?'تفاعل '+def.task.icon:'كلام 💬'):'تفاعل';}
+function int15Step(dt){if(!interior15)return;const def=INTERIORS15[interior15.id];
+  let vx=interior15.vx,vy=interior15.vy;
+  if(keys['arrowright']||keys['d'])vx+=1;if(keys['arrowleft']||keys['a'])vx-=1;
+  if(keys['arrowdown']||keys['s'])vy+=1;if(keys['arrowup']||keys['w'])vy-=1;
+  if((vx||vy)&&interior15.tx!==null){interior15.tx=null;interior15.ty=null;}
+  if(!vx&&!vy&&interior15.tx!==null){const dx=interior15.tx-interior15.px,dy=interior15.ty-interior15.py;
+    const d=Math.hypot(dx,dy);
+    if(d<1.4){interior15.tx=null;interior15.ty=null;}
+    else{vx=dx/d;vy=dy/d;}}
+  const m=Math.hypot(vx,vy);interior15.moving=m>.1;
+  if(interior15.moving){const sp=26*dt;
+    let nx=clamp(interior15.px+vx/m*sp,4,96),ny=clamp(interior15.py+vy/m*sp,10,64);
+    for(const f of def.furn){
+      if(nx>f.x-2&&nx<f.x+f.w+2&&ny>f.y-2&&ny<f.y+f.h+2){
+        if(interior15.py<=f.y-2||interior15.py>=f.y+f.h+2)ny=interior15.py;else nx=interior15.px;}}
+    interior15.px=nx;interior15.py=ny;interior15.walk+=dt;}}
+function int15Loop(){if(!interior15)return;let last=performance.now();
+  const frame=now=>{if(!interior15)return;
+    int15Step(Math.min(.05,(now-last)/1000));last=now;int15Draw();
+    interior15.raf=requestAnimationFrame(frame);};
+  interior15.raf=requestAnimationFrame(frame);}
+function interiorsRowHTML(){const st=interiorsState();
+  const names={hospital:'🏥 مستشفى الحياة',market:'🛒 سوبر ماركت الوقت',family:'👨‍👩‍👧 مركز العائلة'};
+  return `<div class="row" style="border-color:#0e7490"><div class="ic">🚪</div>
+  <div class="tt"><b>داخل المباني — امشِ وتفاعل من الداخل</b><small>${Object.keys(INTERIORS15).map(id=>
+    (st.visited.includes(id)?'✅':'⬜')+' '+names[id]+(st.tasks.includes(INTERIORS15[id].task.id)?' (مهمة منجزة)':'')).join(' — ')}
+    — حوارات داخلية ${st.talks} — ادخل من تبويب «🚪 داخل المبنى» في لوحة المكان أو من هنا إن كنت قربه</small>
+  <div class="bondBar"><i style="width:${Math.round(st.tasks.length/3*100)}%"></i></div></div>
+  <div style="display:flex;flex-direction:column;gap:6px">${Object.keys(INTERIORS15).map(id=>
+    `<button class="buyBtn" data-int15="${id}" style="min-height:48px">ادخل ${names[id].split(' ')[0]}</button>`).join('')}</div></div>`;}
+function wireInteriorsRow(){document.querySelectorAll('[data-int15]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.int15,p=PLACES.find(x=>x.id===id);
+  if(dist(S.px,S.py,p.x+p.w/2,p.y+p.h+40)>190){
+    toast('🧭 '+p.icon+' '+p.name+' بعيد — امشِ إليه أو سافر من الخريطة 🗺️ ثم ادخل من الداخل',5600);return;}
+  enterInterior15(id);});}
+
+/* الفرع الثاني الأطول: نهر الساعات — ٦ محطات بعد ساعة الرمل المقلوبة */
+const RIVER15=[
+ {place:'station',t:'المحطة الأولى: منبع النهر',who:'العجوز صاحب الساعة',
+  txt:'تحت محطة المدينة يجري نهر لا تراه الخرائط: ماؤه ساعات ذائبة، وعلى ضفته العجوز نفسه الذي أراك ساعة الرمل. «كسرتَ الساعة أو بعتها… النهر يتذكر، ويسألك: ماذا ستفعل بمنبعه؟»',
+  choices:[{t:'أحمي المنبع للناس كلهم',d:'ماء الوقت حق عام',rep:5,helped:2,msg:'غرستَ لافتة: «هذا النهر للجميع» — فشرب أول عابر وبكى.'},
+           {t:'أطالب بحصتي أولًا',d:'أنا من وجد النهر',energy:10,rep:-2,msg:'ملأتَ قارورتك أولًا، فصار ماء النهر أثقل في يدك.'}]},
+ {place:'market',t:'المحطة الثانية: سوق الضفة',who:'نور الكاشير',
+  txtA:'لأنك حمَيت المنبع، صار سوق الضفة يبيع ماء النهر بالابتسامة، ونور تسجل أسماء من شربوا مجانًا في دفتر أبطالها.',
+  txtB:'لأنك طالبت بحصتك، ظهر في السوق باعة يقلدونك: كل واحد يبيع «حصته» من النهر، والأسعار تشتعل.',
+  choices:[{t:'أنظم السوق بعدل',d:'سعر واحد وكرامة واحدة',rep:5,msg:'وحّدتَ الأسعار، فهدأ السوق وعاد الماء يلمع.'},
+           {t:'أترك السوق يقرر',d:'الحرية قبل النظام',energy:8,rep:-1,msg:'تركتَ السوق، فربح الأقوياء وخسر العطشى… والنهر سجّل.'}]},
+ {place:'hospital',t:'المحطة الثالثة: جناح العطشى',who:'الممرضة سلمى',
+  txtA:'في المستشفى، لأنك نظمت السوق، وصل ماء النهر إلى جناح العطشى بانتظام، وسلمى تقول: «مرضانا يشربون الأمل قبل الدواء».',
+  txtB:'في المستشفى، لأنك تركت السوق، وصل ماء النهر متقطعًا وغاليًا، وسلمى تنظر إليك: «جناحي يعطش يا صاحب النهر».',
+  choices:[{t:'أوصل خط ماء دائمًا للجناح',d:'أولوية للمرضى دائمًا',rep:6,helped:3,msg:'مددتَ خط الماء، فارتوى الجناح وغنّت الممرضات.'},
+           {t:'أبيع الماء للمستشفى بسعر السوق',d:'المستشفى غني… ظاهريًا',energy:12,rep:-4,msg:'بعتَ الماء، فدفع المستشفى من عدّادات مرضاه، وسكت الجناح.'}]},
+ {place:'university',t:'المحطة الرابعة: أرشيف النهر',who:'أستاذ الأرشيف',
+  txtA:'في الجامعة، لأنك رويت الجناح، فتح لك أستاذ الأرشيف خرائط النهر القديمة: كل من حمى المنبع صار اسمه نهرًا صغيرًا.',
+  txtB:'في الجامعة، لأنك بعت الماء، أراك الأستاذ أرشيف الباعة: كل من باع المنبع جفّ اسمه من الخرائط.',
+  choices:[{t:'أكتب ميثاق النهر للطلاب',d:'علم يحمي الماء',rep:5,msg:'كتبتَ الميثاق، فحفظه الطلاب كنشيد.'},
+           {t:'أحتفظ بالخرائط لنفسي',d:'المعرفة قوة خاصة',energy:8,msg:'خبأتَ الخرائط، فصار النهر يهمس باسمك وحده… ببرود.'}]},
+ {place:'court',t:'المحطة الخامسة: محاكمة النهر',who:'قاضية العمر',
+  txtA:'في المحكمة، لأنك علّمت الطلاب، دافعت قاضية العمر عن ميثاقك: «من علّم الناس الماء لا يُحاكم، يُكرَّم». لكن السمسار يطعن: النهر ملكه بعقد قديم.',
+  txtB:'في المحكمة، لأنك خبأت الخرائط، قدّم السمسار عقدًا قديمًا: «النهر لي، وصاحبكم باع وخبأ». القاضية تنظر إليك منتظرة كلمتك.',
+  choices:[{t:'أشهد أن النهر للناس',d:'حقيقة أمام المدينة كلها',rep:7,helped:2,msg:'شهدتَ، فصفقت القاعة وبطل عقد السمسار.'},
+           {t:'أصمت وأدع العقد يمر',d:'سلامة رأسك أولًا',energy:10,rep:-5,msg:'صمتَّ، فمرّ العقد وابتسم السمسار ابتسامة النهر كله.'}]},
+ {place:'family',t:'المحطة السادسة: مصبّ النهر',who:'أم ليلى ويوسف',
+  txtA:'عند المصب في مركز العائلة، لأنك شهدت للناس، اجتمعت المدينة: أم ليلى تصب الماء للعجائز ويوسف يسقي جده من النهر.',
+  txtB:'عند المصب، لأنك صمتَّ، صار النهر ملك السمسار وبوابته بثمن، وأم ليلى تحمل قارورة فارغة وتنظر إليك.',
+  choices:[{t:'أفتح المصب للمدينة كلها',d:'نهاية النهر: مدينة تروى',rep:10,helped:3,msg:'فتحتَ المصب، فجرى النهر في كل حي، وصار اسمك يُقال مع الماء.'},
+           {t:'أغلق المصب وأحتفظ بمفتاحه',d:'نهاية النهر: مفتاح واحد',energy:16,rep:-6,msg:'أغلقتَ المصب، فصار مفتاحه أثقل من عمرك كله.'}]}];
+function riverState(){if(!S.river15||typeof S.river15!=='object')
+  S.river15={stage:0,path:'',done:false,ending:'',run:null};return S.river15;}
+function riverEndingOf(path){const gen=(String(path).match(/a/g)||[]).length;
+  return gen>=5?'حارس نهر الساعات':gen>=3?'مهندس ضفاف عادلة':'مالك المفتاح الوحيد';}
+function startRiver(){if(!(S.alt13&&S.alt13.done)){
+    toast('🌊 نهر الساعات يفتح بعد إكمال الفرع البديل «ساعة الرمل المقلوبة» بفصوله الأربعة');return false;}
+  const r=riverState();
+  if(r.done){toast('🌊 أكملت نهر الساعات — نهايتك: '+r.ending);return false;}
+  if(S.escort||S.tour||S.dawnRun||(S.dawnLife&&S.dawnLife.run)||(S.afterDawn13&&S.afterDawn13.run)||(S.covenant14&&S.covenant14.run)||r.run){
+    toast('🧭 عندك مرافقة أو جولة أو محطة جارية — أكملها أولًا');return false;}
+  r.run={idx:r.stage,day:S.day};
+  const st=RIVER15[r.stage],d=PLACES.find(x=>x.id===st.place);
+  toast('🌊 نهر الساعات — '+st.t+' عند '+d.icon+' '+d.name+'، اتبع السهم الذهبي',6500);
+  sfx.good();save();updateEscortChip();closePanel();return true;}
+function riverPanel(){const r=riverState();if(!r.run)return;
+  const st=RIVER15[r.run.idx];if(!st){r.run=null;return;}
+  const last=r.path.slice(-1);
+  const txt=(last==='a'&&st.txtA)||(last==='b'&&st.txtB)||st.txt||st.txtA||'';
+  const pl=PLACES.find(x=>x.id===st.place);
+  const faceNpc={name:st.who,skin:'#e0ac69',shirt:'#0369a1',hair:'#3b2314'};
+  openPanel(`<h3>🌊 نهر الساعات — ${esc(st.t)} (${r.run.idx+1}/٦)</h3>
+   <div class="sub">فرع ثانٍ أطول بعد ساعة الرمل: ست محطات تمشيها، قرار كل محطة يغيّر نص التالية ونهاية النهر${pl?' — مسرحها '+pl.icon+' '+pl.name:''}${r.path?' — مسار نهرك '+esc(r.path):''}</div>
+   <div class="dlgRow15"><div class="dlgFaceWrap15">${dlgFace15(faceNpc,r.run.idx%3===0?'think':r.run.idx%3===1?'hope':'smile')}</div>
+   <div class="tt"><b>${esc(st.who)}</b><small class="dlgTxt15">${esc(txt)}</small></div></div>
+   ${st.choices.map((ch,i)=>`<div class="row"><div class="ic">${i===0?'🌊':'🔑'}</div>
+     <div class="tt"><b>${esc(ch.t)}</b><small>${esc(ch.d)}</small></div>
+     <button class="buyBtn ${i===0?'sell':'gold'}" style="min-height:48px" data-river15="${i}">اختر</button></div>`).join('')}`);
+  $('panelBody').querySelectorAll('[data-river15]').forEach(b=>b.onclick=()=>chooseRiver(+b.dataset.river15));}
+function chooseRiver(i){const r=riverState();if(!r.run||i<0||i>1)return false;
+  const st=RIVER15[r.run.idx];if(!st)return false;const ch=st.choices[i];
+  r.path+=(i===0?'a':'b');r.stage=r.run.idx+1;r.run=null;
+  if(ch.rep)S.rep+=ch.rep;if(ch.energy)S.energy=clamp(S.energy+ch.energy,0,100);
+  if(ch.helped)S.helped+=ch.helped;
+  earn(20*HOUR,'نهر الساعات: '+st.t);
+  log('نهر الساعات: '+st.t+' — '+ch.t,20*HOUR);
+  if(r.stage>=RIVER15.length){r.done=true;r.ending=riverEndingOf(r.path);
+    earn(4*DAY,'خاتمة نهر الساعات: '+r.ending);S.rep+=10;
+    toast('🌊 اكتمل نهر الساعات! نهايتك: '+r.ending+' — '+ch.msg,9500);}
+  else toast('🌊 '+ch.msg+' المحطة التالية تغيّرت بقرارك — ابدأها من المهام 🎯 أو تبويب النهايات.',8500);
+  sfx.good();haptic(35);save();tickAchievements();updateEscortChip();closePanel();return true;}
+function tickRiver(){const r=S.river15;if(!r||!r.run||panelOpen)return;
+  const st=RIVER15[r.run.idx];if(!st){r.run=null;return;}
+  const d=PLACES.find(x=>x.id===st.place);if(!d){r.run=null;return;}
+  if(dist(S.px,S.py,d.x+d.w/2,d.y+d.h+40)<135)riverPanel();
+  updateEscortChip();}
+function riverRowHTML(){const r=riverState();const ready=S.alt13&&S.alt13.done;
+  return `<div class="row" style="border-color:#0369a1"><div class="ic">🌊</div>
+  <div class="tt"><b>الفرع الثاني الأطول — نهر الساعات</b><small>${r.done?'اكتمل بمسار '+esc(r.path)+' — نهايتك: '+esc(r.ending):ready?'ست محطات قراراتها تغيّر ما بعدها ونهاية النهر — أنت في المحطة '+(r.stage+1)+'/٦'+(r.path?' — مسارك '+esc(r.path):'')+(r.run?' — جارية الآن، اتبع السهم الذهبي':''):'يفتح بعد إكمال الفرع البديل «ساعة الرمل المقلوبة»'}</small>
+  <div class="bondBar"><i style="width:${r.done?100:Math.round(r.stage/6*100)}%"></i></div></div>
+  <button class="buyBtn gold" id="river15Btn" style="min-height:48px" ${ready&&!r.done&&!r.run?'':'disabled'}>${r.done?'اكتمل ✓':r.run?'جارٍ الآن':'ابدأ النهر'}</button></div>`;}
+
+/* أصوات شارع بشرية/بيئية إجرائية: عصافير وثرثرة وسيارات وصراصير ليل */
+let streetPlays15=0;
+function noiseBurst15(dur,freq,gain,type){if(!soundOn||volF('amb')<=0)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const len=Math.max(1,Math.floor(AC.sampleRate*dur)),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=AC.createBufferSource();src.buffer=buf;
+    const f=AC.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=.8;
+    const gn=AC.createGain();gn.gain.value=gain*volF('amb');
+    src.connect(f).connect(gn).connect(AC.destination);src.start();}catch(e){}}
+function tickStreet15(){if(!S||!playing||!soundOn||S.ambOn===false||S.streetAmb15===false||volF('amb')<=0)return;
+  if(Math.random()>.55)return;
+  const hr=S.clock/HOUR,night=nightF()>.5,near=nearPlace?nearPlace.kind:'';
+  streetPlays15++;
+  if(night){for(let i=0;i<3;i++)setTimeout(()=>beep(4200+Math.random()*600,.07,'sine',.012,'amb'),i*140);}
+  else if(hr>=5&&hr<11){const base=2400+Math.random()*900;
+    [0,160,340].forEach((ms,i)=>setTimeout(()=>beep(base+i*260,.09,'sine',.02,'amb'),ms));}
+  else if(near==='market'||near==='station'||near==='family'){
+    for(let i=0;i<5;i++)setTimeout(()=>beep(300+Math.random()*420,.08,'triangle',.016,'amb'),i*115);
+    if(near==='market')setTimeout(()=>beep(660,.16,'triangle',.02,'amb'),620);}
+  else if(Math.random()<.5)noiseBurst15(.7,520,.05,'bandpass');
+  else for(let i=0;i<3;i++)setTimeout(()=>beep(340+Math.random()*380,.08,'triangle',.013,'amb'),i*130);}
+
 const FEST14=[
  {id:'newyear',icon:'🎆',t:'بداية العام الجديد',d:'ساعد إنسانًا في أول أيام عامك الحقيقي',need:1,place:'family',reward:4*DAY,from:[0,1],to:[0,3],metric:()=>S.helped||0},
  {id:'equinox',icon:'🌱',t:'اعتدال الربيع',d:'تحدث مع أهل المدينة ٣ مرات حول الاعتدال الربيعي الحقيقي',need:3,place:'cinema',reward:4*DAY,from:[2,18],to:[2,23],metric:()=>S.talked||0},
@@ -1147,8 +1480,8 @@ function startEscort(n){if(S.escort||S.tour||S.dawnRun){toast('🚶 عندك م�
   S.escort={name:n.name,dest:d.id,day:S.day};n.queue=null;n.celebrateT=1.6;voiceBlip(n.name);
   toast('🚶 '+n.name+' يمشي معك إلى '+d.icon+' '+d.name+' — اتبع السهم الذهبي ولا تتركه خلفك',5600);
   sfx.good();save();updateEscortChip();closePanel();}
-function cancelEscort(silent){const nm=S.escort?S.escort.name:S.tour?S.tour.name:S.dawnRun?'فجر الساعة الذهبية':(S.covenant14&&S.covenant14.run)?'ميثاق المدينة':null;
-  if(!nm)return;S.escort=null;S.tour=null;S.dawnRun=null;if(S.covenant14)S.covenant14.run=null;
+function cancelEscort(silent){const nm=S.escort?S.escort.name:S.tour?S.tour.name:S.dawnRun?'فجر الساعة الذهبية':(S.covenant14&&S.covenant14.run)?'ميثاق المدينة':(S.river15&&S.river15.run)?'نهر الساعات':null;
+  if(!nm)return;S.escort=null;S.tour=null;S.dawnRun=null;if(S.covenant14)S.covenant14.run=null;if(S.river15)S.river15.run=null;
   if(!silent)toast('🚶 ألغيت '+(nm==='فجر الساعة الذهبية'?nm:'مرافقة '+nm)+' — يمكنك البدء من جديد');
   save();updateEscortChip();}
 function activeDestId(){if(!S)return null;
@@ -1157,9 +1490,10 @@ function activeDestId(){if(!S)return null;
   if(S.dawnRun)return DAWN_STOPS[S.dawnRun.idx].place;
   if(S.dawnLife&&S.dawnLife.run)return DAWNLIFE12[S.dawnLife.run.idx].place;
   if(S.afterDawn13&&S.afterDawn13.run)return AFTERDAWN13[S.afterDawn13.run.idx].place;
-  if(S.covenant14&&S.covenant14.run)return COVENANT14[S.covenant14.run.idx].place;return null;}
+  if(S.covenant14&&S.covenant14.run)return COVENANT14[S.covenant14.run.idx].place;
+  if(S.river15&&S.river15.run)return RIVER15[S.river15.run.idx].place;return null;}
 function updateEscortChip(){const chip=$('escortChip');if(!chip)return;
-  if(!S||(!S.escort&&!S.tour&&!S.dawnRun&&!(S.dawnLife&&S.dawnLife.run)&&!(S.afterDawn13&&S.afterDawn13.run)&&!(S.covenant14&&S.covenant14.run))){chip.classList.add('hidden');return;}
+  if(!S||(!S.escort&&!S.tour&&!S.dawnRun&&!(S.dawnLife&&S.dawnLife.run)&&!(S.afterDawn13&&S.afterDawn13.run)&&!(S.covenant14&&S.covenant14.run)&&!(S.river15&&S.river15.run))){chip.classList.add('hidden');return;}
   const d=PLACES.find(p=>p.id===activeDestId());
   const distM=d?Math.round(dist(S.px,S.py,d.x+d.w/2,d.y+d.h+40)):0;
   const label=S.escort?'🚶 رافق '+S.escort.name+' إلى '
@@ -1167,7 +1501,8 @@ function updateEscortChip(){const chip=$('escortChip');if(!chip)return;
     :S.dawnRun?'🌅 فجر الساعة الذهبية — منارة '+(S.dawnRun.idx+1)+'/٤: '
     :(S.dawnLife&&S.dawnLife.run)?'🌅 حياة الفجر — مرحلة '+(S.dawnLife.run.idx+1)+'/٣: '
     :(S.afterDawn13&&S.afterDawn13.run)?'🌇 مجلس الفجر — محطة '+(S.afterDawn13.run.idx+1)+'/٣: '
-    :'📜 ميثاق المدينة — محطة '+(S.covenant14.run.idx+1)+'/٥: ';
+    :(S.covenant14&&S.covenant14.run)?'📜 ميثاق المدينة — محطة '+(S.covenant14.run.idx+1)+'/٥: '
+    :'🌊 نهر الساعات — محطة '+(S.river15.run.idx+1)+'/٦: ';
   $('escortTxt').textContent=label+(d?d.icon+' '+d.name:'')+' — باقي '+distM+'م';
   chip.classList.remove('hidden');}
 function tickEscort(){if(!S.escort)return;const n=escortNPC();
@@ -1480,6 +1815,8 @@ function systemsUsed(){let n=0;
   if(S.ally&&S.ally.resolved>=1)n++;if(S.rival&&S.rival.defeated>=1)n++;
   if(S.property||S.car||S.stocks>0)n++;if(S.family&&S.family.partner)n++;
   if(S.moral9&&S.moral9.events>=3)n++;
+  if(S.interiors15&&S.interiors15.visited.length>=1)n++;
+  if(S.river15&&S.river15.stage>=1)n++;
   return n;}
 const normAr=t=>String(t||'').toLowerCase()
   .replace(/[ً-ٰٟ]/g,'').replace(/ـ/g,'')
@@ -1496,6 +1833,8 @@ function journalSearchResults(q){const nq=normAr(q).trim();if(!nq)return[];
   if(S.dawn&&S.dawn.done)push('🌅 فجر','فجر الساعة الذهبية — أكملته '+S.dawn.done+' مرة، أفضل نقاط '+S.dawn.best+'/٨');
   push('📜 ميثاق','ميثاق المدينة بعد مجلس الفجر — '+(S.covenant14&&S.covenant14.done?'موقّع: '+S.covenant14.ending:'محطة '+((S.covenant14?S.covenant14.stage:0)+1)+'/٥'));
   push('🎆 مناسبة','مناسبة تاريخك الحقيقي — '+festNow().t+' — أُنجزت '+(S.fest14?S.fest14.doneKeys.length:0)+' مناسبة');
+  push('🚪 داخل المباني','داخل المباني — زرت '+(S.interiors15?S.interiors15.visited.length:0)+'/٣ وأنجزت '+(S.interiors15?S.interiors15.tasks.length:0)+' مهام داخلية');
+  push('🌊 نهر الساعات','نهر الساعات فرع ثان أطول — '+(S.river15&&S.river15.done?'اكتمل: '+S.river15.ending:'محطة '+((S.river15?S.river15.stage:0)+1)+'/٦'));
   return out.slice(0,40);}
 
 function mostResentful(){let best=null;
@@ -1647,7 +1986,7 @@ function findNear(){nearPlace=null;nearNPC=null;let best=1e9;
 function queueLen(p){return npcs.filter(n=>n.queue===p.id&&!n.dead&&dist(n.x,n.y,p.x+p.w/2,p.y+p.h+40)<170).length;}
 let placeTab='acts';
 function placeTabsHTML(p){const t=(id,lb)=>`<button class="tab ${placeTab===id?'on':''}" data-ptab="${id}" role="tab" aria-selected="${placeTab===id}" style="min-height:48px">${lb}</button>`;
-  return `<div class="tabs" role="tablist" aria-label="أقسام لوحة المكان">${t('acts','🏠 أفعال المكان')}${t('people','👥 ناس المكان')}${t('mem','🧠 ذكرياتي هنا')}</div>`;}
+  return `<div class="tabs" role="tablist" aria-label="أقسام لوحة المكان">${t('acts','🏠 أفعال المكان')}${t('people','👥 ناس المكان')}${t('mem','🧠 ذكرياتي هنا')}${INTERIORS15[p.id]?t('inside15','🚪 داخل المبنى'):''}</div>`;}
 function openPanel(html){const showTabs=currentPlace&&html.includes('<h3>')&&!decisionOpen;
   $('panelBody').innerHTML=(currentPlace&&html.includes('<h3>')?interiorHTML(currentPlace):'')+(showTabs?placeTabsHTML(currentPlace):'')+html;
   $('panel').classList.remove('hidden');panelOpen=true;$('panel').scrollTop=0;
@@ -1656,6 +1995,7 @@ function openPanel(html){const showTabs=currentPlace&&html.includes('<h3>')&&!de
   try{$('panel').focus({preventScroll:true});}catch(e){}
   if(showTabs)$('panelBody').querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{if(decisionOpen)return;
     placeTab=b.dataset.ptab;const p=currentPlace;if(!p)return;
+    if(placeTab==='inside15'){enterInterior15(p.id);return;}
     if(placeTab==='people')placePeoplePanel(p);else if(placeTab==='mem')placeMemPanel(p);else openPlaceActs(p);});}
 function placePeoplePanel(p){const cx=p.x+p.w/2,cy=p.y+p.h+40;
   const near=npcs.filter(n=>!n.dead).map(n=>({n,d:Math.round(dist(n.x,n.y,cx,cy))}))
@@ -2132,9 +2472,9 @@ $('actBtn').onclick=interact;
 
 function saveChecksum(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36);}
 function exportSaveCode(){const raw=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  return 'TC14.'+raw+'.'+saveChecksum(raw);}
+  return 'TC15.'+raw+'.'+saveChecksum(raw);}
 function importSaveCode(code){const parts=String(code||'').trim().split('.');
-  if(parts.length!==3||!['TC14','TC13','TC12','TC10','TC9','TC8','TC7','TC6','TC5','TC4','TC3'].includes(parts[0])||saveChecksum(parts[1])!==parts[2])return false;
+  if(parts.length!==3||!['TC15','TC14','TC13','TC12','TC10','TC9','TC8','TC7','TC6','TC5','TC4','TC3'].includes(parts[0])||saveChecksum(parts[1])!==parts[2])return false;
   try{const data=JSON.parse(decodeURIComponent(escape(atob(parts[1]))));
     if(!data||typeof data!=='object'||!isFinite(+data.balance))return false;
     S=migrateSave(data);save();updateHUD();updateQuestBar();ensureSideQuests();return true;}catch(e){return false;}}
@@ -2150,9 +2490,9 @@ function journalPanel(tab){
    <button class="tab ${tab==='endings'?'on':''}" data-jtab="endings" role="tab" aria-selected="${tab==='endings'}">🌅 النهايات</button></div>`;
   let body='';
   if(tab==='save'){
-    body=`<div class="row"><div class="ic">💾</div><div class="tt"><b>تصدير / استيراد الحفظ</b><small>انسخ الكود واحفظه، أو الصق كودًا سابقًا لاستعادة حياتك — TC14 يقبل أكواد TC3–TC13</small></div></div>
-   <textarea class="saveCode" id="saveCodeTxt" aria-label="كود الحفظ" placeholder="TC14.…"></textarea>
-   <div class="tabs"><button class="tab" id="expBtn">📤 صدّر كودي TC14</button><button class="tab" id="impBtn">📥 استورد الكود</button></div>
+    body=`<div class="row"><div class="ic">💾</div><div class="tt"><b>تصدير / استيراد الحفظ</b><small>انسخ الكود واحفظه، أو الصق كودًا سابقًا لاستعادة حياتك — TC15 يقبل أكواد TC3–TC14</small></div></div>
+   <textarea class="saveCode" id="saveCodeTxt" aria-label="كود الحفظ" placeholder="TC15.…"></textarea>
+   <div class="tabs"><button class="tab" id="expBtn">📤 صدّر كودي TC15</button><button class="tab" id="impBtn">📥 استورد الكود</button></div>
    <div class="sub"><b>💾 فتحات حفظ</b> — ٣ حيات محفوظة على جهازك، والتحميل يمر بالترحيل والتطهير</div>
    ${[1,2,3].map(i=>{const m=slotMeta(i);return `<div class="row"><div class="ic">💾</div>
     <div class="tt"><b>فتحة ${i}${m&&m.name?' — '+esc(m.name):''}</b><small>${m?'يوم '+m.day+' — عدّاد '+fmt(m.balance):'فارغة'}</small>
@@ -2169,6 +2509,8 @@ function journalPanel(tab){
    ${slider('volAmbRange','🌆','أصوات البيئة',S.volAmb==null?100:S.volAmb)}
    <div class="row"><div class="ic">🌆</div><div class="tt"><b>أصوات المدينة البيئية</b><small>سوق ومطر وليل — كتم مستقل محفوظ</small></div>
    <button class="buyBtn" id="ambBtn" style="min-height:48px">${S.ambOn===false?'شغّل':'اكتم'}</button></div>
+   <div class="row"><div class="ic">🐦</div><div class="tt"><b>أصوات الشارع الحية</b><small>عصافير صباح وثرثرة سوق وسيارات وصراصير ليل — إجرائية، كتمها محفوظ</small></div>
+   <button class="buyBtn" id="streetBtn15" style="min-height:48px" aria-pressed="${S.streetAmb15!==false}">${S.streetAmb15===false?'مكتومة':'مفعّلة ✓'}</button></div>
    <div class="row"><div class="ic">📳</div><div class="tt"><b>الاهتزاز اللمسي</b><small>نبضة قصيرة عند الإنجاز والمكافآت — قابل للإيقاف ومحفوظ</small></div>
    <button class="buyBtn" id="vibBtn" style="min-height:48px" aria-pressed="${S.vibOn!==false}">${S.vibOn===false?'موقوف':'مفعّل ✓'}</button></div>
    <div class="row"><div class="ic">🎚️</div><div class="tt"><b>جودة الأداء</b><small>تلقائي يوازن، عالية لأقصى وضوح، خفيفة تخفف دقة الرسم وpixelRatio ثلاثي الأبعاد والجسيمات والظلال — محفوظة</small></div></div>
@@ -2189,9 +2531,9 @@ function journalPanel(tab){
    <button class="buyBtn gold" id="dawnLifeBtn" style="min-height:48px" ${S.secretEnd&&!(S.dawnLife&&S.dawnLife.stage>=3)&&!(S.dawnLife&&S.dawnLife.run)?'':'disabled'}>${S.dawnLife&&S.dawnLife.stage>=3?'عشتها كاملة ✓':S.dawnLife&&S.dawnLife.run?'جارية الآن':'عِش الفجر'}</button></div>
    <div class="row"><div class="ic">🏛️</div><div class="tt"><b>مجلس الفجر — ما بعد حياة الفجر</b><small>${S.dawnLife&&S.dawnLife.stage>=3?'ثلاث محطات قابلة للعب: مجلس العدالة، قطار الفجر الأول، كرسي عمر الإنسان — أنجزت '+(S.afterDawn13?S.afterDawn13.stage:0)+'/٣':'يفتح بعد إكمال «حياة الفجر» بمراحلها الثلاث'}</small></div>
    <button class="buyBtn gold" id="afterDawnBtn" style="min-height:48px" ${S.dawnLife&&S.dawnLife.stage>=3&&!(S.afterDawn13&&S.afterDawn13.stage>=3)&&!(S.afterDawn13&&S.afterDawn13.run)?'':'disabled'}>${S.afterDawn13&&S.afterDawn13.stage>=3?'عشته كاملًا ✓':S.afterDawn13&&S.afterDawn13.run?'جارٍ الآن':'اعقد المجلس'}</button></div>
-   ${covenantRowHTML()}`;
+   ${covenantRowHTML()}${riverRowHTML()}${interiorsRowHTML()}`;
   }else{
-    body=`<div class="row"><div class="ic">🎭</div><div class="tt"><b>أسلوب لعبك: ${styleOf().icon} ${styleOf().t}</b><small>${styleOf().clear?'أهل المدينة يعرفونك بهذا الأسلوب ويعلقون عليه في الحوار':'العب أكثر وسيتشكل أسلوبك من أفعالك الحقيقية'} — أنظمة مستخدمة ${systemsUsed()}/١٥ — 🧭 جولات ${S.tourDone||0} (${(S.toursDoneList||[]).length}/١٢ مختلفة) — 🌅 فجر ${S.dawn?S.dawn.done:0} — ⏳ فرع بديل ${S.alt13?(S.alt13.done?'مكتمل':S.alt13.stage+'/٤'):'٠/٤'} — 📜 ميثاق ${S.covenant14?(S.covenant14.done?'موقّع':S.covenant14.stage+'/٥'):'٠/٥'} — 🎆 مناسبات ${S.fest14?S.fest14.doneKeys.length:0}</small></div></div>
+    body=`<div class="row"><div class="ic">🎭</div><div class="tt"><b>أسلوب لعبك: ${styleOf().icon} ${styleOf().t}</b><small>${styleOf().clear?'أهل المدينة يعرفونك بهذا الأسلوب ويعلقون عليه في الحوار':'العب أكثر وسيتشكل أسلوبك من أفعالك الحقيقية'} — أنظمة مستخدمة ${systemsUsed()}/١٧ — 🧭 جولات ${S.tourDone||0} (${(S.toursDoneList||[]).length}/١٢ مختلفة) — 🌅 فجر ${S.dawn?S.dawn.done:0} — ⏳ فرع بديل ${S.alt13?(S.alt13.done?'مكتمل':S.alt13.stage+'/٤'):'٠/٤'} — 📜 ميثاق ${S.covenant14?(S.covenant14.done?'موقّع':S.covenant14.stage+'/٥'):'٠/٥'} — 🎆 مناسبات ${S.fest14?S.fest14.doneKeys.length:0} — 🚪 مبانٍ من الداخل ${S.interiors15?S.interiors15.visited.length:0}/٣ (مهام ${S.interiors15?S.interiors15.tasks.length:0}/٣) — 🌊 نهر ${S.river15?(S.river15.done?'اكتمل':S.river15.stage+'/٦'):'٠/٦'} — بوابة S: ١٢٥٠ نقطة + نهر مكتمل + مهام المباني الثلاثة</small></div></div>
    <input id="journalSearch" type="search" aria-label="بحث في السجل" placeholder="🔎 ابحث في السجل والإنجازات والقصص والعلاقات والأماكن…" value="${esc(S.journalQ||'')}"
     style="width:100%;min-height:48px;border-radius:12px;border:1.5px solid #334155;background:#0b1220;color:#e2e8f0;padding:10px 12px;font-size:15px;margin:8px 0">
    <div id="journalSearchOut" aria-live="polite"></div>
@@ -2215,12 +2557,16 @@ function journalPanel(tab){
   if(jsIn){jsIn.addEventListener('input',renderSearch);if(S.journalQ)renderSearch();}
   const expB=$('expBtn');if(expB)expB.onclick=()=>{const tx=$('saveCodeTxt');tx.value=exportSaveCode();tx.select();
     try{const cp=navigator.clipboard&&navigator.clipboard.writeText(tx.value);if(cp&&cp.catch)cp.catch(()=>{});}catch(e){}
-    toast('💾 كود حفظك TC14 جاهز — انسخه واحفظه في مكان آمن');};
+    toast('💾 كود حفظك TC15 جاهز — انسخه واحفظه في مكان آمن');};
   const secB=$('secretBtn');if(secB)secB.onclick=()=>secretEnding();
   const dlB=$('dawnLifeBtn');if(dlB)dlB.onclick=()=>startDawnLife();
   const adB=$('afterDawnBtn');if(adB)adB.onclick=()=>startAfterDawn();
   const altJ=$('alt13BtnJ');if(altJ)altJ.onclick=()=>altPanel();
   const covJ=$('cov14Btn');if(covJ)covJ.onclick=()=>startCovenant();
+  const rivJ=$('river15Btn');if(rivJ)rivJ.onclick=()=>startRiver();
+  wireInteriorsRow();
+  const stB=$('streetBtn15');if(stB)stB.onclick=()=>{S.streetAmb15=S.streetAmb15===false?true:false;save();
+    toast(S.streetAmb15?'🐦 أصوات الشارع مفعّلة':'🐦 أصوات الشارع مكتومة — محفوظ');journalPanel('settings');};
   const moB=$('motionBtn');if(moB)moB.onclick=()=>{S.calmMotion=!S.calmMotion;applySettings();save();
     toast(S.calmMotion?'🕊️ حركة هادية مفعّلة':'🕊️ حركة عادية');journalPanel('settings');};
   const hcB=$('hcBtn');if(hcB)hcB.onclick=()=>{S.hiContrast=!S.hiContrast;applySettings();save();
@@ -2272,7 +2618,7 @@ function questsPanel(tab){tab=tab||'quests';const ch=CHAPTERS[S.story-1]||CHAPTE
     <div class="sub" style="margin-top:10px">${ACH.filter(a=>!S.achievements.includes(a.id)).slice(0,6).map(a=>'🔒 '+a.t+': '+a.d).join('<br>')}</div>`;
   }else{
     const r=S.rival;
-    body=`${altRowHTML()}${covenantRowHTML()}${festRowHTML()}${seasonRowHTML()}${calRowHTML()}${pd?`<div class="row" style="border-color:#f59e0b"><div class="ic">⚖️</div><div class="tt"><b>قرار مصيري بانتظارك</b><small>${pd.title}</small></div><button class="buyBtn gold" id="decBtn">قرّر الآن</button></div>`:''}
+    body=`${interiorsRowHTML()}${riverRowHTML()}${altRowHTML()}${covenantRowHTML()}${festRowHTML()}${seasonRowHTML()}${calRowHTML()}${pd?`<div class="row" style="border-color:#f59e0b"><div class="ic">⚖️</div><div class="tt"><b>قرار مصيري بانتظارك</b><small>${pd.title}</small></div><button class="buyBtn gold" id="decBtn">قرّر الآن</button></div>`:''}
     <div class="row" style="border-color:#7c2d12"><div class="ic">🕶️</div><div class="tt"><b>سمسار الوقت الأسود</b>
     <small>${r.plan?'خطته الحالية ضد أسلوبك تعمل الآن — واجهه بكلفة ١٢ ساعة، وفرصتك ترتفع بسمعتك وأصدقائك':r.defeated?'فضحته '+r.defeated+' مرة — سيعود حين يجد ثغرة في أسلوبك':'يراقب أسلوبك: تجارة أو عمل أو كرم أو مخاطرة أو استثمار أو شهرة… ثم يضرب'}</small>
     ${r.log&&r.log.length?'<small>آخر ضرباته: '+esc(r.log[0].txt)+' (يوم '+r.log[0].day+')</small>':''}
@@ -2309,6 +2655,8 @@ function questsPanel(tab){tab=tab||'quests';const ch=CHAPTERS[S.story-1]||CHAPTE
   const cb13=$('cal13Btn');if(cb13)cb13.onclick=()=>{if(claimCal())questsPanel('quests');};
   const ab13=$('alt13Btn');if(ab13)ab13.onclick=()=>altPanel();
   const covB=$('cov14Btn');if(covB)covB.onclick=()=>startCovenant();
+  const rivB=$('river15Btn');if(rivB)rivB.onclick=()=>startRiver();
+  wireInteriorsRow();
   const festB=$('fest14Btn');if(festB)festB.onclick=()=>{if(claimFest())questsPanel('quests');};
   const ab=$('allyBtn');if(ab)ab.onclick=()=>{investigateAlly();questsPanel('quests');};}
 
@@ -2321,7 +2669,7 @@ function helpPanel(){openPanel(`<h3>❓ كيف تعيش في مدينة الوق
   🏠 الإيجار ٨ ساعات كل ليلة — لا تنم وعدّادك فارغ!<br>
   🎁 مساعدة من يوشك عدّادهم على الصفر ترفع سمعتك وأجرك.<br>
   🌑 السوق السوداء والسرقة طريق سريع… إلى الغرامات والسمعة المدمرة.<br>
-  🎓 ادرس وارتقِ مهنيًا، 📈 استثمر بحذر، 🛡️ أمّن عمرك، 🏠 امتلك سكنًا و🚗 سيارة، 👨‍👩‍👧 كوّن عائلة، ⚖️ واجه المحكمة أو 🕶️ خاطر مع العصابة.<br>🌦️ الطقس والأحياء والمرور يؤثرون في سرعتك ونزيفك. 🗺️ الخريطة للسفر السريع بالوقت.<br>🧭 مهام جانبية وشخصية متسلسلة بمهل، 💞 علاقات بين أهل المدينة وحوارات عميقة، 🕶️ سمسار وقت أسود يتكيف ضد أسلوبك فواجهه من المهام، ⚖️ قرارات تعود عواقبها، 🏅 إنجازات وفصول، والناس يتذكرونك. زر ▾ يطوي شريط المعلومات.<br>🚶 رافق أهل المدينة ماشيًا لوجهاتهم، و🧭 اثنتا عشرة جولة متعددة المحطات مع كل أصحاب القصص الاثني عشر من تبويب «قصة ومرافقة»، و📖 ١٢ قصة متفرعة عبر ٣ أيام قراراتك ترسم نهايتها. وبعد سنة كاملة يفتح 🌅 فجر الساعة الذهبية: امشِ مع سارة وليلى بين ٤ منارات من السجل 🧾. المدينة تتعلم أسلوب لعبك وتعلق عليه.<br>🕶️ السمسار يتحالف مع أشد الساخطين عليك فيسرّب أخبارك ويزرع عروضًا ومحطات وهمية — حقق من المهام 🎯 ثم صالح الحليف أو افضحه.<br>💾 صدّر كود حفظك TC14 من تبويب الحفظ في السجل 🧾 مع ٣ فتحات حفظ مسماة و🔎 بحث عربي، ومن تبويب الإعدادات منزلقات موسيقى/مؤثرات/بيئة واهتزاز وجودة أداء، و🔠 يكبّر الخط. ⏳ الفرع البديل «ساعة الرمل المقلوبة» ٤ فصول من المهام 🎯، ومهمة موسم بتقويمك الحقيقي، وبعد حياة الفجر مجلس فجر ثم 📜 ميثاق المدينة بخمس محطات قرارات من تبويب النهايات، و🎆 مناسبة خاصة بتاريخك الحقيقي من المهام، والسمسار يتذكر نهاية فرعك البديل عبر الحيوات، و🕊️ حركة هادية من الإعدادات.<br>🌅 وبعد الفجر وإرث حي بخمس مراحل و٦ قصص ورحمة وعدل في الشارع تفتح النهاية السرية «فجر المدينة» — شروطها في السجل 🧾. 🕶️ السمسار يتذكر أسلوبك حتى بعد موتك. ◐ تباين عالٍ ومستوى صوت من السجل. 🗓️ مهمة موسمية كل ٩٠ يومًا (ربيع/صيف/خريف/شتاء) من لوحة المهام، ولكل مكان تبويبات أفعال/ناس/ذكريات، وبعد النهاية السرية «حياة الفجر» ثلاث مراحل قابلة للعب من السجل، والسمسار يتذكر قراراتك القصصية لا أسلوبك فقط. 🏆 الهدف الأول سنة كاملة، ثم إرث مصنّف S–D لا يبلغ S إلا الشامل. والموت عند الصفر نهائي.</div>
+  🎓 ادرس وارتقِ مهنيًا، 📈 استثمر بحذر، 🛡️ أمّن عمرك، 🏠 امتلك سكنًا و🚗 سيارة، 👨‍👩‍👧 كوّن عائلة، ⚖️ واجه المحكمة أو 🕶️ خاطر مع العصابة.<br>🌦️ الطقس والأحياء والمرور يؤثرون في سرعتك ونزيفك. 🗺️ الخريطة للسفر السريع بالوقت.<br>🧭 مهام جانبية وشخصية متسلسلة بمهل، 💞 علاقات بين أهل المدينة وحوارات عميقة، 🕶️ سمسار وقت أسود يتكيف ضد أسلوبك فواجهه من المهام، ⚖️ قرارات تعود عواقبها، 🏅 إنجازات وفصول، والناس يتذكرونك. زر ▾ يطوي شريط المعلومات.<br>🚶 رافق أهل المدينة ماشيًا لوجهاتهم، و🧭 اثنتا عشرة جولة متعددة المحطات مع كل أصحاب القصص الاثني عشر من تبويب «قصة ومرافقة»، و📖 ١٢ قصة متفرعة عبر ٣ أيام قراراتك ترسم نهايتها. وبعد سنة كاملة يفتح 🌅 فجر الساعة الذهبية: امشِ مع سارة وليلى بين ٤ منارات من السجل 🧾. المدينة تتعلم أسلوب لعبك وتعلق عليه.<br>🕶️ السمسار يتحالف مع أشد الساخطين عليك فيسرّب أخبارك ويزرع عروضًا ومحطات وهمية — حقق من المهام 🎯 ثم صالح الحليف أو افضحه.<br>💾 صدّر كود حفظك TC15 من تبويب الحفظ في السجل 🧾 مع ٣ فتحات حفظ مسماة و🔎 بحث عربي، ومن تبويب الإعدادات منزلقات موسيقى/مؤثرات/بيئة واهتزاز وجودة أداء، و🔠 يكبّر الخط. ⏳ الفرع البديل «ساعة الرمل المقلوبة» ٤ فصول من المهام 🎯، ومهمة موسم بتقويمك الحقيقي، وبعد حياة الفجر مجلس فجر ثم 📜 ميثاق المدينة بخمس محطات قرارات من تبويب النهايات، و🎆 مناسبة خاصة بتاريخك الحقيقي من المهام، والسمسار يتذكر نهاية فرعك البديل عبر الحيوات، و🕊️ حركة هادية من الإعدادات. 🚪 ادخل المستشفى والسوق ومركز العائلة من الداخل من تبويب «داخل المبنى»: امشِ وتحدث مع أهلها وأنجز مهمة كل مبنى، و🌊 بعد ساعة الرمل يفتح فرع ثانٍ أطول «نهر الساعات» بست محطات، و🐦 أصوات شارع حية من الإعدادات.<br>🌅 وبعد الفجر وإرث حي بخمس مراحل و٦ قصص ورحمة وعدل في الشارع تفتح النهاية السرية «فجر المدينة» — شروطها في السجل 🧾. 🕶️ السمسار يتذكر أسلوبك حتى بعد موتك. ◐ تباين عالٍ ومستوى صوت من السجل. 🗓️ مهمة موسمية كل ٩٠ يومًا (ربيع/صيف/خريف/شتاء) من لوحة المهام، ولكل مكان تبويبات أفعال/ناس/ذكريات، وبعد النهاية السرية «حياة الفجر» ثلاث مراحل قابلة للعب من السجل، والسمسار يتذكر قراراتك القصصية لا أسلوبك فقط. 🏆 الهدف الأول سنة كاملة، ثم إرث مصنّف S–D لا يبلغ S إلا الشامل. والموت عند الصفر نهائي.</div>
   <button class="buyBtn" id="helpOk" style="width:100%;padding:14px">فهمت — أكمل الحياة</button>`);
   $('helpOk').onclick=closePanel;}
 const hudGuard=fn=>()=>{if(!playing)return;if(decisionOpen){toast('⚖️ هذا قرار مصيري — اختر أولًا');return;}fn();};
@@ -2402,7 +2750,7 @@ function endStats(){const lg=legacyGrade(),close=closestRelation();
    assets:'🏙️ فرع الأصول: المدينة تعمل لأجلك',family:'🏠 فرع العائلة: غنى يقاس بمن حولك',
    survivor:'⏳ فرع الناجي: ذكاء أبقاك حيًا',death:'🕯️ فرع الشمعة: ذكرى تبقى بعد العدّاد',
    dawncity:'🌅 فرع فجر المدينة السري: إرث بُني بالناس لا بالوقت'}[endingBranch()];
-  return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، مهنتك ${esc(S.career.title)} مستوى ${S.career.level}، أسهمك ${S.stocks}، عقارك ${S.property?'نعم':'لا'}، سيارتك ${S.car?'نعم':'لا'}، عائلتك ${esc(S.family.partner||'لا')}، وسمعتك ${S.rep}.<br>🧭 مهام جانبية ${S.sideDone} — 🏅 إنجازات ${S.achievements.length}/${ACH.length} — ⚖️ قرارات ${Object.keys(S.decisions).length}/3 — 💞 قصص شخصية ${S.personalDone} — 📖 قصص متفرعة ${S.storyDone||0} — 🚶 مرافقات ${S.escortDone||0} — 🧭 جولات ${S.tourDone||0} — 🌅 فجر ${S.dawn?S.dawn.done:0} — 🎭 أسلوبك ${styleOf().icon} ${styleOf().t} — 📜 ميثاق ${S.covenant14&&S.covenant14.done?S.covenant14.ending:(S.covenant14?S.covenant14.stage:0)+'/٥'} — 🎆 مناسبات ${S.fest14?S.fest14.doneKeys.length:0} — 🕶️ فضح السمسار ${S.rival?S.rival.defeated:0} مرة — 🔎 تحالف مكشوف ${S.ally?S.ally.resolved:0}${close?' — 💞 أقرب إنسان لقلبك '+esc(close.name):''}<br>${branchTxt}<br><b style="color:#fde047;font-size:19px">🏛️ إرثك في مدينة الوقت: ${lg.grade}</b> <span style="color:#94a3b8">(${lg.score} نقطة إرث)</span>`;}
+  return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، مهنتك ${esc(S.career.title)} مستوى ${S.career.level}، أسهمك ${S.stocks}، عقارك ${S.property?'نعم':'لا'}، سيارتك ${S.car?'نعم':'لا'}، عائلتك ${esc(S.family.partner||'لا')}، وسمعتك ${S.rep}.<br>🧭 مهام جانبية ${S.sideDone} — 🏅 إنجازات ${S.achievements.length}/${ACH.length} — ⚖️ قرارات ${Object.keys(S.decisions).length}/3 — 💞 قصص شخصية ${S.personalDone} — 📖 قصص متفرعة ${S.storyDone||0} — 🚶 مرافقات ${S.escortDone||0} — 🧭 جولات ${S.tourDone||0} — 🌅 فجر ${S.dawn?S.dawn.done:0} — 🎭 أسلوبك ${styleOf().icon} ${styleOf().t} — 📜 ميثاق ${S.covenant14&&S.covenant14.done?S.covenant14.ending:(S.covenant14?S.covenant14.stage:0)+'/٥'} — 🎆 مناسبات ${S.fest14?S.fest14.doneKeys.length:0} — 🚪 مهام مبانٍ داخلية ${S.interiors15?S.interiors15.tasks.length:0}/٣ — 🌊 نهر ${S.river15&&S.river15.done?S.river15.ending:(S.river15?S.river15.stage:0)+'/٦'} — 🕶️ فضح السمسار ${S.rival?S.rival.defeated:0} مرة — 🔎 تحالف مكشوف ${S.ally?S.ally.resolved:0}${close?' — 💞 أقرب إنسان لقلبك '+esc(close.name):''}<br>${branchTxt}<br><b style="color:#fde047;font-size:19px">🏛️ إرثك في مدينة الوقت: ${lg.grade}</b> <span style="color:#94a3b8">(${lg.score} نقطة إرث)</span>`;}
 function die(cause){if(S.dead)return;S.dead=true;playing=false;sfx.die();closePanel();recordRivalMem();
   localStorage.removeItem('timeCityArV1');
   $('endScene').innerHTML=endSceneSVG('death',legacyGrade().grade);
@@ -2530,7 +2878,7 @@ function update(dt){if(!playing||S.dead)return;S.playSec=(S.playSec||0)+dt;tickM
   tickT-=dt;if(tickT<=0){tickT=1.5;checkQuests();tickSystems();}
   if(S.balance<=0){S.balance=0;die(S.health<=0?'انهار جسدك ونفد عدّادك في الشارع':'نفد عدّادك… وسقطت حيث تقف');return;}
   S.district=(DISTRICTS.find(d=>S.px>=d.x&&S.px<d.x+d.w&&S.py>=d.y&&S.py<d.y+d.h)||{}).name||'وسط المدينة';
-  tickEscort();tickTour();tickDawn();tickDawnLife();tickAfterDawn();tickCovenant();findNear();updateHUD();}
+  tickEscort();tickTour();tickDawn();tickDawnLife();tickAfterDawn();tickCovenant();tickRiver();findNear();updateHUD();}
 function updateHUD(){const mt=$('myTime');mt.textContent=fmt(S.balance);
   mt.className=S.balance<12*HOUR?'low':'';
   const hh=Math.floor(S.clock/HOUR),mm2=Math.floor(S.clock%HOUR/MIN);
@@ -2982,7 +3330,24 @@ function migrateSave(raw){const base=newState(),m=Object.assign(base,raw||{});
   m.vibOn=!(raw&&raw.vibOn===false);
   m.quality=['auto','high','low'].includes(raw&&raw.quality)?raw.quality:'auto';
   m.journalTab13=['log','save','settings','endings'].includes(raw&&raw.journalTab13)?raw.journalTab13:'log';
-  m.version=14;return m;}
+  const in15=(raw&&raw.interiors15&&typeof raw.interiors15==='object')?raw.interiors15:{};
+  const inVisited=Array.isArray(in15.visited)?[...new Set(in15.visited.filter(id=>INTERIORS15[id]))]:[];
+  const inTasks=Array.isArray(in15.tasks)?[...new Set(in15.tasks.filter(tid=>
+    Object.keys(INTERIORS15).some(id=>INTERIORS15[id].task.id===tid&&inVisited.includes(id))))]:[];
+  const inTalked=Array.isArray(in15.talkedIds)?[...new Set(in15.talkedIds.filter(tid=>
+    Object.values(INTERIORS15).some(d=>d.npcs.some(n=>n.id===tid))))].slice(0,6):[];
+  m.interiors15={visited:inVisited,tasks:inTasks,
+    talks:Math.floor(num(in15.talks,0,9999,0)),talkedIds:inTalked};
+  const rv=(raw&&raw.river15&&typeof raw.river15==='object')?raw.river15:{};
+  const rvPath=/^[ab]{0,6}$/.test(String(rv.path||''))?String(rv.path):'';
+  const rvStage=m.alt13.done?Math.min(Math.floor(num(rv.stage,0,6,0)),rvPath.length):0;
+  m.river15={stage:rvStage,path:rvPath.slice(0,rvStage),done:false,ending:'',run:null};
+  if(rvStage>=6){m.river15.done=true;m.river15.ending=riverEndingOf(m.river15.path);}
+  if(rv.run&&typeof rv.run==='object'&&m.alt13.done&&!m.river15.done&&Math.floor(num(rv.stage,0,6,-1))===rvPath.length)
+    m.river15.run={idx:rvStage,day:Math.floor(num(rv.run.day,1,100000,m.day))};
+  if(m.river15.run&&(m.escort||m.tour||m.dawnRun||m.dawnLife.run||m.afterDawn13.run||m.covenant14.run))m.river15.run=null;
+  m.streetAmb15=!(raw&&raw.streetAmb15===false);
+  m.version=15;return m;}
 function startGame(fresh){const isFresh=fresh||!loadSave();
   S=isFresh?newState():migrateSave(loadSave());
   if(isFresh){S.rivalMem=loadRivalMem();
@@ -3015,6 +3380,22 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(swReloaded)return;swReloaded=true;
     if(!$('startScr').classList.contains('hidden'))location.reload();});}
+/* أزرار داخل المبنى v15 */
+(function(){const hold=(id,vx,vy)=>{const b=$(id);if(!b)return;
+    const on=e=>{e.preventDefault();if(interior15){interior15.vx=vx;interior15.vy=vy;interior15.tx=null;interior15.ty=null;}};
+    const off=()=>{if(interior15){interior15.vx=0;interior15.vy=0;}};
+    b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
+    b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);};
+  hold('int15Up',0,-1);hold('int15Down',0,1);hold('int15Left',-1,0);hold('int15Right',1,0);
+  $('int15Act').onclick=()=>int15Interact();
+  $('int15Exit').onclick=()=>exitInterior15();
+  $('int15Canvas').addEventListener('pointerdown',e=>{if(!interior15)return;
+    const r=e.target.getBoundingClientRect();
+    interior15.tx=clamp((e.clientX-r.left)/r.width*100,4,96);
+    interior15.ty=clamp((e.clientY-r.top)/r.height*68,10,64);});
+  addEventListener('keydown',e=>{if(!interior15)return;
+    if(e.key==='Escape'){if(interior15.dialogue)int15Dialogue(null);else exitInterior15();}
+    if(e.key.toLowerCase()==='e')int15Interact();});})();
 /* خطافات اختبار المحاكاة */
 window.__game={get S(){return S},get npcs(){return npcs},get panelOpen(){return panelOpen},get decisionOpen(){return decisionOpen},get playing(){return playing},get nearPlace(){return nearPlace},get nearNPC(){return nearNPC},startGame,interact,closePanel,mapPanel,weatherName,migrateSave,DISTRICTS,SIDE_TYPES,ACH,CHAPTERS,DECISIONS,tickSystems,ensureSideQuests,exportSaveCode,importSaveCode,legacyGrade,relVal,decisionPanel,pendingDecision,
   BONDS,PERSONAL,POST_QUESTS,RIVAL_PLANS,bondOf,bondPartner,deepDialogue,confrontRival,portraitSVG,endSceneSVG,endingBranch,questsPanel,npcPanel,applyHudFold,
@@ -3027,6 +3408,9 @@ window.__game={get S(){return S},get npcs(){return npcs},get panelOpen(){return 
   sanitizeStoryOutcomes,storyOutcomeLabel,recordStoryOutcome,volF,haptic,applyQuality,legacyGrade,
   COVENANT14,startCovenant,tickCovenant,chooseCovenant,covenantPanel,covenantEndingOf,FEST14,festNow,festProgress,claimFest,ensureFestBase,
   sanitizeAltPath,altEndingOf,rememberAlt,announce,
+  INTERIORS15,RIVER15,enterInterior15,exitInterior15,int15Interact,int15Near,
+  get interior15(){return interior15},get streetPlays15(){return streetPlays15},
+  startRiver,tickRiver,chooseRiver,riverPanel,riverEndingOf,tickStreet15,dlgFace15,
   teleport:id=>{const p=PLACES.find(x=>x.id===id);S.px=p.x+p.w/2;S.py=p.y+p.h+60;findNear();},
   setBalance:v=>{S.balance=v;updateHUD();}};
 S=migrateSave(loadSave()||newState());initNPCs();updateHUD();updateQuestBar();applyBigFont();applySettings();applyHudFold();applyQuality();ensureSideQuests();ensurePersonal();ensureCalBase();ensureFestBase();
