@@ -1,5 +1,5 @@
 /* عدّاد القلوب v11 — مدينة وشخصيات 3D حقيقية بمحرك Three.js (MIT).
-   كل المجسمات والخامات مولّدة إجرائيًا بالكود، بلا أصول خارجية.
+   خامات PBR وHDRI من Poly Haven ومجسمات Kenney — كلها CC0 عبر ../shared3d/ (زر © أصول CC0).
    العمق يحسمه WebGL depth buffer، والمباني تصبح شفافة إذا وقفت الشخصية خلفها. */
 (function(){
 'use strict';
@@ -22,6 +22,7 @@ renderer.toneMappingExposure=1.12;
 
 var scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x9fd8f7,55,150);
+if(window.Shared3D){Shared3D.env(scene,renderer,'day',0.55,false);Shared3D.credits();Shared3D.adaptive(renderer);}
 var camera=new THREE.PerspectiveCamera(46,1,0.1,300);
 var hemi=new THREE.HemisphereLight(0xcfeaff,0x6fae5e,0.95);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,1.55);
@@ -34,6 +35,13 @@ scene.add(sun);scene.add(sun.target);
 
 function X(x){return x-20;} function Z(y){return y-20;}
 function mat(c,rough,metal){return new THREE.MeshStandardMaterial({color:new THREE.Color(c),roughness:rough==null?0.85:rough,metalness:metal||0});}
+var PM={};
+function pmat(name,color,rx,ry){ if(!window.Shared3D) return mat(color==null?0xffffff:color,0.95);
+  var k=name+rx+'x'+ry+String(color&&color.getHexString?color.getHexString():color);
+  if(!PM[k]) PM[k]=Shared3D.mat(name,color==null?0xffffff:color,rx,ry); return PM[k]; }
+function tint(c,f){ return new THREE.Color(c).lerp(new THREE.Color(0xffffff),f); }
+function decorM(name,x,y,z,scale,ry,parent){ if(!window.Shared3D) return;
+  Shared3D.model(name,function(g){g.position.set(x,y||0,z);g.scale.set(scale,scale,scale);g.rotation.y=ry||0;(parent||scene).add(g);}); }
 function box(w,h,d,c,x,y,z,parent){
   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));
   m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;
@@ -84,6 +92,19 @@ var groundTex=canvasTex(1024,1024,function(g,W,H){
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),
   new THREE.MeshStandardMaterial({map:groundTex,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
+(function(){
+  function flat(w,d,material,x,y,z){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);
+    m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m;}
+  [[-4.1,-4.1],[4.1,-4.1],[-4.1,4.1],[4.1,4.1]].forEach(function(q){
+    flat(5.8,5.8,pmat('grass',0xffffff,7,7),q[0],0.008,q[1]);});
+  flat(2,40,pmat('asphalt',0xffffff,1,16),0,0.014,0);
+  flat(40,2,pmat('asphalt',0xffffff,16,1),0,0.015,0);
+  [-1.3,1.3].forEach(function(o){
+    flat(0.55,40,pmat('pavement',0xffffff,0.4,14),o,0.017,0);
+    flat(40,0.55,pmat('pavement',0xffffff,14,0.4),0,0.018,o);});
+  var plaza=new THREE.Mesh(new THREE.CircleGeometry(4.6,40),pmat('cobble',0xf6e7c8,6,6));
+  plaza.rotation.x=-Math.PI/2;plaza.position.y=0.022;plaza.receiveShadow=true;scene.add(plaza);
+})();
 
 /* ---------- واجهة مبنى بخامة مرسومة: نوافذ وباب ولافتة ---------- */
 function facadeTex(b){
@@ -128,8 +149,8 @@ function makeBuilding(b,decorative){
   var sideMat=decorative?mat(b.wall,0.95)
     :new THREE.MeshStandardMaterial({map:facadeTex(b),roughness:0.9,transparent:true});
   if(decorative)sideMat.transparent=true;
-  var plainMat=mat(b.wall,0.9);plainMat.transparent=true;
-  var roofMat=mat(b.roof,0.8);roofMat.transparent=true;
+  var plainMat=pmat('plaster',tint(b.wall,0.35),2,2).clone();plainMat.transparent=true;
+  var roofMat=pmat('roof',tint(b.roof,0.45),3,3).clone();roofMat.transparent=true;
   var body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
     [sideMat,plainMat,roofMat,plainMat,sideMat,plainMat]);
   body.position.y=h/2;body.castShadow=!decorative;body.receiveShadow=true;grp.add(body);
@@ -168,8 +189,11 @@ BUILDINGS.forEach(function(b){makeBuilding(b,false);});
 })();
 
 /* ---------- طبيعة وديكور ---------- */
+var treeKinds=['pine','tree','palm','tree'],treeN=0;
 function makeTree(x,y,s){
   var g=new THREE.Group();
+  if(window.Shared3D){decorM(treeKinds[treeN++%treeKinds.length],0,0,0,2.3,(x*7+y*13)%6.28,g);
+    g.position.set(X(x),0,Z(y));g.scale.setScalar(s);scene.add(g);return g;}
   cyl(0.14*s,0.2*s,1.1*s,mat('#8a5a33',1),0,0.55*s,0,g,10);
   sph(0.78*s,mat('#3f9e4d',0.95),0,1.65*s,0,g);
   sph(0.68*s,mat('#4cb25c',0.95),0.55*s,1.35*s,0.25*s,g);
@@ -194,15 +218,15 @@ LAMPS.forEach(function(l){
 });
 BENCHES.forEach(function(bn){
   var g=new THREE.Group();
-  box(1.5,0.1,0.45,mat('#a9713f',0.9),0,0.45,0,g);
-  box(1.5,0.42,0.09,mat('#a9713f',0.9),0,0.78,-0.2,g);
+  box(1.5,0.1,0.45,pmat('wood',0xe0b98c,1,1),0,0.45,0,g);
+  box(1.5,0.42,0.09,pmat('wood',0xe0b98c,1,1),0,0.78,-0.2,g);
   box(0.1,0.45,0.4,mat('#5d3d22'),-0.62,0.22,0,g);
   box(0.1,0.45,0.4,mat('#5d3d22'),0.62,0.22,0,g);
   g.position.set(X(bn.x),0,Z(bn.y));g.rotation.y=(bn.x+bn.y)%3;scene.add(g);
 });
 STALLS.forEach(function(st){
   var g=new THREE.Group();
-  box(1.9,0.95,0.95,mat('#a9713f',0.9),0,0.48,0,g);
+  box(1.9,0.95,0.95,pmat('wood',0xe0b98c,1,1),0,0.48,0,g);
   box(2.05,0.1,1.1,mat('#c98d5e',0.9),0,1.0,0,g);
   [-0.95,0.95].forEach(function(dx){cyl(0.045,0.045,1.5,mat('#6d4c2f'),dx,1.55,0.4,g,8);});
   for(var i=0;i<6;i++){
@@ -224,9 +248,9 @@ BALLOONS.forEach(function(bl){
 var fountainWater,fountainSpray=[];
 (function(){
   var g=new THREE.Group();
-  cyl(2.35,2.55,0.55,mat('#cfd8e6',0.7),0,0.28,0,g,28);
+  cyl(2.35,2.55,0.55,pmat('pavement',0xe8eef6,2,2),0,0.28,0,g,28);
   fountainWater=cyl(2.1,2.1,0.16,new THREE.MeshStandardMaterial({color:0x3fa7d6,roughness:0.15,metalness:0.1,transparent:true,opacity:0.9}),0,0.58,0,g,28);
-  cyl(0.22,0.3,1.5,mat('#cfd8e6',0.7),0,1.15,0,g,16);
+  cyl(0.22,0.3,1.5,pmat('pavement',0xe8eef6,2,2),0,1.15,0,g,16);
   cyl(0.85,0.6,0.28,mat('#aebdd2',0.7),0,1.95,0,g,22);
   for(var i=0;i<26;i++){
     var drop=sph(0.055,new THREE.MeshStandardMaterial({color:0xbfeaff,roughness:0.1,transparent:true,opacity:0.85}),0,2.4,0,g);
@@ -240,6 +264,16 @@ FLOWERS.forEach(function(f){
   cyl(0.02,0.02,0.18,mat('#2e7d32'),X(f.x),0.07,Z(f.y),scene,5);
 });
 
+/* ديكور Kenney CC0: أحواض وشجيرات حول النافورة وبيوت وسيارات في الأحياء */
+(function(){
+  for(var q=0;q<8;q++){var qa=q/8*Math.PI*2+0.39;
+    decorM('planter',Math.cos(qa)*5.7,0,Math.sin(qa)*5.7,3.0,qa);
+    decorM(q%2?'bush':'flower',Math.cos(qa+0.2)*7.6,0,Math.sin(qa+0.2)*7.6,q%2?2.4:2.0,qa);}
+  decorM('house-a',-27,0,-25,7,0.6);decorM('house-b',27,0,-24,6.4,-0.5);
+  decorM('house-c',-26,0,26,7,2.6);decorM('building-a',28,0,25,6,3.4);
+  decorM('sedan',2.8,0,-27,1.42,0);decorM('taxi',-2.8,0,27,1.42,Math.PI);
+  decorM('suv',27,0,2.8,1.42,Math.PI/2);
+})();
 /* ---------- شخصية 3D مفصلة متحركة ---------- */
 function textSprite(draw,w,h,scaleX,scaleY){
   var tex=canvasTex(w,h,draw);
