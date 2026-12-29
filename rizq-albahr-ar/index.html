@@ -639,32 +639,42 @@ function dressPerson(g,look,opts={}){
   cap.position.set(0,y,z);cap.rotation.x=rx;cap.scale.set(.99,1.0,.86);
   cap.castShadow=true;hg.add(cap);return cap}
  /* scalp ellipsoid matching the real skull */
- const SC=new THREE.Vector3(0,1.315,-.035),SR=new THREE.Vector3(.288,.238,.246);
+ const SC=new THREE.Vector3(0,1.315,-.015),SR=new THREE.Vector3(.288,.238,.190);
  const hrng=seeded((Math.round(skin)%100000)+(Math.round(look.hair)%100000)+style.length*7919);
  const baseCol=new THREE.Color(look.hair);
- function strandColor(){const f=.72+hrng()*.75;
-  return new THREE.Color(Math.min(1,baseCol.r*f+.03),Math.min(1,baseCol.g*f+.02),Math.min(1,baseCol.b*f+.015))}
+ function strandColor(){const f=.52+hrng()*.68;
+  return new THREE.Color(Math.min(1,baseCol.r*f+.014),Math.min(1,baseCol.g*f+.010),Math.min(1,baseCol.b*f+.008))}
  function scalpPoint(minY){
   for(let t=0;t<24;t++){
    const phi=hrng()*Math.PI*2,yy=minY+hrng()*(1-minY);
    const rr=Math.sqrt(Math.max(0,1-yy*yy));
    const u=new THREE.Vector3(Math.cos(phi)*rr,yy,Math.sin(phi)*rr);
-   if(u.z>.30&&u.y<.62)continue; /* forehead hairline */
+   if(u.z>.42&&u.y<.54)continue; /* forehead hairline, not receding */
+   if(u.z>.05&&u.y<.16)continue; /* no strands dangling beside cheeks */
    const pos=new THREE.Vector3(SC.x+u.x*SR.x,SC.y+u.y*SR.y,SC.z+u.z*SR.z);
    const nrm=new THREE.Vector3(u.x/SR.x,u.y/SR.y,u.z/SR.z).normalize();
    return{pos,nrm,u}}
   return null}
- function growStrands(count,lenMin,lenMax,thick,minY,flowBack){
+ /* v13: strands LIE on the scalp. Direction = natural flow (back on
+    top, down the sides/back) projected onto the tangent plane, plus a
+    whisper of lift. v12 pointed them along the normal = hedgehog. */
+ function flowDir(sp,flowBack,lift){
+  const flow=new THREE.Vector3(sp.u.x*.30,-.95,-flowBack);
+  const tan=flow.addScaledVector(sp.nrm,-flow.dot(sp.nrm));
+  if(tan.lengthSq()<.01)tan.set(0,0,-1);
+  return tan.normalize().addScaledVector(sp.nrm,lift).normalize()}
+ function growStrands(count,lenMin,lenMax,thick,minY,flowBack,lift=.14){
   const items=[];
   for(let i=0;i<count;i++){const sp=scalpPoint(minY);if(!sp)continue;
    const len=lenMin+hrng()*(lenMax-lenMin);
-   const flow=new THREE.Vector3(sp.u.x*.35,-.85,-flowBack);
-   const d1=sp.nrm.clone().multiplyScalar(1.05).add(flow.clone().multiplyScalar(.38)).normalize();
-   const p1=sp.pos.clone().addScaledVector(sp.nrm,.004);
-   items.push({pos:p1,dir:d1,len:len*.55,thick:thick*(0.8+hrng()*.5),color:strandColor()});
-   const d2=d1.clone().add(new THREE.Vector3(sp.u.x*.15,-.55,-flowBack*.3)).normalize();
-   items.push({pos:p1.clone().addScaledVector(d1,len*.5),dir:d2,len:len*.55,
-    thick:thick*.62,color:strandColor()})}
+   const d1=flowDir(sp,flowBack,lift*(0.6+hrng()*.8));
+   const p1=sp.pos.clone().addScaledVector(sp.nrm,.006);
+   items.push({pos:p1,dir:d1,len:len*.58,thick:thick*(0.8+hrng()*.5),color:strandColor()});
+   /* second segment bends down/back, hugging the skull curve */
+   const d2=d1.clone().add(new THREE.Vector3(sp.u.x*.10,sp.u.z>.3?-.10:-.42,-flowBack*.22))
+    .addScaledVector(sp.nrm,-lift*.8).normalize();
+   items.push({pos:p1.clone().addScaledVector(d1,len*.52),dir:d2,len:len*.54,
+    thick:thick*.60,color:strandColor()})}
   if(items.length)hg.add(strandMesh(items))}
  function sideStrands(count,len){
   const items=[];
@@ -673,6 +683,15 @@ function dressPerson(g,look,opts={}){
    const d=sp.nrm.clone().multiplyScalar(.4).add(new THREE.Vector3(sp.u.x*.2,-1,-.25)).normalize();
    items.push({pos:sp.pos,dir:d,len:len*(0.7+hrng()*.6),thick:.0075,color:strandColor()})}
   if(items.length)hg.add(strandMesh(items))}
+ /* v13 flush under-shell: exactly on the scalp ellipsoid (+5mm, same
+    centre) so no skin gaps and NO second silhouette behind the strands.
+    The deleted v12 cap was offset backwards and read as old hair. */
+ function hairShell(theta){
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(1,30,22,0,Math.PI*2,0,theta),
+   new THREE.MeshStandardMaterial({color:new THREE.Color(look.hair).multiplyScalar(.52),
+    roughness:.96,envMapIntensity:.12,side:THREE.DoubleSide}));
+  sh.position.copy(SC);sh.scale.set(SR.x+.005,SR.y+.005,SR.z+.005);
+  sh.rotation.x=-.28;hg.add(sh)}
  if(style==="hijab"){
   const hc=look.clothes===0xffffff?0x118ab2:look.clothes;
   const hijabM=new THREE.MeshStandardMaterial({color:hc,roughness:.88,envMapIntensity:.25});
@@ -689,25 +708,34 @@ function dressPerson(g,look,opts={}){
   const band=new THREE.Mesh(new THREE.TorusGeometry(.262,.013,6,26),M(0xd9c9a8,.8));
   band.position.set(0,1.41,-.05);band.rotation.x=Math.PI/2;hg.add(band);
  }else if(style==="buzz"){
-  hairCap(.290,Math.PI*.42,hairM,1.390,-.085,-.52);
-  growStrands(240,.018,.034,.0065,-.1,.35);
+  /* v13: NO cap shell — it sat behind the strands as a second, old
+     hair silhouette. Dense flat strands only, hugging the scalp. */
+  hairShell(1.25);growStrands(560,.018,.034,.0086,-.1,.35,.30);
  }else if(style==="curly"){
-  hairCap(.292,Math.PI*.44,hairM,1.390,-.085,-.55);
+  hairShell(1.27);growStrands(380,.032,.056,.0122,-.05,.55,.05); /* flat under-layer */
   const items=[];
-  for(let i=0;i<72;i++){const sp=scalpPoint(-.05);if(!sp)continue;
-   const axis=sp.nrm.clone();
-   const t1=new THREE.Vector3(0,1,0).cross(axis).normalize();
-   if(t1.lengthSq()<.1)t1.set(1,0,0);
+  for(let i=0;i<175;i++){const sp=scalpPoint(-.05);if(!sp)continue;
+   /* thin spiral strand, axis drooping with the natural flow — not
+      balls on sticks (v12 lumps) and not straight out of the head */
+   const axis=flowDir(sp,.55,.55);
+   const t1=new THREE.Vector3(0,1,0).cross(axis);
+   if(t1.lengthSq()<.01)t1.set(1,0,0);t1.normalize();
    const t2=axis.clone().cross(t1).normalize();
-   const phase=hrng()*6.28,cl=.045+hrng()*.035;
-   for(let k=0;k<7;k++){const f=k/6,a=phase+f*9.5;
-    const pos=sp.pos.clone().addScaledVector(axis,.006+f*cl)
-     .addScaledVector(t1,Math.cos(a)*.016).addScaledVector(t2,Math.sin(a)*.016);
-    items.push({pos,dir:axis,len:.013+hrng()*.006,thick:.013+hrng()*.006,color:strandColor()})}}
-  if(items.length)hg.add(strandMesh(items,_curlGeo));
+   const phase=hrng()*6.28,cl=.030+hrng()*.022,rad=.0115;
+   let prev=null;
+   for(let k=0;k<=6;k++){const f=k/6,a=phase+f*10.5;
+    const pos=sp.pos.clone().addScaledVector(sp.nrm,.008)
+     .addScaledVector(axis,f*cl)
+     .addScaledVector(t1,Math.cos(a)*rad*(1-f*.35))
+     .addScaledVector(t2,Math.sin(a)*rad*(1-f*.35));
+    if(prev){const d=pos.clone().sub(prev);
+     items.push({pos:prev,dir:d.clone().normalize(),len:d.length()*1.25,
+      thick:.0062,color:strandColor()})}
+    prev=pos}}
+  if(items.length)hg.add(strandMesh(items));
  }else if(style==="long"){
-  hairCap(.294,Math.PI*.46,hairM,1.385,-.095,-.60);
-  growStrands(150,.11,.17,.010,.15,.7);
+  hairShell(1.31);growStrands(380,.035,.060,.0122,.05,.7,.05); /* flat under-layer */
+  growStrands(170,.10,.16,.0095,.15,.7,.10);
   const items=[];
   for(let i=0;i<135;i++){
    const phi=Math.PI*(0.72+hrng()*1.56); /* sides + back curtain */
@@ -721,8 +749,10 @@ function dressPerson(g,look,opts={}){
     pos=pos.clone().addScaledVector(d,total/seg)}}
   if(items.length)hg.add(strandMesh(items));
  }else if(style!=="bald"){
-  hairCap(.291,Math.PI*.38,hairM,1.440,-.110,-.50);
-  growStrands(230,.085,.150,.0105,-.05,.75);
+  /* short: combed flat, back on top and down the sides, reasonable
+     volume — no cap shell behind it, no hedgehog spikes */
+  hairShell(1.23);growStrands(450,.034,.058,.0126,-.05,.8,.04); /* flat under-layer */
+  growStrands(440,.055,.095,.0092,-.05,.8,.13);
  }
  /* v12 beard: real strands on the jaw, never a mask. Shapes:
     light stubble / full / long / goatee / moustache, each with its
@@ -2148,7 +2178,7 @@ window.__wetMat=new THREE.MeshStandardMaterial({color:0x9fc8dd,roughness:.05,met
 })();
 
 /* ===== v9 hero customiser: clothes, skin, eyes, hair, features ===== */
-window.__v9=true;window.__v10=true;window.__v11=true;window.__v12=true;
+window.__v9=true;window.__v10=true;window.__v11=true;window.__v12=true;window.__v13=true;
 window.__previewLight=new THREE.PointLight(0xfff2d8,0,9,1.6);scene.add(__previewLight);
 const LOOK_ROWS=[
  ["clothes","👕 الهدوم",SHIRTS.map(c=>[c,""]),true],
