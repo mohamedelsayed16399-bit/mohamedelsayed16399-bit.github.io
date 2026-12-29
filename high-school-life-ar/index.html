@@ -177,6 +177,18 @@ body.hudFold #hud{padding-bottom:6px}
 .sheetCard .choice{padding:11px 12px;margin:6px 0;min-height:48px}
 .sheetCard .bigBtn{padding:13px;margin:7px 0}
 #toast{bottom:auto;top:calc(104px + env(safe-area-inset-top));z-index:70}
+
+/* v9 جولة منافس */
+.hs9choice{display:block;width:100%;text-align:right;margin:8px 0;padding:13px;border-radius:14px;
+ border:2px solid #f9a8d4;background:#fff7fb;color:#831843;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;min-height:52px}
+.hs9choice:active{transform:scale(.98)}
+.hs9choice:disabled{opacity:.45;cursor:default}
+.hs9grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hs9grid .hs9choice{margin:0;text-align:center}
+#navFree9{position:relative}
+#navFree9.pulse9{animation:hs9pulse 1.2s ease-in-out 6}
+@keyframes hs9pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14);background:#fce7f3}}
+@media (prefers-reduced-motion:reduce){#navFree9.pulse9{animation:none}}
 </style>
 </head>
 <body>
@@ -185,7 +197,7 @@ body.hudFold #hud{padding-bottom:6px}
 <div id="startScreen">
  <div class="startWrap">
   <div class="schoolArt">🏫</div>
-  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v8</div>
+  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v9</div>
   <h1>أيام المدرسة</h1>
   <p class="tagline">ترم كامل مضغوط في مدرسة ثانوية: ٤ أسابيع وحصص وبطولات ورحلات وصداقات تتذكرك!</p>
   <div id="firstGoal">🎯 <b>هدفك الأول:</b> ابدأ يومك الأول، اختر قرارك في حدث الصباح، ثم ادخل حصتك الأولى وتعرّف على زملائك.</div>
@@ -276,6 +288,7 @@ body.hudFold #hud{padding-bottom:6px}
  <button id="navAchieve" aria-label="إنجازاتي"><b>🏆</b>إنجازات</button>
  <button id="navTerm" aria-label="الترم"><b>🌦️</b>ترم</button>
  <button id="navHelp" aria-label="مساعدة"><b>❓</b>مساعدة</button>
+ <button id="navFree9" aria-label="لحظات حرية وحي المدرسة"><b>🎈</b>حرية</button>
 </nav>
 
 <div class="sheet" id="panel"><div class="sheetCard" id="panelCard" role="dialog" aria-modal="true" aria-label="لوحة اللعبة"></div></div>
@@ -2214,10 +2227,13 @@ function drawChar(c,x,y,h,p,walk,moving,mood,time){
  /* ذراعان خلف/أمام الجسم */
  c.strokeStyle=uni;c.lineWidth=8*u;
  c.beginPath();c.moveTo(-14*u,-62*u);c.lineTo(-19*u-swing*.8,-38*u);c.stroke();
- c.beginPath();c.moveTo(14*u,-62*u);c.lineTo(19*u+swing*.8,-38*u);c.stroke();
+ const hs9wave=p.wave9&&!moving?Math.sin(time*9)*7*u:null;
+ c.beginPath();c.moveTo(14*u,-62*u);
+ if(hs9wave!==null)c.lineTo(24*u+hs9wave,-88*u);else c.lineTo(19*u+swing*.8,-38*u);
+ c.stroke();
  c.fillStyle=skin;
  c.beginPath();c.arc(-19*u-swing*.8,-36*u,4.5*u,0,7);c.fill();
- c.beginPath();c.arc(19*u+swing*.8,-36*u,4.5*u,0,7);c.fill();
+ c.beginPath();c.arc(hs9wave!==null?24*u+hs9wave:19*u+swing*.8,hs9wave!==null?-90*u:-36*u,4.5*u,0,7);c.fill();
  /* تنورة أو جذع */
  if(p.outfit==="skirt"){
   c.fillStyle=uni;c.beginPath();c.moveTo(-13*u,-52*u);c.lineTo(13*u,-52*u);c.lineTo(20*u,-30*u);c.lineTo(-20*u,-30*u);c.closePath();c.fill();
@@ -2255,6 +2271,15 @@ function drawChar(c,x,y,h,p,walk,moving,mood,time){
  else if(mood>=35){c.moveTo(-4*u,-76*u);c.lineTo(4*u,-76*u)}
  else c.arc(0,-72*u,5*u,1.15*Math.PI,1.85*Math.PI);
  c.stroke();
+ /* v9: تنويع شخصي حتمي من الاسم */
+ const hs9id=(p.id||p.name||"");
+ let hs9h=0;for(let i=0;i<hs9id.length;i++)hs9h=(hs9h*31+hs9id.charCodeAt(i))%997;
+ if(hs9h%3===0){c.fillStyle="rgba(146,64,14,.55)";
+  [[-9,-81],[-6,-79],[7,-80],[10,-82],[0,-78]].forEach(d=>{c.beginPath();c.arc(d[0]*u,d[1]*u,1.1*u,0,7);c.fill()});}
+ if(hs9h%4===1){c.fillStyle=["#f59e0b","#06b6d4","#a855f7","#22c55e"][hs9h%4];
+  roundRect(c,-13*u,-73*u,26*u,7*u,3.5*u);c.fill();roundRect(c,6*u,-67*u,7*u,15*u,3*u);c.fill();}
+ if(mood>=82){c.fillStyle="#fff";roundRect(c,-5.5*u,-78.5*u,11*u,5*u,2*u);c.fill();
+  c.strokeStyle="#9a3412";c.lineWidth=1.2*u;c.strokeRect(-5.5*u,-78.5*u,11*u,5*u);}
  /* إكسسوارات */
  if(p.accessory==="glasses"){c.strokeStyle="#1e293b";c.lineWidth=2*u;
   c.beginPath();c.arc(-6.5*u,-86*u,5.5*u,0,7);c.stroke();
@@ -2652,7 +2677,7 @@ function panelAchieve(){
  showPanel("achieve",h);applySearch("achieve");
 }
 function panelHelp(){
- showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v8</b></p>"+
+ showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v9</b></p>"+
  "<p>🎯 <b>الهدف:</b> عِش ترمًا مضغوطًا من ٤ أسابيع (الأحد–الخميس كل أسبوع) بجدول متغير وطقس ورحلات وبطولات، واجتز اختبارات الأسابيع واختبار الترم، واحصل على واحدة من ٧ نهايات.</p>"+
  "<p>🕹️ <b>التحكم:</b> جويستيك اللمس أو الأسهم/WASD للحركة، وزر «تفاعل» أو حرف E للحديث واستخدام الأماكن. زر «التالي» يبدأ الحصة/الحدث أو ينتقل للفترة التالية.</p>"+
  "<p>📅 <b>يومك:</b> حدث صباحي ← حصتان (٤ أسئلة) ← فسحة ← حصتان ← نوادٍ وبطولات ← مساء للواجبات والمشروع ← نوم ومصروف جديد (٣٠ جنيهًا). كل أسبوع مشروع واختبار ورحلة، والمتجر المدرسي يبيع أدوات تنفعك طوال الترم.</p>"+
@@ -2727,6 +2752,7 @@ $("navFriends").onclick=()=>{sfx.click();panelFriends()};
 $("navAchieve").onclick=()=>{sfx.click();panelAchieve()};
 $("navTerm").onclick=()=>{sfx.click();panelTerm()};
 $("navHelp").onclick=()=>{sfx.click();panelHelp()};
+window.__hsBridge={showPanel,closePanel,toast,autosave,render,HSL,CLASSMATES}; /* v9 bridge */
 
 /* تفويض أزرار اللوحات */
 document.addEventListener("click",e=>{
@@ -3177,6 +3203,30 @@ function drawWorld(time){
  ctx.fillStyle="rgba(255,255,255,.92)";
  [[70,42],[150,30],[260,52]].forEach((cl,i)=>{const cx=(cl[0]+time*4*(i+1))%(CW+120)-60;
   ctx.beginPath();ctx.ellipse(cx,cl[1],34,14,0,0,7);ctx.ellipse(cx+24,cl[1]+4,24,11,0,0,7);ctx.fill()});
+ /* v9: حي حول المدرسة — بيوت وشارع وسيارات وسور */
+ (function(){
+  const par=((cam0=>cam0)(0));
+  const off=-((playerPos.x*3)%180);
+  const houseCols=["#fde68a","#fca5a5","#a5b4fc","#6ee7b7","#f9a8d4","#93c5fd"];
+  for(let i=-1;i<8;i++){
+   const hx=off+i*180,hh=54+((i*37)%26);
+   ctx.fillStyle=houseCols[((i%6)+6)%6];ctx.fillRect(hx,86-hh,120,hh);
+   ctx.fillStyle="#92400e";ctx.beginPath();ctx.moveTo(hx-8,86-hh);ctx.lineTo(hx+60,58-hh);ctx.lineTo(hx+128,86-hh);ctx.closePath();ctx.fill();
+   ctx.fillStyle=evening?"#fef08a":"rgba(255,255,255,.85)";
+   ctx.fillRect(hx+16,86-hh+14,20,18);ctx.fillRect(hx+78,86-hh+14,20,18);
+   ctx.fillStyle="#78350f";ctx.fillRect(hx+48,86-30,24,30);
+  }
+  ctx.fillStyle="rgba(30,41,59,.85)";ctx.fillRect(0,CH-34,CW,34);
+  ctx.strokeStyle="#facc15";ctx.lineWidth=3;ctx.setLineDash([22,18]);
+  ctx.beginPath();ctx.moveTo(0,CH-17);ctx.lineTo(CW,CH-17);ctx.stroke();ctx.setLineDash([]);
+  const carX=((time*46)%(CW+220))-110;
+  ctx.font="34px system-ui";ctx.textAlign="center";ctx.fillText("🚗",carX,CH-6);
+  const car2X=CW-(((time*34+300)%(CW+220))-110);
+  ctx.fillText("🚌",car2X,CH-6);
+  ctx.fillStyle="rgba(120,53,15,.75)";
+  for(let fx=6;fx<CW;fx+=34)ctx.fillRect(fx,84,5,20);
+  ctx.fillRect(0,90,CW,4);
+ })();
  const cam={x:playerPos.x,y:playerPos.y};
  /* بلاطات أرضية أيزومترية */
  for(let gx=0;gx<100;gx+=10)for(let gy=0;gy<100;gy+=10){
@@ -3456,6 +3506,160 @@ canvas.addEventListener("pointerdown",e=>{
  }
 })();
 }
+</script>
+
+<script>
+/* ===== v9 جولة منافس: لحظات حرية + حي المدرسة + مشاركة لحظة ===== */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var B=window.__hsBridge||{};var HSL=B.HSL,CLASSMATES=B.CLASSMATES||[];
+function st(){return HSL?HSL.state:null;}
+function clamp9(v){return Math.max(0,Math.min(100,v));}
+function absDay(s){return s.week*7+s.day;}
+function ensure(s){
+  if(!s.free9||typeof s.free9!=='object')s.free9={day:-1,count:0,used:{}};
+  if(s.free9.day!==absDay(s)){s.free9.day=absDay(s);s.free9.count=0;s.free9.used={};}
+  if(!s.hood9||typeof s.hood9!=='object')s.hood9={day:-1,used:{}};
+  if(s.hood9.day!==absDay(s)){s.hood9.day=absDay(s);s.hood9.used={};}
+}
+function bestFriend(s){
+  var best=null,bv=-1;
+  CLASSMATES.forEach(function(c){var v=s.friendship[c.id]||0;if(v>bv){bv=v;best=c;}});
+  return{name:best?best.name:'—',value:bv,id:best?best.id:null};
+}
+var FREE=[
+ {id:'dance',icon:'💃',label:'ارقص في الفناء',run:function(s){
+   s.stats.mood=clamp9(s.stats.mood+10);s.stats.energy=clamp9(s.stats.energy-5);s.stats.pop=clamp9(s.stats.pop+2);
+   CLASSMATES.forEach(function(c){if(c.place===s.place)s.friendship[c.id]=clamp9((s.friendship[c.id]||0)+2);});
+   return'رقصت على إيقاع قلبك! الزملاء القريبون صفّقوا لك.';}},
+ {id:'sing',icon:'🎤',label:'غنِّ أغنيتك',run:function(s){
+   var good=Math.random()<.65;s.stats.mood=clamp9(s.stats.mood+(good?9:4));
+   if(good)s.stats.pop=clamp9(s.stats.pop+4);
+   return good?'صوتك أبهر الفناء! شعبيتك ارتفعت.':'نشّزت قليلًا… لكن الضحك كان جميلًا.';}},
+ {id:'run',icon:'🏃',label:'اجرِ حول الملعب',run:function(s){
+   s.stats.energy=clamp9(s.stats.energy-9);s.stats.mood=clamp9(s.stats.mood+7);s.stats.full=clamp9(s.stats.full-4);
+   return'لفّة كاملة! قلبك ينبض وذهنك صافٍ.';}},
+ {id:'tree',icon:'🌳',label:'تأمّل تحت شجرة',run:function(s){
+   s.stats.energy=clamp9(s.stats.energy+12);s.stats.mood=clamp9(s.stats.mood+5);
+   return'ظلٌ ونسيم وصمت… طاقتك تجددت.';}},
+ {id:'draw',icon:'🎨',label:'ارسم لوحة سريعة',run:function(s){
+   s.xp+=4;s.stats.mood=clamp9(s.stats.mood+6);
+   return'رسمت مدرستك بألوانك الخاصة. +٤ خبرة إبداع.';}},
+ {id:'joke',icon:'😂',label:'قُل نكتة للزملاء',run:function(s){
+   var good=Math.random()<.6;s.stats.mood=clamp9(s.stats.mood+6);
+   if(good){s.stats.pop=clamp9(s.stats.pop+5);
+     CLASSMATES.forEach(function(c){if(c.place===s.place)s.friendship[c.id]=clamp9((s.friendship[c.id]||0)+3);});}
+   return good?'انفجر الفناء ضحكًا! أنت نجم الاستراحة.':'النكتة وقعت… وضحكوا على وقعتها.';}},
+ {id:'ball',icon:'⚽',label:'العب كرة مع من حولك',run:function(s){
+   s.stats.energy=clamp9(s.stats.energy-7);s.stats.mood=clamp9(s.stats.mood+9);
+   var bf=bestFriend(s);if(bf.id)s.friendship[bf.id]=clamp9((s.friendship[bf.id]||0)+3);
+   return'هدف جميل في آخر لحظة! '+bf.name+' يهتف باسمك.';}},
+ {id:'read',icon:'📖',label:'اقرأ صفحة من قصة',run:function(s){
+   s.xp+=3;s.stats.mood=clamp9(s.stats.mood+4);
+   return'صفحة واحدة فتحت عالمًا كاملًا. +٣ خبرة.';}}
+];
+var HOOD=[
+ {id:'bakery',icon:'🥐',label:'مخبز الحي',desc:'كرواسون ساخن بـ٥ عملات',run:function(s){
+   if(s.money<5)return'مصروفك لا يكفي الكرواسون اليوم.';
+   s.money-=5;s.stats.full=clamp9(s.stats.full+22);s.stats.mood=clamp9(s.stats.mood+5);
+   return'رائحة الخبز الطازج… شبعت وسعدت.';}},
+ {id:'bookshop',icon:'📚',label:'مكتبة الشارع',desc:'تصفّح واكسب خبرة',run:function(s){
+   s.xp+=5;s.stats.mood=clamp9(s.stats.mood+4);
+   return'وجدت كتابًا عن مدينتك لم تعرفه. +٥ خبرة.';}},
+ {id:'park',icon:'🌻',label:'حديقة الحي',desc:'هواء نقي وطاقة',run:function(s){
+   s.stats.energy=clamp9(s.stats.energy+14);s.stats.mood=clamp9(s.stats.mood+8);
+   return'جلست بين الورد وراقبت الحي يتنفس.';}},
+ {id:'market',icon:'🧺',label:'سوق الحي الصغير',desc:'ساعد بائعًا واكسب',run:function(s){
+   s.money+=8;s.stats.pop=clamp9(s.stats.pop+3);s.stats.energy=clamp9(s.stats.energy-6);
+   return'ساعدت بائع الخضار في الترتيب فأعطاك ٨ عملات.';}}
+];
+function openFree(){
+  var s=st();if(!s)return;ensure(s);
+  var left=Math.max(0,6-s.free9.count);
+  var html='<h2>🎈 لحظات حرية</h2><p>مدرستك، وقتك، طريقتك — افعل ما تشاء لحظيًا دون لوحات ولا انتظار. '+
+    'لحظات متبقية اليوم: <b>'+left+'</b> من ٦.</p><div class="hs9grid">';
+  FREE.forEach(function(f){
+    html+='<button class="hs9choice" data-hs9free="'+f.id+'"'+(left<=0?' disabled':'')+'>'+f.icon+' '+f.label+'</button>';});
+  html+='</div><h2 style="margin-top:16px">🏘️ حي حول المدرسة</h2><p>اخرج من البوابة وزر الحي — كل مكان مرة يوميًا:</p>';
+  HOOD.forEach(function(h){
+    var used=!!s.hood9.used[h.id];
+    html+='<button class="hs9choice" data-hs9hood="'+h.id+'"'+(used?' disabled':'')+'>'+h.icon+' '+h.label+
+      ' — '+h.desc+(used?' (زرته اليوم)':'')+'</button>';});
+  html+='<button class="hs9choice" id="hs9Share">📸 شارك لحظتك (بطاقة صورة)</button>';
+  B.showPanel('free9',html);
+  document.querySelectorAll('[data-hs9free]').forEach(function(b){
+    b.onclick=function(){
+      var f=FREE.find(function(x){return x.id===b.getAttribute('data-hs9free');});
+      if(!f||s.free9.count>=6)return;
+      s.free9.count++;s.free9.used[f.id]=(s.free9.used[f.id]||0)+1;
+      var msg=f.run(s);
+      try{B.autosave();B.render();}catch(e){}
+      B.toast(f.icon+' '+msg);
+      openFree();
+    };});
+  document.querySelectorAll('[data-hs9hood]').forEach(function(b){
+    b.onclick=function(){
+      var h=HOOD.find(function(x){return x.id===b.getAttribute('data-hs9hood');});
+      if(!h||s.hood9.used[h.id])return;
+      var msg=h.run(s);s.hood9.used[h.id]=true;
+      try{B.autosave();B.render();}catch(e){}
+      B.toast(h.icon+' '+msg);
+      openFree();
+    };});
+  var sh=$('hs9Share');if(sh)sh.onclick=shareMoment;
+}
+function shareMoment(){
+  var s=st();if(!s)return;
+  var bf=bestFriend(s);
+  var text='🏫 أيام المدرسة: أنا '+s.player.name+'، في الأسبوع '+(s.week+1)+' من الترم، '+
+    'أقرب صديق لي '+bf.name+' ('+bf.value+')، وعندي '+s.trophies+' كأسًا و⭐'+s.xp+' خبرة. '+
+    'ترم كامل بأصدقاء يتذكرونك — العبها مجانًا:';
+  var url='https://mohamedelsayed16399-bit.github.io/high-school-life-ar/';
+  try{
+    var cv=document.createElement('canvas');cv.width=720;cv.height=720;
+    var x=cv.getContext('2d'),g=x.createLinearGradient(0,0,0,720);
+    g.addColorStop(0,'#38bdf8');g.addColorStop(1,'#fef9c3');
+    x.fillStyle=g;x.fillRect(0,0,720,720);x.textAlign='center';
+    x.fillStyle='#075985';x.font='900 62px system-ui';x.fillText('🏫 أيام المدرسة',360,130);
+    x.fillStyle='#1e293b';x.font='800 40px system-ui';
+    x.fillText(s.player.name+' • الأسبوع '+(s.week+1)+' من ٤',360,240);
+    x.fillText('أقرب صديق: '+bf.name+' ('+bf.value+')',360,325);
+    x.fillText('🏆 '+s.trophies+' كأس • ⭐ '+s.xp+' خبرة',360,410);
+    x.font='700 30px system-ui';x.fillStyle='#475569';
+    x.fillText('ترم كامل بأصدقاء يتذكرونك',360,560);
+    x.fillText('mohamedelsayed16399-bit.github.io',360,625);
+    var a=document.createElement('a');a.download='school-moment.png';
+    a.href=cv.toDataURL('image/png');a.click();
+  }catch(e){}
+  if(navigator.share){navigator.share({title:'أيام المدرسة',text:text,url:url}).catch(function(){});}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text+' '+url).then(
+      function(){B.toast('📋 نُسخت لحظتك ونُزّلت بطاقتها — الصقها أين تشاء');},
+      function(){B.toast('🖼️ نُزّلت بطاقة لحظتك كصورة');});
+  }else B.toast('🖼️ نُزّلت بطاقة لحظتك كصورة');
+}
+var nav=$('navFree9');if(nav)nav.onclick=openFree;
+/* تلويح الأصدقاء المقربين + تلميح أول يوم بلا لوحات */
+setInterval(function(){
+  var s=st();if(!s)return;
+  CLASSMATES.forEach(function(c){
+    c.wave9=(s.friendship[c.id]||0)>=45&&c.place===s.place;});
+},1500);
+['quickBtn','startBtn','continueBtn'].forEach(function(id){
+  var b=$(id);if(!b)return;
+  b.addEventListener('click',function(){
+    setTimeout(function(){
+      var s=st();if(!s)return;
+      if(s.week===0&&s.day===0&&!s.free9Hint){s.free9Hint=true;
+        var n=$('navFree9');if(n)n.classList.add('pulse9');
+        B.toast('🎈 أول يوم بلا لوحات: جرّب زر «حرية» — ارقص والعب وزر الحي فورًا');
+        try{B.autosave();}catch(e){}}
+    },900);
+  });
+});
+window.__hs9={openFree:openFree,shareMoment:shareMoment};
+})();
 </script>
 </body>
 </html>
