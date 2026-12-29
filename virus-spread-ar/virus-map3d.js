@@ -53,7 +53,8 @@ function init(){
   mapWrap.parentNode.insertBefore(wrap,mapWrap);
   var host=document.getElementById("virus3dHost"),info=document.getElementById("virus3dInfo");
   var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){fail(e);return;}
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.2));
+  var qualityMode="auto";try{var _qs=JSON.parse(localStorage.getItem("virusSpreadArSettings")||"{}");if(["auto","high","low"].indexOf(_qs.qualityMode)>=0)qualityMode=_qs.qualityMode;}catch(e){}
+  renderer.setPixelRatio(1.2);
   renderer.shadowMap.enabled=false; /* أداء موبايل: إضاءة وعمق بلا خريطة ظلال على الكرة */
   renderer.domElement.style.cssText="display:block;width:100%;height:100%";
   renderer.domElement.setAttribute("role","img");
@@ -96,7 +97,7 @@ function init(){
     sp[si*3]=sr*Math.sin(ph)*Math.cos(th);sp[si*3+1]=sr*Math.cos(ph);sp[si*3+2]=sr*Math.sin(ph)*Math.sin(th);
   }
   var sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(sp,3));
-  scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfeaff,size:.14,transparent:true,opacity:.85})));
+  var stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfeaff,size:.14,transparent:true,opacity:.85}));scene.add(stars);
   var towers=[],domes=[],rings=[],pulses=[],labels=[];
   var up=new THREE.Vector3(0,1,0);
   DEFS.forEach(function(d,i){
@@ -202,6 +203,26 @@ function init(){
     on=!on;this.textContent=on?"إخفاء 3D":"إظهار 3D";this.setAttribute("aria-pressed",String(on));
     host.style.display=on?"block":"none";info.style.display=on?"block":"none";if(on)resize();});
   new IntersectionObserver(function(en){visible=en[0].isIntersecting;if(visible)resize();}).observe(wrap);
+  function applyQuality(q){
+    if(["auto","high","low"].indexOf(q)>=0)qualityMode=q;
+    var dpr=devicePixelRatio||1;
+    var target=qualityMode==="low"?Math.min(dpr,.75):qualityMode==="high"?Math.min(dpr,1.5):Math.min(dpr,1.2);
+    if(Math.abs(renderer.getPixelRatio()-target)>.001){renderer.setPixelRatio(target);resize();}
+    var shadows=qualityMode==="high";
+    if(renderer.shadowMap.enabled!==shadows){renderer.shadowMap.enabled=shadows;
+      scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});}
+    sun.castShadow=shadows;
+    var particles=qualityMode!=="low";
+    stars.visible=particles;
+    pulses.forEach(function(p){p.mesh.visible=particles;});
+    api.quality=qualityMode;api.pixelRatio=renderer.getPixelRatio();
+    api.shadows=shadows;api.particles=particles;
+    return api.quality;
+  }
+  window.__virusSetQuality=applyQuality;
+  applyQuality(qualityMode);
+  /* إعادة تأكيد دورية: Shared3D.adaptive قد يرفع pixelRatio فوق الخفيفة */
+  setInterval(function(){applyQuality(qualityMode);},700);
   var t0=performance.now();
   (function loop(now){
     requestAnimationFrame(loop);
