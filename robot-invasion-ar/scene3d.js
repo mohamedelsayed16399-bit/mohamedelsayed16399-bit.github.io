@@ -10,6 +10,8 @@ btn.id='btn3d';btn.textContent='🧊 3D';
 btn.style.cssText='position:fixed;z-index:99990;top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;min-width:56px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(10,16,40,.82);color:#fff;font-weight:900;font-size:15px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45)';
 document.body.appendChild(btn);
 var renderer,scene,camera,hero,heroActor,robotPool=[],allyPool=[],bulletPool=[],cityGroup=null,cityKey='',t0=performance.now(),frames=0,lastNow=0;
+var qualityLite=false,frameMsAvg=16,slowFrames=0,degraded=false;
+function readQuality(){try{qualityLite=localStorage.getItem('robotInvasionQuality')==='lite'||((navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4));}catch(e){}return qualityLite;}
 var SC=0.05; // world 2400 -> 120
 function X(x){return (x-1200)*SC} function Z(y){return (y-1200)*SC}
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:m==null?.15:m})}
@@ -193,10 +195,11 @@ function buildCity(){
    decor('planter',Math.cos(pa2)*61.5,Math.sin(pa2)*61.5,2.6,pa2,cityGroup);}
 }
 function init(){
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ readQuality();
+ renderer=new THREE.WebGLRenderer({antialias:!qualityLite,powerPreference:qualityLite?'low-power':'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,qualityLite?1:1.5));
  renderer.setSize(innerWidth,innerHeight);
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=!qualityLite;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
  renderer.domElement.id='gl3d';
  renderer.domElement.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;display:block';
@@ -209,7 +212,7 @@ function init(){
  if(window.Shared3D){Shared3D.env(scene,renderer,'night',.6,false);Shared3D.credits();Shared3D.adaptive(renderer);}
  var moon=new THREE.DirectionalLight(0xcfe4ff,1.6);
  moon.position.set(28,42,18);moon.castShadow=true;
- moon.shadow.mapSize.set(1024,1024);
+ moon.shadow.mapSize.set(qualityLite?512:1024,qualityLite?512:1024); if(qualityLite)moon.castShadow=false;
  moon.shadow.camera.left=-34;moon.shadow.camera.right=34;moon.shadow.camera.top=34;moon.shadow.camera.bottom=-34;
  scene.add(moon);scene.userData.moon=moon;
  var glow=new THREE.PointLight(0xff3355,60,60);glow.position.set(0,15,0);scene.add(glow);
@@ -252,6 +255,10 @@ function tick(now){
  requestAnimationFrame(tick);
  if(!on)return;
  frames++;
+ if(lastNow){var _fm=now-lastNow;if(_fm>0&&_fm<250){frameMsAvg=frameMsAvg*.95+_fm*.05;if(frameMsAvg>34)slowFrames++;else slowFrames=Math.max(0,slowFrames-2);
+  if(slowFrames>140&&!degraded&&renderer){degraded=true;qualityLite=true;try{localStorage.setItem('robotInvasionQuality','lite')}catch(e){}
+   renderer.setPixelRatio(1);renderer.shadowMap.enabled=false;if(scene&&scene.userData.moon)scene.userData.moon.castShadow=false;
+   if(scene)scene.traverse(function(o){if(o.material)o.material.needsUpdate=true});}}}
  var t=(now-t0)/1000;var dt=Math.min(.05,lastNow?(now-lastNow)/1000:.016);lastNow=now;
  var bs=(typeof buildings!=='undefined'&&buildings)||[];
  var key=bs.length+':'+((typeof S!=='undefined'&&S&&S.chapter)||0);
@@ -350,5 +357,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length}}};
+window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length}}};
 })();

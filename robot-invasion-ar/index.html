@@ -101,6 +101,10 @@ body.hc #v9map{border-color:#ffff00;background:#000}
 body.hc .cbtn{border:3px solid #fff}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 @media(max-height:560px){h1{font-size:26px}.heroArt{font-size:48px}.btn{padding:11px}}
+/* v10: HUD declutter on narrow phones */
+@media(max-width:430px){#v9map{width:92px;height:92px;top:168px}#stats{font-size:11px;padding:4px 7px;max-width:34vw}#mission{font-size:12px;padding:4px 8px}.bars{width:min(260px,48vw)}#allyBubble{bottom:330px;max-width:58vw;font-size:13px}}
+body.lite #v9map{box-shadow:none}
+#toast{role:status}
 </style>
 </head>
 <body>
@@ -129,7 +133,7 @@ body.hc .cbtn{border:3px solid #fff}
 <button id="pauseBtn" class="hidden" aria-label="إيقاف">⏸</button>
 <button id="mapBtn" class="hidden" aria-label="الخريطة">🗺</button>
 <canvas id="v9map" class="hidden" width="112" height="112" role="img" aria-label="خريطة حية مصغرة: أنت والروبوتات والأهالي والمحطات"></canvas>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="joy" class="hidden"><div id="joyKnob"></div></div>
 <div class="ctl hidden" id="ctl">
   <button class="cbtn" id="fireBtn">🔫 إطلاق</button>
@@ -164,6 +168,7 @@ body.hc .cbtn{border:3px solid #fff}
   <button class="btn alt" id="achBtn">🏆 الإنجازات والرفقاء</button>
   <button class="btn alt" id="sideBtn">📡 المهام الجانبية وحوارات الرفقاء</button>
   <button class="btn alt" id="seasonBtn">🗓 العمليات الموسمية</button>
+  <button class="btn alt" id="protoBtn">🎼 بروتوكولات جوقة نور</button>
   <button class="btn alt" id="setBtn">⚙ الإعدادات</button>
   <p class="sub" id="menuInfo"></p>
 </div>
@@ -187,7 +192,7 @@ body.hc .cbtn{border:3px solid #fff}
     <div class="row"><span>درع طاقة مؤقت</span><span>زر 🛡 أو <span class="kbd">F</span></span></div>
     <div class="row"><span>اندفاع</span><span>زر 💨 أو نقرتان على الجويستيك</span></div>
     <div class="row"><span>الخريطة / الإيقاف</span><span>🗺 / ⏸ أو <span class="kbd">M</span> / <span class="kbd">P</span></span></div>
-    <p>اجمع <b>الخردة 🔩</b> و<b>النوى 💠</b> من الروبوتات المعطلة لترقية سلاحك ودروعك. أنقذ الأهالي المحبوسين وقُدهم لمنطقة الأمان الخضراء. العقل المركزي يراقب عاداتك: إن أكثرت من النبضات تباعدت الروبوتات وتحصّنت، وإن أكثرت من الاختراق أسرع الإنذار، وإن أكثرت من إطلاق النار بدأت تراوغ. نوّع أسلوبك! في النسخة المطورة v7 أقواس رفقاء ميدانية عبر الفصول (منارة ذهبية لكل مرحلة وقرار يتفرع نصه حسب اختيارك السابق)، جولات مرافقة رفيق متحركة بثلاث محطات وكمين في المنتصف، فرع فصل حقيقي حسب قرارك المبكر (أبراج شبكة نور تقاتل معك أو قناصة المخزن، وعيادة ميدانية أو حراسة أشد)، نهاية سرية «فجر نور» بشروط معلنة، عقل مركزي يتذكر أسلوبك عبر الجولات المحفوظة، وتبويبات فرعية وبحث عربي في لوحة المهام. وقبلها v6 فروع قصة وحوارات حسب قراراتك المصيرية نفسها (وحدة حرة تقاتل معك إن صدّقت الإشارة)، مهام متسلسلة متعددة الخطوات عبر القطاعات، خداع أعمق من العقل (إشارات أهالٍ مزيفة وامضة تكشفها النبضة وكمائن بموجة ثانية)، خاتمة تفاعلية قابلة للعب بعد النهاية تمشي فيها بين منارات المدينة، بحث وفرز في الإنجازات والترقيات، وتسمية وحذف فتحات الحفظ. وقبلها v5 حوارات رفقاء ثلاثية المراحل ومهام إنقاذ ومرافقة قافلة متحركة وتبويبات للمهام وفتحات حفظ وتصنيف إرث بمشهد لكل تصنيف، وقبلها v4 حوارات رفقاء متفرعة وعلاقات بينهم تؤثر في القتال، ومشاهد مرسومة بين الفصول ولكل نهاية، ومهام قطاعات خاصة ومهام رفقاء شخصية، وأصوات بيئية للمدينة والمطر وأصوات رفقاء، وأنيميشن إصابة وموت مميز لكل نوع روبوت ومعالم لكل قطاع، والعقل المركزي يخطط عبر الفصول ضد أسلوبك ويتذكر إن غيّرته، وHUD قابل للطي على الشاشات الصغيرة. في v9 عمليات موسمية أسبوعية بأربعة مواسم وأهداف ومكافآت تُطالب بها من القائمة، خريطة حية مصغرة أثناء اللعب، تباين عالٍ محفوظ من الإعدادات، وذاكرة عقل أقوى تخطط ضد أسلوبك وسلاحك ونهايتك السابقة من الفصل الأول. يرسل العقل تشكيلات وكمائن وروبوتات قناصة ومصلّحة وحاملة دروع وعناكب، ويستغل المطر والضباب والليل. أنقذ الأهالي واخترق المحطات لتجنيد رفقاء يقاتلون معك.</p>
+    <p>اجمع <b>الخردة 🔩</b> و<b>النوى 💠</b> من الروبوتات المعطلة لترقية سلاحك ودروعك. أنقذ الأهالي المحبوسين وقُدهم لمنطقة الأمان الخضراء. العقل المركزي يراقب عاداتك: إن أكثرت من النبضات تباعدت الروبوتات وتحصّنت، وإن أكثرت من الاختراق أسرع الإنذار، وإن أكثرت من إطلاق النار بدأت تراوغ. نوّع أسلوبك! في النسخة المطورة v7 أقواس رفقاء ميدانية عبر الفصول (منارة ذهبية لكل مرحلة وقرار يتفرع نصه حسب اختيارك السابق)، جولات مرافقة رفيق متحركة بثلاث محطات وكمين في المنتصف، فرع فصل حقيقي حسب قرارك المبكر (أبراج شبكة نور تقاتل معك أو قناصة المخزن، وعيادة ميدانية أو حراسة أشد)، نهاية سرية «فجر نور» بشروط معلنة، عقل مركزي يتذكر أسلوبك عبر الجولات المحفوظة، وتبويبات فرعية وبحث عربي في لوحة المهام. وقبلها v6 فروع قصة وحوارات حسب قراراتك المصيرية نفسها (وحدة حرة تقاتل معك إن صدّقت الإشارة)، مهام متسلسلة متعددة الخطوات عبر القطاعات، خداع أعمق من العقل (إشارات أهالٍ مزيفة وامضة تكشفها النبضة وكمائن بموجة ثانية)، خاتمة تفاعلية قابلة للعب بعد النهاية تمشي فيها بين منارات المدينة، بحث وفرز في الإنجازات والترقيات، وتسمية وحذف فتحات الحفظ. وقبلها v5 حوارات رفقاء ثلاثية المراحل ومهام إنقاذ ومرافقة قافلة متحركة وتبويبات للمهام وفتحات حفظ وتصنيف إرث بمشهد لكل تصنيف، وقبلها v4 حوارات رفقاء متفرعة وعلاقات بينهم تؤثر في القتال، ومشاهد مرسومة بين الفصول ولكل نهاية، ومهام قطاعات خاصة ومهام رفقاء شخصية، وأصوات بيئية للمدينة والمطر وأصوات رفقاء، وأنيميشن إصابة وموت مميز لكل نوع روبوت ومعالم لكل قطاع، والعقل المركزي يخطط عبر الفصول ضد أسلوبك ويتذكر إن غيّرته، وHUD قابل للطي على الشاشات الصغيرة. في v9 عمليات موسمية أسبوعية بأربعة مواسم وأهداف ومكافآت تُطالب بها من القائمة، خريطة حية مصغرة أثناء اللعب، تباين عالٍ محفوظ من الإعدادات، وذاكرة عقل أقوى تخطط ضد أسلوبك وسلاحك ونهايتك السابقة من الفصل الأول. في v10 بروتوكولات جوقة نور: ستة عقود تكتيكية (نبضة وتفادٍ ودرع واختراق ومهام وسلاسل) تُقاس من لحظة فتحها وتطالب بمكافآتها، وصوت طبقي سياقي (موسيقى تتغير حسب القطاع والخطر ونبض قلب عند انخفاض الصحة ومؤثرات مركبة) بمنزلقات منفصلة للموسيقى والمؤثرات وكتم فوري، وتفادٍ وارتداد وإصابة بحركات مميزة ورفقاء يتباعدون ولا يتكدسون، ووضع جودة أداء (تلقائي/عالية/خفيفة) يكشف الأجهزة الضعيفة ويخفف الجسيمات وطبقة 3D دون كسر الشكل. يرسل العقل تشكيلات وكمائن وروبوتات قناصة ومصلّحة وحاملة دروع وعناكب، ويستغل المطر والضباب والليل. أنقذ الأهالي واخترق المحطات لتجنيد رفقاء يقاتلون معك.</p>
   </div>
   <button class="btn" data-back>رجوع</button>
 </div>
@@ -209,7 +214,11 @@ body.hc .cbtn{border:3px solid #fff}
   <div class="card">
     <div class="row"><span>الصعوبة</span><select id="diffSel" class="sortSel"><option value="0">سهلة</option><option value="1">متوسطة</option><option value="2">صعبة</option></select></div>
     <div class="row"><span>الصوت</span><input type="checkbox" id="soundChk" style="width:44px;height:44px"></div>
-    <div class="row"><span>مستوى الصوت</span><input type="range" id="volRange" min="0" max="100" value="60" style="height:44px;width:170px"></div>
+    <div class="row"><span>مستوى الصوت</span><input type="range" id="volRange" min="0" max="100" value="60" style="height:44px;width:170px" aria-label="مستوى الصوت العام"></div>
+    <div class="row"><span>🎵 مستوى الموسيقى</span><input type="range" id="musicVolRange" min="0" max="100" value="70" style="height:44px;width:170px" aria-label="مستوى الموسيقى"></div>
+    <div class="row"><span>🔊 مستوى المؤثرات</span><input type="range" id="sfxVolRange" min="0" max="100" value="80" style="height:44px;width:170px" aria-label="مستوى المؤثرات الصوتية"></div>
+    <div class="row"><span>كتم فوري لكل الصوت</span><button class="btn small alt" id="muteBtn" style="min-height:48px" aria-pressed="false">🔊 الصوت يعمل</button></div>
+    <div class="row"><span>جودة الأداء (3D والجسيمات)</span><select id="qualitySel" class="sortSel" aria-label="جودة الأداء"><option value="auto">تلقائية (كشف الجهاز)</option><option value="high">عالية</option><option value="lite">خفيفة (أجهزة ضعيفة)</option></select></div>
     <div class="row"><span>اهتزاز عند الإصابة</span><input type="checkbox" id="vibChk" style="width:44px;height:44px"></div>
     <div class="row"><span>موسيقى المقاومة</span><input type="checkbox" id="musicChk" style="width:44px;height:44px"></div>
     <div class="row"><span>أصوات بيئية (مدينة / مطر)</span><input type="checkbox" id="ambChk" style="width:44px;height:44px"></div>
@@ -234,6 +243,12 @@ body.hc .cbtn{border:3px solid #fff}
 <div class="panel hidden" id="seasonPanel" role="dialog" aria-label="العمليات الموسمية">
   <h1 style="font-size:27px">🗓 العمليات الموسمية</h1>
   <div class="card" id="seasonText"></div>
+  <button class="btn" data-back>رجوع</button>
+</div>
+
+<div class="panel hidden" id="protoPanel" role="dialog" aria-label="بروتوكولات جوقة نور">
+  <h1 style="font-size:27px">🎼 بروتوكولات جوقة نور</h1>
+  <div class="card" id="protoText"></div>
   <button class="btn" data-back>رجوع</button>
 </div>
 
@@ -281,7 +296,13 @@ body.hc .cbtn{border:3px solid #fff}
 const $=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+function detectLite(){try{return (navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+function isLite(){try{return typeof S!=='undefined'&&!!S&&(S.quality==='lite'||(S.quality==='auto'&&detectLite()));}catch(e){return false;}}
+function applyQuality(){const lite=isLite();document.body.classList.toggle('lite',!!lite);
+ try{localStorage.setItem('robotInvasionQuality',lite?'lite':'high');}catch(e){}
+ if(typeof resize==='function')resize();
+ const q=$('qualitySel');if(q)q.value=S.quality||'auto';return lite;}
+function resize(){DPR=Math.min(devicePixelRatio||1,isLite()?1.25:2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
 addEventListener('resize',resize);resize();
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), rnd=(a,b)=>a+Math.random()*(b-a), irnd=(a,b)=>Math.floor(rnd(a,b+1));
 const WORLD=2400;
@@ -303,7 +324,7 @@ const UPGRADES=[
  {id:'ally',name:'🤝 تدريب الرفقاء',desc:'رفقاء أقوى وأسرع إطلاقًا',max:5,base:55},
  {id:'weapon',name:'🎯 تعديل الأسلحة',desc:'أسلحة أدق وأقوى وتبديل أسرع',max:5,base:50}];
 let S=null;
-function freshState(){return{v:9,contrast:false,miniMap:true,season:null,seasonClaims:0,seasonDone:0,mindRecall:0,arcStage:[0,0,0],arcChoice:[[],[],[]],arcDone:0,tour:null,toursDone:0,tourStations:0,tourAt:[0,0,0],secretEnding:false,mindMemory:{style:'',runs:0,weapon:0,ending:'',kills:0},memoryRecorded:false,branchSeen:{},sideSub:'side',chain:null,chainDone:0,chainSteps:0,chainFailed:0,chainRetryAt:0,fakeSos:0,fakeSpotted:0,ambushWaves:0,decTalk:{},decTalks:0,epilogue:{stage:0,points:0,done:false,kind:'',title:''},achFilter:'all',upgSort:'default',freeUnitSeen:false,talkStage:[0,0,0],escortDone:0,convoyDone:0,decoysHit:0,deepTalks:0,mindAlly:null,sideTab:'missions',rankBest:'',bigFont:false,hudCompact:true,ambient:true,allyRel:[12,-6,18],talkAt:[0,0,0],talkCount:0,sectorDone:0,mindOut:0,mindPlan:null,mindLog:[],allyTrust:[0,0,0],allyLog:[],decisions:{},decisionLog:[],side:null,sideDone:0,sideFailed:0,tactic:'',tacticLog:[],chapter:0,scrap:60,cores:0,kills:0,rescued:0,hacked:0,sectorsFree:[false,false,false,false],upg:{dmg:0,armor:0,hp:0,emp:0,hack:0,spd:0,energy:0,ally:0,weapon:0},diff:1,sound:true,vol:.6,vib:true,music:true,weatherOn:true,ending:null,playSec:0,habits:{fire:0,hack:0,emp:0,dash:0,stealth:0,shield:0},weapon:0,allies:0,ambushes:0,miniBosses:0,chapterCores:0,ach:{},started:true};}
+function freshState(){return{v:10,musicVol:.7,sfxVol:.8,muted:false,quality:'auto',protoBase:null,protoClaimed:[],contrast:false,miniMap:true,season:null,seasonClaims:0,seasonDone:0,mindRecall:0,arcStage:[0,0,0],arcChoice:[[],[],[]],arcDone:0,tour:null,toursDone:0,tourStations:0,tourAt:[0,0,0],secretEnding:false,mindMemory:{style:'',runs:0,weapon:0,ending:'',kills:0},memoryRecorded:false,branchSeen:{},sideSub:'side',chain:null,chainDone:0,chainSteps:0,chainFailed:0,chainRetryAt:0,fakeSos:0,fakeSpotted:0,ambushWaves:0,decTalk:{},decTalks:0,epilogue:{stage:0,points:0,done:false,kind:'',title:''},achFilter:'all',upgSort:'default',freeUnitSeen:false,talkStage:[0,0,0],escortDone:0,convoyDone:0,decoysHit:0,deepTalks:0,mindAlly:null,sideTab:'missions',rankBest:'',bigFont:false,hudCompact:true,ambient:true,allyRel:[12,-6,18],talkAt:[0,0,0],talkCount:0,sectorDone:0,mindOut:0,mindPlan:null,mindLog:[],allyTrust:[0,0,0],allyLog:[],decisions:{},decisionLog:[],side:null,sideDone:0,sideFailed:0,tactic:'',tacticLog:[],chapter:0,scrap:60,cores:0,kills:0,rescued:0,hacked:0,sectorsFree:[false,false,false,false],upg:{dmg:0,armor:0,hp:0,emp:0,hack:0,spd:0,energy:0,ally:0,weapon:0},diff:1,sound:true,vol:.6,vib:true,music:true,weatherOn:true,ending:null,playSec:0,habits:{fire:0,hack:0,emp:0,dash:0,stealth:0,shield:0},weapon:0,allies:0,ambushes:0,miniBosses:0,chapterCores:0,ach:{},started:true};}
 function migrateState(raw){const base=freshState(),old=raw||{};const defUpg=Object.assign({},base.upg),defHabits=Object.assign({},base.habits);const out=Object.assign(base,old);out.upg=Object.assign(defUpg,old.upg||{});out.habits=Object.assign(defHabits,old.habits||{});out.ach=Object.assign({},old.ach||{});out.sectorsFree=Array.isArray(old.sectorsFree)?old.sectorsFree.slice(0,4):base.sectorsFree;while(out.sectorsFree.length<4)out.sectorsFree.push(false);
  out.allyTrust=Array.isArray(old.allyTrust)?old.allyTrust.slice(0,3).map(n=>clamp(+n||0,0,100)):[0,0,0];while(out.allyTrust.length<3)out.allyTrust.push(0);
  out.allyLog=Array.isArray(old.allyLog)?old.allyLog.slice(-12):[];out.decisions=(old.decisions&&typeof old.decisions==='object')?old.decisions:{};
@@ -336,7 +357,7 @@ function migrateState(raw){const base=freshState(),old=raw||{};const defUpg=Obje
  out.achFilter=['all','open','locked'].includes(old.achFilter)?old.achFilter:'all';
  out.upgSort=['default','cheap','level','name'].includes(old.upgSort)?old.upgSort:'default';
  out.freeUnitSeen=!!old.freeUnitSeen;
- const ACH_OK=['k25','k100','rescue','hack','sectors','allies','wardens','ending','side3','dec3','trust','talk3','sectorMission','mindOut','escort','convoy','expose','deepTalk','chain1','chainAll','fakeSpot','wave','epilogue','decTalk','arc1','arcAll','tour1','tourAll','secret','mindMem','seasonOp','seasonMaster','mindRecall','mindVeteran'];
+ const ACH_OK=['k25','k100','rescue','hack','sectors','allies','wardens','ending','side3','dec3','trust','talk3','sectorMission','mindOut','escort','convoy','expose','deepTalk','chain1','chainAll','fakeSpot','wave','epilogue','decTalk','arc1','arcAll','tour1','tourAll','secret','mindMem','seasonOp','seasonMaster','mindRecall','mindVeteran','proto1','protoAll','dodgeMaster','choirHalf'];
  for(const k in out.ach)if(!ACH_OK.includes(k))delete out.ach[k];
  const DEC_OK={power:['defend','armory'],medbay:['rescue','sectors'],signal:['trust','trap'],callback:['face']};
  for(const k in out.decisions){if(k==='signalFree'){if(out.decisions[k]!==true)delete out.decisions[k];}else if(!DEC_OK[k]||!DEC_OK[k].includes(out.decisions[k]))delete out.decisions[k];}
@@ -363,13 +384,21 @@ function migrateState(raw){const base=freshState(),old=raw||{};const defUpg=Obje
  out.memoryRecorded=!!old.memoryRecorded;
  out.branchSeen={};if(old.branchSeen&&typeof old.branchSeen==='object')for(const k of['power','medbay'])if(old.branchSeen[k])out.branchSeen[k]=true;
  out.sideSub=['side','chains','arcs'].includes(old.sideSub)?old.sideSub:'side';
- out.v=9;return out;}
+ num('musicVol',0,1,.7);num('sfxVol',0,1,.8);out.muted=!!old.muted;
+ out.quality=['auto','high','lite'].includes(old.quality)?old.quality:'auto';
+ const PROTO_IDS=['pulse','dodge','shield','hack','missions','chains'];
+ const pb=(old.protoBase&&typeof old.protoBase==='object')?old.protoBase:null;
+ if(pb){out.protoBase={};for(const k of['emp','dash','shield','hacked','side','chain'])out.protoBase[k]=clamp(isFinite(+pb[k])?+pb[k]:0,0,1e7);
+  out.protoClaimed=Array.isArray(old.protoClaimed)?[...new Set(old.protoClaimed.filter(x=>PROTO_IDS.includes(x)))]:[];}
+ else{out.protoBase=null;out.protoClaimed=[];}
+ out.v=10;return out;}
 function save(){try{localStorage.setItem('robotInvasionArV1',JSON.stringify(S));}catch(e){}}
 function load(){try{const r=localStorage.getItem('robotInvasionArV1');if(r){S=migrateState(JSON.parse(r));return true;}}catch(e){}S=freshState();return false;}
 const hadSave=load();
 let mode='menu',paused=false,stealth=false,dayT=.35,shake=0,learnedMsg='',learnedT=0;
 let P=null,robots=[],bullets=[],ebullets=[],parts=[],pickups=[],citizens=[],terminals=[],buildings=[],trees=[],floaters=[],props=[],allies=[],mines=[],rainDrops=[];
 let weather={kind:'clear',t:45,label:'☀ صافي'},ambushT=55,musicT=0,adaptLevel=0,dying=[],hackBuffT=0,allyBuffT=0,pendingDecision=-1,convoy=null,decoys=[],cityT=7,musicStep=0,citySoundCount=0,allyKillCount=0;
+let dashTrail=[];
 let epilogueMode=false,waveT=0,waveKind='',beacons=[],freeUnit=null,fakeWarned=false,achQuery='',upgQuery='',sideQuery='',turrets=[],clinic=null,arcCooldown=0,tourWarnT=0;
 const WEAPONS=[{name:'بندقية نبضية',icon:'🔫',rate:.22,en:4,dmg:16,spd:680,pellets:1,spread:0},{name:'مبعثر شظايا',icon:'💥',rate:.48,en:10,dmg:10,spd:610,pellets:5,spread:.34},{name:'قناص طاقة',icon:'🎯',rate:.72,en:16,dmg:58,spd:980,pellets:1,spread:0,pierce:true}];
 let cam={x:0,y:0},keys={},joyVec={x:0,y:0},firing=false,hacking=false,lastTap=0;
@@ -450,7 +479,11 @@ function checkAch(){const A=S.ach||(S.ach={});const unlock=(id,msg)=>{if(!A[id])
  if((S.seasonDone||0)>=1)unlock('seasonOp','عملية موسمية مكتملة');
  if((S.seasonClaims||0)>=9)unlock('seasonMaster','سيد المواسم');
  if((S.mindRecall||0)>=1)unlock('mindRecall','ذاكرة العقل من أول فصل');
- if(S.mindMemory&&(S.mindMemory.runs||0)>=2)unlock('mindVeteran','مخضرم ضد الذاكرة');}
+ if(S.mindMemory&&(S.mindMemory.runs||0)>=2)unlock('mindVeteran','مخضرم ضد الذاكرة');
+ if((S.protoClaimed||[]).length>=1)unlock('proto1','أول بروتوكول جوقة');
+ if((S.protoClaimed||[]).length>=3)unlock('choirHalf','نصف الجوقة متناغم');
+ if((S.protoClaimed||[]).length>=6)unlock('protoAll','جوقة نور كاملة');
+ if(((S.habits&&S.habits.dash)||0)>=30)unlock('dodgeMaster','سيد التفادي');}
 
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -461,6 +494,8 @@ const ALLY_INFO=[
 let bubbleT=null;
 function allySay(ctx){
  const n=clamp(S.allies||0,0,3);if(!n)return;
+ if(ctx==='proto'||ctx==='dodge'){const lines=ctx==='proto'?['ليلى: بروتوكول مكتمل! الجوقة بتتناغم يا قائد.','عمر: إيقاعنا واحد… المدينة سامعانا.','سارة: سجلته: بروتوكول جوقة نور اكتمل.']:['سارة: تفادٍ نظيف! العقل ما لحقش يصوّب.','ليلى: حركة راقصة وسط النار… كمل!','عمر: نجوت بثانية… قلبي وقف!'];
+  const i=clamp((S.protoClaimed||[]).length%Math.max(1,n),0,2);const b=$('allyBubble');b.textContent='💬 '+lines[i];b.style.opacity=1;allyVoice(i);clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.style.opacity=0,3600);return;}
  if(ctx==='hurt'&&avgRel()<0){const b=$('allyBubble');b.textContent='💬 '+(n>=2?'عمر: ركّز! العلاقات المتوترة بتشتتنا في القتال.':'ليلى: خذ ساتر!');b.style.opacity=1;allyVoice(1);clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.style.opacity=0,4200);return;}
  if(ctx==='allyKill'){const i=clamp(allyKillCount%Math.max(1,n),0,2);const lines=['ليلى: تعطيل نظيف! كمل على نفس الإيقاع.','عمر: واحد أقل يهدد الأهالي… أحسنت.','سارة: سجلته في الشبكة: المقاومة تتقدم.'];const b=$('allyBubble');b.textContent='💬 '+lines[i];b.style.opacity=1;allyVoice(i);clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.style.opacity=0,3600);return;}
  if(ctx==='sideFail'){const b=$('allyBubble');b.textContent='💬 '+(avgRel()>=20?'سارة: فاتتنا دي، بس الفريق واقف معاك للجاية.':'ليلى: المهلة فاتت… لازم ننسق أحسن من كده.');b.style.opacity=1;allyVoice(2);clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.style.opacity=0,4200);return;}
@@ -527,9 +562,9 @@ function legacyScore(){
   chain:Math.min(36,(S.chainSteps||0)*4+(S.chainDone||0)*8),epilogue:Math.min(24,((S.epilogue&&S.epilogue.points)||0)*4),
   decTalk:Math.min(18,(S.decTalks||0)*6),fake:Math.min(12,(S.fakeSpotted||0)*6),wave:Math.min(12,(S.ambushWaves||0)*4),
   arc:Math.min(36,(S.arcDone||0)*4),tour:Math.min(24,(S.toursDone||0)*8+(S.tourStations||0)*2),
-  secret:S.ending==='dawn'?20:0,mind:Math.min(6,((S.mindMemory&&S.mindMemory.runs)||0)*3),season:Math.min(36,(S.seasonClaims||0)*4)};
+  secret:S.ending==='dawn'?20:0,mind:Math.min(6,((S.mindMemory&&S.mindMemory.runs)||0)*3),season:Math.min(36,(S.seasonClaims||0)*4),proto:Math.min(36,(S.protoClaimed||[]).length*6)};
  const total=Object.values(parts).reduce((a,b)=>a+b,0);
- return{total,parts,rank:total>=575?'S':total>=300?'A':total>=200?'B':total>=110?'C':'D'};
+ return{total,parts,rank:(total>=612&&parts.proto>=24)?'S':total>=300?'A':total>=200?'B':total>=110?'C':'D'};
 }
 function newSideMission(){
  const pool=SIDE_POOL.filter(m=>(m.ally===undefined||(S.allies||0)>m.ally)&&!(S.side&&S.side.kind===m.kind&&S.side.type===(m.type||'')&&S.side.sector===(m.sector===undefined?null:m.sector)&&S.side.ally===(m.ally===undefined?null:m.ally)));
@@ -899,10 +934,10 @@ function showScene(ch){
 const REL_PAIRS=[[0,1],[0,2],[1,2]];
 function relLabel(v){return v>=30?'تحالف قوي':v>=10?'ودّ':v>-10?'حياد':v>-30?'توتر':'خصومة';}
 function avgRel(){return ((S.allyRel[0]||0)+(S.allyRel[1]||0)+(S.allyRel[2]||0))/3;}
-function allyVoice(i){if(!S.sound)return;const base=[720,430,880][i]||600;[0,90,180].forEach((d,k)=>setTimeout(()=>beep(base*(1+k*.14),.07,'triangle'),d));}
+function allyVoice(i){if(!S.sound||S.muted)return;const base=[720,430,880][i]||600;[0,90,180].forEach((d,k)=>setTimeout(()=>beep(base*(1+k*.14),.07,'triangle'),d));}
 let ambNode=null;
 function startAmbient(){
- if(ambNode||!S.sound||!S.ambient)return;
+ if(ambNode||!S.sound||S.muted||!S.ambient)return;
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
   if(AC.state==='suspended')AC.resume().catch(()=>{});
   const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
@@ -915,10 +950,10 @@ function startAmbient(){
  }catch(e){}
 }
 function ambientTick(){
- if(!S.sound||!S.ambient){if(ambNode)try{ambNode.g.gain.setTargetAtTime(0,AC.currentTime,.3);}catch(e){}return;}
+ if(!S.sound||S.muted||!S.ambient){if(ambNode)try{ambNode.g.gain.setTargetAtTime(0,AC.currentTime,.3);}catch(e){}return;}
  startAmbient();if(!ambNode||!AC)return;
  const target=mode!=='play'?0:weather.kind==='storm'?.075:weather.kind==='rain'?.055:weather.kind==='fog'?.02:.016;
- try{ambNode.g.gain.setTargetAtTime(target*S.vol,AC.currentTime,.4);
+ try{ambNode.g.gain.setTargetAtTime(target*audioGain('sfx'),AC.currentTime,.4);
  ambNode.f.frequency.setTargetAtTime(weather.kind==='rain'||weather.kind==='storm'?900:420,AC.currentTime,.4);}catch(e){}
 }
 function openTalk(i){
@@ -1052,18 +1087,18 @@ function maybeDecision(ch){
 }
 function exportSave(){
  try{const raw=JSON.stringify(S);let sum=0;for(let i=0;i<raw.length;i++)sum=(sum+raw.charCodeAt(i)*(i+1))%100000;
- const code='RI9.'+btoa(unescape(encodeURIComponent(raw)))+'.'+sum;
+ const code='RI10.'+btoa(unescape(encodeURIComponent(raw)))+'.'+sum;
  $('saveCode').value=code;$('saveCode').select();
  if(navigator.clipboard)navigator.clipboard.writeText(code).catch(()=>{});
  toast('📋 تم إنشاء كود الحفظ ونسخه إن أمكن');}catch(e){toast('تعذر إنشاء الكود');}
 }
 function importSave(){
- try{let code=$('saveCode').value.trim();if(/^RI[2-9]\./.test(code))code=code.slice(4);const parts=code.split('.');if(parts.length!==2)throw 0;
+ try{let code=$('saveCode').value.trim();const _m=code.match(/^RI(10|[2-9])\./);if(_m)code=code.slice(_m[0].length);const parts=code.split('.');if(parts.length!==2)throw 0;
  const raw=decodeURIComponent(escape(atob(parts[0])));
  let sum=0;for(let i=0;i<raw.length;i++)sum=(sum+raw.charCodeAt(i)*(i+1))%100000;
  if(String(sum)!==parts[1])throw 0;
  const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||!('chapter' in parsed))throw 0;
- S=migrateState(parsed);save();syncSettings();refreshMenu();applyBigFont();applyContrast();ensureSeason();
+ S=migrateState(parsed);save();syncSettings();refreshMenu();applyBigFont();applyContrast();ensureSeason();applyQuality();
  toast('✅ تم استيراد الحفظ: الفصل '+(S.chapter+1)+' — خردة '+S.scrap);}catch(e){toast('❌ كود حفظ غير صالح');}
 }
 function slotKey(n){return 'robotInvasionArSlot'+n;}
@@ -1123,9 +1158,28 @@ function updateMission(){
 }
 let toastT=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2600);}
-let AC=null;
-function beep(f,d,type){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=.12*S.vol;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.09));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.09));}catch(e){}}
-function burst(x,y,c,n,spd){for(let i=0;i<(n||14);i++){const a=rnd(0,6.28),s=rnd(30,spd||190);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.3,.8),c,r:rnd(2,5)});}}
+let AC=null,sfxCount=0,sfxKinds={},musicState={intensity:0,sector:0,layers:0};
+function audioGain(channel){if(!S.sound||S.muted)return 0;const ch=channel==='music'?(S.musicVol==null?.7:S.musicVol):(S.sfxVol==null?.8:S.sfxVol);return clamp(S.vol,0,1)*clamp(ch,0,1);}
+function beep(f,d,type,volScale,channel){const base=audioGain(channel);if(!base)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=.12*base*(volScale||1);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.09));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.09));}catch(e){}}
+let noiseBuf=null;
+function sfx(kind){sfxCount++;sfxKinds[kind]=(sfxKinds[kind]||0)+1;const base=audioGain('sfx');if(!base)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});
+  if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const dd=noiseBuf.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;}
+  const t=AC.currentTime;
+  const noise=(dur,freq,vol,type)=>{const src=AC.createBufferSource();src.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type||'lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(60,freq*.25),t+dur);const g=AC.createGain();g.gain.setValueAtTime(vol*base,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t);src.stop(t+dur);};
+  const sweep=(f0,f1,dur,vol,type)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol*base,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur);};
+  if(kind==='shot')noise(.09,2600,.16,'bandpass');
+  else if(kind==='explosion'){noise(.5,900,.5);sweep(160,42,.5,.4,'sawtooth');}
+  else if(kind==='hit'){noise(.14,1400,.3);sweep(300,120,.14,.25,'square');}
+  else if(kind==='emp'){sweep(1400,140,.42,.35,'sine');noise(.3,3200,.18,'highpass');}
+  else if(kind==='dash')noise(.22,1800,.2,'bandpass');
+  else if(kind==='shield')sweep(420,840,.3,.22,'sine');
+  else if(kind==='hack'){[880,1174,1568].forEach((f,i)=>setTimeout(()=>beep(f,.08,'square',.7),i*70));}
+  else if(kind==='pickup'){beep(990,.1,'sine',.9);setTimeout(()=>beep(1320,.12,'sine',.9),80);}
+  else if(kind==='fanfare'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',1),i*130));}
+  else if(kind==='ui')beep(700,.05,'sine',.5);
+ }catch(e){}}
+function burst(x,y,c,n,spd){n=Math.max(2,Math.round((n||14)*(isLite()?.45:1)));if(parts.length>260)n=Math.min(n,6);for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(30,spd||190);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.3,.8),c,r:rnd(2,5)});}}
 function floater(x,y,txt,c){floaters.push({x,y,txt,c:c||'#fde68a',life:1.4});}
 function learnedCheck(){updateTactic(true);
  const h=S.habits,tot=h.fire+h.hack+h.emp+h.dash+(h.stealth||0)+(h.shield||0);if(tot<24)return;
@@ -1151,7 +1205,7 @@ function hurtPlayer(dmg){
  if(P.hurtT>0)return;
  if(P.shieldT>0){P.en=clamp(P.en-dmg*.35,0,100);burst(P.x,P.y,'#86efac',10,150);beep(660,.07,'sine');P.hurtT=.18;return;}
  const real=dmg*(1-S.upg.armor*.15);
- P.hp-=real;P.hurtT=.35;if(P.hp<maxHp()*.35&&Math.random()<.3)allySay('hurt');shake=Math.max(shake,5);burst(P.x,P.y,'#f87171',8,130);beep(140,.12,'sawtooth');
+ P.hp-=real;P.hurtT=.35;P.hurtAnim=.45;if(!REDUCED){P.x+=Math.cos(P.ang+3.14)*10;P.y+=Math.sin(P.ang+3.14)*10;collideBuildings(P);}if(P.hp<maxHp()*.35&&Math.random()<.3)allySay('hurt');shake=Math.max(shake,5);burst(P.x,P.y,'#f87171',8,130);sfx('hit');beep(140,.12,'sawtooth');
  if(S.vib&&navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive)navigator.vibrate(40);
  if(P.hp<=0){P.hp=0;gameOver();}
 }
@@ -1164,7 +1218,7 @@ function gameOver(){
  save();
 }
 function chapterDone(){
- beep(660,.15);setTimeout(()=>beep(880,.2),140);
+ sfx('fanfare');beep(660,.15);setTimeout(()=>beep(880,.2),140);
  if(S.chapter>=4){finalChoice();return;}
  S.chapter++;if(S.chapter===3)S.chapterCores=0;S.scrap+=60;toast('✅ اكتمل الفصل! +٦٠ خردة — '+CHAPTERS[S.chapter].t);
  save();setupChapter();if(!S.side)newSideMission();showScene(S.chapter);
@@ -1201,7 +1255,7 @@ function showEnding(kind){
  $('endText').innerHTML=E[2]+(branchTxt?'<br><br><b>📜 فروع قراراتك:</b><br>'+esc(branchTxt).replace(/&lt;br&gt;/g,'<br>'):'')+legacy+'<br><br><b>إحصاءاتك:</b> روبوتات معطلة '+S.kills+'، أهالٍ منقذون '+S.rescued+'، محطات مخترقة '+S.hacked+'، قطاعات محررة '+S.sectorsFree.filter(Boolean).length+'/٤.';
  $('endChoices').innerHTML=((S.epilogue&&S.epilogue.done)?'':'<button class="btn" id="epilogueBtn" style="min-height:56px">🌅 خاتمة تفاعلية قابلة للعب: أول صباح في نور</button>')+'<button class="btn warn" id="againBtn">🆕 مقاومة جديدة (احتفظ بالترقيات)</button>';
  const eb=$('epilogueBtn');if(eb)eb.onclick=()=>startEpilogue();
- $('againBtn').onclick=()=>{const keep={upg:S.upg,diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,allies:S.allies,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,mindRecall:S.mindRecall,allyTrust:S.allyTrust,rankBest:S.rankBest,achFilter:S.achFilter,upgSort:S.upgSort,mindMemory:S.mindMemory};S=freshState();Object.assign(S,keep);save();startGame(false);};
+ $('againBtn').onclick=()=>{const keep={upg:S.upg,diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,allies:S.allies,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,allyTrust:S.allyTrust,rankBest:S.rankBest,achFilter:S.achFilter,upgSort:S.upgSort,mindMemory:S.mindMemory};S=freshState();Object.assign(S,keep);save();startGame(false);};
 }
 function scheduleWave(kind){
  if(epilogueMode||waveT>0)return false;
@@ -1334,7 +1388,7 @@ function finishEpilogue(){
  toast('🌅 اكتملت الخاتمة: لقبك «'+S.epilogue.title+'» ('+S.epilogue.points+'/٦ نقاط خاتمة)');
 }
 function killRobot(r){
- S.kills++;if(r.lastAlly>=0){allyKillCount++;if(allyKillCount%4===0)allySay('allyKill');}dying.push({type:r.type,x:r.x,y:r.y,c:r.c,r:r.r,t:0,ang:r.ang});sideProgress('sectorKill',1,sectorOf(r.x,r.y));sideProgress('killType',1,r.type);sideProgress('kills',1);sideProgress('scrap',r.scrap);chainProgress('sectorKill',1,sectorOf(r.x,r.y));chainProgress('killType',1,r.type);chainProgress('kills',1);burst(r.x,r.y,r.c,26,260);burst(r.x,r.y,'#fde68a',12,180);beep(90,.25,'sawtooth');shake=Math.max(shake,r.type==='boss'?14:4);
+ S.kills++;if(r.lastAlly>=0){allyKillCount++;if(allyKillCount%4===0)allySay('allyKill');}dying.push({type:r.type,x:r.x,y:r.y,c:r.c,r:r.r,t:0,ang:r.ang});sideProgress('sectorKill',1,sectorOf(r.x,r.y));sideProgress('killType',1,r.type);sideProgress('kills',1);sideProgress('scrap',r.scrap);chainProgress('sectorKill',1,sectorOf(r.x,r.y));chainProgress('killType',1,r.type);chainProgress('kills',1);burst(r.x,r.y,r.c,26,260);burst(r.x,r.y,'#fde68a',12,180);sfx('explosion');beep(90,.25,'sawtooth');shake=Math.max(shake,r.type==='boss'?14:4);
  const sc=r.scrap+irnd(0,6);S.scrap+=sc;floater(r.x,r.y-30,'+'+sc+' 🔩');
  if(r.type==='heavy'||r.type==='boss'||r.type==='warden'||(S.chapter===3&&(r.type==='shieldbot'||r.type==='repair'))){S.cores++;if(S.chapter===3)S.chapterCores=(S.chapterCores||0)+1;floater(r.x,r.y-56,'+١ 💠 نواة طاقة','#67e8f9');}
  if(r.type==='warden'){S.miniBosses=(S.miniBosses||0)+1;toast('🏆 سقط حارس قطاع!');}
@@ -1354,8 +1408,8 @@ function checkSectors(){
  allySay('sector');if(S.sectorsFree.every(Boolean))chapterDone();
 }
 function switchWeapon(){S.weapon=((S.weapon||0)+1)%WEAPONS.length;P.weaponT=.18;toast(WEAPONS[S.weapon].icon+' السلاح: '+WEAPONS[S.weapon].name);beep(760,.08);save();updateHud();}
-function activateShield(){if(mode!=='play'||paused)return;if(P.en<28){toast('🛡 طاقة غير كافية للدرع');return;}P.en-=28;P.shieldT=2.6+(S.upg.energy||0)*.45;S.habits.shield=(S.habits.shield||0)+1;burst(P.x,P.y,'#86efac',26,220);beep(520,.2,'sine');learnedCheck();}
-function doDash(){if(mode!=='play'||paused||P.dashT>0)return;if(P.en<16){toast('💨 طاقة غير كافية للاندفاع');return;}P.dashT=.30;P.en-=16;S.habits.dash++;burst(P.x,P.y,'#fda4af',16,180);beep(340,.12,'sine');learnedCheck();}
+function activateShield(){if(mode!=='play'||paused)return;if(P.en<28){toast('🛡 طاقة غير كافية للدرع');return;}P.en-=28;P.shieldT=2.6+(S.upg.energy||0)*.45;S.habits.shield=(S.habits.shield||0)+1;burst(P.x,P.y,'#86efac',26,220);sfx('shield');beep(520,.2,'sine');learnedCheck();}
+function doDash(){if(mode!=='play'||paused||P.dashT>0)return;if(P.en<16){toast('💨 طاقة غير كافية للاندفاع');return;}P.dashT=.30;P.en-=16;S.habits.dash++;dashTrail.push({x:P.x,y:P.y,ang:P.ang,life:.35});burst(P.x,P.y,'#fda4af',16,180);sfx('dash');beep(340,.12,'sine');if(S.habits.dash%12===0)allySay('dodge');checkAch();learnedCheck();}
 function fire(){
  const w=WEAPONS[S.weapon||0];
  if(P.fireT>0||P.weaponT>0||P.en<w.en)return;
@@ -1366,16 +1420,16 @@ function fire(){
  if(best){ang=Math.atan2(best.y-P.y,best.x-P.x);P.ang=ang;}
  for(let i=0;i<w.pellets;i++){const a=ang+(w.pellets>1?(i/(w.pellets-1)-.5)*w.spread:rnd(-.012,.012));
   bullets.push({x:P.x+Math.cos(a)*24,y:P.y+Math.sin(a)*24,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,life:S.weapon===2?1.1:.8,dmg:w.dmg*(1+S.upg.dmg*.25+(S.upg.weapon||0)*.08),pierce:!!w.pierce,hit:new Set()});}
- beep(S.weapon===2?520:S.weapon===1?300:920,.06,'square');learnedCheck();
+ sfx('shot');beep(S.weapon===2?520:S.weapon===1?300:920,.06,'square',.55);learnedCheck();
 }
 function emp(){
  if(P.empT>0||P.en<35){if(P.en<35)toast('⚡ طاقة غير كافية للنبضة (تحتاج ٣٥)');return;}
  P.empT=3;P.en-=35;S.habits.emp++;
  const radius=170*(1+S.upg.emp*.3),spread=S.habits.emp/(S.habits.fire+S.habits.hack+S.habits.emp+S.habits.dash+1)>.34;
- burst(P.x,P.y,'#fbbf24',40,420);beep(220,.35,'sine');shake=Math.max(shake,6);
+ burst(P.x,P.y,'#fbbf24',40,420);sfx('emp');beep(220,.35,'sine');shake=Math.max(shake,6);
  for(const c of [...citizens])if(c.fake&&dist(P,c)<radius){citizens=citizens.filter(x=>x!==c);S.fakeSpotted=(S.fakeSpotted||0)+1;S.scrap+=40;burst(c.x,c.y,'#67e8f9',30,240);floater(c.x,c.y-56,'📡 إشارة مزيفة انكشفت +٤٠ 🔩','#67e8f9');toast('📡 النبضة كشفت إشارة أهالٍ مزيفة قبل الكمين! +٤٠ خردة');checkAch();}
  let hit=0;
- for(const r of robots){if(dist(P,r)<radius+(spread?-30:0)){r.hitT=.25;r.stun=Math.max(r.stun,(2.2+S.upg.emp*.5)*(spread?.55:1));r.hp-=26*(1+S.upg.dmg*.15);hit++;burst(r.x,r.y,'#fde68a',8,150);if(r.hp<=0)killRobot(r);}}
+ for(const r of robots){if(dist(P,r)<radius+(spread?-30:0)){r.hitT=.25;r.recoilT=.3;r.recoilAng=Math.atan2(r.y-P.y,r.x-P.x);r.stun=Math.max(r.stun,(2.2+S.upg.emp*.5)*(spread?.55:1));r.hp-=26*(1+S.upg.dmg*.15);hit++;burst(r.x,r.y,'#fde68a',8,150);if(r.hp<=0)killRobot(r);}}
  if(hit){sideProgress('empHit',hit);chainProgress('empHit',hit);}toast(hit?'⚡ النبضة عطّلت '+hit+' روبوت':'⚡ نبضة في الفراغ!');
  learnedCheck();save();
 }
@@ -1399,16 +1453,16 @@ function hackTick(dt){
      toast('🎭 فخ العقل! محطة وهمية خدعتك واستدعت كمينًا — المحطات الحقيقية لا تومض بالأحمر');
      for(let i=0;i<3;i++){const a=rnd(0,6.28);spawnRobot(['spider','soldier','drone'][i],clamp(P.x+Math.cos(a)*380,60,WORLD-60),clamp(P.y+Math.sin(a)*380,60,WORLD-60));robots[robots.length-1].alert=true;}
      allySay('tactic');scheduleWave('decoy');save();}
-   else if(target.kind==='term'){target.o.done=true;S.hacked++;S.scrap+=40;chainProgress('hackTerm',1,sectorOf(target.o.x,target.o.y));toast('💻 اخترقت محطة إشارة! +٤٠ خردة');burst(target.o.x,target.o.y,'#a78bfa',30,220);
+   else if(target.kind==='term'){target.o.done=true;S.hacked++;S.scrap+=40;chainProgress('hackTerm',1,sectorOf(target.o.x,target.o.y));sfx('hack');toast('💻 اخترقت محطة إشارة! +٤٠ خردة');burst(target.o.x,target.o.y,'#a78bfa',30,220);
      robots.filter(r=>r.type==='drone').forEach(r=>r.stun=Math.max(r.stun,4)); if(S.hacked===2)recruitAlly('سارة تتبعت إشارتك');gainTrust(2,5,'اخترقت محطة إشارة');
      if(S.chapter===1&&S.hacked>=3)chapterDone();}
-   else{const r=target.o;sideProgress('hackBot',1);chainProgress('hackBot',1,sectorOf(r.x,r.y));allySay('hack');r.hitT=.25;r.hp-=r.maxhp*.6;S.scrap+=20;toast('💻 اختراق ناجح! الروبوت ينهار من الداخل +٢٠ 🔩');burst(r.x,r.y,'#a78bfa',22,200);if(r.type==='repair'&&(S.allies||0)<3)recruitAlly('أعدت برمجة وحدة إصلاح');if(r.hp<=0)killRobot(r);}
+   else{const r=target.o;sideProgress('hackBot',1);chainProgress('hackBot',1,sectorOf(r.x,r.y));allySay('hack');r.hitT=.25;r.hp-=r.maxhp*.6;S.scrap+=20;sfx('hack');toast('💻 اختراق ناجح! الروبوت ينهار من الداخل +٢٠ 🔩');burst(r.x,r.y,'#a78bfa',22,200);if(r.type==='repair'&&(S.allies||0)<3)recruitAlly('أعدت برمجة وحدة إصلاح');if(r.hp<=0)killRobot(r);}
    learnedCheck();updateMission();save();
  }
 }
 function setWeather(kind){weather.kind=kind;weather.t=rnd(38,70);weather.label={clear:'☀ صافي',rain:'🌧 مطر: كشف أقل وحركة أثقل',fog:'🌫 ضباب: رؤية وكشف أقل',storm:'⛈ عاصفة: برق وطاقة مضطربة'}[kind];toast('🌦 الطقس الآن: '+weather.label);if(kind!=='clear')allySay('weather');}
 function weatherTick(dt){if(!S.weatherOn){if(weather.kind!=='clear')setWeather('clear');return;}weather.t-=dt;if(weather.t<=0){const kinds=['clear','rain','fog','storm','clear'];setWeather(kinds[irnd(0,kinds.length-1)]);}
- if((weather.kind==='rain'||weather.kind==='storm')&&rainDrops.length<130)for(let i=0;i<5;i++)rainDrops.push({x:cam.x+rnd(-W/2,W/2),y:cam.y-H/2-rnd(0,80),v:rnd(520,820)});
+ if((weather.kind==='rain'||weather.kind==='storm')&&rainDrops.length<(isLite()?50:130))for(let i=0;i<5;i++)rainDrops.push({x:cam.x+rnd(-W/2,W/2),y:cam.y-H/2-rnd(0,80),v:rnd(520,820)});
  rainDrops=rainDrops.filter(d=>{d.y+=d.v*dt;d.x+=120*dt;return d.y<cam.y+H/2+40;});
  if(weather.kind==='storm'&&Math.random()<dt*.16){shake=Math.max(shake,4);beep(70,.35,'sawtooth');const r=robots[irnd(0,Math.max(0,robots.length-1))];if(r){r.stun=Math.max(r.stun,1.2);burst(r.x,r.y,'#fef08a',24,260);floater(r.x,r.y-60,'⚡ برق','#fef08a');}}}
 function ambushTick(dt){if(epilogueMode)return;ambushT-=dt;if(ambushT>0||robots.length>24)return;ambushT=(S.mindAlly&&S.mindAlly.active&&!S.mindAlly.exposed)?rnd(30,46):rnd(48,78);const h=S.habits,tot=h.fire+h.hack+h.emp+h.dash+1;let types=['spider','scout','drone'];
@@ -1421,12 +1475,19 @@ const MUSIC32=[
  [196,0,233.1,196,0,293.7,0,233.1,174.6,0,220,174.6,0,261.6,0,220,164.8,0,196,164.8,0,246.9,0,196,146.8,0,174.6,220,0,261.6,293.7,0],
  [174.6,174.6,0,220,261.6,0,220,174.6,155.6,155.6,0,196,233.1,0,196,155.6,146.8,146.8,0,174.6,220,0,261.6,220,130.8,0,155.6,196,233.1,0,261.6,293.7],
  [146.8,0,146.8,174.6,0,220,0,174.6,130.8,0,130.8,155.6,0,196,0,155.6,110,0,110,130.8,0,164.8,0,130.8,98,0,98,123.5,146.8,174.6,220,261.6]];
-function musicTick(dt){if(!S.music||!S.sound)return;musicT-=dt;if(musicT<=0){const alerted=robots.filter(r=>r.alert&&r.stun<=0).length;const boss=robots.some(r=>r.type==='boss');
+function musicTick(dt){if(!S.music||!S.sound||S.muted)return;musicT-=dt;if(musicT<=0){const alerted=robots.filter(r=>r.alert&&r.stun<=0).length;const boss=robots.some(r=>r.type==='boss');
  const intensity=boss?3:alerted>=5?2:alerted>=1?1:0;musicT=[.62,.5,.38,.3][intensity];
- const seq=MUSIC32[intensity],note=seq[musicStep%32];musicStep++;
- if(note){beep(note,.32,'triangle');beep(note*1.5,.18,'sine');}
- if(musicStep%8===0)beep(seq[0]/2,.7,'sine');
- if(intensity>=2&&musicStep%4===2)beep(90,.12,'square');}}
+ const sector=P?sectorOf(P.x,P.y):0;const transpose=Math.pow(2,[0,2,4,7][sector]/12);
+ const seq=MUSIC32[intensity],note=seq[musicStep%32]*transpose;musicStep++;
+ let layers=1;
+ if(note){beep(note,.32,'triangle',1,'music');beep(note*1.5,.18,'sine',.7,'music');layers++;}
+ if(musicStep%8===0){beep(seq[0]*transpose/2,.7,'sine',1,'music');layers++;}
+ if(intensity>=1&&musicStep%16===0){[1,1.25,1.5].forEach(m=>beep(seq[0]*transpose*m,1.6,'sine',.32,'music'));layers++;} // pad chord
+ if(intensity>=2&&musicStep%2===0&&note){beep(note*2,.1,'square',.28,'music');layers++;} // arp
+ if(intensity>=2&&musicStep%4===2){beep(90,.12,'square',.9,'music');layers++;} // drum
+ if(boss&&musicStep%16===8){beep(55,1.2,'sawtooth',.5,'music');layers++;} // boss drone
+ if(P&&P.hp<maxHp()*.35&&musicStep%4===0){beep(58,.16,'sine',1.4,'music');setTimeout(()=>beep(52,.14,'sine',1.1,'music'),150);layers++;} // heartbeat
+ musicState={intensity,sector,layers};}}
 function citySound(kind){
  if(!S.sound||!S.ambient)return;citySoundCount++;
  if(kind==='horn'){beep(392,.28,'sawtooth');setTimeout(()=>beep(392,.4,'sawtooth'),340);}
@@ -1478,7 +1539,7 @@ function update(dt){
  const fireHabit=S.habits.fire/(S.habits.fire+S.habits.hack+S.habits.emp+S.habits.dash+1)>.62;
  const dashHabit=S.habits.dash/(S.habits.fire+S.habits.hack+S.habits.emp+S.habits.dash+1)>.3;
  for(const r of [...robots]){
-   r.walk+=dt*8;r.hitT=Math.max(0,(r.hitT||0)-dt);r.atkT=Math.max(0,(r.atkT||0)-dt);r.aimX=P.x;r.aimY=P.y;
+   r.walk+=dt*8;r.hitT=Math.max(0,(r.hitT||0)-dt);r.recoilT=Math.max(0,(r.recoilT||0)-dt);if(r.recoilT>0&&r.type!=='heavy'&&r.type!=='boss'&&r.type!=='warden'){r.x+=Math.cos(r.recoilAng||0)*130*dt;r.y+=Math.sin(r.recoilAng||0)*130*dt;}r.atkT=Math.max(0,(r.atkT||0)-dt);r.aimX=P.x;r.aimY=P.y;
    if(r.stun>0){r.stun-=dt;continue;}
    const d=dist(P,r);
    if(d<detectR||r.hp<r.maxhp)r.alert=true;
@@ -1516,7 +1577,7 @@ function update(dt){
    for(const r of [...robots])if(dist(b,r)<r.r+(b.r||5)&&!(b.hit&&b.hit.has(r))){if(b.hit)b.hit.add(r);if(b.fromAlly!==undefined)r.lastAlly=b.fromAlly;let dmg=b.dmg;
      if(r.shield>0){const absorbed=Math.min(r.shield,dmg);r.shield-=absorbed;dmg-=absorbed;floater(r.x,r.y-r.r-24,'🛡 '+Math.round(absorbed),'#86efac');}
      if(r.type==='boss'&&terminals.some(t=>t.gen&&!t.done)){dmg*=.25;floater(r.x,r.y-r.r-30,'🛡 مولد درع','#fbbf24');}
-     r.hp-=dmg;r.hitT=.18;r.alert=true;
+     r.hp-=dmg;r.hitT=.18;r.recoilT=.22;r.recoilAng=Math.atan2(b.vy,b.vx);r.alert=true;
      if(!['heavy','warden','boss'].includes(r.type)){r.x+=b.vx*.012;r.y+=b.vy*.012;}
      burst(b.x,b.y,'#fde68a',6,140);if(dmg>0)floater(r.x,r.y-r.r-8,Math.round(dmg),'#fff');dead=!b.pierce;if(r.hp<=0)killRobot(r);if(dead)break;}
    if(dead)bullets=bullets.filter(x=>x!==b);
@@ -1526,9 +1587,15 @@ function update(dt){
    if(dist(b,P)<P.r+4){hurtPlayer(b.dmg);b.life=0;}
    if(b.life<=0)ebullets=ebullets.filter(x=>x!==b);
  }
- for(let ai=0;ai<allies.length;ai++){const al=allies[ai];const tx=P.x+Math.cos(ai*2.1+performance.now()/2400)*82,ty=P.y+Math.sin(ai*2.1+performance.now()/2400)*72;const d=Math.hypot(tx-al.x,ty-al.y);
+ for(let ai=0;ai<allies.length;ai++){const al=allies[ai];let tx=P.x+Math.cos(ai*2.1+performance.now()/2400)*96,ty=P.y+Math.sin(ai*2.1+performance.now()/2400)*84;
+   for(let aj=0;aj<allies.length;aj++){if(aj===ai)continue;const o=allies[aj],dd=Math.hypot(al.x-o.x,al.y-o.y);if(dd>0&&dd<76){tx+=(al.x-o.x)/dd*70;ty+=(al.y-o.y)/dd*70;}}
+   const pd=Math.hypot(al.x-P.x,al.y-P.y);if(pd>0&&pd<62){tx+=(al.x-P.x)/pd*60;ty+=(al.y-P.y)/pd*60;}
+   al.dodgeT=Math.max(0,(al.dodgeT||0)-dt);
+   for(const eb of ebullets){if(Math.hypot(eb.x-al.x,eb.y-al.y)<74&&al.dodgeT<=0){al.dodgeT=.42;al.dodgeAng=Math.atan2(eb.vy,eb.vx)+1.57;break;}}
+   if(al.dodgeT>0){al.x+=Math.cos(al.dodgeAng||0)*300*dt;al.y+=Math.sin(al.dodgeAng||0)*300*dt;al.walk+=dt*16;collideBuildings(al);}
+   const d=Math.hypot(tx-al.x,ty-al.y);
    if(d>520){al.x=P.x+rnd(-60,60);al.y=P.y+rnd(-60,60);}
-   else if(d>28){const a=Math.atan2(ty-al.y,tx-al.x);al.x+=Math.cos(a)*205*dt;al.y+=Math.sin(a)*205*dt;al.walk+=dt*10;al.ang=a;collideBuildings(al);}
+   else if(d>28&&al.dodgeT<=0){const a=Math.atan2(ty-al.y,tx-al.x);al.x+=Math.cos(a)*205*dt;al.y+=Math.sin(a)*205*dt;al.walk+=dt*10;al.ang=a;collideBuildings(al);}
    al.fireT-=dt;let target=null,bd=430;for(const r of robots){const dd=dist(al,r);if(dd<bd){bd=dd;target=r;}}
    if(target&&al.fireT<=0){al.fireT=Math.max(.34,(.85-(S.upg.ally||0)*.08)*(allyBuffT>0?.6:1));const a=Math.atan2(target.y-al.y,target.x-al.x);bullets.push({x:al.x,y:al.y,vx:Math.cos(a)*620,vy:Math.sin(a)*620,life:.85,fromAlly:ai,dmg:(11+(S.upg.ally||0)*4)*(1+avgRel()/220)*((S.mindAlly&&S.mindAlly.active&&!S.mindAlly.exposed&&S.mindAlly.ally===ai)?.45:1),hit:new Set()});}}
  for(const m of [...mines]){m.arm-=dt;if(m.arm<=0&&dist(P,m)<42){hurtPlayer(24);burst(m.x,m.y,'#fb923c',34,300);shake=Math.max(shake,8);mines=mines.filter(x=>x!==m);toast('💥 انفجر لغم متكيف!');}}
@@ -1545,8 +1612,9 @@ function update(dt){
  for(const p of [...pickups])if(dist(P,p)<P.r+p.r){
    if(p.kind==='hp'){P.hp=clamp(P.hp+35,0,maxHp());floater(P.x,P.y-34,'+٣٥ ❤','#86efac');}
    else{P.en=100;floater(P.x,P.y-34,'طاقة كاملة ⚡','#fde68a');}
-   beep(990,.1);pickups=pickups.filter(x=>x!==p);
+   sfx('pickup');pickups=pickups.filter(x=>x!==p);
  }
+ dashTrail=dashTrail.filter(g=>{g.life-=dt;return g.life>0;});if(P.dashT>0&&!REDUCED)dashTrail.push({x:P.x,y:P.y,ang:P.ang,life:.3});if(dashTrail.length>18)dashTrail=dashTrail.slice(-18);P.hurtAnim=Math.max(0,(P.hurtAnim||0)-dt);
  parts=parts.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.life-=dt;return p.life>0;});
  floaters=floaters.filter(f=>{f.y-=34*dt;f.life-=dt;return f.life>0;});
  const look=stealth?24:58,camTx=P.x+Math.cos(P.ang)*look,camTy=P.y+Math.sin(P.ang)*look;cam.x+=(camTx-cam.x)*Math.min(1,dt*4.2);cam.y+=(camTy-cam.y)*Math.min(1,dt*4.2);
@@ -1563,7 +1631,7 @@ function updateHud(){
  $('weather').textContent=weather.label+' — '+(hour<6||hour>=19?'🌙 ليل':hour<17?'☀ نهار':'🌇 غروب')+' '+String(hour).padStart(2,'0')+':'+String(min).padStart(2,'0')+' — '+WEAPONS[S.weapon||0].icon+' '+WEAPONS[S.weapon||0].name+(adaptLevel?' — 🧠 تكيف العقل '+adaptLevel+'/٥':'')+(S.tactic?' — تكتيك: '+S.tactic:'');
 }
 function drawPerson(x,y,r,c,ang,walk,hero,look){look=look||{};
- ctx.save();ctx.translate(x,y);
+ ctx.save();ctx.translate(x,y);if(look.pose==='dodge'&&!REDUCED)ctx.rotate(Math.sin(performance.now()/70)*.5);if(look.pose==='hurt'&&!REDUCED)ctx.rotate(Math.sin(performance.now()/55)*.14);
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,r*.95,r*.85,r*.32,0,0,6.29);ctx.fill();
  const sw=Math.sin(walk)*r*.55;
  ctx.strokeStyle='#1e293b';ctx.lineWidth=r*.42;ctx.lineCap='round';
@@ -1574,6 +1642,8 @@ function drawPerson(x,y,r,c,ang,walk,hero,look){look=look||{};
  if(look.pose==='cheer'){ctx.moveTo(-r*.6,-r*.25);ctx.lineTo(-r*1.05,-r*1.15);ctx.moveTo(r*.6,-r*.25);ctx.lineTo(r*1.05,-r*1.15);}
  else if(look.pose==='wave'){const wv=Math.sin(performance.now()/180)*r*.3;ctx.moveTo(-r*.6,-r*.25);ctx.lineTo(-r*.95,sw*.8);ctx.moveTo(r*.6,-r*.25);ctx.lineTo(r*1.0+wv,-r*1.25);}
  else if(look.pose==='heal'){ctx.moveTo(-r*.6,-r*.25);ctx.lineTo(-r*.25,r*.15);ctx.moveTo(r*.6,-r*.25);ctx.lineTo(r*.25,r*.15);}
+ else if(look.pose==='dodge'){ctx.moveTo(-r*.6,-r*.25);ctx.lineTo(-r*1.15,-r*.7);ctx.moveTo(r*.6,-r*.25);ctx.lineTo(r*1.15,r*.35);}
+ else if(look.pose==='hurt'){ctx.moveTo(-r*.6,-r*.25);ctx.lineTo(-r*1.0,-r*1.05);ctx.moveTo(r*.6,-r*.25);ctx.lineTo(r*1.0,-r*1.05);}
  else{ctx.moveTo(-r*.6,-r*.25);ctx.lineTo(-r*.95,sw*.8);ctx.moveTo(r*.6,-r*.25);ctx.lineTo(r*.95,-sw*.8);}
  ctx.stroke();
  if(look.pose==='heal'){ctx.fillStyle='#ecfeff';ctx.fillRect(-r*.09,-r*.32,r*.18,r*.5);ctx.fillRect(-r*.25,-r*.16,r*.5,r*.18);}
@@ -1583,6 +1653,9 @@ function drawPerson(x,y,r,c,ang,walk,hero,look){look=look||{};
  if(look.beard){ctx.fillStyle=look.hair||'#111827';ctx.beginPath();ctx.arc(0,-r*.72,r*.34,.15,2.99);ctx.fill();}
  ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(-r*.18,-r*.95,r*.07,0,6.29);ctx.arc(r*.18,-r*.95,r*.07,0,6.29);ctx.fill();
  if(look.glasses){ctx.strokeStyle='#111827';ctx.lineWidth=2;ctx.strokeRect(-r*.34,-r*1.08,r*.3,r*.24);ctx.strokeRect(r*.05,-r*1.08,r*.3,r*.24);}
+ if(look.accessory==='scarf'){ctx.fillStyle='#f59e0b';ctx.fillRect(-r*.5,-r*.62,r*1.0,r*.22);ctx.fillRect(r*.28,-r*.45,r*.24,r*.6);}
+ else if(look.accessory==='visor'){ctx.fillStyle='#22c55e';ctx.fillRect(-r*.55,-r*1.32,r*1.1,r*.16);}
+ else if(look.accessory==='headset'){ctx.strokeStyle='#111827';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-r*.98,r*.56,3.4,6.0);ctx.stroke();ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(-r*.52,-r*.9,r*.14,0,6.29);ctx.fill();ctx.strokeStyle='#111827';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.52,-r*.9);ctx.lineTo(-r*.2,-r*.68);ctx.stroke();}
  ctx.strokeStyle='#7c2d12';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-r*.82,r*.16,.3,2.84);ctx.stroke();
  if(hero){ctx.save();ctx.rotate(ang);ctx.fillStyle='#111827';ctx.fillRect(r*.5,-r*.13,r*1.15,r*.26);ctx.fillStyle='#38bdf8';ctx.fillRect(r*1.45,-r*.09,r*.22,r*.18);ctx.restore();}
  ctx.restore();
@@ -1628,6 +1701,8 @@ function drawRobot(r,x,y){
  ctx.beginPath();ctx.arc(-r.r*.26,-r.r*(r.type==='drone'?0:1.18),r.r*.15,0,6.29);ctx.arc(r.r*.26,-r.r*(r.type==='drone'?0:1.18),r.r*.15,0,6.29);ctx.fill();
  ctx.shadowBlur=0;
  ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(0,r.type==='drone'?r.r*.34:-r.r*.12,r.r*.24,0,6.29);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.75)';const _stripes={scout:1,soldier:2,drone:1,heavy:3,sniper:2,shieldbot:2,repair:1,spider:3,warden:4,boss:5}[r.type]||1;
+ for(let si=0;si<_stripes;si++)ctx.fillRect(-r.r*.5+si*r.r*.34,r.r*.32,r.r*.2,4);
  if(r.stun>0){ctx.font='bold '+Math.round(r.r)+'px system-ui';ctx.textAlign='center';ctx.fillText('💫',0,-r.r*2.2);}
  ctx.restore();
  const bw=r.r*2.1;
@@ -1747,6 +1822,8 @@ function draw(){
    ctx.restore();}
  for(const p of pickups){const x=p.x+ox,y=p.y+oy+Math.sin(performance.now()/280+p.x)*4;
    ctx.font='26px system-ui';ctx.textAlign='center';ctx.fillText(p.kind==='hp'?'🧰':'🔋',x,y+9);}
+ for(const g of dashTrail){ctx.save();ctx.globalAlpha=clamp(g.life*1.4,0,.5);drawPerson(g.x+ox,g.y+oy,P.r,'#38bdf8',g.ang,0,true,{});ctx.restore();}
+ ctx.globalAlpha=1;
  for(const d of drawables){
    if(d.k==='b'){const b=d.o,x=b.x+ox,y=b.y+oy;if(x+b.w<-80||y+b.h<-120||x>W+80||y>H+80)continue;
      ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+10,y+b.h-6,b.w,14);
@@ -1777,9 +1854,13 @@ function draw(){
      drawPerson(c.x+ox,c.y+oy+bounce,c.r,c.c,0,c.state==='follow'||c.state==='party'?c.walk:0,false,Object.assign({},c.look,{pose:pose}));
      ctx.restore();
      if(c.escort){ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillStyle='#fde68a';ctx.fillText('🧭 رافقني للأمان',c.x+ox,c.y+oy-70);}}
-   else if(d.k==='a'){const ai=allies.indexOf(d.o);drawPerson(d.o.x+ox,d.o.y+oy+((d.o.cheerT>0&&!REDUCED)?-Math.abs(Math.sin(performance.now()/170+ai))*8:0),d.o.r,d.o.c,d.o.ang,d.o.walk,false,{skin:['#f2c79b','#c68863','#ffdbac'][ai]||'#f2c79b',hair:ALLY_INFO[ai]?ALLY_INFO[ai].hair:'#111827',shirt:d.o.c,beard:ai===1,glasses:ai===2,pose:d.o.healAnimT>0?'heal':d.o.cheerT>0?'cheer':undefined});ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🤝 '+d.o.name.split(' ')[0],d.o.x+ox,d.o.y+oy-48);}
+   else if(d.k==='a'){const ai=allies.indexOf(d.o);drawPerson(d.o.x+ox,d.o.y+oy+((d.o.cheerT>0&&!REDUCED)?-Math.abs(Math.sin(performance.now()/170+ai))*8:0),d.o.r,d.o.c,d.o.ang,d.o.walk,false,{skin:['#f2c79b','#c68863','#ffdbac'][ai]||'#f2c79b',hair:ALLY_INFO[ai]?ALLY_INFO[ai].hair:'#111827',shirt:d.o.c,beard:ai===1,glasses:ai===2,accessory:['scarf','visor','headset'][ai],pose:d.o.dodgeT>0?'dodge':d.o.healAnimT>0?'heal':d.o.cheerT>0?'cheer':undefined});
+     const _nm='🤝 '+d.o.name.split(' ')[0],_ny=d.o.y+oy-52-ai*17;ctx.font='bold 12px system-ui';const _nw=ctx.measureText(_nm).width+14;
+     ctx.fillStyle='rgba(2,6,23,.78)';ctx.beginPath();ctx.roundRect(d.o.x+ox-_nw/2,_ny-13,_nw,18,9);ctx.fill();
+     ctx.strokeStyle=d.o.c;ctx.lineWidth=1.5;ctx.stroke();
+     ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(_nm,d.o.x+ox,_ny);}
    else if(d.k==='r')drawRobot(d.o,d.o.x+ox,d.o.y+oy);
-   else drawPerson(P.x+ox,P.y+oy,P.r,stealth?'#164e63':'#0284c7',P.ang,P.walk,true);
+   else drawPerson(P.x+ox,P.y+oy,P.r,stealth?'#164e63':'#0284c7',P.ang,P.walk,true,{pose:P.hurtAnim>0?'hurt':P.dashT>0?'dodge':undefined,accessory:'headset'});
  }
  for(const d of dying){const x=d.x+ox,y=d.y+oy,t=d.t;ctx.save();ctx.globalAlpha=clamp(1-t*1.05,0,1);ctx.translate(x,y);
    if(d.type==='drone'){ctx.translate(0,t*70);ctx.rotate(t*7);}
@@ -1836,7 +1917,7 @@ function draw(){
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop);}
 function showPanel(id){
- ['menu','storyPanel','howPanel','upgPanel','achPanel','setPanel','pausePanel','endPanel','sidePanel','decisionPanel','scenePanel','talkPanel','seasonPanel'].forEach(p=>$(p).classList.toggle('hidden',p!==id));
+ ['menu','storyPanel','howPanel','upgPanel','achPanel','setPanel','pausePanel','endPanel','sidePanel','decisionPanel','scenePanel','talkPanel','seasonPanel','protoPanel'].forEach(p=>$(p).classList.toggle('hidden',p!==id));
  const inGame=!id;
  $('hud').classList.toggle('hidden',!inGame);
  $('joy').classList.toggle('hidden',!inGame);
@@ -1847,14 +1928,14 @@ function showPanel(id){
 function refreshMenu(){
  $('continueBtn').style.display=S.started&&(S.chapter>0||S.kills>0||S.ending)?'block':'none';
  $('continueBtn').textContent=S.ending?'▶ العب مجددًا بعد النهاية':'▶ أكمل المقاومة — '+(CHAPTERS[S.chapter]?CHAPTERS[S.chapter].t:'');
- $('menuInfo').textContent='النسخة المطورة v9: عمليات موسمية أسبوعية بأهداف ومكافآت، خريطة حية مصغرة، تباين عالٍ محفوظ، وذاكرة عقل أقوى من الفصل الأول — وقبلها أزرار سياقية وتدريب باللعب و٦ أسلحة سلوكية وتحدي يومي وأقواس رفقاء ونهاية سرية «فجر نور» — روبوتات معطلة: '+S.kills+' — أهالٍ منقذون: '+S.rescued+' — رفقاء: '+(S.allies||0)+'/٣ — قطاعات: '+S.sectorsFree.filter(Boolean).length+'/٤ — الصعوبة: '+DIFF[S.diff].label;
+ $('menuInfo').textContent='النسخة المطورة v10: بروتوكولات جوقة نور الستة، صوت طبقي سياقي بمنزلقات منفصلة وكتم فوري، تفادٍ وارتداد بحركات مميزة، وجودة أداء تكشف الأجهزة الضعيفة — وقبلها عمليات موسمية وخريطة حية وذاكرة عقل من الفصل الأول وأزرار سياقية وتدريب باللعب و٦ أسلحة سلوكية وتحدي يومي وأقواس رفقاء ونهاية سرية «فجر نور» — روبوتات معطلة: '+S.kills+' — أهالٍ منقذون: '+S.rescued+' — رفقاء: '+(S.allies||0)+'/٣ — قطاعات: '+S.sectorsFree.filter(Boolean).length+'/٤ — الصعوبة: '+DIFF[S.diff].label;
  const installed=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://');
  $('apkBtn').style.display=installed?'none':'block';
 }
 function applyHud(){document.body.classList.toggle('hudcompact',!!S.hudCompact);const b=$('hudToggle');b.textContent=S.hudCompact?'▾':'▴';b.setAttribute('aria-expanded',String(!S.hudCompact));}
 function startGame(fresh){
- if(fresh){const keep={diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,mindRecall:S.mindRecall,mindMemory:S.mindMemory};S=freshState();Object.assign(S,keep);save();}
- if(S.ending){const keep={upg:S.upg,diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,allies:S.allies,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,mindRecall:S.mindRecall,allyTrust:S.allyTrust,mindMemory:S.mindMemory};S=freshState();Object.assign(S,keep);save();}
+ if(fresh){const keep={diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,mindMemory:S.mindMemory};S=freshState();Object.assign(S,keep);save();}
+ if(S.ending){const keep={upg:S.upg,diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,allies:S.allies,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,allyTrust:S.allyTrust,mindMemory:S.mindMemory};S=freshState();Object.assign(S,keep);save();}
  epilogueMode=false;beacons=[];makeCity();setupChapter();mode='play';paused=false;stealth=false;updateTactic(false);if(!S.side)newSideMission();updateSideLine();allySay(S.chapter===4?'boss':'start');
  applyHud();startAmbient();showPanel(null);updateHud();updateMission();
  toast('🎯 '+CHAPTERS[S.chapter].goal);
@@ -1892,7 +1973,7 @@ function renderStory(){
  '<p>⚠ العقل يتعلم من عاداتك ويرسل تشكيلات وكمائن وحراس قطاعات وقناصة ومصلّحين وعناكب، ويستغل الليل والمطر والضباب والعواصف.</p>'+
  '<p>🤝 أنقذ الأهالي واخترق المحطات لتجنيد حتى ٣ رفقاء. بدّل بين ٣ أسلحة واستخدم الدرع والاندفاع والتسلل. أربع نهايات ممكنة، والرابعة تحتاج رفيقين على الأقل و٣ محطات مخترقة.</p>'+'<p>🌄 <b>نهاية سرية خامسة «فجر نور»</b> بشروط معلنة: أكمل أقواس الرفقاء الثلاثة (٩ مراحل ميدانية) والسلاسل الثلاث وحوارات القرارات الثلاث وارفع متوسط ثقة الرفقاء إلى ٦٠. تقدمك: '+secretProgress()+'</p>'+'<p>🌟 لكل رفيق قوس ميداني من ٣ مراحل عبر الفصول عند منارة ذهبية، وجولة مرافقة بثلاث محطات مرة كل فصل — من تبويب «أقواس ومرافقة» في لوحة المهام.</p>';
 }
-function renderAch(keepFocus){checkAch();const list=[['k25','معطّل الروبوتات','عطّل ٢٥ روبوتًا'],['k100','كابوس الآلات','عطّل ١٠٠ روبوت'],['rescue','منقذ الأهالي','أنقذ ٣ أهالٍ'],['hack','مخترق الإشارة','اخترق ٣ محطات'],['sectors','محرر المدينة','حرّر القطاعات الأربعة'],['allies','قائد المقاومة','جنّد ٣ رفقاء'],['wardens','قاهر الحراس','اهزم ٤ حراس قطاعات'],['ending','صانع المصير','أنهِ القصة'],['side3','منفذ المهام الجانبية','أكمل ٣ مهام جانبية'],['dec3','صاحب القرار','اتخذ ٣ قرارات مصيرية'],['trust','ثقة لا تتزعزع','ارفع ثقة رفيق إلى ٧٠'],['talk3','قلب الفريق','أجرِ ٣ حوارات مع الرفقاء'],['sectorMission','مطهّر القطاعات','أكمل مهمة قطاع خاصة'],['mindOut','أذكى من العقل','غيّر أسلوبك فبدّل العقل خطته بين فصلين'],['escort','حارس الأهالي','أكمل مهمة إنقاذ مرافق'],['convoy','حامي القافلة','رافق قافلة إمداد حتى الأمان'],['expose','كاشف التسريب','اكشف تسريب العقل عبر رفيق ساخط'],['deepTalk','رابطة لا تنكسر','أجرِ ٣ حوارات عميقة (مرحلة ثانية فأعلى)'],['chain1','سلسلة مكتملة','أكمل سلسلة مهام متعددة الخطوات عبر القطاعات'],['chainAll','منسق القطاعات','أكمل السلاسل الثلاث كلها'],['fakeSpot','كاشف الإشارات المزيفة','اكشف إشارتين مزيفين بالنبضة قبل الكمين'],['wave','ناجي الموجة الثانية','واجه موجتين متسلسلتين من كمائن العقل'],['epilogue','أول صباح في نور','أكمل الخاتمة التفاعلية بعد النهاية'],['decTalk','صوت القرارات','تحدث مع الرفقاء عن ٣ قرارات مصيرية'],['arc1','أول قوس رفيق','أكمل مرحلة من قوس رفيق ميداني'],['arcAll','أقواس الرفقاء كاملة','أكمل أقواس الرفقاء الثلاثة (٩ مراحل)'],['tour1','جولة مرافقة مكتملة','أكمل جولة مرافقة رفيق بثلاث محطات'],['tourAll','مرافق الفريق كله','أكمل جولة مرافقة مع كل رفيق'],['secret','فجر نور','افتح النهاية السرية بشروطها المعلنة'],['mindMem','عقل يتذكرك','واجه خطة عقل من ذاكرة جولة سابقة'],['seasonOp','عملية موسمية مكتملة','أكمل أهداف عملية موسمية أسبوعية الثلاثة وطالب بمكافآتها'],['seasonMaster','سيد المواسم','طالب بـ٩ مكافآت موسمية عبر المواسم'],['mindRecall','ذاكرة العقل من أول فصل','واجه خطة ذاكرة العقل منذ الفصل الأول'],['mindVeteran','مخضرم ضد الذاكرة','أنهِ جولتين والعقل يتذكر أسلوبك']];
+function renderAch(keepFocus){checkAch();const list=[['k25','معطّل الروبوتات','عطّل ٢٥ روبوتًا'],['k100','كابوس الآلات','عطّل ١٠٠ روبوت'],['rescue','منقذ الأهالي','أنقذ ٣ أهالٍ'],['hack','مخترق الإشارة','اخترق ٣ محطات'],['sectors','محرر المدينة','حرّر القطاعات الأربعة'],['allies','قائد المقاومة','جنّد ٣ رفقاء'],['wardens','قاهر الحراس','اهزم ٤ حراس قطاعات'],['ending','صانع المصير','أنهِ القصة'],['side3','منفذ المهام الجانبية','أكمل ٣ مهام جانبية'],['dec3','صاحب القرار','اتخذ ٣ قرارات مصيرية'],['trust','ثقة لا تتزعزع','ارفع ثقة رفيق إلى ٧٠'],['talk3','قلب الفريق','أجرِ ٣ حوارات مع الرفقاء'],['sectorMission','مطهّر القطاعات','أكمل مهمة قطاع خاصة'],['mindOut','أذكى من العقل','غيّر أسلوبك فبدّل العقل خطته بين فصلين'],['escort','حارس الأهالي','أكمل مهمة إنقاذ مرافق'],['convoy','حامي القافلة','رافق قافلة إمداد حتى الأمان'],['expose','كاشف التسريب','اكشف تسريب العقل عبر رفيق ساخط'],['deepTalk','رابطة لا تنكسر','أجرِ ٣ حوارات عميقة (مرحلة ثانية فأعلى)'],['chain1','سلسلة مكتملة','أكمل سلسلة مهام متعددة الخطوات عبر القطاعات'],['chainAll','منسق القطاعات','أكمل السلاسل الثلاث كلها'],['fakeSpot','كاشف الإشارات المزيفة','اكشف إشارتين مزيفين بالنبضة قبل الكمين'],['wave','ناجي الموجة الثانية','واجه موجتين متسلسلتين من كمائن العقل'],['epilogue','أول صباح في نور','أكمل الخاتمة التفاعلية بعد النهاية'],['decTalk','صوت القرارات','تحدث مع الرفقاء عن ٣ قرارات مصيرية'],['arc1','أول قوس رفيق','أكمل مرحلة من قوس رفيق ميداني'],['arcAll','أقواس الرفقاء كاملة','أكمل أقواس الرفقاء الثلاثة (٩ مراحل)'],['tour1','جولة مرافقة مكتملة','أكمل جولة مرافقة رفيق بثلاث محطات'],['tourAll','مرافق الفريق كله','أكمل جولة مرافقة مع كل رفيق'],['secret','فجر نور','افتح النهاية السرية بشروطها المعلنة'],['mindMem','عقل يتذكرك','واجه خطة عقل من ذاكرة جولة سابقة'],['seasonOp','عملية موسمية مكتملة','أكمل أهداف عملية موسمية أسبوعية الثلاثة وطالب بمكافآتها'],['seasonMaster','سيد المواسم','طالب بـ٩ مكافآت موسمية عبر المواسم'],['mindRecall','ذاكرة العقل من أول فصل','واجه خطة ذاكرة العقل منذ الفصل الأول'],['mindVeteran','مخضرم ضد الذاكرة','أنهِ جولتين والعقل يتذكر أسلوبك'],['proto1','أول بروتوكول جوقة','أكمل بروتوكولًا من بروتوكولات جوقة نور'],['choirHalf','نصف الجوقة متناغم','أكمل ٣ بروتوكولات جوقة'],['protoAll','جوقة نور كاملة','أكمل بروتوكولات الجوقة الستة'],['dodgeMaster','سيد التفادي','اندفع وتفادَ ٣٠ مرة']];
  $('achText').innerHTML='<h2>رفقاء المقاومة '+(S.allies||0)+'/٣</h2><p>ليلى المهندسة تنضم بعد أول إنقاذ، سارة المخترقة بعد محطتين، والرفيق الثالث بإعادة برمجة روبوت مصلّح مخترق. لكل رفيق قدرة وثقة تتذكر قراراتك.</p>'+
  ALLY_INFO.map((a,i)=>'<div class="row"><span style="display:flex;gap:10px;align-items:center">'+allyPortrait(i)+'<span><b>'+esc(a.name)+'</b> — '+esc(a.role)+'<br><small>'+esc(a.ability)+'</small><br><small>'+((S.allies||0)>i?'🤝 معك في الميدان':'🔒 لم ينضم بعد')+' — قوسه '+(S.arcStage[i]||0)+'/٣ — جولات مرافقة '+(S.toursDone||0)+'</small></span></span><b>ثقة '+(S.allyTrust[i]||0)+'</b></div>').join('')+
  ((S.allyLog||[]).length?'<p><b>ذاكرة الرفقاء:</b><br>'+S.allyLog.slice(-4).map(esc).join('<br>')+'</p>':'')+'<h2>🏆 الإنجازات ('+list.filter(a=>S.ach[a[0]]).length+'/'+list.length+')</h2>'+'<input class="searchInp" id="achSearch" placeholder="🔍 ابحث في الإنجازات… (مثال: سلسلة، إشارات)" value="'+esc(achQuery)+'" aria-label="بحث الإنجازات">'+'<div class="row"><span>عرض الإنجازات</span><select class="sortSel" id="achFilterSel" aria-label="تصفية الإنجازات">'+[['all','الكل'],['open','المفتوحة فقط'],['locked','المقفلة فقط']].map(o=>'<option value="'+o[0]+'"'+(S.achFilter===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+(()=>{const q=normAr(achQuery);const fl=list.filter(a=>(!q||normAr(a[1]+' '+a[2]).includes(q))&&(S.achFilter==='all'||(S.achFilter==='open')===!!S.ach[a[0]]));return fl.length?fl.map(a=>'<div class="row"><span>'+(S.ach[a[0]]?'🏆':'🔒')+' <b>'+a[1]+'</b><br><small>'+a[2]+'</small></span><b>'+(S.ach[a[0]]?'مفتوح':'مقفل')+'</b></div>').join(''):'<p>لا إنجازات مطابقة — غيّر البحث أو التصفية.</p>';})()+'<div class="row"><span>كمائن نجوت منها</span><b>'+(S.ambushes||0)+'</b></div><div class="row"><span>حراس قطاعات سقطوا</span><b>'+(S.miniBosses||0)+'</b></div>'+'<div class="row"><span>سلاسل مكتملة / إشارات مزيفة مكشوفة / موجات ثانية</span><b>'+(S.chainDone||0)+' / '+(S.fakeSpotted||0)+' / '+(S.ambushWaves||0)+'</b></div>';const as=$('achSearch');if(as){as.oninput=e=>{achQuery=e.target.value;renderAch(true);};if(keepFocus){as.focus();as.setSelectionRange(as.value.length,as.value.length);}}const af=$('achFilterSel');if(af)af.onchange=e=>{S.achFilter=e.target.value;save();renderAch();};}
@@ -1968,7 +2049,7 @@ function renderSide(tab,keepFocus){
   ((S.allyLog||[]).length?'<p>'+S.allyLog.slice(-6).map(esc).join('<br>')+'</p>':'<p>قراراتك ستُحفظ هنا في ذاكرة رفقائك.</p>')+
   ((S.decisionLog||[]).length?'<h2>📜 قرارات مصيرية</h2><p>'+S.decisionLog.map(esc).join('<br>')+'</p>':'')+
   '<div class="row"><span>نقاط إرثك الحالية / تصنيف متوقع</span><b>'+legacyScore().total+' / '+legacyScore().rank+'</b></div>'+
-  '<p><small>التصنيف S يحتاج عملًا شاملًا: مهام وسلاسل وأقواس رفقاء وجولات مرافقة وإنقاذ وحوارات وقرارات وخاتمة ونهاية سرية وعمليات موسمية — القصة وحدها لا تصنع أعلى إرث، وأقصى ما قبل v9 دون موسمية لا يبلغ S. مكوّناتك: سلاسل '+legacyScore().parts.chain+' — أقواس '+legacyScore().parts.arc+' — مرافقة '+legacyScore().parts.tour+' — خاتمة '+legacyScore().parts.epilogue+' — حوارات قرارات '+legacyScore().parts.decTalk+' — كشف خداع '+legacyScore().parts.fake+' — سرية '+legacyScore().parts.secret+' — موسمية '+legacyScore().parts.season+'.</small></p>'+'<div class="row"><span>🌄 النهاية السرية «فجر نور»</span><b>'+secretProgress()+'</b></div>';
+  '<p><small>التصنيف S يحتاج عملًا شاملًا: مهام وسلاسل وأقواس رفقاء وجولات مرافقة وإنقاذ وحوارات وقرارات وخاتمة ونهاية سرية وعمليات موسمية وبروتوكولات جوقة — القصة وحدها لا تصنع أعلى إرث، وأقصى ما قبل v10 دون بروتوكولات جوقة لا يبلغ S (يحتاج ٦١٢ نقطة و٤ بروتوكولات على الأقل). مكوّناتك: سلاسل '+legacyScore().parts.chain+' — أقواس '+legacyScore().parts.arc+' — مرافقة '+legacyScore().parts.tour+' — خاتمة '+legacyScore().parts.epilogue+' — حوارات قرارات '+legacyScore().parts.decTalk+' — كشف خداع '+legacyScore().parts.fake+' — سرية '+legacyScore().parts.secret+' — موسمية '+legacyScore().parts.season+' — بروتوكولات '+legacyScore().parts.proto+'.</small></p>'+'<div class="row"><span>🌄 النهاية السرية «فجر نور»</span><b>'+secretProgress()+'</b></div>';
  }
  $('sideText').innerHTML=h;
  document.querySelectorAll('[data-side-tab]').forEach(b=>b.onclick=()=>renderSide(b.dataset.sideTab));
@@ -2029,6 +2110,30 @@ function renderSeason(){
   +'<p><small>تتبدل العملية كل أسبوع بين أربعة مواسم، والتقدم يُحسب من بداية أسبوعك الحالي فلا تُحتسب إنجازات قديمة تلقائيًا. نقاط الإرث الموسمية مسقوفة عند ٣٦.</small></p>';
  document.querySelectorAll('[data-season-claim]').forEach(b=>b.onclick=()=>claimSeason(+b.dataset.seasonClaim));
 }
+/* --- v10: choir protocols (original) --- */
+const PROTOCOLS=[
+ {id:'pulse',name:'🎼 بروتوكول صدى النبضة',k:'emp',need:8,label:'أطلق ٨ نبضات كهرومغناطيسية',scrap:140,core:0,line:'ليلى: نبضاتك صارت إيقاعًا تعرفه المدينة.'},
+ {id:'dodge',name:'🎼 بروتوكول خطوة الظل',k:'dash',need:12,label:'اندفع وتفادَ ١٢ مرة',scrap:140,core:0,line:'سارة: خطوتك أسرع من تصويب العقل.'},
+ {id:'shield',name:'🎼 بروتوكول درع الجوقة',k:'shield',need:6,label:'فعّل درع الطاقة ٦ مرات',scrap:160,core:0,line:'عمر: درعك حمى الفريق كله، مش نفسك بس.'},
+ {id:'hack',name:'🎼 بروتوكول الاختراق الصامت',k:'hacked',need:3,label:'اخترق ٣ محطات أو روبوتات',scrap:180,core:1,line:'سارة: الشبكة بتغني على نغمتنا دلوقتي.'},
+ {id:'missions',name:'🎼 بروتوكول إنقاذ متناغم',k:'side',need:2,label:'أكمل مهمتين جانبيتين',scrap:200,core:0,line:'عمر: كل مهمة نغمة… والمدينة بتسمع.'},
+ {id:'chains',name:'🎼 بروتوكول سلاسل الفجر',k:'chain',need:3,label:'تقدم ٣ خطوات في السلاسل',scrap:220,core:1,line:'ليلى: سلاسل القطاعات اكتملت كجوقة واحدة.'}];
+function protoMetric(k){return k==='emp'?(S.habits&&S.habits.emp)||0:k==='dash'?(S.habits&&S.habits.dash)||0:k==='shield'?(S.habits&&S.habits.shield)||0:k==='hacked'?S.hacked||0:k==='side'?S.sideDone||0:k==='chain'?S.chainSteps||0:0;}
+function ensureProto(){if(!S.protoBase){S.protoBase={emp:protoMetric('emp'),dash:protoMetric('dash'),shield:protoMetric('shield'),hacked:protoMetric('hacked'),side:protoMetric('side'),chain:protoMetric('chain')};S.protoClaimed=S.protoClaimed||[];save();}return S.protoBase;}
+function protoProgress(){ensureProto();return PROTOCOLS.map(pr=>({def:pr,prog:Math.max(0,protoMetric(pr.k)-(S.protoBase[pr.k]||0)),claimed:(S.protoClaimed||[]).includes(pr.id)}));}
+function claimProto(id){ensureProto();const pr=PROTOCOLS.find(x=>x.id===id);if(!pr||(S.protoClaimed||[]).includes(id))return false;
+ const prog=Math.max(0,protoMetric(pr.k)-(S.protoBase[pr.k]||0));
+ if(prog<pr.need){toast('🎼 البروتوكول لم يكتمل بعد: '+prog+'/'+pr.need);return false;}
+ S.protoClaimed.push(id);S.scrap+=pr.scrap;if(pr.core)S.cores+=pr.core;
+ for(let i=0;i<3;i++)gainTrust(i,4,'أكملت بروتوكول جوقة نور');
+ toast('🎼 اكتمل '+pr.name+'! +🔩'+pr.scrap+(pr.core?' +💠'+pr.core:'')+' — '+pr.line);
+ sfx('fanfare');allySay('proto');checkAch();save();renderProto();refreshMenu();return true;}
+function renderProto(){const rows=protoProgress();const done=(S.protoClaimed||[]).length;
+ $('protoText').innerHTML='<h2>ستة عقود تكتيكية تصنع جوقة المقاومة</h2><p>التقدم يُقاس من لحظة فتح البروتوكولات أول مرة، فلا تُحتسب أعمال قديمة تلقائيًا. كل بروتوكول يُطالب مرة واحدة بمكافأة وثقة رفقاء، ونقاط إرثه مسقوفة عند ٣٦ — وتصنيف S يتطلب أربعة بروتوكولات على الأقل مع عمل شامل.</p>'
+ +'<div class="row"><span>بروتوكولات مكتملة</span><b>'+done+'/٦ — إرث بروتوكولات '+Math.min(36,done*6)+'/٣٦</b></div>'
+ +rows.map(r=>'<div class="row"><span><b>'+esc(r.def.name)+'</b><br><small>'+esc(r.def.label)+' — تقدمك: '+Math.min(r.prog,r.def.need)+'/'+r.def.need+' — مكافأة 🔩'+r.def.scrap+(r.def.core?' +💠'+r.def.core:'')+'</small></span>'
+ +(r.claimed?'<b>✅ اكتمل</b>':'<button class="btn small" style="min-height:48px" data-proto-claim="'+r.def.id+'" '+(r.prog>=r.def.need?'':'disabled')+'>طالب</button>')+'</div>').join('');
+ document.querySelectorAll('[data-proto-claim]').forEach(b=>b.onclick=()=>claimProto(b.dataset.protoClaim));}
 function applyContrast(){document.body.classList.toggle('hc',!!S.contrast);const c=$('contrastChk');if(c){c.checked=!!S.contrast;c.setAttribute('aria-pressed',String(!!S.contrast));}}
 function drawMiniMap(){
  const c=$('v9map');if(!c)return;
@@ -2045,7 +2150,7 @@ function drawMiniMap(){
  if(S.tour){const st=TOUR_STATIONS[S.tour.ally][S.tour.station];x.fillStyle='#e879f9';x.beginPath();x.arc(st.x*k,st.y*k,4,0,6.29);x.fill();}
  x.fillStyle='#38bdf8';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(P.x*k,P.y*k,4.5,0,6.29);x.fill();x.stroke();
 }
-setInterval(()=>{try{drawMiniMap();}catch(e){}},300);
+let _mmTick=0;setInterval(()=>{try{_mmTick++;if(isLite()&&_mmTick%2)return;drawMiniMap();}catch(e){}},300);
 
 function drawMap(){
  const c=$('mapCanvas'),x=c.getContext('2d'),k=340/WORLD;
@@ -2074,11 +2179,16 @@ $('achBtn').onclick=()=>{renderAch();showPanel('achPanel');};
 $('sideBtn').onclick=()=>{renderSide();showPanel('sidePanel');};
 $('setBtn').onclick=()=>{syncSettings();renderSlots();showPanel('setPanel');};
 $('seasonBtn').onclick=()=>{renderSeason();showPanel('seasonPanel');};
+$('protoBtn').onclick=()=>{renderProto();showPanel('protoPanel');};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{refreshMenu();showPanel(mode==='play'&&paused?'pausePanel':'menu');});
-function syncSettings(){$('bigFontChk').checked=!!S.bigFont;applyContrast();$('miniMapChk').checked=S.miniMap!==false;$('diffSel').value=S.diff;$('soundChk').checked=S.sound;$('volRange').value=S.vol*100;$('vibChk').checked=S.vib;$('musicChk').checked=S.music!==false;$('ambChk').checked=S.ambient!==false;$('weatherChk').checked=S.weatherOn!==false;}
+function syncSettings(){$('bigFontChk').checked=!!S.bigFont;applyContrast();$('miniMapChk').checked=S.miniMap!==false;$('diffSel').value=S.diff;$('soundChk').checked=S.sound;$('volRange').value=S.vol*100;$('musicVolRange').value=(S.musicVol==null?.7:S.musicVol)*100;$('sfxVolRange').value=(S.sfxVol==null?.8:S.sfxVol)*100;const mb=$('muteBtn');mb.textContent=S.muted?'🔇 مكتوم — اضغط للتشغيل':'🔊 الصوت يعمل';mb.setAttribute('aria-pressed',String(!!S.muted));$('qualitySel').value=S.quality||'auto';$('vibChk').checked=S.vib;$('musicChk').checked=S.music!==false;$('ambChk').checked=S.ambient!==false;$('weatherChk').checked=S.weatherOn!==false;}
 $('diffSel').onchange=e=>{S.diff=+e.target.value;save();refreshMenu();toast('الصعوبة: '+DIFF[S.diff].label);};
 $('soundChk').onchange=e=>{S.sound=e.target.checked;save();if(S.sound)beep(880,.1);};
 $('volRange').oninput=e=>{S.vol=e.target.value/100;save();};
+$('musicVolRange').oninput=e=>{S.musicVol=e.target.value/100;save();};
+$('sfxVolRange').oninput=e=>{S.sfxVol=e.target.value/100;save();if(S.sfxVol>0)sfx('ui');};
+$('muteBtn').onclick=()=>{S.muted=!S.muted;save();syncSettings();toast(S.muted?'🔇 كُتم كل الصوت وحُفظ':'🔊 عاد الصوت');if(!S.muted)sfx('ui');};
+$('qualitySel').onchange=e=>{S.quality=e.target.value;save();const lite=applyQuality();toast(lite?'⚙ جودة خفيفة مفعلة: جسيمات و3D أخف لجهازك':'⚙ جودة عالية مفعلة');};
 $('vibChk').onchange=e=>{S.vib=e.target.checked;save();};
 $('ambChk').onchange=e=>{S.ambient=e.target.checked;save();if(S.ambient)startAmbient();};
 $('musicChk').onchange=e=>{S.music=e.target.checked;save();if(S.music)beep(392,.2,'triangle');};
@@ -2098,7 +2208,8 @@ function pauseGame(){if(mode!=='play')return;paused=true;
  '<div class="row"><span>السلاح / الرفقاء</span><b>'+WEAPONS[S.weapon||0].name+' / '+(S.allies||0)+'</b></div>'+
  '<div class="row"><span>الطقس / تكيف العقل</span><b>'+weather.label+' / '+adaptLevel+'/٥</b></div>'+
  '<div class="row"><span>السلسلة الحالية</span><b>'+(chainDef()?esc(chainDef().name)+' — خطوة '+(S.chain.step+1)+'/٣':'لا سلسلة الآن ('+(S.chainDone||0)+'/٣ مكتملة)')+'</b></div>'+
- '<div class="row"><span>أقواس الرفقاء / جولات المرافقة</span><b>'+(S.arcDone||0)+'/٩ مراحل — '+(S.toursDone||0)+' جولة</b></div>';
+ '<div class="row"><span>أقواس الرفقاء / جولات المرافقة</span><b>'+(S.arcDone||0)+'/٩ مراحل — '+(S.toursDone||0)+' جولة</b></div>'
+ +'<div class="row"><span>🎼 بروتوكولات جوقة نور</span><b>'+(S.protoClaimed||[]).length+'/٦ مكتملة</b></div>';
  showPanel('pausePanel');save();}
 $('hudToggle').onclick=()=>{S.hudCompact=!S.hudCompact;applyHud();updateMission();save();};
 $('sceneContinue').onclick=()=>{paused=false;showPanel(null);const ch=pendingDecision;pendingDecision=-1;if(ch>=0)maybeDecision(ch);updateSideLine();};
@@ -2165,11 +2276,11 @@ function joyMove(e){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 makeCity();P={x:200,y:2100,r:18,hp:100,en:100,ang:0,walk:0,fireT:0,empT:0,hurtT:0,dashT:0,hackProg:0};
-cam.x=900;cam.y=1100;applyBigFont();applyContrast();ensureSeason();applyHud();refreshMenu();showPanel('menu');
+cam.x=900;cam.y=1100;applyBigFont();applyContrast();ensureSeason();applyQuality();applyHud();refreshMenu();showPanel('menu');
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;if(mode==='menu')location.reload();});navigator.serviceWorker.register('sw.js').catch(()=>{});}
 window.__game={get S(){return S;},get P(){return P;},get robots(){return robots;},get allies(){return allies;},get weather(){return weather;},startGame,emp,fire,chapterDone,killRobot,spawnRobot,showEnding,finalChoice,setupChapter,update,drawMap,renderUpgrades,renderAch,pauseGame,switchWeapon,activateShield,doDash,setWeather,recruitAlly,migrateState,
- setChapter(n){S.chapter=n;setupChapter();},newSideMission,sideProgress,maybeDecision,tacticInfo,exportSave,importSave,allySay,gainTrust,renderSide,openTalk,doTalk,sceneSVG,showScene,mindStyle,applyMindPlan,avgRel,get dying(){return dying;},get side(){return S.side;},get citizens(){return citizens;},get terminals(){return terminals;},get mode(){return mode;},legacyScore,exposeMindAlly,checkMindAlly,saveSlot,loadSlot,renderSlots,citySound,get convoy(){return convoy;},get decoys(){return decoys;},get citySoundCount(){return citySoundCount;},get musicStep(){return musicStep;},teleport(x,y){P.x=x;P.y=y;cam.x=x;cam.y=y;},startEpilogue,chainProgress,maybeStartChain,deleteSlot,renameSlot,normAr,scheduleWave,branchBeat,decLine,get epilogueMode(){return epilogueMode;},get beacons(){return beacons;},get freeUnit(){return freeUnit;},get waveT(){return waveT;},arcTarget,startTour,cancelTour,secretReady,spawnFreeUnit,secretProgress,get turrets(){return turrets;},get clinic(){return clinic;},ARCS,TOUR_STATIONS,SEASONS,ensureSeason,seasonProgress,claimSeason,renderSeason,applyContrast,drawMiniMap,seasonWeekKey};
+ setChapter(n){S.chapter=n;setupChapter();},newSideMission,sideProgress,maybeDecision,tacticInfo,exportSave,importSave,allySay,gainTrust,renderSide,openTalk,doTalk,sceneSVG,showScene,mindStyle,applyMindPlan,avgRel,get dying(){return dying;},get side(){return S.side;},get citizens(){return citizens;},get terminals(){return terminals;},get mode(){return mode;},legacyScore,exposeMindAlly,checkMindAlly,saveSlot,loadSlot,renderSlots,citySound,get convoy(){return convoy;},get decoys(){return decoys;},get citySoundCount(){return citySoundCount;},get musicStep(){return musicStep;},teleport(x,y){P.x=x;P.y=y;cam.x=x;cam.y=y;},startEpilogue,chainProgress,maybeStartChain,deleteSlot,renameSlot,normAr,scheduleWave,branchBeat,decLine,get epilogueMode(){return epilogueMode;},get beacons(){return beacons;},get freeUnit(){return freeUnit;},get waveT(){return waveT;},arcTarget,startTour,cancelTour,secretReady,spawnFreeUnit,secretProgress,get turrets(){return turrets;},get clinic(){return clinic;},ARCS,TOUR_STATIONS,SEASONS,ensureSeason,seasonProgress,claimSeason,renderSeason,applyContrast,drawMiniMap,seasonWeekKey,PROTOCOLS,ensureProto,protoProgress,claimProto,renderProto,sfx,get sfxCount(){return sfxCount;},get sfxKinds(){return sfxKinds;},get musicState(){return musicState;},audioGain,applyQuality,isLite,detectLite,get dashTrail(){return dashTrail;}};
 if(new URLSearchParams(location.search).has('shot')){
  S.sound=false;S.allies=3;S.allyTrust=[80,85,78];S.decisions={power:'defend',medbay:'rescue',signal:'trust',signalFree:true};
  S.arcStage=[1,1,0];S.arcDone=2;startGame(false);S.allies=3;S.allyTrust=[80,85,78];S.decisions={power:'defend',medbay:'rescue',signal:'trust',signalFree:true};S.arcStage=[1,1,0];S.arcDone=2;S.chapter=2;setupChapter();showPanel(null);
@@ -2250,7 +2361,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   $('mapBtn').click();ok('map opens',!$('minimap').classList.contains('hidden'));
   $('mapClose').click();ok('map closes', $('minimap').classList.contains('hidden'));
   const migrated=migrateState({chapter:4,scrap:777,kills:44,upg:{dmg:3},habits:{fire:99},sectorsFree:[true,true,false,false],ending:null});
-  ok('old save migrates',migrated.v===9&&migrated.chapter===4&&migrated.scrap===777&&migrated.upg.dmg===3&&migrated.upg.ally===0&&migrated.allies===0);
+  ok('old save migrates',migrated.v===10&&migrated.chapter===4&&migrated.scrap===777&&migrated.upg.dmg===3&&migrated.upg.ally===0&&migrated.allies===0);
   $('achBtn').click();ok('achievements opens',!$('achPanel').classList.contains('hidden')&&$('achText').textContent.includes('رفقاء'));
   document.querySelector('#achPanel [data-back]').click();
   startGame(false);
@@ -2283,7 +2394,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   gainTrust(0,10,'اختبار ثقة');ok('ally trust+memory',S.allyTrust[0]>=10&&S.allyLog.length>0);
   renderSide('mind');ok('side panel renders',$('sideText').textContent.includes('تكتيك'));renderSide('missions');
   const mig2=migrateState({v:2,chapter:2,scrap:321,kills:10,upg:{dmg:2},habits:{fire:5},sectorsFree:[true,false,false,false],allies:2});
-  ok('v2 save migrates to v9',mig2.v===9&&mig2.scrap===321&&mig2.allies===2&&Array.isArray(mig2.allyTrust));
+  ok('v2 save migrates to v9',mig2.v===10&&mig2.scrap===321&&mig2.allies===2&&Array.isArray(mig2.allyTrust));
   S.allies=3;S.talkAt=[0,0,0];S.playSec=1000;openTalk(0);
   ok('talk panel branched',!$('talkPanel').classList.contains('hidden')&&document.querySelectorAll('[data-talk]').length>=3);
   document.querySelector('[data-talk="private"]').click();
@@ -2299,7 +2410,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   ok('ending scenes drawn',sceneSVG('destroy').includes('<svg')&&sceneSVG('alliance').includes('<svg'));
   ok('hud compact default+toggle',typeof S.hudCompact==='boolean');
   const mig3=migrateState({v:3,chapter:3,scrap:'x',allyRel:[999,-999,'bad'],talkAt:[-5],mindPlan:{ch:99,style:'fire'},side:{kind:'sectorKill',sector:9,ally:7,need:'x',label:'<b>حقن</b>'},hudCompact:false});
-  ok('v3 corrupt save sanitized to v9',mig3.v===9&&mig3.scrap===60&&mig3.allyRel[0]===50&&mig3.allyRel[1]===-50&&mig3.side.sector===null&&mig3.side.ally===null&&mig3.hudCompact===false);
+  ok('v3 corrupt save sanitized to v9',mig3.v===10&&mig3.scrap===60&&mig3.allyRel[0]===50&&mig3.allyRel[1]===-50&&mig3.side.sector===null&&mig3.side.ally===null&&mig3.hudCompact===false);
   mode='play';paused=false;showPanel(null);P.hp=1;P.hurtT=0;P.shieldT=0;hurtPlayer(999);
   ok('death game over',mode==='over'&&!$('endPanel').classList.contains('hidden'));
   ok('legacy rank story-only low',(()=>{const keep={k:S.kills,r:S.rescued,sd:S.sideDone};S.kills=0;S.rescued=0;S.sideDone=0;S.sectorsFree=[false,false,false,false];S.decisions={a:'x',b:'y',c:'z'};S.allyTrust=[0,0,0];S.talkCount=0;S.deepTalks=0;S.hacked=0;S.ach={};const sc=legacyScore();S.kills=keep.k;S.rescued=keep.r;S.sideDone=keep.sd;return sc.rank==='D'&&sc.total<90;})());
@@ -2315,7 +2426,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   ok('side tabs mind+expose state',!!document.querySelector('[data-side-tab="allies"]')&&$('sideText').innerText.includes('تسريب'));
   renderSide('missions');ok('side tabs missions',document.querySelector('[data-side-tab="missions"]').classList.contains('on'));
   ok('save slot roundtrip',saveSlot(2)&&(()=>{const k=S.scrap;S.scrap=1;const okk=loadSlot(2);return okk&&S.scrap===k;})());
-  exportSave();ok('export RI9', $('saveCode').value.startsWith('RI9.'));
+  exportSave();ok('export RI10', $('saveCode').value.startsWith('RI10.'));
   S.side={kind:'escort',type:'',sector:null,ally:null,need:1,prog:0,left:420,reward:130,label:'إنقاذ'};spawnEscortCitizen();
   ok('escort citizen spawned',citizens.some(c=>c.escort&&c.look));
   S.side={kind:'convoy',type:'',sector:null,ally:null,need:1,prog:0,left:480,reward:150,label:'قافلة'};spawnConvoy();convoy.x=P.x+80;convoy.y=P.y;const cvx=convoy.x;convoyTick(1);
@@ -2324,7 +2435,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   S.sound=true;S.ambient=true;citySound('horn');ok('city sound synth',citySoundCount>=1);S.sound=false;
   // ---- v6: chains, fake SOS, waves, decision talk, slots name/delete, search/sort, epilogue ----
   const mig6=migrateState({v:5,chapter:2,scrap:555,chain:{id:'evil',step:99},epilogue:{points:99,stage:99,kind:'x',title:'<b>x</b>'},decTalk:{power:true,evil:true},ach:{k25:1,evil:1},decisions:{power:'defend',evil:'x',signalFree:'yes'},ending:'evil',side:{kind:'evil'},achFilter:'x',upgSort:'x',fakeSpotted:3,chainDone:2});
-  ok('v6 save migrates to v9 sanitizing injected',mig6.v===9&&mig6.scrap===555&&mig6.chain===null&&mig6.epilogue.points===6&&mig6.epilogue.stage===3&&mig6.epilogue.kind===''&&mig6.decTalk.power===true&&!mig6.decTalk.evil&&!!mig6.ach.k25&&!mig6.ach.evil&&mig6.decisions.power==='defend'&&!mig6.decisions.evil&&!mig6.decisions.signalFree&&mig6.ending===null&&mig6.side===null&&mig6.achFilter==='all'&&mig6.upgSort==='default'&&mig6.fakeSpotted===3&&mig6.chainDone===2);
+  ok('v6 save migrates to v9 sanitizing injected',mig6.v===10&&mig6.scrap===555&&mig6.chain===null&&mig6.epilogue.points===6&&mig6.epilogue.stage===3&&mig6.epilogue.kind===''&&mig6.decTalk.power===true&&!mig6.decTalk.evil&&!!mig6.ach.k25&&!mig6.ach.evil&&mig6.decisions.power==='defend'&&!mig6.decisions.evil&&!mig6.decisions.signalFree&&mig6.ending===null&&mig6.side===null&&mig6.achFilter==='all'&&mig6.upgSort==='default'&&mig6.fakeSpotted===3&&mig6.chainDone===2);
   S.chapter=1;S.ending=null;S.chainDone=0;S.chain=null;S.chainRetryAt=0;startGame(false);
   ok('chain auto-starts chapter2',!!S.chain&&S.chain.id==='net');
   S.chain={id:'net',step:0,prog:3,left:800};spawnRobot('scout',600,600);killRobot(robots[robots.length-1]);
@@ -2375,7 +2486,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   const rawOld=JSON.stringify(Object.assign({},S,{scrap:4242,v:5}));
   let sumOld=0;for(let i=0;i<rawOld.length;i++)sumOld=(sumOld+rawOld.charCodeAt(i)*(i+1))%100000;
   $('saveCode').value='RI5.'+btoa(unescape(encodeURIComponent(rawOld)))+'.'+sumOld;importSave();
-  ok('RI5 code accepted in v9',S.scrap===4242&&S.v===9);
+  ok('RI5 code accepted in v9',S.scrap===4242&&S.v===10);
   S.allies=3;S.hacked=3;S.epilogue={stage:0,points:0,done:false,kind:'',title:''};
   showEnding('alliance');
   ok('epilogue button on ending',!!$('epilogueBtn'));
@@ -2391,7 +2502,7 @@ if(new URLSearchParams(location.search).has('autotest')){
 
   // ---- v7: arcs, tours, branch chapter, mind memory, secret ending, subtabs ----
   const mig7=migrateState({v:6,chapter:2,scrap:888,arcStage:[99,-1,'x'],arcChoice:[['a','evil'],'x',[]],tour:{ally:9,station:99},toursDone:'x',tourStations:9999,mindMemory:{style:'evil',runs:99},ending:'dawn',sideSub:'evil',branchSeen:{power:true,evil:true},ach:{arc1:1,evil:1}});
-  ok('v6 save migrates to v9 sanitizing injected',mig7.v===9&&mig7.scrap===888&&mig7.arcStage[0]===3&&mig7.arcStage[1]===0&&mig7.arcDone===3&&mig7.arcChoice[0].length===1&&mig7.tour===null&&mig7.toursDone===0&&mig7.mindMemory.style===''&&mig7.mindMemory.runs===99&&mig7.secretEnding===true&&mig7.sideSub==='side'&&mig7.branchSeen.power===true&&!mig7.branchSeen.evil&&!!mig7.ach.arc1&&!mig7.ach.evil);
+  ok('v6 save migrates to v9 sanitizing injected',mig7.v===10&&mig7.scrap===888&&mig7.arcStage[0]===3&&mig7.arcStage[1]===0&&mig7.arcDone===3&&mig7.arcChoice[0].length===1&&mig7.tour===null&&mig7.toursDone===0&&mig7.mindMemory.style===''&&mig7.mindMemory.runs===99&&mig7.secretEnding===true&&mig7.sideSub==='side'&&mig7.branchSeen.power===true&&!mig7.branchSeen.evil&&!!mig7.ach.arc1&&!mig7.ach.evil);
   S.ending='alliance';S.allies=3;S.allyTrust=[70,70,70];startGame(false);
   S.chapter=3;S.arcStage=[0,0,0];S.arcChoice=[[],[],[]];S.arcDone=0;setupChapter();showPanel(null);paused=false;
   const at0=arcTarget();
@@ -2439,7 +2550,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   renderSide('mind');
   ok('mind tab memory card', $('sideText').innerText.includes('ذاكرة العقل عبر الجولات'));
   const mig9=migrateState({v:8,chapter:2,scrap:999,contrast:'yes',miniMap:false,season:{id:'evil',week:'<script>',base:{kills:'x'},claimed:[0,9,'a']},seasonClaims:9999,mindMemory:{style:'emp',runs:3,weapon:99,ending:'evil',kills:'x'},ach:{seasonOp:1,evil:1}});
-  ok('v8 save migrates to v9 sanitizing injected',mig9.v===9&&mig9.scrap===999&&mig9.contrast===true&&mig9.miniMap===false&&mig9.season===null&&mig9.seasonClaims===999&&mig9.mindMemory.weapon===5&&mig9.mindMemory.ending===''&&!!mig9.ach.seasonOp&&!mig9.ach.evil);
+  ok('v8 save migrates to v9 sanitizing injected',mig9.v===10&&mig9.scrap===999&&mig9.contrast===true&&mig9.miniMap===false&&mig9.season===null&&mig9.seasonClaims===999&&mig9.mindMemory.weapon===5&&mig9.mindMemory.ending===''&&!!mig9.ach.seasonOp&&!mig9.ach.evil);
   S.season=null;ensureSeason();const sbase=Object.assign({},S.season.base);
   ok('season starts without auto credit',seasonProgress().every(r=>r.prog===0&&!r.claimed));
   S.kills+=40;S.hacked+=5;S.rescued+=5;S.habits.emp+=15;S.sideDone=(S.sideDone||0)+5;S.chainSteps=(S.chainSteps||0)+5;
@@ -2449,8 +2560,22 @@ if(new URLSearchParams(location.search).has('autotest')){
   S.contrast=true;applyContrast();ok('high contrast applies',document.body.classList.contains('hc')&&$('contrastChk').getAttribute('aria-pressed')==='true');
   S.contrast=false;applyContrast();
   S.miniMap=true;drawMiniMap();ok('live minimap canvas exists',!!$('v9map'));
-  const maxV8=(()=>{const keep=JSON.parse(JSON.stringify(S));Object.assign(S,{kills:999,rescued:99,sectorsFree:[true,true,true,true],sideDone:99,escortDone:9,convoyDone:9,decisions:{power:'defend',medbay:'rescue',signal:'trust',callback:'face'},allyTrust:[100,100,100],talkCount:99,deepTalks:99,hacked:99,chainSteps:99,chainDone:3,epilogue:{stage:3,points:6,done:true,kind:'dawn',title:'x'},decTalks:9,fakeSpotted:9,ambushWaves:9,arcDone:9,toursDone:9,tourStations:99,ending:'dawn',mindMemory:{style:'fire',runs:9,weapon:0,ending:'dawn',kills:99},seasonClaims:0,ach:{}});for(let i=0;i<40;i++)S.ach['x'+i]=1;const a=legacyScore();S.seasonClaims=9;const b=legacyScore();Object.assign(S,keep);return{a,b};})();
-  ok('legacy S needs seasonal comprehensiveness',maxV8.a.rank!=='S'&&maxV8.b.rank==='S'&&maxV8.b.parts.season===36);
+  const maxV8=(()=>{const keep=JSON.parse(JSON.stringify(S));Object.assign(S,{kills:999,rescued:99,sectorsFree:[true,true,true,true],sideDone:99,escortDone:9,convoyDone:9,decisions:{power:'defend',medbay:'rescue',signal:'trust',callback:'face'},allyTrust:[100,100,100],talkCount:99,deepTalks:99,hacked:99,chainSteps:99,chainDone:3,epilogue:{stage:3,points:6,done:true,kind:'dawn',title:'x'},decTalks:9,fakeSpotted:9,ambushWaves:9,arcDone:9,toursDone:9,tourStations:99,ending:'dawn',mindMemory:{style:'fire',runs:9,weapon:0,ending:'dawn',kills:99},seasonClaims:9,protoClaimed:[],ach:{}});for(let i=0;i<40;i++)S.ach['x'+i]=1;const a=legacyScore();S.protoClaimed=['pulse','dodge','shield','hack','missions','chains'];const b=legacyScore();Object.assign(S,keep);return{a,b};})();
+  ok('legacy S needs choir protocol comprehensiveness',maxV8.a.rank!=='S'&&maxV8.a.parts.proto===0&&maxV8.b.rank==='S'&&maxV8.b.parts.proto===36);
+  const mig10=migrateState({v:9,chapter:2,scrap:777,musicVol:99,sfxVol:-5,muted:'yes',quality:'evil',protoBase:null,protoClaimed:['pulse','dodge','shield','hack','missions','chains','evil'],ach:{proto1:1,evil:1}});
+  ok('v9 save migrates to v10 sanitizing injected proto',mig10.v===10&&mig10.scrap===777&&mig10.musicVol===1&&mig10.sfxVol===0&&mig10.muted===true&&mig10.quality==='auto'&&mig10.protoBase===null&&mig10.protoClaimed.length===0&&!!mig10.ach.proto1&&!mig10.ach.evil);
+  S.protoBase=null;S.protoClaimed=[];ensureProto();
+  ok('protocols start without auto credit',protoProgress().every(r=>r.prog===0&&!r.claimed));
+  S.habits.emp+=10;S.habits.dash+=15;const scrapP=S.scrap;
+  ok('protocol claims once with reward',claimProto('pulse')===true&&claimProto('pulse')===false&&claimProto('dodge')===true&&S.scrap>scrapP&&S.protoClaimed.length===2&&!!S.ach.proto1);
+  renderProto();ok('proto panel renders', $('protoText').innerText.includes('بروتوكولات')&&$('protoText').innerText.includes('اكتمل'));
+  S.quality='lite';ok('lite quality applies',applyQuality()===true&&document.body.classList.contains('lite')&&localStorage.getItem('robotInvasionQuality')==='lite');
+  S.quality='high';ok('high quality applies',applyQuality()===false&&!document.body.classList.contains('lite'));
+  S.muted=true;ok('mute zeroes audio gain',audioGain('sfx')===0&&audioGain('music')===0);
+  S.muted=false;S.sound=true;S.vol=.6;S.musicVol=.5;S.sfxVol=.25;
+  ok('separate music/sfx gains',Math.abs(audioGain('music')-.3)<.001&&Math.abs(audioGain('sfx')-.15)<.001);
+  const sfxB=sfxCount;sfx('explosion');sfx('dash');
+  ok('layered sfx synth counts kinds',sfxCount===sfxB+2&&sfxKinds.explosion>=1&&sfxKinds.dash>=1);
   gameOver();
   document.querySelector('#retryBtn').click();
   ok('retry works',mode==='play'&&P.hp===maxHp());
