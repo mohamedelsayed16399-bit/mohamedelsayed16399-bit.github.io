@@ -18,17 +18,39 @@ header{display:flex;gap:6px;align-items:center;padding:4px 8px;min-height:42px;b
 .apkBtn{background:#ffb52e;color:#3a2400;border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap;flex:none}
 #stage{position:relative;flex:1;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* station strip */
-#strip{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;max-width:min(94%,620px);
+#strip{display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;max-width:min(94%,620px);
  background:#06231fd9;border:1px solid #ffffff2e;border-radius:999px;padding:6px 14px 9px;font-size:13px;
- display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;backdrop-filter:blur(3px)}
+ align-items:center;gap:6px;white-space:nowrap;overflow:hidden;backdrop-filter:blur(3px)}
 #strip .st{opacity:.55;overflow:hidden;text-overflow:ellipsis}
 #strip .st.done{opacity:.35;text-decoration:line-through}
 #strip .st.cur{opacity:1;color:#06231f;background:#ffd166;font-weight:900;border-radius:999px;padding:2px 10px}
 #strip .arr{opacity:.5}
 #strip .bar{position:absolute;left:14px;right:14px;bottom:3px;height:3px;background:#ffffff2b;border-radius:3px}
 #strip .bar i{display:block;height:100%;background:#2ecc71;border-radius:3px;transition:width .3s}
+#mapWrap{position:absolute;top:6px;left:6px;z-index:4;width:118px;height:118px;
+ background:#06231fd9;border:2px solid #ffb52e88;border-radius:50%;overflow:hidden;
+ box-shadow:0 8px 28px #0009}
+#mapWrap canvas{position:static;width:100%;height:100%;display:block;border-radius:50%}
+#mapWrap.mini{width:auto;height:auto;border-radius:999px}
+#mapWrap.mini canvas{display:none}
+#mapToggle{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;background:#ffb52e;color:#3a2400;
+ border-radius:999px;padding:2px 9px;font-size:11.5px}
+body.inMenu #mapWrap,body.inMenu #announcer{display:none}
+#announcer{position:absolute;top:6px;left:43%;transform:translateX(-50%) translateY(-6px);z-index:5;
+ max-width:min(40%,460px);background:#3a2400e8;border:1px solid #ffb52e;border-radius:12px;padding:6px 14px;
+ font-size:13.5px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:.25s;line-height:1.5}
+#announcer.show{opacity:1;transform:translateX(-50%)}
+#archive{position:absolute;inset:0;z-index:12;display:none;align-items:flex-start;justify-content:center;
+ background:#06231fb8;padding:12px;overflow:auto}
+#archive.open{display:flex}
+#archive .card{max-width:640px;text-align:right}
+#archiveList{max-height:56vh;overflow:auto;text-align:right;line-height:1.75;font-size:14px;
+ background:#06231f;border-radius:12px;padding:10px 14px}
+#archiveList .ent{border-bottom:1px solid #ffffff1f;padding:6px 0}
+#archiveList .tm{color:#ffd166;font-weight:900;font-size:12px}
+#archiveList .who{color:#7ee0c8;font-weight:900;font-size:12px}
 /* compact HUD */
-#hud{position:absolute;top:54px;inset-inline-start:8px;z-index:4;max-width:72%;
+#hud{position:absolute;top:6px;inset-inline-start:8px;z-index:4;max-width:72%;
  background:#06231fc9;border:1px solid #ffffff26;border-radius:12px;padding:6px 11px;font-size:13.5px;line-height:1.45;backdrop-filter:blur(3px)}
 #hud small{opacity:.82;font-size:12px}
 /* short toast */
@@ -37,14 +59,14 @@ header{display:flex;gap:6px;align-items:center;padding:4px 8px;min-height:42px;b
  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:.25s}
 #msg.show{opacity:1;transform:translateX(-50%)}
 /* controls */
-#controls{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#07332e;
+#controls{display:flex;gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:#07332e;
  align-items:center;justify-content:center;flex-wrap:wrap;z-index:6;flex:none}
 #lever,#doors{display:flex;gap:8px;align-items:stretch}
-.bigBtn{min-width:66px;min-height:64px;border-radius:16px;font-size:22px;padding:6px 7px;background:#e8f3ef;color:#07332e;line-height:1.15}
+.bigBtn{min-width:56px;min-height:58px;border-radius:16px;font-size:22px;padding:6px 7px;background:#e8f3ef;color:#07332e;line-height:1.15}
 .bigBtn small{display:block;font-size:12px}
 .bigBtn.power{background:#2ecc71;color:#04331b}.bigBtn.brake{background:#e8f3ef;color:#a11}
 .bigBtn.door{background:#ffb52e;color:#3a2400}
-#notchBox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:158px;
+#notchBox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:126px;
  background:#ffffff14;border-radius:16px;padding:5px 8px}
 #notchVal{font-size:24px;font-weight:900;line-height:1;color:#ffd166}
 #ladder{display:flex;gap:3px;direction:ltr}
@@ -52,17 +74,33 @@ header{display:flex;gap:6px;align-items:center;padding:4px 8px;min-height:42px;b
 #ladder span.brk{color:#ff9c9c}#ladder span.pwr{color:#9fe8bb}
 #ladder span.on{opacity:1;background:#ffd166;color:#3a2400}
 /* circular speedometer */
-#speedBox{position:relative;width:86px;height:86px;flex:none}
+#speedBox{position:relative;width:74px;height:74px;flex:none}
 #speedBox svg{width:100%;height:100%;display:block}
 #speedNum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding-bottom:16px}
 #speedVal{font-size:27px;font-weight:900}
 #speedNum small{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:10px;opacity:.85}
-#mini{display:grid;grid-template-columns:repeat(5,47px);gap:5px}
-.miniBtn{min-height:56px;border-radius:13px;background:#ffffff1c;color:#fff;font-size:19px;padding:4px 2px;line-height:1.15}
+#mini{display:grid;grid-template-columns:repeat(7,40px);gap:5px}
+.miniBtn{min-height:50px;border-radius:13px;background:#ffffff1c;color:#fff;font-size:19px;padding:4px 2px;line-height:1.15}
 .miniBtn small{display:block;font-size:10.5px;opacity:.9}
 .miniBtn.on{background:#ffb52e;color:#3a2400}
 .miniBtn.danger{background:#e23b3b;color:#fff}
 body.inMenu #controls,body.inMenu #hud,body.inMenu #strip,body.inMenu #msg{display:none}
+#quickBar{position:absolute;left:6px;top:132px;z-index:5;display:flex;flex-direction:column;gap:4px}
+#quickBar button{background:#06231fd9;color:#fff;border:1px solid #ffffff33;border-radius:10px;
+ padding:5px 8px;font-size:12px}
+body.inMenu #quickBar{display:none}
+#cabSpeed{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:5;display:none;
+ background:#0c0f12e6;border:2px solid #ffb52e;border-radius:14px;padding:4px 18px;text-align:center}
+#cabSpeed b{font-size:30px}#cabSpeed small{display:block;font-size:11px;opacity:.85}
+#infoPanel{position:absolute;inset:0;z-index:12;display:none;align-items:flex-start;justify-content:center;
+ background:#06231fb8;padding:12px;overflow:auto}
+#infoPanel.open{display:flex}
+#infoBody{text-align:right;line-height:1.85;font-size:14px;background:#06231f;border-radius:12px;
+ padding:12px 16px;max-height:62vh;overflow:auto}
+#infoBody table{width:100%;border-collapse:collapse}#infoBody td,#infoBody th{padding:3px 6px;border-bottom:1px solid #ffffff1f}
+.modeResume{margin-top:6px;padding:9px;border-radius:999px;background:#ffb52e;color:#3a2400;font-size:14px;width:100%}
+.archFilter{background:#ffffff1c;color:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px}
+.archFilter.on{background:#ffb52e;color:#3a2400}
 /* menu */
 #menu{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;
  background:linear-gradient(180deg,#07332e66,#06231fd9);padding:12px;overflow:auto}
@@ -84,13 +122,21 @@ body.inMenu #controls,body.inMenu #hud,body.inMenu #strip,body.inMenu #msg{displ
 #missions{text-align:right;background:#ffffff14;border-radius:14px;padding:9px 14px;line-height:1.85;font-size:13.5px;margin-top:12px}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .apkBtn2{font-size:16px;padding:12px 26px}
+#trainTypes{text-align:right;background:#ffffff14;border-radius:14px;padding:9px 14px;margin-top:12px}
+#trainTypes h4{margin:0 0 8px;font-size:15px}
+.ttRow{display:flex;gap:7px;flex-wrap:wrap}
+.ttBtn{background:#e8f3ef;color:#07332e;border-radius:999px;padding:8px 13px;font-size:13.5px}
+.ttBtn.sel{background:#ffb52e;color:#3a2400;outline:2px solid #fff3}
 .foot{font-size:12.5px;opacity:.78;line-height:1.7;margin:10px 0 0}
+@media(max-aspect-ratio:1/1){#quickBar{top:150px}#quickBar button{font-size:11px;padding:4px 6px}
+ #hud{max-width:76%;font-size:11.5px}#mapWrap{width:92px;height:92px}
+ #announcer{max-width:62%;left:50%;top:118px;font-size:12px}}
 @media(max-width:640px){
  .logo{font-size:15px}.logo span{display:none}#levelWrap{display:none}
  .chip{font-size:11.5px;padding:3px 8px}#clockChip{display:none}
  .iconBtn{width:32px;height:32px;font-size:15px}.apkBtn{padding:7px 10px;font-size:13px}
  .heroTitle{font-size:36px}.hero{padding:20px 10px 16px}
- .bigBtn{min-width:62px;min-height:62px}#mini{grid-template-columns:repeat(5,47px)}
+ .bigBtn{min-width:62px;min-height:62px}#mini{grid-template-columns:repeat(7,41px)}
  #speedBox{width:84px;height:84px}#hud{font-size:12.5px;max-width:88%}
 }
 </style></head><body class="inMenu"><div id="app">
@@ -101,16 +147,45 @@ body.inMenu #controls,body.inMenu #hud,body.inMenu #strip,body.inMenu #msg{displ
 <button id="soundBtn" class="iconBtn" title="الصوت">🔇</button>
 <button id="nightBtn" class="iconBtn" title="ليل / نهار">🌙</button>
 <button id="rainBtn" class="iconBtn" title="مطر">🌧</button>
+<button id="archiveBtn" class="iconBtn" title="أرشيف تعليمات رئيس الحركة">📜</button>
 <button id="menuBtn" class="iconBtn" title="القائمة">☰</button></header>
 <div id="stage"><canvas id="cv"></canvas>
-<div id="strip"></div><div id="hud"></div><div id="msg"></div>
+<div id="mapWrap"><button id="mapToggle">🗺 خريطة المسار</button><canvas id="mapCv" width="440" height="440"></canvas></div>
+<div id="strip" hidden></div><div id="hud"></div><div id="announcer"></div><div id="msg"></div>
+<div id="quickBar"><button id="timeBtn">⏩ زمن ×1</button><button id="qualityBtn">⚙ جودة</button><button id="helpBtn">📖 شرح</button><button id="reqBtn" style="display:none;background:#ffb52e;color:#3a2400;font-weight:900"></button><button id="repairBtn">🔧 صيانة</button><button id="coffeeBtn">☕ راحة</button><button id="photoBtn">📸 تصوير قطارات</button><button id="radioBtn">📻 راديو حي</button></div>
+<div id="choiceBox" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:8;display:none;max-width:92%;background:#06231ff2;border:2px solid #ffb52e;border-radius:16px;padding:10px 14px;text-align:center">
+<div id="choiceText" style="font-weight:800;margin-bottom:8px"></div>
+<button id="choiceA" class="apkBtn"></button> <button id="choiceB" class="apkBtn" style="background:#e8f3ef;color:#07332e"></button></div>
+<div id="cabSpeed"><b id="cabSpeedVal">0</b><small>كم/س · عداد الكابينة</small></div>
+<div id="infoPanel"><div class="card"><h2 id="infoTitle" style="margin:4px 0">شرح</h2>
+<div id="infoBody"></div><div class="row"><button id="infoClose" class="apkBtn">تمام</button></div></div></div>
+<div id="archive"><div class="card"><h2 style="margin:4px 0">📜 أرشيف تعليمات رئيس الحركة</h2>
+<p style="margin:4px 0 10px;opacity:.88;font-size:13.5px">كل تعليمة وإعلان مكتوبين هنا بالوقت — اقراهم حتى لو موطّي الصوت على الآخر.</p>
+<div class="row" style="margin:0 0 8px">
+<button class="archFilter on" data-af="">الكل</button><button class="archFilter" data-af="رئيس الحركة">🚦 رئيس الحركة</button>
+<button class="archFilter" data-af="لاسلكي">📻 لاسلكي</button><button class="archFilter" data-af="مذيع المحطة">📢 مذيع</button>
+<button class="archFilter" data-af="خصم">🧾 خصومات</button></div>
+<div id="archiveList"></div>
+<div class="row"><button id="archiveClose" class="apkBtn">تمام، كمّل سواقة</button></div></div></div>
 <div id="menu"><div class="card">
 <div class="hero"><div class="heroTitle">على الخط</div>
 <div class="heroSub">سواق مصر 🚇🚐🚆 — محطات حقيقية، ركاب ومرتب بالجنيه</div></div>
 <div class="modes" id="modes"></div>
+<div id="trainTypes"></div>
 <div id="missions"></div>
 <div class="row"><button class="apkBtn apkBtn2">⬇ ثبّت التطبيق APK</button>
-<button id="creditsBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🎨 حقوق الأصول</button></div>
+<button id="archiveBtn2" class="apkBtn" style="background:#e8f3ef;color:#07332e">📜 أرشيف التعليمات</button>
+<button id="creditsBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🎨 حقوق الأصول</button>
+<button id="helpBtn2" class="apkBtn" style="background:#e8f3ef;color:#07332e">📖 شرح أول رحلة</button>
+<button id="timetableBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🕐 جدول المواعيد</button>
+<button id="keeperBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🚧 عامل مزلقان</button>
+<button id="scenarioBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🎬 سيناريوهات</button>
+<button id="freeBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🆓 وضع حر: أي قطر على أي خط</button>
+<button id="companyBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🏢 إدارة الشركة والترقيات</button>
+<button id="jobsBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">💼 مهن جانبية</button>
+<button id="stationBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🚉 إدارة محطة</button>
+<button id="journeyBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🧭 رحلة متعددة الوسائل</button>
+<button id="customBtn" class="apkBtn" style="background:#e8f3ef;color:#07332e">🎨 تخصيص القطر</button></div>
 <div id="credits" hidden style="text-align:right;background:#06231f;color:#e8f3ef;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.9;max-height:34vh;overflow:auto">
 <b>أصول مرخصة CC0 من Poly Haven</b> (polyhaven.com — ترخيص CC0، استخدام حر حتى تجاريًا):<br>
 خامات PBR: Asphalt 02 · Concrete Pavement 02 · Concrete Tiles 02 · Gravel · Corrugated Iron 02 · Brown Planks 05 · Clay Plaster · Rusty Metal 02 · Coast Sand 01<br>
@@ -124,7 +199,7 @@ body.inMenu #controls,body.inMenu #hud,body.inMenu #strip,body.inMenu #msg{displ
 <div id="controls">
 <div id="lever">
 <button class="bigBtn brake" id="notchDown">▼<small>فرملة B</small></button>
-<div id="notchBox"><div id="notchVal">N</div><div id="ladder"></div></div>
+<div id="notchBox"><div id="notchVal">N</div><div id="notchTarget" style="font-size:11px;opacity:.9">هدف 0 كم/س</div><div id="ladder"></div></div>
 <button class="bigBtn power" id="notchUp">▲<small>قوة P</small></button>
 </div>
 <div id="speedBox"><svg viewBox="0 0 100 100">
@@ -145,6 +220,8 @@ body.inMenu #controls,body.inMenu #hud,body.inMenu #strip,body.inMenu #msg{displ
 <button class="miniBtn" id="lightBtn">💡<small>كشاف</small></button>
 <button class="miniBtn" id="camBtn">🎥<small>كاميرا</small></button>
 <button class="miniBtn" id="pauseBtn">⏸<small>إيقاف</small></button>
+<button class="miniBtn" id="rearLightBtn">🔦<small>خلفي</small></button>
+<button class="miniBtn" id="fuelBtn">⛽<small>تموين</small></button>
 <button class="miniBtn danger" id="emergBtn">🛑<small>طوارئ</small></button>
 </div>
 </div></div>
@@ -154,26 +231,86 @@ const $=id=>document.getElementById(id), cv=$("cv"), ctx=cv.getContext("2d");
 const METRO=["حلوان","عين حلوان","جامعة حلوان","وادي حوف","حدائق حلوان","المعصرة","طرة الأسمنت","كوتسيكا","طرة البلد","ثكنات المعادي","المعادي","حدائق المعادي","دار السلام","الزهراء","مار جرجس","الملك الصالح","السيدة زينب","سعد زغلول","أنور السادات","جمال عبد الناصر","أحمد عرابي","الشهداء","غمرة","الدمرداش","منشية الصدر","كوبري القبة","حمامات القبة","سراي القبة","حدائق الزيتون","حلمية الزيتون","المطرية","عين شمس","عزبة النخل","المرج","المرج الجديدة"];
 const TRAIN=["القاهرة (رمسيس)","شبرا الخيمة","قليوب","بنها","بركة السبع","طنطا","كفر الزيات","إيتاي البارود","دمنهور","أبو حمص","كفر الدوار","سيدي جابر","الإسكندرية (محطة مصر)"];
 const MICRO=["التحرير","رمسيس","العتبة","باب الشعرية","غمرة","العباسية","أرض المعارض","مدينة نصر","مكرم عبيد","السراج مول","الحي العاشر","زهراء مدينة نصر"];
+const DAWAHI1=["كفر الزيات","الدلجمون","قصر نصر الدين","كفر مشلا","مشلا","عزبة الحطيم","طنوب","كوم مازن","عمروس","بشتامي","زاوية البقلي","دناصور","دنشواي","الشهداء","عشما","العراقية","منشية سلطان","سانجرج","منوف"];
+const DAWAHI2=["طنطا","الرجدية","شبشير الحصة","محلة روح","صفط تراب","منية شنتا عياش","منشية البكري","المحلة الكبرى","غزل المحلة","محلة أبو علي القنطرة","الراهبين","سمنود","ميت خلف","ميت عساس","كفر العرب","ميت الكرما","طلخا","المنصورة"];
+const DAWAHI3=["المنصورة","سماد طلخا","ميت عنتر","شرنقاش","الطويلة","ديسط","بطرة","بسنديلة","المحفوظة","بلقاس"];
+const MANASHI=["رمسيس","إمبابة","بشتيل","بشتيل البلد","الكوم الأحمر","أوسيم","برطس","الجلاتمة","المناشي","ذات الكوم","نكلا","برقاش","القطا","القطا البلد","الجزيرة الوسطانية","أبو غالب","وردان","بني سلامة","الخطاطبة","الأخماس","الطرانة","كفر داود","البريجات","مديرية التحرير","أبو الخاوي","الطيرية","الطيرية البلد","الاتحاد","منشاة أبو رية","واقد","كفر بولين","كوم حمادة","النقيدي","صفط العنب","قليشان","المجدية","إيتاي البارود"];
+const YARD=["ورشة الفرز","مخرج الورشة","إشارة دخول رمسيس","رمسيس — رصيف 4","العربات — علامة الشبك"];
+const ABUQIR=["الإسكندرية (محطة مصر)","الحضرة","سيدي جابر","سبورتنج","سيدي بشر","المندرة","المعمورة","أبو قير"];
 const MODES={
  metro:{name:"🚇 مترو الخط الأول",desc:"حلوان ← المرج الجديدة · أبواب وإعلانات محطات",stations:METRO,gap:1250,limit:80,fare:8,color:"#1d7fd1",accent:"#ffd166",vehicle:"مترو",unlock:1,notchNames:["B2","B1","N","P1","P2","P3","P4"]},
  micro:{name:"🚐 ميكروباص",desc:"وسط البلد ← مدينة نصر · مواقف ورادار وزحمة",stations:MICRO,gap:900,limit:60,fare:7,color:"#f4f6f8",accent:"#e23b3b",vehicle:"ميكروباص",unlock:1,notchNames:["فرامل","تهدئة","N","أول","تاني","تالت","رابع"]},
- train:{name:"🚆 قطر القاهرة–إسكندرية",desc:"القاهرة ← إسكندرية · مواعيد ومزلقانات وفرامل هواء",stations:TRAIN,gap:15000,limit:120,fare:45,color:"#7a1f2b",accent:"#ffb52e",vehicle:"قطر",unlock:2,notchNames:["B2","B1","N","P1","P2","P3","P4"]}
+ train:{name:"🚆 قطر القاهرة–إسكندرية",desc:"القاهرة ← إسكندرية · مواعيد ومزلقانات وفرامل هواء",stations:TRAIN,gap:15000,limit:120,fare:45,color:"#7a1f2b",accent:"#ffb52e",vehicle:"قطر",unlock:2,notchNames:["B2","B1","N","P1","P2","P3","P4"]},
+ dawahi1:{name:"🚈 ضواحي كفر الزيات–منوف",desc:"خط ضواحي حقيقي · 19 محطة ريفية وقطر ضواحي واقف في المحطات",stations:DAWAHI1,gap:2400,limit:80,fare:10,color:"#14665a",accent:"#ffd166",vehicle:"قطر ضواحي",unlock:1,suburban:true,line:"كفر الزيات – منوف",notchNames:["B2","B1","N","P1","P2","P3","P4"]},
+ dawahi2:{name:"🚈 ضواحي طنطا–المنصورة",desc:"عبر المحلة الكبرى وسمنود · 18 محطة دلتا",stations:DAWAHI2,gap:3000,limit:90,fare:12,color:"#17557a",accent:"#ffb52e",vehicle:"قطر ضواحي",unlock:1,suburban:true,line:"طنطا – المنصورة",notchNames:["B2","B1","N","P1","P2","P3","P4"]},
+ dawahi3:{name:"🚈 ضواحي المنصورة–بلقاس",desc:"خط قصير بين القرى · 10 محطات",stations:DAWAHI3,gap:2200,limit:70,fare:8,color:"#5a3d7a",accent:"#7ee0c8",vehicle:"قطر ضواحي",unlock:1,suburban:true,line:"المنصورة – بلقاس",notchNames:["B2","B1","N","P1","P2","P3","P4"]},
+ manashi:{name:"🚆 خط المناشي رمسيس–إيتاي",desc:"رمسيس وإمبابة وبشتيل والكوم الأحمر وأوسيم والمناشي ونكلا حتى إيتاي البارود · 37 محطة",stations:MANASHI,gap:2600,limit:90,fare:15,color:"#7a4a1f",accent:"#ffd166",vehicle:"قطر",unlock:1,suburban:true,line:"رمسيس – إيتاي البارود (المناشي)",notchNames:["B2","B1","N","P1","P2","P3","P4"]},
+ abuquir:{name:"🚈 ديزل أبو قير",desc:"إسكندرية ← أبو قير على البحر · سرينة الديزل المميزة",stations:ABUQIR,gap:2000,limit:70,fare:8,color:"#1f6f8b",accent:"#ffb52e",vehicle:"ديزل أبو قير",unlock:1,suburban:true,line:"إسكندرية – أبو قير",notchNames:["B2","B1","N","P1","P2","P3","P4"]},
+ yard:{name:"🛠 مهمة ورشة الفرز — رمسيس 4",desc:"اخرج بالجرار من الورشة وادخل رمسيس رصيف 4 واشبك في العربات عند علامة الوقوف بالظبط — تجاوزها فشل، وخلي بالك من الوقود وحد السرعة 25",stations:YARD,gap:650,limit:25,fare:0,color:"#c8102e",accent:"#e8ecee",vehicle:"جرار",unlock:1,yard:true,line:"ورشة الفرز – رمسيس رصيف 4",notchNames:["B2","B1","N","P1","P2","P3","P4"]},
+ freight:{name:"🚂 قطار بضاعة + سبنسة",desc:"جرار و15 عربة بضاعة وسبنسة في الآخر · رزعة العربات عند الإقلاع",stations:TRAIN,gap:15000,limit:80,fare:60,color:"#4a3728",accent:"#e67e22",vehicle:"قطار بضاعة",unlock:1,freight:true,line:"بضاعة القاهرة – إسكندرية",notchNames:["B2","B1","N","P1","P2","P3","P4"]}
 };
-let save={money:24000,level:1,xp:0,trips:0,day:new Date().toDateString(),missions:[0,0,0],sound:false};
+/* أنواع القطارات لكل خط — قابلة للاختيار من القائمة */
+const TRAIN_TYPES={
+ train:[["تالجو","#e8ecee","#c8102e","prl",140,3],["إسباني","#e8ecee","#c8102e","class",120,3],
+  ["روسي مكيف","#eef1f3","#c8102e","general",120,3],["روسي عادي","#dfe5e8","#1d4e89","general",100,3],
+  ["إسباني مطور","#eef1f3","#c8102e","prl",130,3],["أبو الهول","#e8ecee","#c8102e","prl",120,3],
+  ["نوم مختلط","#2c3e70","#ffb52e","canadian",110,3],
+  ["VIP","#f2f4f5","#c8102e","wabtec",140,3],["VIP 935","#eef1f3","#8a1420","es30",140,3],["فرنساوي","#20503c","#f4f6f8","class",120,3],
+  ["فرنساوي مطور","#2a6b50","#ffd166","class",130,3],["توربيني","#e8ecee","#c8102e","wabtec",140,2]],
+ metro:[["مترو مكيف","#1d7fd1","#ffd166","metro",80,2],["مترو عادي","#7a1f2b","#f4f6f8","metro",80,2]],
+ micro:[["ميكروباص أجرة","#f4f6f8","#e23b3b","micro",60,1]],
+ dawahi1:[["تحيا مصر","#14665a","#ffd166","class",80,2],["روسي عادي","#3d5a73","#cfd8dc","general",80,2],["محسّن","#6b7c8d","#ffb52e","canadian",70,2]],
+ dawahi2:[["تحيا مصر","#17557a","#ffb52e","class",90,2],["روسي مكيف","#17557a","#7ee0ff","general",90,2],["محسّن","#6b7c8d","#ffd166","canadian",80,2]],
+ dawahi3:[["تحيا مصر","#5a3d7a","#7ee0c8","class",70,2],["محسّن","#6b7c8d","#ffb52e","canadian",65,2]],
+ manashi:[["روسي عادي","#7a4a1f","#ffd166","general",90,3],["تحيا مصر","#14665a","#ffd166","class",90,2],["روسي مكيف","#17557a","#7ee0ff","general",100,3]],
+ abuquir:[["ديزل أبو قير","#1f6f8b","#ffb52e","abuquir",70,2]],
+ yard:[["جرار كلاس","#c8102e","#e8ecee","class",25,1],["جرار وابتك","#263238","#ffb52e","wabtec",25,1],["جرار PRL","#c8102e","#e8ecee","prl",25,1],["جرار جنرال","#37474f","#7ee0ff","general",25,1],["خنفس","#b8860b","#263238","khanfas",20,1],
+  ["دشاش مخصوص","#5d4037","#ffb52e","dashash",20,1],["EMD G22","#37474f","#7ee0ff","g22",25,1]],
+ freight:[["جرار كلاس","#4a3728","#e67e22","class",80,15],["جرار وابتك","#263238","#ffb52e","wabtec",90,15],
+  ["جرار جنرال","#37474f","#7ee0ff","general",85,15],["جرار كندي","#5d4037","#ffd166","canadian",80,15],["جرار PRL","#c8102e","#e8ecee","prl",90,15],
+  ["GE ES30ACI 2019","#dfe5e8","#c8102e","es30",100,15],["Wabtec 2022","#e8ecee","#1d4e89","wabtec22",100,15],
+  ["Henschel A22T","#7a4a1f","#ffd166","henschel",85,15],["EMD G22","#37474f","#7ee0ff","g22",85,15],
+  ["Class 66","#263238","#ffb52e","class66",95,15],["ES40ACI","#dfe5e8","#14665a","es40",105,15]]
+};
+let trainTypeIdx=0,freeMode=false,freeIdx=0,timeScale=1,qualityMode="auto",yardDestIdx=0,archFilter="";
+const YARD_DESTS=[["رمسيس — رصيف 4","ورشة الفرز"],["طنطا — رصيف 2","حوش طنطا"],["إسكندرية محطة مصر — رصيف 3","حوش إسكندرية"],["المنصورة — رصيف 1","حوش المنصورة"],["حوش تخزين — سكة 7","ورشة الفرز"],["خريطة جديدة — تحت الإنشاء","ورشة الفرز"]];
+const CROSSINGS={train:["مزلقان شبرا الخيمة","مزلقان قليوب","مزلقان بنها","مزلقان بركة السبع","مزلقان طنطا","مزلقان كفر الزيات","مزلقان دمنهور","مزلقان كفر الدوار"],
+manashi:["مزلقان إمبابة","مزلقان بشتيل","مزلقان أوسيم","مزلقان المناشي","مزلقان نكلا","مزلقان وردان","مزلقان الخطاطبة","مزلقان كوم حمادة"],
+dawahi1:["مزلقان الدلجمون","مزلقان طنوب","مزلقان الشهداء","مزلقان منوف"],
+dawahi2:["مزلقان المحلة الكبرى","مزلقان سمنود","مزلقان طلخا"],
+abuquir:["مزلقان الحضرة","مزلقان سيدي بشر","مزلقان المندرة","مزلقان أبو قير"]};
+function allTypes(){const out=[];Object.entries(TRAIN_TYPES).forEach(([k,arr])=>arr.forEach(t=>out.push(t)));return out}
+function curType(){if(freeMode){const a=allTypes();return a[Math.min(freeIdx,a.length-1)]}
+ const arr=TRAIN_TYPES[modeKey]||TRAIN_TYPES.train;
+ return arr[Math.min(trainTypeIdx,arr.length-1)]}
+const LOCO_NAMES={class:"جرار كلاس (هنشل)",wabtec:"جرار وابتك",general:"جرار جنرال",
+ canadian:"جرار كندي",prl:"جرار PRL",es30:"GE ES30ACI 2019",wabtec22:"Wabtec 2022",henschel:"Henschel A22T",g22:"EMD G22",class66:"Class 66",es40:"ES40ACI",khanfas:"خنفس (مناورة)",dashash:"دشاش مخصوص",abuquir:"ديزل أبو قير",metro:"مترو",micro:"ميكروباص"};
+const isRail=()=>modeKey!=="micro";
+let save={money:24000,level:1,xp:0,trips:0,day:new Date().toDateString(),missions:[0,0,0],sound:false,archive:[],upgrades:{engine:0,brakes:0,ac:0,seats:0,workshop:0},reputation:70,stationUp:{clean:0,light:0,security:0,kiosk:0},custom:null,journey:null,job:null};
 try{Object.assign(save,JSON.parse(localStorage.getItem("alaAlkhatV1")||"{}"))}catch(e){}
 if(save.day!==new Date().toDateString()){save.day=new Date().toDateString();save.missions=[0,0,0]}
 const persist=()=>localStorage.setItem("alaAlkhatV1",JSON.stringify(save));
-let modeKey="metro", S=null, night=false, rain=false, cam=0, paused=false, last=performance.now(), walkers=[], traffic=[];
+let modeKey="metro", S=null, night=false, rain=false, dayPhase="day", cam=0, paused=false, last=performance.now(), walkers=[], traffic=[];
 let T=0, vis=0, wheelA=0, puffs=[], sparks=[];
 const MISSIONS=[["اوصل 3 محطات في معادك",3,300],["انقل 60 راكب",60,500],["اخلص رحلة من غير غرامة",1,400]];
 function fmtClock(min){min=((min%1440)+1440)%1440;return String(Math.floor(min/60)).padStart(2,"0")+":"+String(Math.floor(min%60)).padStart(2,"0")}
 function renderMenu(){
  $("modes").innerHTML=Object.entries(MODES).map(([k,m])=>{
   const locked=save.level<m.unlock;
-  return `<div class="mode ${k===modeKey?"sel":""} ${locked?"locked":""}" data-mode="${k}"><h3>${m.name}${locked?" 🔒":""}</h3><span>${m.desc}</span><span>${locked?"يفتح في مستوى "+m.unlock:m.stations.length+" محطة · حد "+m.limit+" كم/س · أجرة "+m.fare+" ج"}</span><button class="modePlay" data-play="${k}" ${k===modeKey?'id="playBtn"':""} ${locked?"disabled":""}>▶ العب</button></div>`}).join("");
+  const snap=save.runs&&save.runs[k];
+  return `<div class="mode ${k===modeKey?"sel":""} ${locked?"locked":""}" data-mode="${k}"><h3>${m.name}${locked?" 🔒":""}</h3><span>${m.desc}</span><span>${locked?"يفتح في مستوى "+m.unlock:m.stations.length+" محطة · حد "+m.limit+" كم/س · أجرة "+m.fare+" ج"}</span><button class="modePlay" data-play="${k}" ${k===modeKey?'id="playBtn"':""} ${locked?"disabled":""}>▶ رحلة جديدة</button>${snap&&!locked?`<button class="modeResume" data-resume="${k}">↩ استئناف من ${m.stations[Math.min(snap.nextIdx,m.stations.length-1)]||""} · نقاط ${snap.score}</button>`:""}</div>`}).join("");
  document.querySelectorAll(".mode").forEach(c=>c.onclick=()=>{const k=c.dataset.mode;
-  if(save.level<MODES[k].unlock)return;modeKey=k;renderMenu()});
- document.querySelectorAll(".modePlay").forEach(b=>b.onclick=e=>{e.stopPropagation();modeKey=b.dataset.play;newRun()});
+  if(save.level<MODES[k].unlock)return;modeKey=k;trainTypeIdx=0;renderMenu()});
+ document.querySelectorAll(".modePlay").forEach(b=>b.onclick=e=>{e.stopPropagation();if(modeKey!==b.dataset.play)trainTypeIdx=0;modeKey=b.dataset.play;newRun()});
+ document.querySelectorAll(".modeResume").forEach(b=>b.onclick=e=>{e.stopPropagation();modeKey=b.dataset.resume;newRun(true)});
+ const tt=freeMode?allTypes():(TRAIN_TYPES[modeKey]||[]);
+ const selIdx=freeMode?freeIdx:trainTypeIdx;
+ $("trainTypes").innerHTML="<h4>"+(freeMode?"🆓 وضع حر: اختار أي قطر لأي خط":"🚆 اختار قطر الخط ده:")+"</h4><div class='ttRow'>"+
+  tt.map((t,i)=>`<button class="ttBtn ${i===selIdx?"sel":""}" data-tt="${i}">${t[0]}</button>`).join("")+
+  "</div><div style='font-size:12.5px;opacity:.85;margin-top:6px'>السرينة: "+LOCO_NAMES[curType()[3]]+" · حد السرعة "+curType()[4]+" كم/س</div>"+
+  (modeKey==="yard"?"<button class='ttBtn' id='yardDestBtn' style='margin-top:8px'>🏁 وجهة المناورة: "+YARD_DESTS[yardDestIdx][0]+" (من "+YARD_DESTS[yardDestIdx][1]+") — دوس للتغيير</button>":"");
+ document.querySelectorAll(".ttBtn[data-tt]").forEach(b=>b.onclick=()=>{if(freeMode)freeIdx=+b.dataset.tt;else trainTypeIdx=+b.dataset.tt;renderMenu();beep(700,.08)});
+ const yd=$("yardDestBtn");if(yd)yd.onclick=()=>{yardDestIdx=(yardDestIdx+1)%YARD_DESTS.length;renderMenu();beep(760,.08)};
  $("missions").innerHTML="<b>📋 مهمات النهارده</b><br>"+MISSIONS.map((m,i)=>`${save.missions[i]>=m[1]?"✅":"⬜"} ${m[0]} (${Math.min(save.missions[i],m[1])}/${m[1]}) · +${m[2]} ج`).join("<br>");
  updateChips();
 }
@@ -217,15 +354,59 @@ function audioUpdate(dt){if(!eng||!save.sound)return;
  eng.sg.gain.setTargetAtTime(squeal,t,.1);
  if(squeal)eng.sq.frequency.setTargetAtTime(2300+spd*8,t,.1);
  if(S&&!paused&&modeKey!=="micro"&&spd>5){jointAcc+=spd*dt;
-  if(jointAcc>26){jointAcc=0;const v=Math.min(.14,.04+spd*.0012);railClick(v);
-   setTimeout(()=>railClick(v*.8),95)}}}
+  if(jointAcc>17){jointAcc=0;const v=Math.min(.17,.05+spd*.0014);railClick(v); /* صوت الفلنكات: طقة كل عجلة */
+   setTimeout(()=>railClick(v*.85),72)}}}
+let echoNode=null;
+function getEcho(){if(!eng)return null;
+ if(!echoNode){const d=AC.createDelay(1);d.delayTime.value=.27;
+  const fb=AC.createGain();fb.gain.value=.34;
+  const wet=AC.createGain();wet.gain.value=.5;
+  const fl=AC.createBiquadFilter();fl.type="lowpass";fl.frequency.value=2200;
+  d.connect(fl);fl.connect(fb);fb.connect(d);fl.connect(wet);wet.connect(eng.master);
+  echoNode=d}
+ return echoNode}
+const SIRENS={class:[185,233],wabtec:[146.8,185,220],general:[164.8,207.7,246.9],
+ canadian:[196,246.9],prl:[220,277.2,329.6],es30:[138.6,174.6,207.7],wabtec22:[130.8,164.8,196],henschel:[174.6,220],g22:[155.6,196,233.1],class66:[123.5,155.6],es40:[116.5,146.8,185],khanfas:[329.6,415.3],dashash:[277.2,349.2],abuquir:[523.3],metro:[311,370],micro:[392,494],train:[185,233]};
 function hornSound(){if(!ensureAudio())return;
+ const loco=S&&S.m.loco?S.m.loco:modeKey;
+ const f=SIRENS[loco]||SIRENS.class;
+ const echo=getEcho();
+ f.forEach(fr=>{const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;
+  o.type=loco==="abuquir"?"triangle":"sawtooth";o.frequency.value=fr;
+  if(loco==="class")o.frequency.linearRampToValueAtTime(fr*1.03,t+.5);
+  fl.type="lowpass";fl.frequency.value=loco==="wabtec"?950:1500;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.085,t+.04);
+  g.gain.setValueAtTime(.085,t+.42);g.gain.exponentialRampToValueAtTime(.001,t+.65);
+  o.connect(fl);fl.connect(g);g.connect(eng.master);if(echo)g.connect(echo);
+  o.start(t);o.stop(t+.7)});
+ if(S)logArchive("📯 سرينة","صفّرت بسرينة "+LOCO_NAMES[loco]+" بصداها.");
+ return;
+ if(false){
  const f=modeKey==="train"?[185,233]:modeKey==="metro"?[311,370]:[392,494];
  f.forEach(fr=>{const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;
   o.type="sawtooth";o.frequency.value=fr;fl.type="lowpass";fl.frequency.value=1400;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.03);
   g.gain.setValueAtTime(.09,t+.38);g.gain.exponentialRampToValueAtTime(.001,t+.55);
-  o.connect(fl);fl.connect(g);g.connect(eng.master);o.start(t);o.stop(t+.6)})}
+  o.connect(fl);fl.connect(g);g.connect(eng.master);o.start(t);o.stop(t+.6)})}}
+function couplingClank(wagons){const n=wagons||8;
+ logArchive("🔩 رزعة","العربات رزعت ورا بعضها عند الإقلاع ("+n+" رزعة) لحد السبنسة.");
+ if(!ensureAudio())return;
+ const echo=getEcho();
+ for(let i=0;i<n;i++){const t0=AC.currentTime+i*.16;
+  const src=AC.createBufferSource();src.buffer=eng.noiseBuf;
+  const f=AC.createBiquadFilter();f.type="bandpass";
+  f.frequency.value=900-i*45;f.Q.value=7;
+  const g=AC.createGain();g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(Math.max(.03,.16-i*.012),t0+.012);
+  g.gain.exponentialRampToValueAtTime(.001,t0+.22);
+  src.connect(f);f.connect(g);g.connect(eng.master);if(echo)g.connect(echo);
+  src.start(t0);src.stop(t0+.3);
+  const o=AC.createOscillator(),og=AC.createGain();
+  o.type="square";o.frequency.setValueAtTime(150-i*6,t0);
+  o.frequency.exponentialRampToValueAtTime(62,t0+.14);
+  og.gain.setValueAtTime(.07,t0);og.gain.exponentialRampToValueAtTime(.001,t0+.18);
+  o.connect(og);og.connect(eng.master);o.start(t0);o.stop(t0+.2)}
+}
 function beep(f,d=.15,type="sine",g=.12){if(!ensureAudio())return;try{
  const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;
  v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
@@ -237,16 +418,75 @@ function announce(text,speak){const el=$("msg");el.textContent=text;el.classList
   u.lang="ar-EG";u.rate=1;
   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("ar"));if(v)u.voice=v;
   speechSynthesis.speak(u)}catch(e){}}}
-function newRun(){
- const m=MODES[modeKey];
- S={m,pos:0,speed:modeKey==="train"?30:modeKey==="micro"?14:16,notch:2,doorAnim:0,signalWait:0,doors:null,light:false,onboard:modeKey==="micro"?4:120,clock:7*60+30,nextIdx:1,
+/* ===== أرشيف تعليمات رئيس الحركة + مذيع المحطة ===== */
+function logArchive(who,text){if(!Array.isArray(save.archive))save.archive=[];
+ const t=S?fmtClock(S.clock):fmtClock(450);
+ save.archive.unshift({t,who,text});save.archive=save.archive.slice(0,60);persist();
+ if($("archive").classList.contains("open"))renderArchive()}
+function renderArchive(){const all=Array.isArray(save.archive)?save.archive:[];
+ const list=archFilter?all.filter(e=>e.who.includes(archFilter)):all;
+ $("archiveList").innerHTML=list.length?list.map(e=>
+  `<div class="ent"><span class="tm">🕐 ${e.t}</span> <span class="who">${e.who}</span><br>${e.text}</div>`).join("")
+  :'<div class="ent">لسه مفيش تعليمات — ابدأ رحلة وهتلاقي كل تعليمة مكتوبة هنا.</div>'}
+let annTimer=0,annIdx=0;
+function stationAnnouncer(text){const el=$("announcer");
+ el.textContent="📢 مذيع المحطة: "+text;el.classList.add("show");
+ clearTimeout(annTimer);annTimer=setTimeout(()=>el.classList.remove("show"),6500);
+ logArchive("📢 مذيع المحطة",text);
+ stationChime();
+ if(save.sound&&"speechSynthesis"in window){try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="ar-EG";u.rate=.94;u.pitch=.68;
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("ar"));
+  const male=vs.find(v=>/male|رجل|hamed|naayf|shakir/i.test(v.name))||vs[0];
+  if(male)u.voice=male;
+  speechSynthesis.speak(u)}catch(e){}}}
+function stationChime(){if(!ensureAudio())return;
+ const echo=getEcho();
+ [784,587].forEach((fr,i)=>{const t0=AC.currentTime+i*.34;
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type="sine";o.frequency.value=fr;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.11,t0+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t0+.85);
+  o.connect(g);g.connect(eng.master);if(echo)g.connect(echo);
+  o.start(t0);o.stop(t0+.9)})}
+const ANN_APPROACH=["يا جماعة الخير، القطر بيقرّب من محطة {s}، اللي نازل يجهّز نفسه وحاجته على مهله.",
+"تنبيه يا حضرات: محطة {s} على طول، خليكوا بعيد عن حافة الرصيف لو سمحتوا.",
+"أهلًا بيكم يا ركابنا، المحطة الجاية {s}، واللي معاه تذكرة يخليها جاهزة للكمسري."];
+const ANN_ARRIVE=["وصلنا محطة {s} يا جماعة، انزلوا على مهلكم وخدوا بالكم من الفرق بين القطر والرصيف.",
+"محطة {s}، اللي نازل يتفضل واللي راكب يوسّع لغيره، ربنا يوصّلكم بالسلامة."];
+const ANN_DEPART=["القطر هيتحرك من محطة {s}، ابعدوا عن الأبواب يا جماعة لو سمحتوا.",
+"قيام من {s}، اللي لسه على الرصيف يستنى القطر اللي جاي، ما تجروش ورا القطر."];
+function annPick(arr,st){return arr[(annIdx++)%arr.length].replace("{s}",st)}
+function bossOrder(text){logArchive("🚦 رئيس الحركة",text);announce("🚦 "+text)}
+function snapshotRun(){if(!S||S.finished)return;save.runs=save.runs||{};
+ save.runs[modeKey]={pos:Math.round(S.pos),nextIdx:S.nextIdx,onboard:S.onboard,score:S.score,
+  clock:Math.round(S.clock),fuel:Math.round(S.fuel||100),trainNo:S.trainNo,served:S.served,
+  carried:S.carried,typeIdx:trainTypeIdx,freeMode,freeIdx,yardDestIdx};persist()}
+function newRun(resume){
+ const m=Object.assign({},MODES[modeKey]);
+ const snap=resume&&save.runs?save.runs[modeKey]:null;
+ if(snap){trainTypeIdx=snap.typeIdx||0;freeMode=!!snap.freeMode;freeIdx=snap.freeIdx||0;yardDestIdx=snap.yardDestIdx||0}
+ if(m.yard){const d=YARD_DESTS[yardDestIdx];
+  m.stations=[d[1],"مخرج الحوش","إشارة الدخول",d[0],"العربات — علامة الشبك"];
+  m.line=d[1]+" – "+d[0]}
+ const tt=curType();m.color=save.custom?save.custom.color:tt[1];m.accent=save.custom?save.custom.accent:tt[2];m.loco=tt[3];m.limit=tt[4];m.cars=tt[5];m.typeName=tt[0];
+ MODES[modeKey].color=m.color;MODES[modeKey].accent=m.accent;MODES[modeKey].cars=tt[5];MODES[modeKey].loco=tt[3];MODES[modeKey].typeName=tt[0];
+ S={m,pos:0,speed:modeKey==="train"?30:modeKey==="micro"?14:m.yard?0:16,notch:2,doorAnim:0,signalWait:0,doors:null,light:false,onboard:modeKey==="micro"?4:m.yard||m.freight?0:120,fuel:m.yard?38:100,fuelWarn1:false,fuelWarn2:false,coupled:false,failed:false,overspeedT:0,rearLight:false,satisfaction:82,condition:96,energy:88,dayEarn:0,choice:null,radioLive:false,radioT:25,bossDone:false,fault:null,request:null,reqT:0,eventT:40,acOn:false,radioOn:false,clock:7*60+30,nextIdx:1,
     due:90,score:0,fines:0,stoppedAt:-1,served:0,carried:0,signalAt:m.gap*.55,signalRed:Math.random()<.5,
-    radarAt:m.gap*1.6,trainNo:modeKey==="train"?903+Math.floor(Math.random()*20):modeKey==="metro"?"M1-"+(100+Math.floor(Math.random()*30)):"ميكروباص ٤٢",
-    finished:false,doorTimer:0,radio:0,announcedIdx:0};
+    radarAt:m.gap*1.6,trainNo:modeKey==="train"||m.freight?903+Math.floor(Math.random()*20):modeKey==="metro"?"M1-"+(100+Math.floor(Math.random()*30)):modeKey==="micro"?"ميكروباص ٤٢":600+Math.floor(Math.random()*299),
+    finished:false,doorTimer:0,radio:0,announcedIdx:0,conductorT:0,tickets:0,clankT:0,opp:null,oppTimer:14+Math.random()*14,flashT:0,flashBase:false,orderIdx:0};
+ if(snap){S.pos=snap.pos;S.nextIdx=Math.min(snap.nextIdx,m.stations.length-1);S.onboard=snap.onboard;
+  S.score=snap.score;S.clock=snap.clock;S.fuel=snap.fuel;S.trainNo=snap.trainNo;S.served=snap.served;
+  S.carried=snap.carried;S.speed=0;S.stoppedAt=S.nextIdx-1;S.signalAt=S.pos+m.gap*.55}
+ S.crossIdx=0;S.crossAt=0;S.crossName="";S.snapT=0;S.delayAskT=20;
  vis=0;wheelA=0;puffs=[];walkers=[];traffic=Array.from({length:8},(_,i)=>({x:Math.random()*4000,lane:i%2,v:20+Math.random()*30,c:["#e23b3b","#2e86de","#f7b731","#20bf6b","#8854d0"][i%5]}));
  $("menu").style.display="none";document.body.classList.remove("inMenu");paused=false;ensureAudio();
- announce("🚉 الجاية: "+m.stations[1],"المحطة الجاية "+m.stations[1]);
+ announce(snap?"↩ استأنفت رحلتك — الجاية: "+m.stations[S.nextIdx]:"🚉 الجاية: "+m.stations[1],"المحطة الجاية "+m.stations[S.nextIdx]);
+ if(m.yard)bossOrder("مهمة الورشة: اخرج بالجرار من ورشة الفرز على مهلك، حد السرعة 25، ادخل رمسيس رصيف 4 واقف عند علامة الشبك بالظبط واشبك في العربات. الوقود "+Math.round(S.fuel)+"٪ — موّن قبل ما يخلص، وتجاوز العلامة فشل المهمة.");
+ else bossOrder("قطر "+S.trainNo+" ("+m.typeName+" · "+LOCO_NAMES[m.loco]+") على خط "+(m.line||m.name.replace(/^[^ ]+ /,""))+": اتحرك على مهلك، أول وقفة "+m.stations[1]+"، والتزم بحد السرعة "+m.limit+".");
+ if(isRail()&&!m.yard)setTimeout(()=>{if(S&&!S.finished)stationAnnouncer(annPick(ANN_APPROACH,m.stations[1]))},2600);
  beep(660,.2);
+ if(!save.seenHelp){save.seenHelp=1;persist();setTimeout(()=>{if(S&&!S.finished)showHelp()},900)}
 }
 function stationPos(i){return i*S.m.gap}
 function nextStation(){return S.nextIdx<S.m.stations.length?S.m.stations[S.nextIdx]:null}
@@ -256,41 +496,169 @@ function serveStation(){
  const up=modeKey==="micro"?3+Math.floor(Math.random()*8):18+Math.floor(Math.random()*45);
  const down=Math.min(S.onboard,modeKey==="micro"?Math.floor(Math.random()*6):12+Math.floor(Math.random()*40));
  S.onboard=Math.max(0,S.onboard-down)+up;S.carried+=up;save.missions[1]+=up;
- const earn=up*m.fare+(off<25?50:0);save.money+=earn;S.score+=100+(off<25?50:0);
+ const earn=fareCalc(up)+(off<25?50:0);save.money+=earn;S.score+=100+(off<25?50:0);
+ if(off<25)addSat(5,"وقوف دقيق في المنطقة الخضراء");else if(off>55)addSat(-4,"وقوف بعيد عن علامة الرصيف");
  if(S.due>=0){save.missions[0]++}
  S.served++;S.stoppedAt=idx;S.nextIdx++;S.due=modeKey==="train"?600:modeKey==="metro"?150:120;
  S.signalAt=S.pos+m.gap*.55;S.signalRed=Math.random()<.45;S.radarAt=S.pos+m.gap*1.5;
  walkers=Array.from({length:Math.min(14,up)},(_,i)=>({x:-160+i*26,t:Math.random(),c:["#e67e22","#2980b9","#27ae60","#c0392b","#8e44ad","#d4ac0d"][i%6]}));
- announce(`🚉 ${name} · +${earn} ج${off<25?" ⭐":""}`,"محطة "+name+(S.nextIdx<m.stations.length?". المحطة الجاية "+m.stations[S.nextIdx]:". آخر الخط"));
+ announce(`🚉 ${name} · +${earn} ج (تذاكر مسافة×درجة ${classMult()}×)${off<25?" ⭐ منطقة خضراء":""}`,"محطة "+name+(S.nextIdx<m.stations.length?". المحطة الجاية "+m.stations[S.nextIdx]:". آخر الخط"));
+ if(isRail())stationAnnouncer(annPick(ANN_ARRIVE,name));
+ conductorCollect(name);
  beep(880,.18);beep(1174,.22,"sine",.08);
+ S.dayEarn+=earn;S.energy=Math.min(100,S.energy+4);bossCheck(off);
+ if(!save.firstReward){save.firstReward=1;save.money+=1000;S.dayEarn+=1000;
+  announce("🎁 مكافأة أولى سخية +1000 ج — أهلاً بيك على الخط يا كابتن");
+  logArchive("🎁 مكافأة","مكافأة أول وقفة 1000 ج.");addRep(2,"بداية قوية")}
+ const kiosk=(save.stationUp.kiosk||0)*25;if(kiosk){save.money+=kiosk;S.dayEarn+=kiosk}
+ addSat((save.stationUp.clean||0)*.8+(save.stationUp.light||0)*.5,"محطة مطورة");
+ if(save.job){save.job.left--;if(save.job.left<=0){save.money+=save.job.pay;S.dayEarn+=save.job.pay;
+   announce("💼 خلصت "+save.job.name+" +"+save.job.pay+" ج");logArchive("💼 مهنة جانبية","خلصت "+save.job.name+" وخدت "+save.job.pay+" ج.");
+   addRep(2,"مهنة جانبية ناجحة");save.job=null}}
+ if(save.journey&&save.journey.legs[save.journey.idx]===modeKey){save.journey.served++;
+  if(save.journey.served>=2){save.journey.idx++;save.journey.served=0;save.money+=600;
+   if(save.journey.idx>=3){save.journey=null;announce("🧭 خلصت الرحلة متعددة الوسائل كلها +600 ج");addRep(5,"رحلة متعددة ناجحة")}
+   else{announce("🧭 مرحلة خلصت +600 ج — الوسيلة الجاية جاهزة من القائمة");logRadio("مرحلة الرحلة خلصت، انتقل للوسيلة اللي بعدها من القائمة.")}}}
+ if(Math.random()<.3)setTimeout(()=>spawnNegotiation(),1600);
  checkMissions();persist();updateChips();
  if(S.nextIdx>=m.stations.length)finishRun();
 }
+function addRep(d,why){save.reputation=Math.max(0,Math.min(100,(save.reputation??70)+d));
+ if(why)logArchive("⭐ سمعة",(d>0?"+":"")+d+" — "+why+". سمعتك "+Math.round(save.reputation)+"/100");persist()}
+const PAX_TYPES=[["طالب",.6],["موظف",1],["عيلة",1.3],["سائح",1.8],["تاجر بشنط",1.5],["جندي",.7]];
+function showChoice(text,aLabel,bLabel,onA,onB){if(!S)return;
+ S.choice={onA,onB};$("choiceText").textContent=text;
+ $("choiceA").textContent=aLabel;$("choiceB").textContent=bLabel;
+ $("choiceBox").style.display="block"}
+function hideChoice(){$("choiceBox").style.display="none";if(S)S.choice=null}
+function spawnNegotiation(){if(!S||S.choice)return false;
+ const p=PAX_TYPES[Math.floor(Math.random()*PAX_TYPES.length)];
+ const full=Math.round(S.m.fare*classMult()*4),offer=Math.round(full*(.55+Math.random()*.25));
+ showChoice("🧑 "+p[0]+" بيفاوضك: «يا كابتن خد "+offer+" ج بدل "+full+" وأنا هركب على طول»",
+  "🤝 اقبل "+offer+" ج","💰 الأجرة كاملة "+full+" ج",
+  ()=>{save.money+=offer;S.dayEarn+=offer;addSat(5,"قبلت مفاوضة أجرة");addRep(2,"مرونة مع راكب");
+   announce("🤝 قبلت "+offer+" ج والراكب مبسوط");logArchive("🤝 مفاوضة","قبلت "+offer+" ج من "+p[0]+" بدل "+full+" ج.");persist();updateChips()},
+  ()=>{if(Math.random()<.6){save.money+=full;S.dayEarn+=full;announce("💰 دفع الأجرة كاملة "+full+" ج")}
+   else{addSat(-4,"راكب مشي بعد رفض المفاوضة");addRep(-2,"تشدد في الأجرة");announce("🚶 الراكب مشي وما ركبش")}
+   persist();updateChips()});
+ logArchive("🤝 مفاوضة",p[0]+" عرض "+offer+" ج بدل "+full+" ج.");return true}
+function spawnRoadChoice(){if(!S||S.choice)return false;
+ const evs=[
+  ["🚗 عربية عطلانة على المزلقان قدامك","📻 بلّغ لاسلكي واستنى","🐢 عدّي على مهلك جنبها",
+   ()=>{addRep(3,"بلغت عن خطر على المزلقان");S.score+=30;announce("📻 بلغت رئيس الحركة، الطريق هيتفتح")},
+   ()=>{addSat(-5,"عديت جنب عربية عطلانة");announce("😬 عدينا على مهلنا، الركاب قلقوا")}],
+  ["🧳 شنطة مشبوهة منسية في العربية","🚨 بلّغ الأمن فورًا","🙈 تجاهل وكمل",
+   ()=>{addRep(4,"بلغت عن شنطة مشبوهة");S.score+=40;announce("🚨 الأمن استلم الشنطة، تصرف صح")},
+   ()=>{addRep(-5,"تجاهلت شنطة مشبوهة");fine(150,"تجاهل بلاغ أمني")}],
+  ["🧑 راكب عايز ينزل في حتة مش محطة","🛑 اقف له على مهلك","🚉 المحطة الجاية قريبة",
+   ()=>{addSat(6,"وقفت لراكب في ظرف خاص");S.energy=Math.max(0,S.energy-2);announce("🛑 وقفنا له ونزل بالسلامة")},
+   ()=>{addSat(-3,"رفضت وقوف اضطراري");announce("🚉 هيستنى المحطة الجاية")}]];
+ const e=evs[Math.floor(Math.random()*evs.length)];
+ showChoice(e[0],e[1],e[2],e[3],e[4]);logArchive("🛣 حدث طريق",e[0]);return true}
+function conductorCollect(stationName){
+ if(!isRail()||S.m.freight||S.m.yard)return;
+ S.conductorT=7;
+ const checked=Math.min(S.onboard,14+Math.floor(Math.random()*26));
+ const noTicket=Math.random()<.55?1+Math.floor(Math.random()*3):0;
+ const bonus=noTicket*(S.m.fare+15);
+ S.tickets+=checked;if(bonus){save.money+=bonus;S.score+=noTicket*15}
+ const text="الكمسري لفّ على العربيات بعد "+stationName+": راجع "+checked+" تذكرة"+
+  (noTicket?"، ولقى "+noTicket+" من غير تذكرة دفعوا الأجرة وغرامة +"+bonus+" ج.":"، وكله تمام والتذاكر سليمة.");
+ logArchive("🎫 الكمسري",text);
+ setTimeout(()=>{if(S&&!S.finished)announce("🎫 الكمسري: "+checked+" تذكرة"+(noTicket?" · +"+bonus+" ج غرامات":" · كله تمام"))},1800);
+}
 function checkMissions(){MISSIONS.forEach((m,i)=>{if(save.missions[i]>=m[1]&&!save["done"+i]){save["done"+i]=1;save.money+=m[2];announce("🏆 "+m[0]+" +"+m[2]+" ج")}});
  save.xp+=10;if(save.xp>=save.level*100){save.level++;announce("⭐ مستوى "+save.level+" — خطوط جديدة اتفتحت")}}
-function finishRun(){S.finished=true;save.trips++;if(S.fines===0)save.missions[2]=1;checkMissions();persist();updateChips();
- announce(`🏁 آخر الخط! نقاط ${S.score} · ركاب ${S.carried}`,"وصلنا آخر الخط");beep(784,.3);beep(1046,.4)}
-function fine(amount,why){S.fines+=amount;save.money=Math.max(0,save.money-amount);announce("🚨 غرامة "+amount+" ج — "+why);beep(220,.35,"square",.1);persist();updateChips()}
+function finishRun(){S.finished=true;if(save.runs)delete save.runs[modeKey];save.trips++;if(S.fines===0)save.missions[2]=1;checkMissions();persist();updateChips();
+ announce(`🏁 آخر الخط! نقاط ${S.score} · ركاب ${S.carried} · كسبت النهارده ${S.dayEarn} ج · رضا ${Math.round(S.satisfaction)}٪`,"وصلنا آخر الخط");addRep(S.satisfaction>=75?3:S.satisfaction<45?-3:0,"نهاية يوم عمل");beep(784,.3);beep(1046,.4)}
+function fine(amount,why){S.fines+=amount;save.money=Math.max(0,save.money-amount);
+ announce("🚨 خصم "+amount+" ج — "+why+" · رصيدك "+save.money.toLocaleString("ar-EG")+" ج");
+ logArchive("🧾 خصم","اتخصم "+amount+" ج: "+why+". رصيدك بعد الخصم "+save.money.toLocaleString("ar-EG")+" ج، ومجموع غرامات الرحلة "+S.fines+" ج.");
+ beep(220,.35,"square",.1);persist();updateChips()}
+function logRadio(text){logArchive("📻 لاسلكي",text);announce("📻 "+text)}
+function satFace(v){return v>=90?"😍":v>=75?"🙂":v>=55?"😐":v>=35?"😟":"😡"}
+function addSat(d,why){if(!S)return;S.satisfaction=Math.max(0,Math.min(100,S.satisfaction+d));
+ if(why&&Math.abs(d)>=4)logArchive("🙂 رضا الركاب",(d>0?"+":"")+d+"٪ — "+why+". الرضا دلوقتي "+Math.round(S.satisfaction)+"٪ "+satFace(S.satisfaction))}
+function classMult(){const t=S?S.m.typeName||"":"";
+ if(/VIP|تالجو|توربيني/.test(t))return 2.2;if(/نوم/.test(t))return 1.8;
+ if(/مكيف|إسباني مطور|فرنساوي مطور|أبو الهول/.test(t))return 1.4;return 1}
+function fareCalc(up){const distF=Math.max(.6,Math.min(3,S.m.gap/4000));
+ return Math.round(up*S.m.fare*classMult()*distF*(1+(save.upgrades.seats||0)*.08))}
+const REQUESTS=[["quran","📻 شغّل قرآن يا كابتن"],["ac","❄ شغّل التكييف، الجو حر"],
+ ["announce","📢 قولنا المحطة الجاية إيه"],["slow","🐢 هدّي السرعة شوية، خايفين"],
+ ["window","🪟 افتح الشبابيك، عايزين هوا"]];
+function spawnRequest(kind){if(!S||S.onboard<=0||S.request)return false;
+ const r=kind?REQUESTS.find(x=>x[0]===kind):REQUESTS[Math.floor(Math.random()*REQUESTS.length)];
+ S.request=r[0];S.reqT=22;const b=$("reqBtn");b.style.display="block";
+ b.textContent=r[1]+" · 22ث";announce("🧑 طلب راكب: "+r[1]+" — دوس الزرار الأصفر قبل الوقت ما يخلص");
+ logArchive("🧑 طلب راكب",r[1]);return true}
+function fulfillRequest(){if(!S||!S.request)return;const k=S.request;S.request=null;$("reqBtn").style.display="none";
+ if(k==="quran"){S.radioOn=true;announce("📻 إذاعة القرآن الكريم شغالة في العربات");beep(392,.4,"sine",.05)}
+ else if(k==="ac"){S.acOn=true;announce("❄ التكييف اشتغل، الجو بقى ساقع")}
+ else if(k==="announce"){stationAnnouncer("المحطة الجاية "+(nextStation()||"آخر الخط")+" يا جماعة، جهزوا نفسكم على مهلكم.")}
+ else if(k==="slow"){S.notch=Math.min(S.notch,3);announce("🐢 هدّينا السرعة عشان راحتكم")}
+ else announce("🪟 الشبابيك اتفتحت والهوا دخل");
+ addSat(7,"طلب راكب اتنفذ في معاده");S.score+=20;logArchive("🧑 طلب راكب","اتنفذ في معاده، الركاب مبسوطين.")}
+function triggerEvent(){if(!S)return;const evs=[
+ ["🧑 راكب تعب فجأة، الكمسري قعّده واداله مية",-3,0],
+ ["🛒 بائع متجول ركب وباع شاي للركاب",4,60],
+ ["👶 طفل تايه لقيناه ورجعناه لأمه في المحطة",6,0],
+ ["🚦 إشارة عطلانة، رئيس الحركة بيعدينا يدوي على مهلنا",-4,0],
+ ["🎉 راكب وزّع حلويات على العربية كلها",8,0],
+ ["🧳 شنطة منسية، الكمسري سلّمها للأمانات",2,100]];
+ const e=evs[Math.floor(Math.random()*evs.length)];
+ announce(e[0]);logArchive("🎲 حدث",e[0]);addSat(e[1],"حدث في الرحلة");
+ if(e[2]){save.money+=e[2];persist();updateChips()}}
+function repairTrain(){if(!S)return;
+ if(S.speed>=1){announce("🔧 الصيانة وانت واقف بس");return}
+ const disc=1-(save.upgrades.workshop||0)*.15;
+ const cost=Math.round(Math.max(0,100-S.condition)*6*disc)+(S.fault?250:0);
+ if(cost<=0){announce("🔧 القطر سليم، حالته "+Math.round(S.condition)+"٪");return}
+ if(save.money<cost){announce("🔧 الصيانة بـ"+cost+" ج وفلوسك ما تكفيش");return}
+ save.money-=cost;S.condition=100;const f=S.fault;S.fault=null;
+ announce("🔧 اتعملت الصيانة"+(f?" واتصلح عطل "+f:"")+" · -"+cost+" ج");
+ logArchive("🔧 ورشة","صيانة كاملة"+(f?" وإصلاح "+f:"")+" بتكلفة "+cost+" ج. حالة القطر 100٪.");
+ persist();updateChips()}
 function step(dt){
  if(!S||paused||S.finished)return;
- const m=S.m,power=[-9,-4.5,0,3,5.5,8,11][S.notch];
- if(S.doors){S.doorTimer-=dt;if(S.speed>0)S.speed=Math.max(0,S.speed-3*dt);if(S.doorTimer<=0){S.doors=null;announce("🚪 قفلت — اتحرك")}}
+ const m=S.m;let power=[-9,-4.5,0,3,5.5,8,11][S.notch];
+ if(power>0)power*=1+(save.upgrades.engine||0)*.12;
+ if(power<0)power*=(rain?.7:1)*(1+(save.upgrades.brakes||0)*.15); /* مطر = فرملة أضعف */
+ if(S.doors){S.doorTimer-=dt;if(S.speed>0)S.speed=Math.max(0,S.speed-3*dt);if(S.doorTimer<=0){S.doors=null;announce("🚪 قفلت — اتحرك");if(isRail()&&S.stoppedAt>=0)stationAnnouncer(annPick(ANN_DEPART,S.m.stations[S.stoppedAt]))}}
  else{
   S.speed+=power*dt*(modeKey==="train"?.6:1);
   S.speed-=S.speed*.012*dt; // drag
   if(S.notch===2)S.speed=Math.max(0,S.speed-.25*dt);
  }
  S.speed=Math.max(0,Math.min(m.limit+35,S.speed));
+ /* وقود: استهلاك مع القوة + تنبيه تموين */
+ if(isRail()&&S.fuel>0){S.fuel=Math.max(0,S.fuel-dt*((S.notch>2?(S.notch-2)*.16:0)+.008)*(m.freight?1.5:1));
+  if(S.fuel<=25&&!S.fuelWarn1){S.fuelWarn1=true;announce("⛽ الوقود قرب يخلص ("+Math.round(S.fuel)+"٪) — موّن وانت واقف");bossOrder("تنبيه تموين: الوقود "+Math.round(S.fuel)+"٪، موّن في أقرب وقفة قبل ما الجرار يقف منك.");beep(440,.25,"square",.1)}
+  if(S.fuel<=10&&!S.fuelWarn2){S.fuelWarn2=true;announce("⛽⛽ الوقود بيخلص! "+Math.round(S.fuel)+"٪");beep(330,.35,"square",.12)}}
+ if(isRail()&&S.fuel<=0&&S.notch>2){S.notch=2;announce("⛽ الوقود خلص — الجرار وقف، موّن وانت واقف عشان تتحرك")}
+ /* حد السرعة: تحذير ثم غرامة مؤكدة */
+ if(S.speed>m.limit+3){S.overspeedT+=dt;
+  if(S.overspeedT>1&&S.overspeedT-dt<=1)announce("⚠ عدّيت حد السرعة "+m.limit+" — هدّي قبل الغرامة");
+  if(S.overspeedT>3){S.overspeedT=-4;fine(120,"تجاوز حد السرعة "+m.limit+" كم/س")}}
+ else if(S.overspeedT>0)S.overspeedT=Math.max(0,S.overspeedT-dt*2);
+ /* مهمة الورشة: شبك دقيق عند العلامة، والتجاوز فشل */
+ if(m.yard&&!S.coupled){const target=stationPos(m.stations.length-1);
+  if(S.pos>target+35){S.failed=true;S.finished=true;fine(300,"تجاوزت علامة الوقوف في رصيف 4 — فشلت المهمة");
+   announce("❌ فشلت المهمة: عدّيت علامة الشبك والعربات");logArchive("🛠 مهمة الورشة","فشلت: الجرار تجاوز علامة الوقوف عند عربات رصيف 4.");beep(196,.5,"square",.12)}
+  else if(Math.abs(S.pos-target)<=18&&S.speed<.6&&S.pos>target-60){S.coupled=true;S.clankT=2.6;couplingClank(6);
+   S.score+=300;save.money+=500;S.served++;S.stoppedAt=m.stations.length-1;
+   announce("✅ شبكت في العربات عند علامة رصيف 4 بالظبط +500 ج");logArchive("🛠 مهمة الورشة","نجحت: الجرار خرج من الورشة ودخل رمسيس رصيف 4 وشبك في العربات عند العلامة.");
+   stationAnnouncer("الجرار وصل رصيف أربعة وشبك في العربات، القطر جاهز يا جماعة.");
+   persist();updateChips();finishRun()}}
  const dist=S.speed/3.6*dt*(modeKey==="train"?26:6); // time compression
  vis+=S.speed*7*dt;wheelA+=S.speed*dt*.4;
  S.doorAnim+= ((S.doors?1:0)-S.doorAnim)*Math.min(1,dt*3.2);
- if(S.signalRed&&S.speed<1&&S.signalAt-S.pos<280&&S.signalAt>S.pos){S.signalWait+=dt;if(S.signalWait>3.5){S.signalRed=false;S.signalWait=0;announce("🟢 الإشارة فتحت")}}else S.signalWait=0;
+ if(S.signalRed&&S.speed<1&&S.signalAt-S.pos<280&&S.signalAt>S.pos){S.signalWait+=dt;if(S.signalWait>3.5){S.signalRed=false;S.signalWait=0;announce("🟢 الإشارة فتحت");bossOrder("الإشارة فتحت، اتحرك على مهلك وراقب اللي قدامك.")}}else S.signalWait=0;
  if(S.speed>2&&Math.random()<dt*(4+S.speed*.25))puffs.push({x:0,y:0,r:4+Math.random()*6,a:.5});
  puffs.forEach(pf=>{pf.x-=dt*(40+S.speed*2.2);pf.y-=dt*16;pf.r+=dt*22;pf.a-=dt*.7});puffs=puffs.filter(pf=>pf.a>0);
  if(S.speed>30&&Math.random()<dt*20)sparks.push({x:Math.random()*300-150,y:Math.random()*30,a:.8});
  sparks.forEach(sp=>{sp.x-=dt*(300+S.speed*6);sp.a-=dt*2.4});sparks=sparks.filter(sp=>sp.a>0&&sp.x>-500);
  S.pos+=dist;S.clock+=dt*(modeKey==="train"?2:.5);S.due-=dt;
- if(S.speed>m.limit+8&&Math.random()<dt*.25)fine(100,"عدّيت حد السرعة "+m.limit);
  // signal
  if(Math.abs(S.pos-S.signalAt)<8&&S.speed>5&&S.signalRed){fine(200,"عدّيت إشارة حمرا");S.signalAt+=m.gap}
  if(S.pos>S.signalAt+30&&S.signalRed)S.signalRed=false;
@@ -298,14 +666,80 @@ function step(dt){
  if(modeKey==="micro"&&Math.abs(S.pos-S.radarAt)<8&&S.speed>m.limit){fine(150,"رادار! سرعة "+Math.round(S.speed));S.radarAt+=m.gap*2}
  // missed station
  if(S.nextIdx<m.stations.length&&S.pos>stationPos(S.nextIdx)+90&&S.stoppedAt!==S.nextIdx){
-   fine(80,"عدّيت محطة "+m.stations[S.nextIdx]+" من غير ما تقف");S.nextIdx++;S.due=120;
+   if(!m.yard)fine(80,"عدّيت محطة "+m.stations[S.nextIdx]+" من غير ما تقف");S.nextIdx++;S.due=120;
    if(S.nextIdx>=m.stations.length)finishRun();
  }
  if(S.nextIdx<m.stations.length){const dNext=stationPos(S.nextIdx)-S.pos;
   if(dNext<350&&dNext>60&&S.announcedIdx!==S.nextIdx){S.announcedIdx=S.nextIdx;
-   announce("🚉 بنقرب من "+m.stations[S.nextIdx],"بنقرب من محطة "+m.stations[S.nextIdx])}}
+   announce("🚉 بنقرب من "+m.stations[S.nextIdx],"بنقرب من محطة "+m.stations[S.nextIdx]);
+   if(isRail())stationAnnouncer(annPick(ANN_APPROACH,m.stations[S.nextIdx]));
+   bossOrder("قرّبنا من "+m.stations[S.nextIdx]+": هدّي السرعة واقف على الرصيف مظبوط، وافتح الأبواب من ناحية الرصيف.")}}
+ if(S.conductorT>0)S.conductorT-=dt;
+ /* رضا وحالة وطلبات وأحداث وأعطال */
+ if(S.onboard>0){addSat(dt*((S.acOn?.12:0)+(save.upgrades.ac||0)*.05-(S.due<-30?.25:0)-(S.speed>m.limit?.5:0)));
+  if(Math.random()<dt/38)spawnRequest()}
+ if(S.request){S.reqT-=dt;$("reqBtn").textContent=$("reqBtn").textContent.replace(/· \d+ث/,"· "+Math.max(0,Math.ceil(S.reqT))+"ث");
+  if(S.reqT<=0){S.request=null;$("reqBtn").style.display="none";addSat(-8,"طلب راكب ما اتنفذش");announce("😟 الراكب زعل، طلبه ما اتنفذش في معاده")}}
+ S.eventT-=dt;if(S.eventT<=0){S.eventT=45+Math.random()*40;
+  if(S.onboard>0){if(Math.random()<.45)spawnRoadChoice();else triggerEvent()}}
+ S.energy=Math.max(0,S.energy-dt*(S.speed>5?.045:.012));
+ if(S.radioLive){S.radioT-=dt;if(S.radioT<=0){S.radioT=28+Math.random()*25;radioCaller()}}
+ if(S.energy<20&&!S.energyWarned){S.energyWarned=true;announce("☕ طاقتك قليلة ("+Math.round(S.energy)+"٪) — خد راحة قهوة وانت واقف");addSat(-2,"سواق تعبان")}
+ if(S.energy>35)S.energyWarned=false;
+ S.condition=Math.max(20,S.condition-dt*(S.speed>5?.012:0)-(S.notch<1&&S.speed>40?.05:0));
+ if(!S.fault&&S.condition<55&&Math.random()<dt*.01){
+  S.fault=["باب عالق","تكييف عطلان","فرامل ضعيفة","إضاءة عربة مطفية"][Math.floor(Math.random()*4)];
+  announce("🔧 عطل: "+S.fault+" — صلّحه من زرار الصيانة وانت واقف");
+  logArchive("🔧 عطل","ظهر عطل "+S.fault+" وحالة القطر "+Math.round(S.condition)+"٪.");addSat(-6,"عطل "+S.fault)}
+ if(S.fault==="فرامل ضعيفة"&&S.notch<2)S.speed=Math.max(0,S.speed);
+ S.snapT=(S.snapT||0)+dt;if(S.snapT>4){S.snapT=0;snapshotRun()}
+ /* مزلقانات بمواقع قريبة من محطات حقيقية */
+ const crossList=CROSSINGS[modeKey];
+ if(crossList&&isRail()){const ci=Math.min(crossList.length-1,Math.max(0,S.nextIdx-1));
+  S.crossName=crossList[ci];S.crossAt=stationPos(ci+1)-420;
+  if(S.crossAt>S.pos&&S.crossAt-S.pos<650&&S.crossWarned!==ci){S.crossWarned=ci;
+   logRadio(S.crossName+" قدامك على بعد "+Math.round(S.crossAt-S.pos)+" متر — هدّي وصفّر بالسرينة.")}}
+ /* ركاب يسألون عن التأخير */
+ S.delayAskT=(S.delayAskT||20)-dt;
+ if(S.due<-15&&S.delayAskT<=0&&S.onboard>0){S.delayAskT=35+Math.random()*30;
+  const q=["يا كابتن إحنا متأخرين ليه؟","هو القطر هيتحرك إمتى يا أسطى؟","أنا ورايا شغل، التأخير ده لحد إمتى؟"][Math.floor(Math.random()*3)];
+  announce("🧑 راكب: "+q);logArchive("🧑 راكب",q+" (التأخير "+Math.abs(Math.round(S.due))+" ثانية)");
+  setTimeout(()=>{if(S&&!S.finished)announce("🎫 الكمسري: معلش يا جماعة، بنتحرك على طول إن شاء الله")},2400)}
+ if(S.clankT>0)S.clankT-=dt;
+ stepOpposing(dt);
  walkers.forEach(w=>w.t+=dt);traffic.forEach(t=>{t.x+=(t.v-S.speed)*dt*2.2;if(t.x-S.pos>1800)t.x=S.pos-900;if(t.x-S.pos<-1200)t.x=S.pos+1500});
 }
+function stepOpposing(dt){
+ if(!isRail()||S.finished)return;
+ if(S.flashT>0){S.flashT-=dt;S.light=Math.floor(S.flashT*6)%2===0;
+  if(S.flashT<=0)S.light=S.flashBase}
+ if(!S.opp){S.oppTimer-=dt;
+  if(S.oppTimer<=0){S.opp={dist:3200,speed:55+Math.random()*35,flashed:false,replied:false,replyT:0,warned:false,passed:false};
+   }
+  return}
+ const o=S.opp;
+ o.dist-=(S.speed+o.speed)/3.6*dt*3.1;
+ if(!o.warned&&o.dist<2100){o.warned=true;
+  logRadio("خلي بالك: قطر مقابل جاي على الخط التاني، غمّز له بالكشاف لما يقرّب عشان يرد عليك.")}
+ if(o.replyT>0){o.replyT-=dt;
+  if(o.replyT<=0&&!o.replied){o.replied=true;S.score+=25;
+   announce("💡 القطر المقابل رد عليك بالكشاف 👋 +25");
+   logArchive("💡 كشاف","غمزت للقطر المقابل ورد عليك بالكشاف — تحية السواقين.");beep(990,.15)}}
+ if(!o.passed&&o.dist<0){o.passed=true;
+  if(!o.flashed)logArchive("💡 كشاف","القطر المقابل عدّى من غير ما تغمّز له بالكشاف.")}
+ if(o.dist<-1600){S.opp=null;S.oppTimer=26+Math.random()*30}
+}
+function flashHeadlight(){
+ if(!S)return false;
+ const o=S.opp;
+ if(o&&!o.flashed&&o.dist<2000&&o.dist>-900){
+  o.flashed=true;o.replyT=1.1;S.flashBase=S.light;S.flashT=1.15;S.light=true;
+  announce("💡 غمزت بالكشاف للقطر المقابل…");beep(1174,.12);
+  const oo=o;setTimeout(()=>{if(S&&S.opp===oo&&!oo.replied){oo.replied=true;S.score+=25;
+   announce("💡 القطر المقابل رد عليك بالكشاف 👋 +25");
+   logArchive("💡 كشاف","غمزت للقطر المقابل ورد عليك بالكشاف — تحية السواقين.");beep(990,.15)}},1100);
+  return true}
+ return false}
 function wheel(x,y,r){ctx.fillStyle="#14181c";ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
  ctx.strokeStyle="#cfd8dc";ctx.lineWidth=3;for(let i=0;i<4;i++){const a=wheelA+i*Math.PI/2;
  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*r*.82,y+Math.sin(a)*r*.82);ctx.stroke()}
@@ -463,18 +897,125 @@ function draw(){
  ctx.restore();
  updateHud();
 }
-let hudCache="",stripCache="",spdCache=-1,ladderCache="",clockCache="";
+let hudCache="",stripCache="",spdCache=-1,ladderCache="",clockCache="",mapCache="";
+/* خريطة دائرية بإحداثيات جغرافية حقيقية تقريبية (خط طول/عرض) — مرسومة محليًا، أوفلاين تمامًا */
+const GEO={
+metro:[[31.33,29.85],[31.32,29.87],[31.32,29.89],[31.31,29.91],[31.30,29.93],[31.29,29.95],[31.28,29.96],[31.27,29.97],[31.26,29.98],[31.26,29.99],[31.26,30.00],[31.25,30.01],[31.24,30.02],[31.24,30.03],[31.23,30.04],[31.23,30.05],[31.24,30.06],[31.24,30.07],[31.24,30.08],[31.25,30.09],[31.25,30.10],[31.25,30.11],[31.26,30.12],[31.27,30.13],[31.28,30.14],[31.29,30.15],[31.30,30.16],[31.31,30.17],[31.32,30.18],[31.33,30.19],[31.34,30.20],[31.35,30.21],[31.36,30.22],[31.37,30.23],[31.38,30.24]],
+micro:[[31.24,30.04],[31.25,30.06],[31.26,30.05],[31.26,30.06],[31.26,30.12],[31.28,30.07],[31.30,30.07],[31.32,30.06],[31.34,30.06],[31.35,30.06],[31.36,30.05],[31.38,30.04]],
+train:[[31.25,30.06],[31.24,30.12],[31.21,30.18],[31.18,30.47],[31.05,30.64],[31.00,30.79],[30.82,30.83],[30.70,30.89],[30.47,31.04],[30.40,31.09],[30.13,31.13],[29.92,31.21],[29.90,31.20]],
+dawahi1:[[30.82,30.83],[30.80,30.80],[30.78,30.77],[30.75,30.73],[30.74,30.71],[30.72,30.69],[30.70,30.67],[30.68,30.65],[30.66,30.63],[30.64,30.61],[30.63,30.59],[30.62,30.58],[30.61,30.56],[30.60,30.53],[30.58,30.51],[30.57,30.49],[30.55,30.47],[30.52,30.45],[30.49,30.44]],
+dawahi2:[[31.00,30.79],[31.03,30.81],[31.06,30.83],[31.09,30.85],[31.12,30.87],[31.14,30.89],[31.15,30.91],[31.17,30.94],[31.18,30.96],[31.20,30.98],[31.22,31.00],[31.25,31.02],[31.28,31.04],[31.30,31.05],[31.32,31.06],[31.34,31.07],[31.36,31.08],[31.38,31.09]],
+dawahi3:[[31.38,31.09],[31.36,31.10],[31.34,31.12],[31.32,31.14],[31.30,31.16],[31.28,31.18],[31.26,31.20],[31.24,31.22],[31.22,31.24],[31.20,31.26]],
+manashi:[[31.25,30.06],[31.21,30.08],[31.19,30.09],[31.18,30.10],[31.16,30.12],[31.14,30.14],[31.12,30.16],[31.10,30.17],[31.09,30.18],[31.07,30.20],[31.05,30.22],[31.03,30.24],[31.01,30.26],[31.00,30.27],[30.98,30.29],[30.96,30.31],[30.94,30.33],[30.92,30.35],[30.90,30.38],[30.88,30.41],[30.86,30.44],[30.84,30.47],[30.82,30.50],[30.80,30.53],[30.78,30.56],[30.77,30.58],[30.75,30.60],[30.73,30.63],[30.71,30.66],[30.70,30.69],[30.69,30.72],[30.68,30.75],[30.67,30.78],[30.66,30.81],[30.65,30.84],[30.64,30.86],[30.63,30.89]],
+abuquir:[[29.90,31.20],[29.92,31.21],[29.92,31.22],[29.95,31.23],[29.99,31.25],[30.02,31.27],[30.05,31.29],[30.07,31.32]],
+yard:[[31.262,30.044],[31.256,30.054],[31.250,30.062],[31.247,30.066],[31.246,30.067]],
+freight:[[31.25,30.06],[31.24,30.12],[31.21,30.18],[31.18,30.47],[31.05,30.64],[31.00,30.79],[30.82,30.83],[30.70,30.89],[30.47,31.04],[30.40,31.09],[30.13,31.13],[29.92,31.21],[29.90,31.20]]};
+/* خطوط السكة الحديد الحقيقية (شبكة مصر) — للعرض على الخريطة */
+const RAIL_NET=[
+ [[31.25,30.06],[31.18,30.47],[31.00,30.79],[30.82,30.83],[30.47,31.04],[29.90,31.20]], /* قاهرة–إسكندرية */
+ [[31.25,30.06],[31.21,30.18],[31.19,30.09],[31.09,30.18],[30.94,30.33],[30.63,30.89],[30.47,31.04]], /* المناشي */
+ [[31.18,30.47],[31.50,30.59],[31.38,31.09],[31.82,31.42]], /* بنها–زقازيق–منصورة–دمياط */
+ [[31.00,30.79],[31.17,30.94],[31.38,31.09]], /* طنطا–محلة–منصورة */
+ [[30.82,30.83],[30.60,30.53],[30.49,30.44]], /* كفر الزيات–منوف */
+ [[31.00,30.79],[30.94,31.11],[31.38,31.09]], /* طنطا–كفر الشيخ–شربين/منصورة */
+ [[31.25,30.06],[31.64,30.62],[32.30,31.26]], /* قاهرة–إسماعيلية–بورسعيد */
+ [[31.25,30.06],[31.18,29.87],[30.84,28.11],[32.90,24.09]], /* صعيد */
+ [[29.90,31.20],[30.07,31.32]], /* أبو قير */
+ [[31.38,31.09],[31.20,31.26]]]; /* منصورة–بلقاس */
+const NILE=[[31.25,29.95],[31.24,30.06],[31.20,30.20],[31.15,30.45],[31.05,30.65],[31.00,30.85],[30.95,31.05],[30.45,31.25]];
+const NILE2=[[31.15,30.45],[31.30,30.70],[31.45,30.95],[31.82,31.42]];
+function drawMap(){const c=$("mapCv");if(!c||$("mapWrap").classList.contains("mini"))return;
+ const g=c.getContext("2d"),W=c.width,H=c.height,m=MODES[modeKey],n=m.stations.length;
+ const geo=GEO[modeKey]||GEO.train;
+ /* إسقاط جغرافي حقيقي: حدود من إحداثيات الخط + هامش، مع تصحيح خط العرض */
+ let mnx=99,mxx=-99,mny=99,mxy=-99;
+ geo.forEach(p=>{mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);mny=Math.min(mny,p[1]);mxy=Math.max(mxy,p[1])});
+ const pad=.16,dx=Math.max(.06,(mxx-mnx)),dy=Math.max(.06,(mxy-mny));
+ mnx-=dx*pad;mxx+=dx*pad;mny-=dy*pad;mxy+=dy*pad;
+ const kx=Math.cos((mny+mxy)/2*Math.PI/180);
+ const sc=Math.min(W/((mxx-mnx)*kx),H/(mxy-mny))*.92;
+ const ox=W/2-((mnx+mxx)/2)*kx*sc, oy=H/2+((mny+mxy)/2)*sc;
+ const P=p=>[p[0]*kx*sc+ox, oy-p[1]*sc];
+ g.clearRect(0,0,W,H);
+ g.save();g.beginPath();g.arc(W/2,H/2,W/2,0,7);g.clip();
+ const grd=g.createRadialGradient(W/2,H/2,20,W/2,H/2,W/2);
+ grd.addColorStop(0,"#1d5c43");grd.addColorStop(.75,"#14452f");grd.addColorStop(1,"#0a2e26");
+ g.fillStyle=grd;g.fillRect(0,0,W,H);
+ /* البحر المتوسط شمالًا */
+ const seaY=P([31,31.35])[1];
+ if(seaY>-40){const sg=g.createLinearGradient(0,0,0,Math.max(1,seaY));
+  sg.addColorStop(0,"#1b6ca8");sg.addColorStop(1,"#2e86de");
+  g.fillStyle=sg;g.fillRect(0,0,W,Math.max(0,seaY));
+  g.fillStyle="#cfeaff";g.font="bold 17px Tahoma";g.textAlign="center";
+  if(seaY>26)g.fillText("البحر المتوسط",W/2,Math.min(seaY-8,30))}
+ /* شبكة خطوط حقيقية خافتة */
+ g.strokeStyle="#ffffff38";g.lineWidth=2;g.lineJoin="round";
+ RAIL_NET.forEach(line=>{g.beginPath();
+  line.forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()});
+ /* النيل بفرعيه */
+ [NILE,NILE2].forEach(river=>{g.strokeStyle="#2e86de";g.lineWidth=6;g.lineCap="round";
+  g.beginPath();river.forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()});
+ const np=P([31.12,30.55]);
+ if(np[0]>0&&np[0]<W&&np[1]>0&&np[1]<H){g.fillStyle="#9fd0ff";g.font="bold 16px Tahoma";
+  g.textAlign="center";g.fillText("النيل",np[0]+24,np[1])}
+ /* مدن مرجعية */
+ [["القاهرة",31.25,30.06],["إسكندرية",29.90,31.20],["طنطا",31.00,30.79],
+  ["المنصورة",31.38,31.09],["بنها",31.18,30.47],["دمنهور",30.47,31.04]].forEach(ct=>{
+  const q=P([ct[1],ct[2]]);if(q[0]<8||q[0]>W-8||q[1]<8||q[1]>H-8)return;
+  g.beginPath();g.arc(q[0],q[1],3.4,0,7);g.fillStyle="#ffffffbb";g.fill();
+  g.fillStyle="#ffffff99";g.font="13px Tahoma";g.textAlign="center";
+  g.fillText(ct[0],q[0],q[1]-8)});
+ /* مسار الخط الحالي على شكله الحقيقي */
+ const pts=geo.map(P);
+ g.strokeStyle="#263238";g.lineWidth=8;g.lineJoin="round";g.lineCap="round";
+ g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+ g.strokeStyle=m.accent;g.lineWidth=4;
+ g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+ const cur=S?Math.min(S.nextIdx,n-1):1;
+ const prog=S?Math.max(0,Math.min(n-1.001,S.pos/m.gap)):0;
+ const i0=Math.min(n-2,Math.floor(prog)),fr=prog-i0;
+ const tp=[pts[i0][0]+(pts[i0+1][0]-pts[i0][0])*fr,pts[i0][1]+(pts[i0+1][1]-pts[i0][1])*fr];
+ pts.forEach((p,i)=>{g.beginPath();g.arc(p[0],p[1],i===cur?8:4.4,0,7);
+  g.fillStyle=i<cur?"#2ecc71":i===cur?"#ffd166":"#e8f3ef";g.fill();
+  g.strokeStyle="#06231f";g.lineWidth=2;g.stroke()});
+ g.fillStyle="#fff";g.font="bold 18px Tahoma";g.textAlign="center";
+ g.shadowColor="#000";g.shadowBlur=5;
+ g.fillText(m.stations[0],Math.max(58,Math.min(W-58,pts[0][0])),Math.max(24,pts[0][1]-14));
+ g.fillText(m.stations[n-1],Math.max(58,Math.min(W-58,pts[n-1][0])),Math.max(24,pts[n-1][1]-14));
+ if(S&&cur<n){g.fillStyle="#ffd166";g.font="bold 19px Tahoma";
+  g.fillText("🚉 "+m.stations[cur],Math.max(84,Math.min(W-84,pts[cur][0])),Math.max(26,pts[cur][1]-16))}
+ g.shadowBlur=0;
+ g.beginPath();g.arc(tp[0],tp[1],13,0,7);g.fillStyle="#e23b3b";g.fill();
+ g.strokeStyle="#fff";g.lineWidth=3.4;g.stroke();
+ g.font="17px Tahoma";g.fillText(modeKey==="micro"?"🚐":m.freight?"🚂":"🚆",tp[0],tp[1]+6);
+ /* بوصلة ومقياس */
+ g.fillStyle="#fff";g.font="bold 17px Tahoma";g.textAlign="center";
+ g.fillText("شمال ↑",W/2,26);
+ g.strokeStyle="#ffffffcc";g.lineWidth=3;g.beginPath();
+ const kmPx=10/111*sc;g.moveTo(W/2-kmPx/2,H-30);g.lineTo(W/2+kmPx/2,H-30);g.stroke();
+ g.font="13px Tahoma";g.fillText("10 كم",W/2,H-38);
+ g.restore();
+ g.beginPath();g.arc(W/2,H/2,W/2-3,0,7);g.strokeStyle="#ffb52e";g.lineWidth=5;g.stroke();
+}
 function updateHud(){
- if(!S){if(hudCache){$("hud").innerHTML="";$("strip").innerHTML="";hudCache=stripCache=""}return}
+ if(!S){if(hudCache){$("hud").innerHTML="";$("strip").innerHTML="";hudCache=stripCache=""}const mk2="menu:"+modeKey;if(mk2!==mapCache){mapCache=mk2;drawMap()}return}
  const m=S.m,nx=nextStation(),dist=nx?Math.max(0,Math.round(stationPos(S.nextIdx)-S.pos)):0;
  const due=S.due>=0?Math.floor(S.due/60)+":"+String(Math.floor(S.due%60)).padStart(2,"0"):"متأخر "+Math.abs(Math.floor(S.due))+"ث";
- const hud=`<b>🚉 ${nx||"آخر الخط"}</b> · ${dist} م · ⏱ ${due}${S.doors?" · 🚪 مفتوحة":""}<br><small>${m.vehicle} ${S.trainNo} · ركاب ${S.onboard} · نقاط ${S.score}${S.fines?" · غرامات "+S.fines+" ج":""}</small>`;
+ const fuelTxt=isRail()?` · ⛽ ${Math.round(S.fuel)}٪${S.fuel<=25?" ⚠ موّن":""}`:"";
+ const dayTxt=`<br><small>🗓 يوم عمل: كسبت ${S.dayEarn.toLocaleString("ar-EG")} ج${save.job?" · 💼 "+save.job.name:""}${save.journey?" · 🧭 مرحلة "+(save.journey.idx+1)+"/3":""}</small>`;
+ const yardTxt=m.yard?`<br><small>🎯 علامة الشبك رصيف 4: ${Math.max(0,Math.round(stationPos(m.stations.length-1)-S.pos))} م · حد ${m.limit} كم/س</small>`:"";
+ const zoneTxt=nx&&dist<=25?" · 🟢 منطقة الوقوف الخضراء":nx&&dist<=90?" · 🟡 قرّبت من علامة الوقوف":"";
+ const hud=`<b>🚉 ${nx||"آخر الخط"}</b> · ${dist} م${zoneTxt} · ⏱ ${due}${S.doors?" · 🚪 مفتوحة":""}${fuelTxt}<br><small>${m.vehicle} ${S.trainNo} · ركاب ${S.onboard} · رضا ${satFace(S.satisfaction)} ${Math.round(S.satisfaction)}٪ · طاقة ☕ ${Math.round(S.energy)}٪ · سمعة ⭐ ${Math.round(save.reputation??70)} · حالة القطر 🔧 ${Math.round(S.condition)}٪${S.fault?" ⚠ "+S.fault:""} · نقاط ${S.score}${S.fines?" · غرامات "+S.fines+" ج":""}</small>${yardTxt}${dayTxt}`;
  if(hud!==hudCache){hudCache=hud;$("hud").innerHTML=hud}
+ $("cabSpeed").style.display=cam===3?"block":"none";
+ if(cam===3)$("cabSpeedVal").textContent=Math.round(S.speed);
  const from=Math.max(0,S.nextIdx-1),prog=nx?Math.max(0,Math.min(1,1-dist/m.gap)):1;
  const strip=m.stations.slice(from,S.nextIdx+2).map((st,i)=>
   `<span class="st ${from+i===S.nextIdx?"cur":from+i<S.nextIdx?"done":""}">${st}</span>`).join('<span class="arr">←</span>')
   +`<span class="bar"><i style="width:${Math.round(prog*100)}%"></i></span>`;
  if(strip!==stripCache){stripCache=strip;$("strip").innerHTML=strip}
+ const mk=modeKey+":"+(S?Math.round(S.pos/25)+":"+S.nextIdx:"menu");
+ if(mk!==mapCache){mapCache=mk;drawMap()}
  const spd=Math.round(S.speed);
  if(spd!==spdCache){spdCache=spd;$("speedVal").textContent=spd;
   $("speedVal").style.color=S.speed>m.limit?"#ff6b6b":"#fff";$("limitVal").textContent=m.limit;
@@ -486,6 +1027,8 @@ function updateHud(){
  const lad=modeKey+":"+S.notch;
  if(lad!==ladderCache){ladderCache=lad;$("notchVal").textContent=m.notchNames[S.notch];
   const labels=modeKey==="micro"?["B","b","N","1","2","3","4"]:["B2","B1","N","P1","P2","P3","P4"];
+  const tgt=S.notch>2?Math.round(m.limit*[0,0,0,.35,.55,.78,1][S.notch]):0;
+  $("notchTarget").textContent=S.notch<2?"فرملة ديناميكية/هواء":S.notch===2?"هدف 0 كم/س":"هدف "+tgt+" كم/س";
   $("ladder").innerHTML=labels.map((l,i)=>
    `<span class="${i===S.notch?"on":i<2?"brk":i>2?"pwr":""}">${l}</span>`).join("")}
  const clk="🕐 "+fmtClock(S.clock);
@@ -495,13 +1038,33 @@ function resize(){const r=$("stage").getBoundingClientRect(),d=Math.min(2,device
  cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
  cv.width=r.width;cv.height=r.height}
 addEventListener("resize",resize);
-function loop(t){const dt=Math.min(.12,(t-last)/1000);last=t;T+=dt;step(dt);audioUpdate(dt);draw();requestAnimationFrame(loop)}
-$("menuBtn").onclick=()=>{renderMenu();$("menu").style.display="flex";document.body.classList.add("inMenu")};
-$("notchUp").onclick=()=>{if(S&&!S.doors){S.notch=Math.min(6,S.notch+1);beep(520,.07)}};
+function loop(t){const dt=Math.min(.12,(t-last)/1000);last=t;T+=dt;step(dt*timeScale);audioUpdate(dt);draw();requestAnimationFrame(loop)}
+$("menuBtn").onclick=()=>{snapshotRun();renderMenu();$("menu").style.display="flex";document.body.classList.add("inMenu")};
+$("notchUp").onclick=()=>{if(S&&!S.doors){const wasStop=S.speed<1&&S.notch<=2;
+ S.notch=Math.min(6,S.notch+1);beep(520,.07);
+ if(wasStop&&S.notch>2&&isRail()){S.clankT=2.6;couplingClank(S.m.freight?16:6)}}};
 $("notchDown").onclick=()=>{if(S){S.notch=Math.max(0,S.notch-1);beep(380,.07)}};
-$("emergBtn").onclick=()=>{if(S){S.notch=0;S.speed=Math.max(0,S.speed-18);announce("🛑 طوارئ!");beep(180,.4,"square",.12)}};
+$("emergBtn").onclick=()=>{if(S){S.notch=0;S.speed=Math.max(0,S.speed-18);addSat(-6,"فرملة طوارئ مفاجئة");S.condition=Math.max(20,S.condition-3);announce("🛑 طوارئ! الركاب اتخضوا");beep(180,.4,"square",.12)}};
+function refuel(){if(!S)return;
+ if(!isRail()){announce("⛽ التموين للقطارات والجرارات");return}
+ if(S.speed>=1){announce("⛽ التموين وانت واقف بس — اقف الأول");return}
+ if(S.fuel>92){announce("⛽ التنك مليان ("+Math.round(S.fuel)+"٪)");return}
+ const cost=Math.ceil((100-S.fuel)*4);
+ if(save.money<cost){announce("⛽ التموين بـ"+cost+" ج وفلوسك ما تكفيش");return}
+ save.money-=cost;S.fuel=100;S.fuelWarn1=S.fuelWarn2=false;
+ announce("⛽ اتموّن التنك 100٪ · -"+cost+" ج");logArchive("⛽ تموين","موّنت الجرار لحد 100٪ بتكلفة "+cost+" ج.");
+ beep(660,.15);persist();updateChips()}
+$("fuelBtn").onclick=refuel;
+$("rearLightBtn").onclick=e=>{if(!S)return;
+ if(S.m.loco!=="general"){announce("🔦 الكشاف الخلفي الأبيض في جرار الجنرال بس — اختار جرار جنرال من القائمة");return}
+ S.rearLight=!S.rearLight;e.currentTarget.classList.toggle("on",S.rearLight);
+ announce(S.rearLight?"🔦 الكشاف الخلفي الأبيض شغال":"الكشاف الخلفي مطفي");
+ if(S.rearLight)logArchive("🔦 كشاف خلفي","شغّلت الكشاف الخلفي الأبيض لجرار الجنرال.")};
 $("hornBtn").onclick=()=>{hornSound();if(!save.sound)announce("🔇 فعّل الصوت من فوق للكلاكس")};
-$("lightBtn").onclick=e=>{if(S){S.light=!S.light;e.currentTarget.classList.toggle("on",S.light);announce(S.light?"💡 الكشاف شغال":"الكشاف مطفي")}};
+$("lightBtn").onclick=e=>{if(!S)return;
+ if(flashHeadlight()){e.currentTarget.classList.add("on");return}
+ S.light=!S.light;e.currentTarget.classList.toggle("on",S.light);
+ announce(S.light?"💡 الكشاف شغال":"الكشاف مطفي")};
 function doors(side){if(!S)return;
  const idx=S.nextIdx,off=idx<S.m.stations.length?Math.abs(S.pos-stationPos(idx)):999;
  if(off>70){announce("⚠ مش عند رصيف — قرّب من "+(nextStation()||""));return}
@@ -510,8 +1073,11 @@ function doors(side){if(!S)return;
 $("doorRBtn").onclick=()=>doors("يمين");$("doorLBtn").onclick=()=>doors("شمال");
 $("camBtn").onclick=()=>{cam=(cam+1)%5;announce(["🎥 جانب وخلف","🎥 خلف القطار","🎥 أمامية","🎥 الكابينة","🎥 داخل العربة"][cam])};
 $("pauseBtn").onclick=e=>{paused=!paused;e.currentTarget.innerHTML=paused?"▶<small>كمّل</small>":"⏸<small>إيقاف</small>"};
-$("nightBtn").onclick=e=>{night=!night;e.currentTarget.classList.toggle("on",night);announce(night?"🌙 ليل":"☀ نهار")};
-$("rainBtn").onclick=e=>{rain=!rain;e.currentTarget.classList.toggle("on",rain);announce(rain?"🌧 مطر — خلي بالك من الفرامل":"المطر وقف")};
+$("nightBtn").onclick=e=>{dayPhase=dayPhase==="day"?"sunset":dayPhase==="sunset"?"night":"day";
+ night=dayPhase==="night";e.currentTarget.textContent=dayPhase==="day"?"☀":dayPhase==="sunset"?"🌇":"🌙";
+ e.currentTarget.classList.toggle("on",dayPhase!=="day");
+ announce(dayPhase==="day"?"☀ نهار":dayPhase==="sunset"?"🌇 غروب مصري — إضاءة دهبية":"🌙 ليل مبلل — انعكاسات على القضبان")};
+$("rainBtn").onclick=e=>{rain=!rain;e.currentTarget.classList.toggle("on",rain);announce(rain?"🌧 مطر — الفرملة أضعف على القضبان المبلولة، هدّي بدري":"المطر وقف، الفرملة رجعت طبيعية")};
 function updateSoundBtn(){$("soundBtn").textContent=save.sound?"🔊":"🔇";$("soundBtn").classList.toggle("on",save.sound)}
 $("soundBtn").onclick=()=>{save.sound=!save.sound;persist();updateSoundBtn();
  if(save.sound){ensureAudio();beep(660,.15);announce("🔊 الصوت شغال")}
@@ -519,12 +1085,199 @@ $("soundBtn").onclick=()=>{save.sound=!save.sound;persist();updateSoundBtn();
 addEventListener("pointerdown",()=>{if(save.sound)ensureAudio()},{once:true});
 addEventListener("keydown",e=>{if(e.key==="ArrowUp")$("notchUp").click();if(e.key==="ArrowDown")$("notchDown").click();
  if(e.key===" "){e.preventDefault();$("hornBtn").click()}if(e.key==="Enter"&&$("menu").style.display!=="none")newRun()});
+let archiveWasPaused=false;
+function openArchive(){renderArchive();$("archive").classList.add("open");
+ archiveWasPaused=paused;paused=true}
+function closeArchive(){$("archive").classList.remove("open");paused=archiveWasPaused}
+$("archiveBtn").onclick=openArchive;$("archiveBtn2").onclick=openArchive;
+$("archiveClose").onclick=closeArchive;
+$("archive").addEventListener("click",e=>{if(e.target.id==="archive")closeArchive()});
+$("mapToggle").onclick=()=>{$("mapWrap").classList.toggle("mini");
+ $("hud").style.top="6px"};
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-document.querySelectorAll(".apkBtn:not(#creditsBtn)").forEach(b=>{if(standalone)b.style.display="none";
+document.querySelectorAll(".apkBtn:not(#creditsBtn):not(#archiveBtn2):not(#archiveClose)").forEach(b=>{if(standalone)b.style.display="none";
  b.onclick=()=>{location.href="apk/ala-alkhat-ar.apk"}});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 updateSoundBtn();
 renderMenu();resize();requestAnimationFrame(loop);
+/* ===== شرح / جدول / سيناريوهات / عامل مزلقان ===== */
+function showInfo(title,html){$("infoTitle").textContent=title;$("infoBody").innerHTML=html;
+ $("infoPanel").classList.add("open");archiveWasPaused=paused;paused=true}
+function closeInfo(){$("infoPanel").classList.remove("open");paused=archiveWasPaused;stopKeeper()}
+$("infoClose").onclick=closeInfo;
+$("infoPanel").addEventListener("click",e=>{if(e.target.id==="infoPanel")closeInfo()});
+function notchTable(){const m=MODES[modeKey],lim=curType()[4];
+ return [3,4,5,6].map(n=>"<tr><td>"+m.notchNames[n]+"</td><td>هدف "+Math.round(lim*[0,0,0,.35,.55,.78,1][n])+" كم/س</td></tr>").join("")}
+function showHelp(){showInfo("📖 شرح أول رحلة",
+ "<b>هدف أول دقيقة:</b> اقف في المحطة الجاية مظبوط على الرصيف، افتح الباب من ناحية الرصيف، وكمل في معادك.<br>"+
+ "<b>الباور:</b> زرار قوة P يزود درجة، وفرملة B تنقص. كل درجة باور ليها سرعة مستهدفة:<table>"+notchTable()+"</table>"+
+ "<b>الفرامل الديناميكية:</b> درجات B1/B2 بتحول مواتير الجر لمولدات تقاوم الحركة فتهدي القطر من غير ما تاكل تيل الفرامل — استخدمها للتهدئة بدري، وفرامل الهواء للوقوف الأخير الدقيق عند العلامة. النزول المفاجئ لطوارئ بيخصم من راحة الركاب.<br>"+
+ "<b>الخصومات لحظيًا:</b> تجاوز حد السرعة بعد تحذير، عدّي إشارة حمرا، عدّي محطة، رادار ميكروباص، وتجاوز علامة الشبك في مهمة الورشة — كل خصم بيظهر سببه ومبلغه ورصيدك وبيتسجل في الأرشيف تحت 🧾 خصومات.<br>"+
+ "<b>الوقود:</b> بيقل مع الباور، تنبيه عند 25٪ و10٪، والتموين ⛽ وانت واقف بس.<br>"+
+ "<b>الكاميرات:</b> 🎥 بتلف بين جانب وخلف، خلف القطر، أمامية، الكابينة (فيها عداد سرعة دائم)، وداخل العربة مع الكمسري.<br>"+
+ "<b>الكشاف الخلفي:</b> 🔦 أبيض في جرار الجنرال بس.<br>"+
+ "<b>الحفظ:</b> كل وضع ليه حفظ منفصل واستئناف من القائمة. ⏩ تسريع زمن ثابت ×1/×2/×4، و⚙ إعدادات جودة.")}
+$("helpBtn").onclick=showHelp;$("helpBtn2").onclick=showHelp;
+function showTimetable(){const m=MODES[modeKey];let t=450;
+ const rows=m.stations.map((st,i)=>{if(i>0)t+=Math.max(2,Math.round(m.gap/(curType()[4]*1000/60*.55)));
+  return "<tr><td>"+(i+1)+"</td><td>"+st+"</td><td>"+fmtClock(t)+"</td></tr>"}).join("");
+ showInfo("🕐 جدول مواعيد — "+m.name.replace(/^[^ ]+ /,""),
+  "<table><tr><th>#</th><th>المحطة</th><th>المعاد</th></tr>"+rows+"</table>"+
+  "<small>مواعيد تشغيلية تقريبية للعبة على حد سرعة "+curType()[4]+" كم/س.</small>")}
+$("timetableBtn").onclick=showTimetable;
+$("freeBtn").onclick=()=>{freeMode=!freeMode;renderMenu();
+ announce(freeMode?"🆓 وضع حر: اختار أي قطر على أي خط":"الوضع العادي: قطارات كل خط")};
+$("timeBtn").onclick=e=>{timeScale=timeScale===1?2:timeScale===2?4:1;
+ e.currentTarget.textContent="⏩ زمن ×"+timeScale;announce("⏩ تسريع الزمن ×"+timeScale)};
+$("qualityBtn").onclick=e=>{const order=["auto","high","med","low"];
+ qualityMode=order[(order.indexOf(qualityMode)+1)%4];save.quality=qualityMode;persist();
+ const label={auto:"تلقائية",high:"عالية",med:"متوسطة",low:"خفيفة"}[qualityMode];
+ e.currentTarget.textContent="⚙ "+label;announce("⚙ جودة الرسوم: "+label);
+ if(window.__ala3d&&window.__ala3d.setQuality)window.__ala3d.setQuality(qualityMode)};
+window.startScenario=function(kind){closeInfo();
+ if(kind==="storage"){modeKey="yard";yardDestIdx=4;newRun();
+  logRadio("سيناريو تخزين: دخّل الجرار حوش التخزين سكة 7 واقف عند العلامة بالظبط.")}
+ else if(kind==="wait"){modeKey="train";trainTypeIdx=0;newRun();S.speed=0;S.notch=2;
+  S.signalAt=S.pos+500;S.signalRed=true;
+  S.opp={dist:1800,speed:70,flashed:false,replied:false,replyT:0,warned:false,passed:false};
+  logRadio("سيناريو انتظار مقابل: الإشارة حمرا وقطر مقابل جاي — استنى لحد ما يعدي والإشارة تفتح، وغمّز له بالكشاف.")}
+ else if(kind==="maneuver"){modeKey="yard";yardDestIdx=1;newRun();
+  logRadio("مناورة حوش طنطا: اخرج من الحوش وادخل رصيف 2 واشبك عند العلامة.")}}
+$("scenarioBtn").onclick=()=>showInfo("🎬 سيناريوهات",
+ "<button class='apkBtn' onclick=\"startScenario('storage')\">🅿 تخزين في حوش — سكة 7</button><br><br>"+
+ "<button class='apkBtn' onclick=\"startScenario('wait')\">🚦 انتظار قطر مقابل عند إشارة حمرا</button><br><br>"+
+ "<button class='apkBtn' onclick=\"startScenario('maneuver')\">🛠 مناورة حوش طنطا — رصيف 2</button>"+
+ "<p>انطلاق الورش مش رمسيس بس: من مهمة الورشة غيّر وجهة المناورة لطنطا أو إسكندرية أو المنصورة أو حوش التخزين.</p>");
+/* وضع عامل مزلقان: اقفل الحاجز في الوقت الصح */
+let keeperTimer=null,keeperState=null;
+function stopKeeper(){if(keeperTimer){clearInterval(keeperTimer);keeperTimer=null}keeperState=null}
+window.keeperClose=function(){if(!keeperState||keeperState.done)return;keeperState.done=true;
+ const left=keeperState.arrive-performance.now()/1000;
+ let msg,pts;
+ if(left<0){msg="❌ القطر عدّى والحاجز مفتوح!";pts=-100}
+ else if(left>4){msg="⚠ قفلت بدري أوي، العربيات اتعطلت واتخانقت";pts=20}
+ else{msg="✅ قفلت في الوقت الصح قبل القطر بـ"+left.toFixed(1)+" ثانية";pts=100}
+ keeperState.score+=pts;save.money=Math.max(0,save.money+pts);persist();updateChips();
+ $("keeperMsg").innerHTML=msg+" · نقاطك "+keeperState.score+" · رصيدك "+save.money.toLocaleString("ar-EG")+" ج";
+ logArchive("🚧 عامل مزلقان",msg+" ("+(pts>0?"+":"")+pts+" ج)");
+ setTimeout(()=>{if(keeperState)keeperRound()},2200)};
+function keeperRound(){if(!keeperState)return;keeperState.done=false;
+ keeperState.arrive=performance.now()/1000+4+Math.random()*5;
+ const el=$("keeperMsg");if(el)el.innerHTML="🚆 قطر جاي على المزلقان… استنى اللحظة الصح واقفل الحاجز قبل ما يوصل، بس مش بدري أوي."}
+$("keeperBtn").onclick=()=>{showInfo("🚧 وضع عامل مزلقان",
+ "<p>إنت عامل المزلقان: اقفل الحاجز قبل القطر ما يوصل بثواني قليلة. بدري أوي = عربيات تتعطل، متأخر = خطر وخصم.</p>"+
+ "<div id='keeperMsg' style='font-size:17px;font-weight:800;margin:10px 0'></div>"+
+ "<button class='apkBtn' style='font-size:19px;padding:14px 30px' onclick='keeperClose()'>🚧 اقفل الحاجز</button>");
+ keeperState={score:0,done:false,arrive:0};keeperRound()};
+document.querySelectorAll(".archFilter").forEach(b=>b.onclick=()=>{
+ archFilter=b.dataset.af;document.querySelectorAll(".archFilter").forEach(x=>x.classList.toggle("on",x===b));
+ renderArchive()});
+if(save.quality){qualityMode=save.quality;
+ setTimeout(()=>{if(window.__ala3d&&window.__ala3d.setQuality)window.__ala3d.setQuality(qualityMode)},1500)}
+$("reqBtn").onclick=fulfillRequest;
+$("repairBtn").onclick=repairTrain;
+const UPGRADES={engine:["⚙ محرك أقوى","تسارع أسرع لكل درجة باور"],brakes:["🛑 فرامل أقوى","وقوف أدق خصوصًا في المطر"],
+ ac:["❄ تكييف مركزي","رضا ركاب أعلى طول الرحلة"],seats:["💺 كراسي مريحة","تذاكر أغلى ورضا أعلى"],
+ workshop:["🔧 ورشة خاصة","خصم على الصيانة وإصلاح الأعطال"]};
+window.buyUpgrade=function(k){const lv=save.upgrades[k]||0;
+ if(lv>=5){announce("الترقية دي وصلت آخر مستوى");return}
+ const cost=800*(lv+1);
+ if(save.money<cost){announce("🏢 الترقية بـ"+cost+" ج وفلوس الشركة ما تكفيش");return}
+ save.money-=cost;save.upgrades[k]=lv+1;persist();updateChips();
+ logArchive("🏢 الشركة","اشتريت ترقية "+UPGRADES[k][0]+" مستوى "+(lv+1)+" بـ"+cost+" ج.");
+ showCompany()};
+function showCompany(){const rows=Object.entries(UPGRADES).map(([k,u])=>{
+  const lv=save.upgrades[k]||0,cost=800*(lv+1);
+  return "<tr><td>"+u[0]+"<br><small>"+u[1]+"</small></td><td>مستوى "+lv+"/5</td>"+
+  "<td>"+(lv>=5?"✅ كاملة":"<button class='apkBtn' onclick=\"buyUpgrade('"+k+"')\">رقّي بـ"+cost+" ج</button>")+"</td></tr>"}).join("");
+ showInfo("🏢 إدارة الشركة",
+  "<b>رصيد الشركة:</b> "+save.money.toLocaleString("ar-EG")+" ج · مستوى "+save.level+
+  " · رحلات "+save.trips+"<br><small>الترقيات دائمة وبتأثر على كل الخطوط. اقتصاد عادل: أول ترقية 800 ج وتتغطى من رحلة أو اتنين.</small>"+
+  (()=>{const costs=Object.keys(UPGRADES).map(k=>800*((save.upgrades[k]||0)+1)).filter((c,i)=> (save.upgrades[Object.keys(UPGRADES)[i]]||0)<5);
+   const near=Math.min(...costs);return "<p>🎯 أقرب ترقية: <b>"+near+" ج</b> — "+
+   (save.money>=near?"تقدر تشتريها دلوقتي ✅":"فاضلك "+(near-save.money).toLocaleString("ar-EG")+" ج")+"</p>"})()+
+  "<table>"+rows+"</table>")}
+$("companyBtn").onclick=showCompany;
+$("choiceA").onclick=()=>{const c=S&&S.choice;hideChoice();if(c)c.onA()};
+$("choiceB").onclick=()=>{const c=S&&S.choice;hideChoice();if(c)c.onB()};
+$("coffeeBtn").onclick=()=>{if(!S)return;
+ if(S.speed>=1){announce("☕ الراحة وانت واقف بس");return}
+ if(save.money<30){announce("☕ القهوة بـ30 ج");return}
+ save.money-=30;S.energy=Math.min(100,S.energy+28);announce("☕ شربت قهوة وارتحت، طاقتك "+Math.round(S.energy)+"٪");
+ logArchive("☕ راحة","استراحة قهوة، الطاقة "+Math.round(S.energy)+"٪.");persist();updateChips()};
+const JOBS=[["📦 توصيل طرد","وصّل طرد للمحطة الجاية",350],["👷 نقل عمال ورشة","انقل عمال الورشة محطتين",500],
+ ["🎒 رحلة مدرسية","رحلة مدرسية آمنة للمحطة الجاية",450],["🧑‍⚕️ نقل ممرضة","وصّل ممرضة للمستشفى عند المحطة الجاية",400]];
+window.takeJob=function(i){const j=JOBS[i];save.job={name:j[0],pay:j[2],left:i===1?2:1};persist();closeInfo();
+ announce("💼 مهمة جانبية: "+j[0]+" — "+j[1]+" مقابل "+j[2]+" ج");
+ logArchive("💼 مهنة جانبية","قبلت "+j[0]+" مقابل "+j[2]+" ج.")};
+$("jobsBtn").onclick=()=>showInfo("💼 مهن جانبية",
+ JOBS.map((j,i)=>"<p><b>"+j[0]+"</b> — "+j[1]+" · <b>"+j[2]+" ج</b> "+
+ "<button class='apkBtn' onclick='takeJob("+i+")'>اقبل</button></p>").join("")+
+ (save.job?"<p>المهمة الحالية: <b>"+save.job.name+"</b> فاضل "+save.job.left+" محطة</p>":""));
+const ST_UP={clean:["🧹 نظافة المحطة","رضا ركاب أعلى"],light:["💡 إضاءة المحطة","أمان ورضا بالليل"],
+ security:["🛡 أمن المحطة","سمعة أعلى وأحداث أقل"],kiosk:["🛒 أكشاك المحطة","دخل إضافي كل وقفة"]};
+window.buyStation=function(k){const lv=save.stationUp[k]||0;if(lv>=5)return;
+ const cost=600*(lv+1);if(save.money<cost){announce("🚉 التطوير بـ"+cost+" ج");return}
+ save.money-=cost;save.stationUp[k]=lv+1;addRep(1,"طورت "+ST_UP[k][0]);persist();updateChips();
+ logArchive("🚉 إدارة محطة","طورت "+ST_UP[k][0]+" لمستوى "+(lv+1)+" بـ"+cost+" ج.");showStation()};
+function showStation(){showInfo("🚉 إدارة محطة",
+ "<small>استثمر في محطتك: كل وقفة هتكسب رضا وسمعة ودخل أكشاك.</small><table>"+
+ Object.entries(ST_UP).map(([k,u])=>{const lv=save.stationUp[k]||0;
+  return "<tr><td>"+u[0]+"<br><small>"+u[1]+"</small></td><td>مستوى "+lv+"/5</td><td>"+
+  (lv>=5?"✅":"<button class='apkBtn' onclick=\"buyStation('"+k+"')\">طوّر بـ"+600*(lv+1)+" ج</button>")+"</td></tr>"}).join("")+"</table>")}
+$("stationBtn").onclick=showStation;
+window.startJourney=function(){save.journey={legs:["metro","train","micro"],idx:0,served:0};persist();closeInfo();
+ modeKey="metro";trainTypeIdx=0;newRun();
+ logRadio("رحلة متعددة الوسائل: ابدأ بالمترو محطتين، بعدين قطر القاهرة–إسكندرية، واختم بميكروباص. كل مرحلة بمكافأة.")};
+$("journeyBtn").onclick=()=>showInfo("🧭 رحلة متعددة الوسائل",
+ "<p>رحلة واحدة بثلاث وسائل: 🚇 مترو محطتين ← 🚆 قطر محطتين ← 🚐 ميكروباص محطتين. كل مرحلة تخلصها تاخد مكافأة وتنتقل للوسيلة اللي بعدها.</p>"+
+ "<button class='apkBtn' onclick='startJourney()'>ابدأ الرحلة</button>"+
+ (save.journey?"<p>المرحلة الحالية: "+(save.journey.idx+1)+"/3</p>":""));
+const CUSTOMS=[["أحمر مصر","#e8ecee","#c8102e"],["أزرق النيل","#dfe5e8","#1d4e89"],
+ ["أخضر الدلتا","#e8f3ef","#14665a"],["دهبي الصعيد","#f7ead0","#b8860b"],["ليلي","#2c3e70","#ffb52e"]];
+window.setCustom=function(i){const c=CUSTOMS[i];save.custom={name:c[0],color:c[1],accent:c[2]};persist();
+ announce("🎨 تخصيص القطر: "+c[0]+" — هيظهر من الرحلة الجاية");
+ logArchive("🎨 تخصيص","اخترت ألوان "+c[0]+" لقطرك.");showCustom()};
+function showCustom(){showInfo("🎨 تخصيص القطر",
+ CUSTOMS.map((c,i)=>"<p><span style='display:inline-block;width:44px;height:20px;border-radius:6px;background:linear-gradient(90deg,"+c[1]+" 55%,"+c[2]+" 55%);vertical-align:middle'></span> <b>"+c[0]+"</b> "+
+ "<button class='apkBtn' onclick='setCustom("+i+")'>اختار</button></p>").join("")+
+ (save.custom?"<p>الحالي: <b>"+save.custom.name+"</b></p>":""))}
+$("customBtn").onclick=showCustom;
+let photoMode=false;
+$("photoBtn").onclick=()=>{photoMode=!photoMode;
+ ["controls","hud","mapWrap","announcer"].forEach(id=>{const el=$(id);if(el)el.style.visibility=photoMode?"hidden":""});
+ if(photoMode){announce("📸 وضع تصوير القطارات: دوس تاني للخروج وحفظ لقطة");
+  setTimeout(()=>{try{const c=document.querySelector("#stage canvas:last-of-type")||cv;
+   const a=document.createElement("a");a.download="ala-alkhat-photo.png";
+   a.href=c.toDataURL("image/png");a.click();
+   logArchive("📸 تصوير","خدت لقطة تصوير قطارات وحفظتها.")}catch(e){}},600)}
+ else announce("📸 خرجت من وضع التصوير")};
+/* راديو حي بمتصلين + زعيم لكل منطقة */
+const BOSSES={metro:["زعيم حلوان","اقف دقيق في محطة"],train:["زعيم رمسيس","وصّل في المعاد"],
+ dawahi1:["زعيم منوف","اقف في المنطقة الخضراء"],dawahi2:["زعيم المحلة","رضا ركاب فوق 85٪"],
+ dawahi3:["زعيم بلقاس","من غير غرامات"],manashi:["زعيم المناشي","اقف دقيق عند نكلا"],
+ abuquir:["زعيم أبو قير","وصّل على البحر في المعاد"],yard:["زعيم الورشة","اشبك عند العلامة بالظبط"],
+ freight:["زعيم البضاعة","وصّل الحمولة سليمة"],micro:["زعيم الموقف","رضا ركاب فوق 85٪"]};
+function bossCheck(off){if(!S||S.bossDone)return;const b=BOSSES[modeKey];if(!b)return;
+ const ok=modeKey==="dawahi2"||modeKey==="micro"?S.satisfaction>=85:
+  modeKey==="dawahi3"?S.fines===0:off!==undefined?off<25:S.due>=0;
+ if(ok){S.bossDone=true;save.money+=700;S.dayEarn+=700;addRep(4,"كسبت تحدي "+b[0]);
+  announce("👑 "+b[0]+" اعترف بيك! مكافأة 700 ج");
+  logArchive("👑 زعيم منطقة","خلصت تحدي "+b[0]+" ("+b[1]+") وخدت 700 ج.");persist();updateChips()}}
+const CALLERS=[["أبو كريم من شبرا","يا كابتن إهدي أغنية لمراتي أم كريم"],
+ ["الحاجة سعاد من طنطا","القطر ده بيعدي على بلدنا، ربنا يوصلكم بالسلامة"],
+ ["محمود سواق ميكروباص","أحلى تحية لسواقين مصر كلهم"],
+ ["نورهان من إسكندرية","شغلوا حاجة هادية على البحر"],
+ ["عم حسن من المنصورة","اللي سايق ده ابن بلد، ربنا يستر طريقه"]];
+function radioCaller(){if(!S||!S.radioLive)return;
+ const c=CALLERS[Math.floor(Math.random()*CALLERS.length)];
+ announce("📻 متصل: "+c[0]+" — «"+c[1]+"»");
+ logArchive("📻 راديو حي",c[0]+": "+c[1]);addSat(2,"راديو حي بمتصلين");
+ beep(523,.12,"sine",.04);setTimeout(()=>beep(659,.12,"sine",.04),140)}
+$("radioBtn").onclick=e=>{if(!S)return;S.radioLive=!S.radioLive;S.radioT=6;
+ e.currentTarget.classList.toggle("on",S.radioLive);
+ announce(S.radioLive?"📻 الراديو الحي شغال — متصلين وإهداءات":"📻 الراديو اتقفل");
+ if(S.radioLive){logArchive("📻 راديو حي","شغّلت الراديو الحي في العربات.");radioCaller()}};
 // test hooks
-window.__ala={get S(){return S},get T(){return T},get vis(){return vis},newRun,setMode:k=>{modeKey=k},doors,save:()=>save,MODES};
+window.__ala={get paused(){return paused},setPaused:v=>{paused=v},get cam(){return cam},setCam:v=>{cam=v},get S(){return S},get T(){return T},get vis(){return vis},newRun,setMode:k=>{modeKey=k;mapCache=''},doors,save:()=>save,MODES,flashHeadlight,openArchive,closeArchive,drawMap,conductorCollect,stationAnnouncer,couplingClank,hornSound,refuel,showHelp,showTimetable,startScenario,snapshotRun,spawnRequest,fulfillRequest,triggerEvent,repairTrain,fareCalc,showCompany,spawnNegotiation,radioCaller,bossCheck,spawnRoadChoice,addRep,get freeMode(){return freeMode},get timeScale(){return timeScale},get qualityMode(){return qualityMode},curType,TRAIN_TYPES,get trainTypeIdx(){return trainTypeIdx},setType:i=>{trainTypeIdx=i}};
 </script><script src="three.min.js"></script><script src="people-data.js"></script><script src="people3d.js"></script><script src="scene3d.js"></script></body></html>
