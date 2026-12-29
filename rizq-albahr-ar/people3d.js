@@ -72,8 +72,8 @@ function skinTexture(charIdx,skin,tint){
  else{base.userData.waiters=base.userData.waiters||[];base.userData.waiters.push(paint)}
  return t}
 var matCache={};
-function material(charIdx,tint,skin){
- var key=charIdx+"_"+(tint||0xffffff)+"_"+(skin||0);
+function material(charIdx,tint,skin,full){
+ var key=charIdx+"_"+(tint||0xffffff)+"_"+(skin||0)+"_"+(full?1:0);
  if(!matCache[key]){
   var m=new THREE.MeshStandardMaterial({
    map:texCache[charIdx],color:0xffffff,roughness:.82,metalness:0,envMapIntensity:.5});
@@ -95,9 +95,10 @@ function material(charIdx,tint,skin){
     " && (sampledDiffuseColor.r - sampledDiffuseColor.g) < 0.30"+
     " && (sampledDiffuseColor.g - sampledDiffuseColor.b) > 0.02 && mx < 0.92;"+
     "if(isSkin) sampledDiffuseColor.rgb = uSkin * clamp(lum * 2.35, 0.32, 1.3);"+
-    "else if(mx - mn > 0.07 && mx > 0.17 && sampledDiffuseColor.b >= sampledDiffuseColor.r) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);"+
+    (full?"else if(mx - mn > 0.06 && mx > 0.24) sampledDiffuseColor.rgb = uTint * clamp(lum * 1.9, 0.28, 1.2);":
+     "else if(mx - mn > 0.07 && mx > 0.17 && sampledDiffuseColor.b >= sampledDiffuseColor.r) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);")+
     "diffuseColor *= sampledDiffuseColor;")};
-  m.customProgramCacheKey=function(){return "people-recolor"};
+  m.customProgramCacheKey=function(){return full?"people-recolor-full":"people-recolor"};
   matCache[key]=m}
  return matCache[key]}
 var _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion();
@@ -136,7 +137,7 @@ function makePerson(opts){
   b.quaternion.set(n[3][0],n[3][1],n[3][2],n[3][3]);
   b.scale.set(n[4][0],n[4][1],n[4][2]);return b});
  D.nodes.forEach(function(n,i){if(n[0]>=0)bones[n[0]].add(bones[i])});
- var mesh=new THREE.SkinnedMesh(geoms[charIdx],material(charIdx,opts.tint,opts.skin));
+ var mesh=new THREE.SkinnedMesh(geoms[charIdx],material(charIdx,opts.tint,opts.skin,opts.fullClothes));
  mesh.castShadow=true;mesh.receiveShadow=false;mesh.frustumCulled=false;
  /* GLTFLoader structure: mesh and root bone are siblings under one parent,
     bound with identity bind matrix (IBM from file). */
@@ -177,6 +178,8 @@ function makePerson(opts){
   if(bn.Torso){_e.set(sway,0,sway*.6);_qc.setFromEuler(_e);
    bn.Torso.quaternion.multiply(_qc)}
  }
+ g.userData.setLook=function(tint,skin){mesh.material=material(charIdx,tint,skin,opts.fullClothes)};
+ g.userData.charIdx=charIdx;
  g.userData.setAnim=setAnim;
  g.userData.updatePerson=update;
  g.userData.setSit=function(v,drop){state.sit=!!v;if(drop!==undefined)state.sitDrop=drop};

@@ -87,6 +87,20 @@ body.walk #gasBtn,body.walk #brakeBtn,body.walk #leftBtn,body.walk #rightBtn,bod
 body.walk #btns{grid-template-columns:64px}
 body.walk #actBtn{height:64px;font-size:15px}
 body.drive #btns{grid-template-columns:repeat(3,54px)}
+/* ===== v9: readable faces + hero customiser ===== */
+#heroOv{background:linear-gradient(180deg,transparent 42%,#02161c66);align-items:flex-end;padding:0;pointer-events:none}
+#heroOv .card{pointer-events:auto;max-width:680px;width:100%;max-height:58dvh;border-radius:24px 24px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+#heroOv h2{margin:0 0 2px;font-size:22px}#heroOv p{margin:0 0 8px;font-size:13px;opacity:.92}
+.lookRow{display:grid;grid-template-columns:68px 1fr;gap:6px;align-items:center;margin:4px 0}
+.lookRow b{font-size:14px;color:#ffd166}.lookOpts{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.lookOpts::-webkit-scrollbar{display:none}
+.lookOpt{flex:0 0 auto;min-width:38px;height:36px;border-radius:13px;background:#ffffff1c;color:#fff;border:2px solid #ffffff30;padding:0 10px;font-size:13px}
+.lookOpt.sel{border-color:#ffd166;box-shadow:0 0 0 2px #ffd16666;background:#ffd166;color:#4a2f00}
+.lookOpt.swatch{width:36px;min-width:36px;border-radius:50%;padding:0}
+.lookActions{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:8px;position:sticky;bottom:-12px;background:#073b4cf2;padding:8px 0 calc(4px + env(safe-area-inset-bottom))}
+.lookActions button{border-radius:999px;padding:12px 8px;font-size:15px}
+#heroRandom,#heroReset{background:#ffffff1c;color:#fff}#heroDone{background:#ffd166;color:#4a2f00}
+@media(orientation:landscape){#heroOv{align-items:center;justify-content:flex-end}#heroOv .card{width:min(520px,58vw);max-height:96dvh;border-radius:24px 0 0 24px}}
 </style></head><body class="walk"><div id="app">
 <canvas id="cv"></canvas>
 <div id="top"><span class="chip logo">🌊 رزق البحر</span><span class="chip" id="money">💰 ١٢٥٠ج</span><span class="chip" id="lvl">⭐ مستوى ١</span><span class="chip" id="rep">❤️ سمعة ٥٠</span><span class="chip" id="clock">☀️ ٩:٠٠</span><span class="sp"></span>
@@ -106,10 +120,17 @@ body.drive #btns{grid-template-columns:repeat(3,54px)}
 <p>🛵 توصيل &nbsp;🛺 توك توك &nbsp;🚕 تاكسي &nbsp;🚌 وردية ١٤ راكب ودرج فكة &nbsp;🚋 ترام رمل ومدينة &nbsp;🚆 قطار أبو قير &nbsp;🗺️ خطوط ومحطات &nbsp;🏠 حي وقهوة وفرن &nbsp;📻 راديو &nbsp;🌧️ نوة</p>
 <p id="saveInfo"></p>
 <button class="main" id="playBtn">▶ ابدأ الشغل</button>
+<button class="ghost" id="heroStartBtn">👤 اختار شكلك: هدوم وبشرة وعين وشعر وملامح</button>
 <button class="ghost" id="howBtn">إزاي ألعب؟</button>
 <button class="ghost" id="creditsBtn">🎨 الأصول والتراخيص</button>
 <p id="credits" class="hidden" style="font-size:13px">خامات PBR وسماء HDRI حقيقية من <b>Poly Haven</b> (polyhaven.com) — Asphalt 01، Brick Pavement، Beige Wall 001، Coast Sand 01، Painted Metal Shutter، وسماء Kloofendal 48d Partly Cloudy — كلها بترخيص <b>CC0</b>. مجسمات العربيات والنخيل والأعمدة والأقماع من <b>Kenney</b> (kenney.nl) — Car Kit وNature Kit وCity Kit (Roads) — بترخيص <b>CC0</b>. الشخصيات المتحركة (مشي/جري/تلويح/جلوس) من <b>Quaternius</b> (quaternius.com) — Ultimate Animated Character Pack — بترخيص <b>CC0</b>. التفاصيل الكاملة في ملف CREDITS.md.</p>
 <p id="how" class="hidden">امشِ بالعصاية الشمال، وقرّب من مركبة واضغط «اركب». البنزين والفرامل واليمين والشمال للقيادة. روح مكتب العمل الأصفر واختار وظيفة، واتبع السهم الأصفر والخريطة. خلي بالك من السرعة والخبطات: الشرطة بتغرّم. الفكة الصح بتكسبك بقشيش وسمعة.</p>
+</div></div>
+
+<div class="overlay hidden" id="heroOv"><div class="card">
+<h2>👤 اختار شكلك</h2><p>المعاينة حية فوق — كل اختيار بيتحفظ فورًا.</p>
+<div id="heroLookRows"></div>
+<div class="lookActions"><button id="heroRandom">🎲 عشوائي</button><button id="heroReset">↺ الأصلي</button><button id="heroDone">تمام، ده أنا ✓</button></div>
 </div></div>
 
 <div class="overlay hidden" id="officeOv"><div class="card"><h2>🏢 مكتب العمل</h2><p id="officeInfo"></p><div id="jobs"></div>
@@ -464,16 +485,39 @@ const peopleReg=[];
 let personSeq=0;
 const SKINS=[0xf6d7b8,0xf4cda6,0xeebd94,0xe3ac7d,0xd69a6b,0xc98a5e,0xb57a52,0x96603e,0x77482c];
 const SHIRTS=[0xef476f,0xffd166,0x06d6a0,0xf4f1de,0xe67e22,0x118ab2,0xf7f3e8,0x8d99ae,0x2a9d8f,0xe76f51,0x4361ee,0xffffff];
+const EYE_COLORS=[0x2b1a10,0x4a2c14,0x7a4a21,0x8a6d3b,0x3f7d4e,0x2f6f9f,0x6b7280,0x111827];
+const HAIR_COLORS=[0x17110d,0x241a12,0x3a2417,0x5a3a22,0x7a4a2a,0xa66a35,0x8a8a8a,0xd9d9d9];
+const HAIR_STYLES=["short","curly","long","buzz","bald","cap","taqiya","hijab"];
+const FACE_SHAPES=["oval","round","square","long"];
+const BEARDS=["none","light","full","mustache"];
+const HERO_DEFAULT={clothes:0x118ab2,skin:0xe3ac7d,eyes:0x2b1a10,hair:0x241a12,hairStyle:"short",face:"oval",beard:"light",glasses:false};
+save.heroLook=Object.assign({},HERO_DEFAULT,save.heroLook||{});
+function seeded(n){let x=(n+1)*2654435761>>>0;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
+function npcLook(seq,shirt,skin){
+ const r=seeded(seq+17),pickR=a=>a[Math.floor(r()*a.length)];
+ const style=pickR(["short","short","curly","long","buzz","bald","cap","taqiya","hijab","hijab"]);
+ return{clothes:shirt,skin:skin||pickR(SKINS),eyes:pickR(EYE_COLORS),hair:pickR(HAIR_COLORS),
+  hairStyle:style,face:pickR(FACE_SHAPES),beard:style==="hijab"?"none":pickR(["none","none","light","full","mustache"]),
+  glasses:r()<.18}}
 function person(shirt,skin,opts={}){
  if(window.People3D){
-  skin=skin||pick(SKINS);
-  const tint=new THREE.Color(shirt).lerp(new THREE.Color(0xffffff),.48).getHex();
-  const g=window.People3D.makePerson({char:(personSeq++)%3,tint,skin,
-   anim:opts.anim||"Idle",sit:!!opts.sit,sitDrop:opts.sitDrop});
-  /* correct human proportions: taller and slimmer than the chibi base */
-  g.scale.set(.90,1.30,.90);
-  if(g.userData.bones&&g.userData.bones.Head)g.userData.bones.Head.scale.set(.80,.80,.80);
-  dressPerson(g,shirt,skin,opts); /* v7: every person gets a face + varied dress */
+  const seq=personSeq++;
+  const look=opts.look?Object.assign({},HERO_DEFAULT,opts.look):npcLook(seq,shirt,skin);
+  skin=look.skin;shirt=look.clothes;
+  const tint=new THREE.Color(shirt).lerp(new THREE.Color(0xffffff),.12).getHex();
+  const g=window.People3D.makePerson({char:seq%3,tint,skin,
+   anim:opts.anim||"Idle",sit:!!opts.sit,sitDrop:opts.sitDrop,fullClothes:!!opts.hero});
+  /* human proportions: about 1.9m, head readable but not chibi-huge */
+  g.scale.set(.92,1.28,.92);
+  if(g.userData.bones&&g.userData.bones.Head)g.userData.bones.Head.scale.set(.88,.88,.88);
+  g.userData.look=look;g.userData.isHero=!!opts.hero;
+  g.userData.setLookMaterial=g.userData.setLook;
+  dressPerson(g,look,opts);
+  g.userData.setLook=function(next){
+   g.userData.look=Object.assign({},HERO_DEFAULT,next);
+   const t=new THREE.Color(g.userData.look.clothes).lerp(new THREE.Color(0xffffff),.12).getHex();
+   if(g.userData.setLookMaterial)g.userData.setLookMaterial(t,g.userData.look.skin);
+   dressPerson(g,g.userData.look,opts)};
   g.userData.ph=rnd(0,6);
   const d=()=>new THREE.Group();
   g.userData.l1=d();g.userData.l2=d();g.userData.a1=d();g.userData.a2=d();
@@ -484,60 +528,131 @@ function person(shirt,skin,opts={}){
  const l1=box(.24,.85,.24,0x33415c,-.18,.45,0,g),l2=box(.24,.85,.24,0x33415c,.18,.45,0,g);
  const a1=box(.18,.8,.18,shirt,-.52,1.15,0,g),a2=box(.18,.8,.18,shirt,.52,1.15,0,g);
  g.userData={l1,l2,a1,a2,ph:rnd(0,6)};return g}
-function dressPerson(g,shirt,skin,opts){
- const r=Math.random();
- const headY=1.34; /* head centre in local model space */
- /* v8: face + accessories are children of the Head BONE (through the
-    inverse-bind matrix, so model-space coordinates still apply) — they
-    follow every head bob/tilt and can never float above the head. */
- const hg=new THREE.Group();
+function dressPerson(g,look,opts={}){
  const headBone=g.userData.bones&&g.userData.bones.Head;
+ if(g.userData.faceGroup&&g.userData.faceGroup.parent)g.userData.faceGroup.parent.remove(g.userData.faceGroup);
+ const hg=new THREE.Group();hg.name="faceV9";
  if(headBone&&g.userData.bindMats&&g.userData.bindMats.Head){
   hg.matrix.copy(g.userData.bindMats.Head);hg.matrixAutoUpdate=false;headBone.add(hg);
  }else g.add(hg);
- const eyeM=M(0x1d1d22,.35);
- for(const sx of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.021,8,6),eyeM);
-  e.position.set(sx*.052,headY+.035,.13);hg.add(e);
-  const br=box(.056,.015,.012,0x2b2118,sx*.052,headY+.088,.134,hg);br.castShadow=false;
-  const ch=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),M(0xe58e73,.8));
-  ch.position.set(sx*.085,headY-.045,.115);ch.scale.set(1,.7,.45);hg.add(ch)}
- const nose=new THREE.Mesh(new THREE.SphereGeometry(.023,8,6),M(skin,.65));
- nose.position.set(0,headY-.02,.142);nose.scale.set(.8,1.25,.8);hg.add(nose);
- const mouth=box(.056,.013,.01,0x9c4a3c,0,headY-.098,.132,hg);mouth.castShadow=false;
- if(opts.sit)return;
- if(r<.30){ /* hijab: cap set BACK so the face is fully visible + shoulder drape behind.
-    Human colours only — no purple/green/black heads. */
-  const hc=pick([0xf4f1de,0xef476f,0x118ab2,0xe8dcc8,0xd9a05b,0xffd166,0x4361ee,0xe76f51]);
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(.175,18,14,0,Math.PI*2,0,Math.PI*.72),M(hc,.9));
-  cap.material.side=THREE.DoubleSide;cap.position.set(0,headY+.045,-.045);cap.rotation.x=-.38;
-  cap.castShadow=true;hg.add(cap);
-  const back=box(.3,.42,.07,hc,0,headY-.3,-.15,hg);back.rotation.x=.12;
-  for(const sx of[-1,1]){const side=box(.06,.34,.2,hc,sx*.165,headY-.22,-.04,hg);side.rotation.z=sx*.08}
- }else if(r<.45){ /* cap, seated on the skull */
-  const cc=pick([0xce1126,0x118ab2,0x37424a,0xffd166]);
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(.17,16,10,0,Math.PI*2,0,Math.PI*.52),M(cc,.85));
-  cap.position.set(0,headY+.055,0);cap.castShadow=true;hg.add(cap);
-  const brim=cyl(.125,.145,.022,cc,0,headY+.065,.19,hg,14);brim.scale.z=1.25;
- }else if(r<.56){ /* taqiya / white skullcap, bottom edge on the skull */
-  cyl(.148,.163,.09,0xf7f3e8,0,headY+.105,0,hg,16);
- }else{ /* natural hair: dark brown/black/grey, face fully visible */
-  const hairC=pick([0x241a12,0x2b2118,0x3a2a1c,0x4a3728,0x1d1d22,0x6b5a4a,0x8a8a8a]);
-  const hair=new THREE.Mesh(new THREE.SphereGeometry(.168,18,14,0,Math.PI*2,0,Math.PI*.60),M(hairC,.95));
-  hair.material.side=THREE.DoubleSide;
-  hair.position.set(0,headY+.035,-.022);hair.rotation.x=-.30;hair.castShadow=true;hg.add(hair);
-  if(r<.72){ /* beard under the mouth, face stays visible */
-   const bd=new THREE.Mesh(new THREE.SphereGeometry(.105,14,10),M(pick([0x2b2118,0x4a3728,0x777777]),.95));
-   bd.position.set(0,headY-.135,.055);bd.scale.set(1.05,.95,.8);hg.add(bd)}
- }
- if(Math.random()<.2){ /* glasses */
-  for(const sx of[-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.047,.009,6,18),M(0x222831,.4));
-   ring.position.set(sx*.056,headY+.035,.14);hg.add(ring)}
-  box(.032,.012,.012,0x222831,0,headY+.04,.14,hg)}
- if(Math.random()<.3){ /* shopping / beach bag in hand */
+ g.userData.faceGroup=hg;
+ const headY=1.345,skin=look.skin;
+ const skinM=new THREE.MeshStandardMaterial({color:skin,roughness:.62,metalness:0,envMapIntensity:.38});
+ const skinDark=new THREE.MeshStandardMaterial({color:new THREE.Color(skin).multiplyScalar(.82),roughness:.68,envMapIntensity:.3});
+ const hairM=new THREE.MeshStandardMaterial({color:look.hair,roughness:.92,envMapIntensity:.22});
+ const shape={oval:[.148,.178,.112],round:[.162,.162,.112],square:[.158,.168,.112],long:[.138,.194,.112]}[look.face]||[.148,.178,.112];
+ /* Clean, readable face shell over the model's textured head. It is
+    attached to the Head bone, so it can never float or lag behind. */
+ const face=new THREE.Mesh(new THREE.SphereGeometry(1,28,22),skinM);
+ face.position.set(0,headY,.035);face.scale.set(shape[0],shape[1],shape[2]);
+ face.castShadow=true;face.receiveShadow=true;hg.add(face);
+ if(look.face==="square"){
+  const jaw=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14),skinM);
+  jaw.position.set(0,headY-.125,.045);jaw.scale.set(1.08,.62,.78);jaw.rotation.x=.08;jaw.castShadow=true;hg.add(jaw)}
+ /* ears with inner ear */
+ for(const sx of[-1,1]){
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),skinM);
+  ear.position.set(sx*(shape[0]+.012),headY-.005,.018);ear.scale.set(.42,.78,.58);ear.castShadow=true;hg.add(ear);
+  const inner=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),skinDark);
+  inner.position.set(sx*(shape[0]+.032),headY-.002,.035);inner.scale.set(.25,.62,.42);hg.add(inner)}
+ /* eyes: white, coloured iris, pupil and highlight — readable close up */
+ const whiteM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.28,envMapIntensity:.55});
+ const irisM=new THREE.MeshStandardMaterial({color:look.eyes,roughness:.22,envMapIntensity:.65});
+ const pupilM=new THREE.MeshStandardMaterial({color:0x090909,roughness:.18,envMapIntensity:.7});
+ for(const sx of[-1,1]){
+  const white=new THREE.Mesh(new THREE.SphereGeometry(.033,18,14),whiteM);
+  white.position.set(sx*.058,headY+.038,.137);white.scale.set(1.08,.78,.42);hg.add(white);
+  const iris=new THREE.Mesh(new THREE.SphereGeometry(.0175,16,12),irisM);
+  iris.position.set(sx*.058,headY+.038,.151);iris.scale.set(1,1,.38);hg.add(iris);
+  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.0105,12,10),pupilM);
+  pupil.position.set(sx*.058,headY+.038,.158);pupil.scale.set(1,1,.35);hg.add(pupil);
+  const glint=new THREE.Mesh(new THREE.SphereGeometry(.0045,8,6),whiteM);
+  glint.position.set(sx*.058-.007,headY+.052,.163);hg.add(glint);
+  const lid=new THREE.Mesh(new THREE.TorusGeometry(.040,.006,6,18,Math.PI),skinDark);
+  lid.position.set(sx*.058,headY+.045,.151);lid.rotation.z=sx*.08;hg.add(lid);
+  const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.010,.052,4,8),hairM);
+  brow.position.set(sx*.060,headY+.098,.143);brow.rotation.z=Math.PI/2+sx*.10;brow.rotation.y=sx*.08;
+  brow.scale.set(1,1,.55);hg.add(brow);
+  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.038,14,10),
+   new THREE.MeshStandardMaterial({color:new THREE.Color(skin).lerp(new THREE.Color(0xe58e73),.38),roughness:.78,envMapIntensity:.25}));
+  cheek.position.set(sx*.092,headY-.052,.118);cheek.scale.set(1,.68,.34);hg.add(cheek)}
+ /* nose bridge, tip and nostrils */
+ const bridge=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.052,4,10),skinM);
+ bridge.position.set(0,headY+.018,.145);bridge.scale.set(.72,1,.58);hg.add(bridge);
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.026,16,12),skinM);
+ nose.position.set(0,headY-.038,.154);nose.scale.set(.92,.78,.72);nose.castShadow=true;hg.add(nose);
+ for(const sx of[-1,1]){
+  const nostril=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),skinDark);
+  nostril.position.set(sx*.014,headY-.056,.166);nostril.scale.set(1,.55,.35);hg.add(nostril)}
+ /* lips and mouth line */
+ const lipM=new THREE.MeshStandardMaterial({color:0xa85a4d,roughness:.58,envMapIntensity:.3});
+ const upperLip=new THREE.Mesh(new THREE.SphereGeometry(.034,16,10),lipM);
+ upperLip.position.set(0,headY-.105,.140);upperLip.scale.set(1.12,.30,.36);hg.add(upperLip);
+ const lowerLip=new THREE.Mesh(new THREE.SphereGeometry(.032,16,10),lipM);
+ lowerLip.position.set(0,headY-.126,.138);lowerLip.scale.set(.98,.32,.36);hg.add(lowerLip);
+ const mouthLine=box(.058,.006,.006,0x6e342c,0,headY-.116,.151,hg);mouthLine.castShadow=false;
+ /* beard / moustache never covers eyes, nose or lips */
+ if(look.beard==="mustache"||look.beard==="full"||look.beard==="light"){
+  const mo=new THREE.Mesh(new THREE.CapsuleGeometry(.011,.058,4,10),hairM);
+  mo.position.set(0,headY-.088,.151);mo.rotation.z=Math.PI/2;mo.scale.set(1,1,.5);hg.add(mo)}
+ if(look.beard==="full"||look.beard==="light"){
+  const alpha=look.beard==="full"?.96:.55;
+  const beardM=new THREE.MeshStandardMaterial({color:look.hair,roughness:.95,transparent:alpha<1,opacity:alpha,envMapIntensity:.18});
+  const beard=new THREE.Mesh(new THREE.SphereGeometry(.142,24,16,0,Math.PI*2,Math.PI*.48,Math.PI*.52),beardM);
+  beard.material.side=THREE.DoubleSide;beard.position.set(0,headY-.045,.024);
+  beard.scale.set(shape[0]/.142,.92,.82);beard.castShadow=true;hg.add(beard);
+  const chin=new THREE.Mesh(new THREE.SphereGeometry(.072,16,12),beardM);
+  chin.position.set(0,headY-.170,.078);chin.scale.set(1.02,.62,.66);hg.add(chin)}
+ /* hair and headwear, seated on the skull and clear of the face */
+ const style=look.hairStyle;
+ function hairCap(radius,theta,mat,y,z,rx){
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(radius,26,18,0,Math.PI*2,0,theta),mat);
+  cap.material=mat.clone();cap.material.side=THREE.DoubleSide;
+  cap.position.set(0,y,z);cap.rotation.x=rx;cap.scale.set(shape[0]/radius*1.04,1.02,shape[2]/radius*1.08);
+  cap.castShadow=true;hg.add(cap);return cap}
+ if(style==="hijab"){
+  const hc=look.clothes===0xffffff?0x118ab2:look.clothes;
+  const hijabM=new THREE.MeshStandardMaterial({color:hc,roughness:.88,envMapIntensity:.25});
+  hairCap(.178,Math.PI*.78,hijabM,headY+.038,-.052,-.42);
+  const back=box(.31,.46,.075,hc,0,headY-.31,-.155,hg);back.rotation.x=.10;
+  for(const sx of[-1,1]){const side=box(.065,.38,.21,hc,sx*.172,headY-.23,-.045,hg);side.rotation.z=sx*.07}
+ }else if(style==="cap"){
+  hairCap(.174,Math.PI*.54,new THREE.MeshStandardMaterial({color:look.clothes,roughness:.82}),headY+.052,-.006,-.10);
+  const brim=cyl(.128,.15,.024,look.clothes,0,headY+.062,.188,hg,18);brim.scale.z=1.28;
+ }else if(style==="taqiya"){
+  cyl(.150,.166,.095,0xf7f3e8,0,headY+.112,-.008,hg,20);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.158,.010,6,24),M(0xd9c9a8,.8));
+  band.position.set(0,headY+.072,-.008);band.rotation.x=Math.PI/2;hg.add(band);
+ }else if(style==="buzz"){
+  hairCap(.166,Math.PI*.58,hairM,headY+.030,-.026,-.34);
+ }else if(style==="curly"){
+  hairCap(.170,Math.PI*.62,hairM,headY+.040,-.030,-.36);
+  const curlR=seeded(Math.round(skin+look.hair)%997);
+  for(let i=0;i<34;i++){
+   const a=curlR()*Math.PI*2,rr=.055+curlR()*.105;
+   const x=Math.cos(a)*rr,z=-.018+Math.sin(a)*rr*.72;
+   if(z>.035&&Math.abs(x)<.13)continue;
+   const curl=new THREE.Mesh(new THREE.SphereGeometry(.026+curlR()*.018,10,8),hairM);
+   curl.position.set(x,headY+.125+curlR()*.070-Math.abs(x)*.16,z);curl.castShadow=true;hg.add(curl)}
+ }else if(style==="long"){
+  hairCap(.174,Math.PI*.68,hairM,headY+.040,-.038,-.40);
+  const back=box(.29,.52,.085,look.hair,0,headY-.28,-.145,hg);back.rotation.x=.08;
+  for(const sx of[-1,1]){const side=box(.075,.46,.17,look.hair,sx*.163,headY-.24,-.035,hg);side.rotation.z=sx*.05}
+ }else if(style!=="bald"){
+  hairCap(.172,Math.PI*.64,hairM,headY+.040,-.032,-.38);
+  const fringe=new THREE.Mesh(new THREE.SphereGeometry(.145,20,12),hairM);
+  fringe.position.set(.018,headY+.128,.055);fringe.scale.set(1.02,.34,.62);fringe.rotation.z=-.08;hg.add(fringe)}
+ if(look.glasses){
+  const frameM=M(0x222831,.38);
+  for(const sx of[-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.052,.009,8,24),frameM);
+   ring.position.set(sx*.060,headY+.040,.158);hg.add(ring);
+   const arm=box(.008,.008,.15,0x222831,sx*.116,headY+.052,.082,hg);arm.rotation.y=sx*.06}
+  box(.034,.010,.010,0x222831,0,headY+.047,.158,hg)}
+ if(!opts.sit&&!opts.hero&&Math.random()<.28){
   const bag=box(.21,.27,.1,pick([0xffd166,0xef476f,0x06d6a0,0xf4f1de]),.34,.68,.03,g);
   bag.rotation.z=.08}
-}
-const hero=person(0x118ab2,0xe3ac7d,{dress:true,face:true});scene.add(hero);hero.position.set(0,0,-5);
+ return hg}
+const hero=person(save.heroLook.clothes,save.heroLook.skin,{dress:true,face:true,hero:true,look:save.heroLook});scene.add(hero);hero.position.set(0,0,-5);
 const peds=[];for(let i=0;i<26;i++){const p=person(pick(SHIRTS),0,{anim:i%7===0?"Run":"Walk"});p.position.set(rnd(-240,240),0,pick([9.5,-9.5])+rnd(-1,1));p.userData.dir=pick([-1,1]);p.userData.sp=i%7===0?rnd(3.4,4.4):rnd(1.2,2.4);scene.add(p);peds.push(p)}
 /* promenade benches with seated people facing the sea + standing greeters */
 for(let bx=-216;bx<=216;bx+=36){
@@ -703,7 +818,7 @@ rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
 const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfe3ff,size:.32,transparent:true,opacity:.8}));rain.visible=false;scene.add(rain);
 /* ---------- game state ---------- */
 const PLACES=[["محطة الرمل",-104,-11],["المنشية",-148,-11],["مكتبة إسكندرية",-58,-11],["كازينو الشاطبي",-52,10],["كوبري ستانلي",112,10],["قلعة قايتباي",-234,11],["المنتزه",228,-11],["سوق المنشية",-148,-17],["مكتب العمل",0,-11],["سبورتنج",16,-11],["الشاطبي",-52,10],["بحري",-198,-11],["سيدي جابر",25,-28],["سموحة",10,-28],["محطة مصر",-95,-28],["أبو قير",248,-28]];
-const S={playing:false,mode:"walk",veh:null,heading:0,speed:0,job:null,race:null,wanted:0,time:9,weather:"clear",cam:0,keys:{},joy:{x:0,y:0},dmg:0,cool:0};
+const S={playing:false,mode:"walk",veh:null,heading:0,speed:0,job:null,race:null,wanted:0,time:9,weather:"clear",cam:0,keys:{},joy:{x:0,y:0},dmg:0,cool:0,preview:false,previewReturn:null};
 let msgT;function msg(t,ms=2600){$("msg").textContent=t;$("msg").classList.add("show");clearTimeout(msgT);msgT=setTimeout(()=>$("msg").classList.remove("show"),ms)}
 function hud(){$("money").textContent="💰 "+ar(save.money)+"ج";$("lvl").textContent="⭐ مستوى "+ar(save.level)+" · خبرة "+ar(save.xp);
  $("rep").textContent="❤️ سمعة "+ar(save.rep)+(S.wanted?" · 👮 مطلوب":"");
@@ -922,6 +1037,17 @@ function animate(now){requestAnimationFrame(animate);const dt=clamp((now-last)/1
  /* marker pulse + arrow */
  if(marker.visible){ring.scale.setScalar(1+Math.sin(tGlob*5)*.13);arrow.position.set(px,4.6+Math.sin(tGlob*4)*.3,pz);
    arrow.rotation.z=Math.PI/2;arrow.rotation.y=-Math.atan2(-(marker.position.z-pz),marker.position.x-px)}
+ /* hero customiser live preview: close, front, brightly lit */
+ if(S.preview){
+  hero.rotation.y=Math.sin(tGlob*.75)*.34;
+  const hp=hero.position;
+  camera.position.lerp(new THREE.Vector3(hp.x,1.62,hp.z+4.15),1-Math.exp(-dt*7));
+  camera.lookAt(hp.x,.48,hp.z);
+  if(window.__previewLight){__previewLight.position.set(hp.x-.8,2.5,hp.z+2.2);__previewLight.intensity=18}
+  drawMap(hp.x,hp.z);seaUniforms.uTime.value=tGlob;camera.updateMatrixWorld();
+  if(frameCount%3===0)renderer.shadowMap.needsUpdate=true;
+  renderer.render(scene,camera);return}
+ if(window.__previewLight)__previewLight.intensity=0;
  /* camera */
  const vlen=S.veh==="train"?18:S.veh&&S.veh.startsWith("tram")?14:S.veh==="bus"?15:11.2;
   const dist=S.cam===1?vlen*1.65:S.cam===2?vlen*.68:vlen,hei=S.cam===1?16:S.cam===2?3.8:(S.rail?5.6:5.4);
@@ -1900,7 +2026,61 @@ window.__wetMat=new THREE.MeshStandardMaterial({color:0x9fc8dd,roughness:.05,met
   im.castShadow=true;scene.add(im);return im})();
  inst(new THREE.BoxGeometry(.42,3.3,.42),M(0xd9c9a8,.85),pillars);
 })();
+
+/* ===== v9 hero customiser: clothes, skin, eyes, hair, features ===== */
+window.__v9=true;
+window.__previewLight=new THREE.PointLight(0xfff2d8,0,9,1.6);scene.add(__previewLight);
+const LOOK_ROWS=[
+ ["clothes","👕 الهدوم",SHIRTS.map(c=>[c,""]),true],
+ ["skin","🧑 البشرة",SKINS.map(c=>[c,""]),true],
+ ["eyes","👁️ العين",EYE_COLORS.map(c=>[c,""]),true],
+ ["hair","💇 الشعر",HAIR_COLORS.map(c=>[c,""]),true],
+ ["hairStyle","✂️ التسريحة",[["short","قصير"],["curly","كيرلي"],["long","طويل"],["buzz","خفيف"],["bald","أصلع"],["cap","كاب"],["taqiya","طاقية"],["hijab","حجاب"]],false],
+ ["face","🙂 الملامح",[["oval","بيضاوي"],["round","دائري"],["square","مربع"],["long","طويل"]],false],
+ ["beard","🧔 الدقن",[["none","بدون"],["light","خفيفة"],["full","كاملة"],["mustache","شنب"]],false],
+ ["glasses","👓 نضارة",[[false,"بدون"],[true,"لابس"]],false]
+];
+function renderHeroLook(){
+ const wrap=$("heroLookRows");wrap.innerHTML="";
+ for(const [key,label,opts,swatch] of LOOK_ROWS){
+  const row=document.createElement("div");row.className="lookRow";
+  row.innerHTML=`<b>${label}</b>`;const box=document.createElement("div");box.className="lookOpts";
+  for(const [val,txt] of opts){
+   const b=document.createElement("button");b.className="lookOpt"+(swatch?" swatch":"");
+   b.dataset.lookKey=key;b.dataset.lookVal=String(val);b.textContent=txt;
+   if(swatch)b.style.background="#"+Number(val).toString(16).padStart(6,"0");
+   if(save.heroLook[key]===val)b.classList.add("sel");
+   b.onclick=()=>{save.heroLook[key]=val;persist();hero.userData.setLook(save.heroLook);renderHeroLook();beep(720,.07,"sine",.05)};
+   box.appendChild(b)}
+  row.appendChild(box);wrap.appendChild(row)}}
+function openHeroLook(){
+ if(S.preview)return;
+ S.previewReturn={x:hero.position.x,z:hero.position.z,rot:hero.rotation.y,visible:hero.visible,
+  mode:S.mode,playing:S.playing,startOpen:!$("startOv").classList.contains("hidden")};
+ S.preview=true;S.mode="walk";hero.visible=true;hero.position.set(2,0,-9);hero.rotation.y=0;
+ S.previewReturn.people=peopleReg.map(p=>p.visible);
+ for(const p of peopleReg)if(p!==hero)p.visible=false;
+ if(hero.userData.setAnim)hero.userData.setAnim("Idle",1);
+ $("startOv").classList.add("hidden");$("hubOv").classList.add("hidden");
+ renderHeroLook();$("heroOv").classList.remove("hidden");document.body.classList.add("previewing")}
+function closeHeroLook(){
+ const r=S.previewReturn;S.preview=false;$("heroOv").classList.add("hidden");document.body.classList.remove("previewing");
+ if(r){hero.position.set(r.x,0,r.z);hero.rotation.y=r.rot;hero.visible=r.visible;S.mode=r.mode;S.playing=r.playing;
+  if(r.people)peopleReg.forEach((p,i)=>p.visible=r.people[i]);
+  if(r.startOpen&&!r.playing)$("startOv").classList.remove("hidden")}
+ persist();msg("👤 شكلك اتحفظ يا بطل",2600)}
+$("heroStartBtn").onclick=()=>{audio();openHeroLook()};
+$("heroDone").onclick=closeHeroLook;
+$("heroRandom").onclick=()=>{save.heroLook={clothes:pick(SHIRTS),skin:pick(SKINS),eyes:pick(EYE_COLORS),
+ hair:pick(HAIR_COLORS),hairStyle:pick(HAIR_STYLES),face:pick(FACE_SHAPES),beard:pick(BEARDS),glasses:Math.random()<.3};
+ if(save.heroLook.hairStyle==="hijab")save.heroLook.beard="none";
+ persist();hero.userData.setLook(save.heroLook);renderHeroLook()};
+$("heroReset").onclick=()=>{save.heroLook=Object.assign({},HERO_DEFAULT);persist();
+ hero.userData.setLook(save.heroLook);renderHeroLook()};
+topBtn("heroBtn","👤","اختار شكلك").classList.add("keep");
+$("heroBtn").onclick=()=>{audio();openHeroLook()};
+window.__heroLook={open:openHeroLook,close:closeHeroLook,render:renderHeroLook,rows:LOOK_ROWS};
 hud();applyWeather();requestAnimationFrame(animate);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-window.__rizq={S,save,VEH,startJob,openOffice,gain,hero,marker,assetsReady:()=>assetsPending<=0,assetsPending:()=>assetsPending,drawCalls:()=>renderer.info.render.calls,scene,camera};
+window.__rizq={S,save,VEH,startJob,openOffice,gain,hero,marker,peopleReg,openHeroLook,closeHeroLook,assetsReady:()=>assetsPending<=0,assetsPending:()=>assetsPending,drawCalls:()=>renderer.info.render.calls,scene,camera};
 </script></body></html>
