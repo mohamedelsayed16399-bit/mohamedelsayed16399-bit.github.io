@@ -506,7 +506,7 @@ function person(shirt,skin,opts={}){
   skin=look.skin;shirt=look.clothes;
   const tint=new THREE.Color(shirt).lerp(new THREE.Color(0xffffff),.12).getHex();
   const g=window.People3D.makePerson({char:seq%3,tint,skin,
-   anim:opts.anim||"Idle",sit:!!opts.sit,sitDrop:opts.sitDrop,fullClothes:!!opts.hero});
+   anim:opts.anim||"Idle",sit:!!opts.sit,sitDrop:opts.sitDrop,fullClothes:!!opts.hero,face:look.face});
   /* human proportions: about 1.9m, head readable but not chibi-huge */
   g.scale.set(.92,1.28,.92);
   if(g.userData.bones&&g.userData.bones.Head)g.userData.bones.Head.scale.set(.88,.88,.88);
@@ -516,7 +516,7 @@ function person(shirt,skin,opts={}){
   g.userData.setLook=function(next){
    g.userData.look=Object.assign({},HERO_DEFAULT,next);
    const t=new THREE.Color(g.userData.look.clothes).lerp(new THREE.Color(0xffffff),.12).getHex();
-   if(g.userData.setLookMaterial)g.userData.setLookMaterial(t,g.userData.look.skin);
+   if(g.userData.setLookMaterial)g.userData.setLookMaterial(t,g.userData.look.skin,g.userData.look.face);
    dressPerson(g,g.userData.look,opts)};
   g.userData.ph=rnd(0,6);
   const d=()=>new THREE.Group();
@@ -567,13 +567,18 @@ function dressPerson(g,look,opts={}){
  const headBone=g.userData.bones&&g.userData.bones.Head;
  if(g.userData.faceGroup&&g.userData.faceGroup.parent)g.userData.faceGroup.parent.remove(g.userData.faceGroup);
  const hg=new THREE.Group();hg.name="faceV12";
- /* face-shape = gentle scale of the ONE built face around the eye line */
- const shapeScale={oval:[1,1],round:[1.07,.94],square:[1.06,.98],long:[.92,1.08]}[look.face]||[1,1];
+ /* v14 face shapes are REAL: people3d morphs the head geometry
+    (round=wide cheeks/short, square=wide jaw/flat chin,
+    long=narrow/tall/pointed chin, oval=tapered). Features, hair
+    scalp and beard jaw all follow the same shape table. */
+ const FP={
+  oval:  {eyeX:.096,eyeW:1,eyeH:1,browY:1.412,browT:.009,browA:.10,noseY:1.238,noseW:.85,noseL:.95,mouthY:1.150,mouthW:.052,srX:.288,srY:.238,jawW:.205,chinY:1.040},
+  round: {eyeX:.107,eyeW:1.10,eyeH:1.22,browY:1.400,browT:.008,browA:.22,noseY:1.242,noseW:1.05,noseL:.78,mouthY:1.170,mouthW:.044,srX:.318,srY:.214,jawW:.238,chinY:1.074},
+  square:{eyeX:.104,eyeW:1.04,eyeH:.82,browY:1.422,browT:.013,browA:.02,noseY:1.236,noseW:1.12,noseL:.92,mouthY:1.150,mouthW:.062,srX:.306,srY:.238,jawW:.258,chinY:1.050},
+  long:  {eyeX:.084,eyeW:.94,eyeH:1.05,browY:1.440,browT:.008,browA:.14,noseY:1.224,noseW:.72,noseL:1.35,mouthY:1.124,mouthW:.042,srX:.250,srY:.268,jawW:.172,chinY:0.996}
+ }[look.face]||{eyeX:.096,eyeW:1,eyeH:1,browY:1.412,browT:.009,browA:.10,noseY:1.238,noseW:.85,noseL:.95,mouthY:1.150,mouthW:.052,srX:.288,srY:.238,jawW:.205,chinY:1.040};
  if(headBone&&g.userData.bindMats&&g.userData.bindMats.Head){
-  const m=new THREE.Matrix4().makeTranslation(0,1.30,0)
-   .multiply(new THREE.Matrix4().makeScale(shapeScale[0],shapeScale[1],1))
-   .multiply(new THREE.Matrix4().makeTranslation(0,-1.30,0));
-  hg.matrix.copy(g.userData.bindMats.Head).multiply(m);hg.matrixAutoUpdate=false;headBone.add(hg);
+  hg.matrix.copy(g.userData.bindMats.Head);hg.matrixAutoUpdate=false;headBone.add(hg);
  }else g.add(hg);
  g.userData.faceGroup=hg;
  /* The model's own head (texture erased in people3d.js) IS the head:
@@ -592,7 +597,7 @@ function dressPerson(g,look,opts={}){
  const irisM=new THREE.MeshStandardMaterial({map:irisTexture(look.eyes),transparent:true,roughness:.18,envMapIntensity:.7});
  for(const sx of[-1,1]){
   const eye=new THREE.Group();eye.name="eyeV12";
-  eye.position.set(sx*.096,1.332,.084);eye.rotation.y=sx*.18;hg.add(eye);
+  eye.position.set(sx*FP.eyeX,look.face==='round'?1.328:look.face==='long'?1.337:1.332,.084);eye.rotation.y=sx*.18;eye.scale.set(FP.eyeW,FP.eyeH,1);hg.add(eye);
   /* almond sclera */
   const white=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),whiteM);
   white.scale.set(.047,.027,.020);eye.add(white);
@@ -622,14 +627,14 @@ function dressPerson(g,look,opts={}){
    new THREE.MeshStandardMaterial({color:0xd98a7a,roughness:.5}));
   duct.position.set(-sx*.045,-.002,.013);duct.scale.set(1,.7,.5);eye.add(duct);
   /* brow: tapered, gently arched */
-  const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.009,.058,4,8),hairM);
-  brow.position.set(sx*.100,1.412,.090);brow.rotation.z=Math.PI/2+sx*.10;
+  const brow=new THREE.Mesh(new THREE.CapsuleGeometry(FP.browT,.058,4,8),hairM);
+  brow.position.set(sx*(FP.eyeX+.004),FP.browY,.090);brow.rotation.z=Math.PI/2+sx*FP.browA;
   brow.scale.set(1,1,.45);hg.add(brow)}
  const nose=new THREE.Mesh(new THREE.SphereGeometry(.026,16,12),skinM);
- nose.position.set(0,1.238,.104);nose.scale.set(.85,.95,.62);hg.add(nose);
- const mouth=new THREE.Mesh(new THREE.CapsuleGeometry(.009,.052,4,10),
+ nose.position.set(0,FP.noseY,.104);nose.scale.set(FP.noseW,FP.noseL,.62);hg.add(nose);
+ const mouth=new THREE.Mesh(new THREE.CapsuleGeometry(.009,FP.mouthW,4,10),
   new THREE.MeshStandardMaterial({color:0x8a463c,roughness:.6,envMapIntensity:.3}));
- mouth.position.set(0,1.150,.098);mouth.rotation.z=Math.PI/2;mouth.scale.set(1,1,.4);hg.add(mouth);
+ mouth.position.set(0,FP.mouthY,.098);mouth.rotation.z=Math.PI/2;mouth.scale.set(1,1,.4);hg.add(mouth);
  /* hair and headwear sized to the real skull (half-width .285, top 1.50) */
  const style=look.hairStyle;
  function hairCap(radius,theta,mat,y,z,rx){
@@ -639,17 +644,17 @@ function dressPerson(g,look,opts={}){
   cap.position.set(0,y,z);cap.rotation.x=rx;cap.scale.set(.99,1.0,.86);
   cap.castShadow=true;hg.add(cap);return cap}
  /* scalp ellipsoid matching the real skull */
- const SC=new THREE.Vector3(0,1.315,-.015),SR=new THREE.Vector3(.288,.238,.190);
+ const SC=new THREE.Vector3(0,look.face==='round'?1.300:look.face==='long'?1.335:1.315,-.015),SR=new THREE.Vector3(FP.srX,FP.srY,.190);
  const hrng=seeded((Math.round(skin)%100000)+(Math.round(look.hair)%100000)+style.length*7919);
  const baseCol=new THREE.Color(look.hair);
- function strandColor(){const f=.52+hrng()*.68;
+ function strandColor(){const f=.42+hrng()*.95;
   return new THREE.Color(Math.min(1,baseCol.r*f+.014),Math.min(1,baseCol.g*f+.010),Math.min(1,baseCol.b*f+.008))}
  function scalpPoint(minY){
   for(let t=0;t<24;t++){
    const phi=hrng()*Math.PI*2,yy=minY+hrng()*(1-minY);
    const rr=Math.sqrt(Math.max(0,1-yy*yy));
    const u=new THREE.Vector3(Math.cos(phi)*rr,yy,Math.sin(phi)*rr);
-   if(u.z>.42&&u.y<.54)continue; /* forehead hairline, not receding */
+   if(u.z>.34+hrng()*.22&&u.y<.50+hrng()*.10)continue; /* irregular natural hairline */
    if(u.z>.05&&u.y<.16)continue; /* no strands dangling beside cheeks */
    const pos=new THREE.Vector3(SC.x+u.x*SR.x,SC.y+u.y*SR.y,SC.z+u.z*SR.z);
    const nrm=new THREE.Vector3(u.x/SR.x,u.y/SR.y,u.z/SR.z).normalize();
@@ -710,18 +715,18 @@ function dressPerson(g,look,opts={}){
  }else if(style==="buzz"){
   /* v13: NO cap shell — it sat behind the strands as a second, old
      hair silhouette. Dense flat strands only, hugging the scalp. */
-  hairShell(1.25);growStrands(560,.018,.034,.0086,-.1,.35,.30);
+  hairShell(1.10);growStrands(950,.009,.019,.0052,-.02,.35,.30);
  }else if(style==="curly"){
-  hairShell(1.27);growStrands(380,.032,.056,.0122,-.05,.55,.05); /* flat under-layer */
+  hairShell(1.27);growStrands(560,.028,.048,.0082,-.05,.55,.05); /* flat under-layer */
   const items=[];
-  for(let i=0;i<175;i++){const sp=scalpPoint(-.05);if(!sp)continue;
+  for(let i=0;i<260;i++){const sp=scalpPoint(-.05);if(!sp)continue;
    /* thin spiral strand, axis drooping with the natural flow — not
       balls on sticks (v12 lumps) and not straight out of the head */
    const axis=flowDir(sp,.55,.55);
    const t1=new THREE.Vector3(0,1,0).cross(axis);
    if(t1.lengthSq()<.01)t1.set(1,0,0);t1.normalize();
    const t2=axis.clone().cross(t1).normalize();
-   const phase=hrng()*6.28,cl=.030+hrng()*.022,rad=.0115;
+   const phase=hrng()*6.28,cl=.028+hrng()*.020,rad=.0092;
    let prev=null;
    for(let k=0;k<=6;k++){const f=k/6,a=phase+f*10.5;
     const pos=sp.pos.clone().addScaledVector(sp.nrm,.008)
@@ -730,29 +735,29 @@ function dressPerson(g,look,opts={}){
      .addScaledVector(t2,Math.sin(a)*rad*(1-f*.35));
     if(prev){const d=pos.clone().sub(prev);
      items.push({pos:prev,dir:d.clone().normalize(),len:d.length()*1.25,
-      thick:.0062,color:strandColor()})}
+      thick:.0046,color:strandColor()})}
     prev=pos}}
   if(items.length)hg.add(strandMesh(items));
  }else if(style==="long"){
-  hairShell(1.31);growStrands(380,.035,.060,.0122,.05,.7,.05); /* flat under-layer */
-  growStrands(170,.10,.16,.0095,.15,.7,.10);
+  hairShell(1.31);growStrands(560,.026,.044,.0082,.12,1.15,.03); /* flat under-layer swept back */
+  growStrands(260,.08,.13,.0064,.22,1.15,.06);
   const items=[];
-  for(let i=0;i<135;i++){
+  for(let i=0;i<240;i++){
    const phi=Math.PI*(0.72+hrng()*1.56); /* sides + back curtain */
    const u=new THREE.Vector3(Math.cos(phi),.25+hrng()*.45,Math.sin(phi));
-   if(u.z>.25)continue;
+   if(u.z>.02)continue; /* curtain sides+back only, never over forehead */
    let pos=new THREE.Vector3(SC.x+u.x*SR.x,SC.y+u.y*SR.y*.8,SC.z+u.z*SR.z);
    const total=.52+hrng()*.26,seg=3,wave=hrng()*6.28;
    for(let k=0;k<seg;k++){
     const d=new THREE.Vector3(Math.sin(wave+k*1.4)*.14,-1,u.z*.16).normalize();
-    items.push({pos:pos.clone(),dir:d,len:total/seg*1.08,thick:.0085*(1-k*.22),color:strandColor()});
+    items.push({pos:pos.clone(),dir:d,len:total/seg*1.08,thick:.0056*(1-k*.22),color:strandColor()});
     pos=pos.clone().addScaledVector(d,total/seg)}}
   if(items.length)hg.add(strandMesh(items));
  }else if(style!=="bald"){
   /* short: combed flat, back on top and down the sides, reasonable
      volume — no cap shell behind it, no hedgehog spikes */
-  hairShell(1.23);growStrands(450,.034,.058,.0126,-.05,.8,.04); /* flat under-layer */
-  growStrands(440,.055,.095,.0092,-.05,.8,.13);
+  hairShell(1.23);growStrands(700,.030,.050,.0084,-.05,.8,.04); /* flat under-layer */
+  growStrands(750,.050,.088,.0060,-.05,.8,.13);
  }
  /* v12 beard: real strands on the jaw, never a mask. Shapes:
     light stubble / full / long / goatee / moustache, each with its
@@ -760,8 +765,8 @@ function dressPerson(g,look,opts={}){
  if(look.beard&&look.beard!=="none"){
   const bItems=[];
   const jawPoint=(u,v)=>{
-   const x=u*.205*(1-.16*v);
-   const yTop=1.208-.088*(1-u*u),yBot=1.028+.052*u*u;
+   const x=u*FP.jawW*(1-.16*v);
+   const yTop=(FP.mouthY+.058)-.088*(1-u*u),yBot=FP.chinY-.012+.052*u*u;
    const y=yTop+(yBot-yTop)*v;
    const z=.112-.62*x*x-.02*v;
    return new THREE.Vector3(x,y,z)};
@@ -777,25 +782,25 @@ function dressPerson(g,look,opts={}){
   function moustacheStrands(count,len){
    for(let i=0;i<count;i++){
     const u=hrng()*2-1,sx=u<0?-1:1;
-    const pos=new THREE.Vector3(u*.072,1.176-Math.abs(u)*.010,.108-.35*u*u*.01);
+    const pos=new THREE.Vector3(u*.072,FP.mouthY+.026-Math.abs(u)*.010,.108-.35*u*u*.01);
     const d=new THREE.Vector3(sx*(.55+Math.abs(u)*.5),-.75,.28).normalize();
-    bItems.push({pos,dir:d,len:len*(0.7+hrng()*.6),thick:.0068,color:strandColor()})}}
-  const under=(tube,op)=>{
+    bItems.push({pos,dir:d,len:len*(0.7+hrng()*.6),thick:.0046,color:strandColor()})}}
+  const under=(tube,op)=>{return; /* v14: no mask ring under beard */
    const bm=new THREE.MeshStandardMaterial({color:new THREE.Color(look.hair).multiplyScalar(.62),
     roughness:.95,transparent:op<1,opacity:op,envMapIntensity:.15});
    const jaw=new THREE.Mesh(new THREE.TorusGeometry(.198,tube,10,28,Math.PI),bm);
    jaw.position.set(0,1.145,-.020);jaw.rotation.z=Math.PI;jaw.scale.set(1.08,.82,.72);hg.add(jaw)};
-  if(look.beard==="light"){under(.020,.34);beardStrands(210,.018,.038,.0052,1,1)}
-  else if(look.beard==="full"){under(.034,1);moustacheStrands(80,.034);beardStrands(390,.055,.105,.0072,1,2)}
-  else if(look.beard==="long"){under(.036,1);moustacheStrands(90,.042);beardStrands(360,.14,.23,.0072,.96,3)}
-  else if(look.beard==="goatee"){moustacheStrands(90,.040);beardStrands(260,.06,.12,.0072,.40,2)}
-  else if(look.beard==="mustache"){moustacheStrands(150,.045)}
+  if(look.beard==="light"){beardStrands(420,.007,.016,.0032,1,1)}
+  else if(look.beard==="full"){moustacheStrands(130,.034);beardStrands(720,.045,.095,.0048,1,2)}
+  else if(look.beard==="long"){moustacheStrands(140,.042);beardStrands(560,.13,.22,.0048,.96,3)}
+  else if(look.beard==="goatee"){moustacheStrands(140,.040);beardStrands(460,.055,.11,.0048,.40,2)}
+  else if(look.beard==="mustache"){moustacheStrands(240,.045)}
   if(bItems.length)hg.add(strandMesh(bItems));
  }
  if(look.glasses){
   const frameM=M(0x222831,.38);
   for(const sx of[-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.070,.011,8,26),frameM);
-   ring.position.set(sx*.100,1.332,.108);hg.add(ring);
+   ring.position.set(sx*(FP.eyeX+.004),look.face==='round'?1.328:look.face==='long'?1.337:1.332,.108);hg.add(ring);
    const arm=box(.010,.010,.24,0x222831,sx*.20,1.360,-.01,hg);arm.rotation.y=sx*.06}
   box(.05,.012,.012,0x222831,0,1.345,.108,hg)}
  if(!opts.sit&&!opts.hero&&Math.random()<.28){
@@ -1191,8 +1196,8 @@ function animate(now){requestAnimationFrame(animate);const dt=clamp((now-last)/1
  if(S.preview){
   hero.rotation.y=Math.sin(tGlob*.75)*.34;
   const hp=hero.position;
-  camera.position.lerp(new THREE.Vector3(hp.x,1.68,hp.z+4.40),1-Math.exp(-dt*7));
-  camera.lookAt(hp.x,.55,hp.z);
+  camera.position.lerp(new THREE.Vector3(hp.x,2.02,hp.z+3.55),1-Math.exp(-dt*7));
+  camera.lookAt(hp.x,0.62,hp.z);
   if(window.__previewLight){__previewLight.position.set(hp.x-.8,2.5,hp.z+2.2);__previewLight.intensity=18}
   drawMap(hp.x,hp.z);seaUniforms.uTime.value=tGlob;camera.updateMatrixWorld();
   if(frameCount%3===0)renderer.shadowMap.needsUpdate=true;
@@ -2178,7 +2183,7 @@ window.__wetMat=new THREE.MeshStandardMaterial({color:0x9fc8dd,roughness:.05,met
 })();
 
 /* ===== v9 hero customiser: clothes, skin, eyes, hair, features ===== */
-window.__v9=true;window.__v10=true;window.__v11=true;window.__v12=true;window.__v13=true;
+window.__v9=true;window.__v10=true;window.__v11=true;window.__v12=true;window.__v13=true;window.__v14=true;
 window.__previewLight=new THREE.PointLight(0xfff2d8,0,9,1.6);scene.add(__previewLight);
 const LOOK_ROWS=[
  ["clothes","👕 الهدوم",SHIRTS.map(c=>[c,""]),true],

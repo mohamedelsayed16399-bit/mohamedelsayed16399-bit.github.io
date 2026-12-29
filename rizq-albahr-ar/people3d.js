@@ -72,8 +72,9 @@ function skinTexture(charIdx,skin,tint){
  else{base.userData.waiters=base.userData.waiters||[];base.userData.waiters.push(paint)}
  return t}
 var matCache={};
-function material(charIdx,tint,skin,full){
- var key=charIdx+"_"+(tint||0xffffff)+"_"+(skin||0)+"_"+(full?1:0);
+var FACE_IDX={oval:0,round:1,square:2,long:3};
+function material(charIdx,tint,skin,full,face){
+ var key=charIdx+"_"+(tint||0xffffff)+"_"+(skin||0)+"_"+(full?1:0)+"_"+(face||"oval");
  if(!matCache[key]){
   var m=new THREE.MeshStandardMaterial({
    map:texCache[charIdx],color:0xffffff,roughness:.82,metalness:0,envMapIntensity:.5});
@@ -83,11 +84,12 @@ function material(charIdx,tint,skin,full){
   m.onBeforeCompile=function(sh){
    sh.uniforms.uSkin={value:new THREE.Color(skin||0xe3ac7d)};
    sh.uniforms.uTint={value:new THREE.Color(tint||0xffffff)};
+   sh.uniforms.uFace={value:FACE_IDX[face]||0};
    /* v10 ONE face only: vertices skinned to the Head bone (index 7) get
       their painted texture erased to flat skin, so the model's original
       eyes/brows/beard/hair can never show under the built face. The
       protruding painted-beard geometry is flattened back to the jaw. */
-   sh.vertexShader="varying float vHeadBlank;\n"+sh.vertexShader
+   sh.vertexShader="uniform float uFace;varying float vHeadBlank;\n"+sh.vertexShader
     .replace("#include <beginnormal_vertex>",
      "#include <beginnormal_vertex>\n"+
      "float hw=0.0;"+
@@ -103,7 +105,26 @@ function material(charIdx,tint,skin,full){
     .replace("#include <begin_vertex>",
      "#include <begin_vertex>\n"+
      "if(vHeadBlank>0.5&&transformed.y>1.02&&transformed.y<1.46)"+
-     "transformed.z=min(transformed.z,0.118-transformed.x*transformed.x*0.55);");
+     "transformed.z=min(transformed.z,0.118-transformed.x*transformed.x*0.55);"+
+     /* v14 REAL face shapes: morph the head geometry itself per shape.
+        oval=tapered chin, round=wide cheeks+short, square=wide jaw+
+        flat chin, long=narrow+tall+pointed chin. No layered shell. */
+     "if(vHeadBlank>0.5&&transformed.y>0.98&&transformed.y<1.58){"
+     +"float fy=transformed.y;"
+     +"float cheek=exp(-pow((fy-1.24)/0.13,2.0));"
+     +"float jawb=exp(-pow((fy-1.10)/0.095,2.0));"
+     +"float browb=exp(-pow((fy-1.42)/0.085,2.0));"
+     +"float chin=smoothstep(1.18,1.02,fy);"
+     +"if(uFace<0.5){transformed.x*=1.0-0.12*chin;}"
+     +"else if(uFace<1.5){transformed.x*=1.0+0.21*cheek+0.11*jawb;"
+     +"transformed.y=1.30+(fy-1.30)*0.87;"
+     +"transformed.z+=0.020*cheek*step(0.0,transformed.z);}"
+     +"else if(uFace<2.5){transformed.x*=1.0+0.26*jawb+0.11*browb+0.05*cheek;"
+     +"transformed.y=max(transformed.y,1.042+0.030*abs(transformed.x));"
+     +"transformed.z+=0.022*jawb*step(0.0,transformed.z);}"
+     +"else{transformed.x*=0.83-0.16*chin;"
+     +"transformed.y=1.30+(fy-1.30)*1.17;}"
+     +"}");
    sh.fragmentShader="uniform vec3 uSkin;uniform vec3 uTint;varying float vHeadBlank;\n"+sh.fragmentShader.replace(
     "#include <map_fragment>",
     "vec4 sampledDiffuseColor = texture2D( map, vMapUv );"+
@@ -120,7 +141,7 @@ function material(charIdx,tint,skin,full){
     (full?"else if(mx - mn > 0.06 && mx > 0.24) sampledDiffuseColor.rgb = uTint * clamp(lum * 1.9, 0.28, 1.2);":
      "else if(mx - mn > 0.07 && mx > 0.17 && sampledDiffuseColor.b >= sampledDiffuseColor.r) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);")+
     "diffuseColor *= sampledDiffuseColor;")};
-  m.customProgramCacheKey=function(){return full?"people-oneface11-full":"people-oneface11"};
+  m.customProgramCacheKey=function(){return full?"people-face14-full":"people-face14"};
   matCache[key]=m}
  return matCache[key]}
 var _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion();
@@ -159,7 +180,7 @@ function makePerson(opts){
   b.quaternion.set(n[3][0],n[3][1],n[3][2],n[3][3]);
   b.scale.set(n[4][0],n[4][1],n[4][2]);return b});
  D.nodes.forEach(function(n,i){if(n[0]>=0)bones[n[0]].add(bones[i])});
- var mesh=new THREE.SkinnedMesh(geoms[charIdx],material(charIdx,opts.tint,opts.skin,opts.fullClothes));
+ var mesh=new THREE.SkinnedMesh(geoms[charIdx],material(charIdx,opts.tint,opts.skin,opts.fullClothes,opts.face));
  mesh.castShadow=true;mesh.receiveShadow=false;mesh.frustumCulled=false;
  /* GLTFLoader structure: mesh and root bone are siblings under one parent,
     bound with identity bind matrix (IBM from file). */
@@ -200,7 +221,7 @@ function makePerson(opts){
   if(bn.Torso){_e.set(sway,0,sway*.6);_qc.setFromEuler(_e);
    bn.Torso.quaternion.multiply(_qc)}
  }
- g.userData.setLook=function(tint,skin){mesh.material=material(charIdx,tint,skin,opts.fullClothes)};
+ g.userData.setLook=function(tint,skin,face){mesh.material=material(charIdx,tint,skin,opts.fullClothes,face)};
  g.userData.charIdx=charIdx;
  g.userData.setAnim=setAnim;
  g.userData.updatePerson=update;
