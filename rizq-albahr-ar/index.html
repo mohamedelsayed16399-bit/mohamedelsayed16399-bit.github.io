@@ -1,0 +1,402 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>رزق البحر — عيش إسكندرية</title><meta name="theme-color" content="#073b4c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#073b4c;font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;color:#fff}
+#app{position:fixed;inset:0}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit;border:0;cursor:pointer;font-weight:800}button:active{transform:scale(.95)}button:disabled{opacity:.45}
+#top{position:absolute;top:6px;inset-inline:6px;display:flex;gap:5px;align-items:center;z-index:6;flex-wrap:wrap}
+.chip{background:#04222bd9;border:1px solid #ffffff33;border-radius:999px;padding:4px 11px;font-size:13px;white-space:nowrap}
+.logo{font-size:16px;color:#ffd166}.sp{flex:1}
+.ib{width:38px;height:36px;border-radius:11px;background:#04222bd9;color:#fff;font-size:17px;border:1px solid #ffffff33}
+#apkBtn{background:#ffd166;color:#4a2f00;border-radius:999px;padding:9px 15px;font-size:14px}
+#obj{position:absolute;top:50px;inset-inline-start:8px;z-index:5;background:#04222bd0;border:1px solid #ffd16666;border-radius:13px;padding:7px 12px;font-size:14px;max-width:76%}
+#obj small{display:block;opacity:.85;font-size:12px}
+#map{position:absolute;top:50px;inset-inline-end:8px;z-index:5;width:118px;height:82px;border-radius:12px;border:1px solid #ffffff44;background:#0a4d66cc}
+#msg{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);z-index:7;background:#04222bee;border:1px solid #ffd16688;border-radius:999px;padding:8px 18px;font-weight:900;font-size:15px;opacity:0;transition:.25s;pointer-events:none;max-width:94%;text-align:center}
+#msg.show{opacity:1}
+#ctrl{position:absolute;bottom:10px;inset-inline:8px;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#ctrl>*{pointer-events:auto}
+#joy{width:118px;height:118px;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff44;position:relative;touch-action:none}
+#knob{position:absolute;width:50px;height:50px;border-radius:50%;background:#ffd166;left:34px;top:34px;box-shadow:0 3px 10px #0008}
+#btns{display:grid;grid-template-columns:repeat(3,58px);gap:7px}
+.cb{height:58px;border-radius:16px;background:#04222bd9;color:#fff;font-size:13px;border:1px solid #ffffff3d;line-height:1.15}
+.cb.big{background:#06d6a0;color:#03362a;font-size:15px}.cb.warn{background:#ef476f}
+.overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#02161cd8;padding:12px}
+.card{background:linear-gradient(160deg,#0a4d66,#073b4c);border:2px solid #ffd16666;border-radius:22px;padding:18px;max-width:560px;width:100%;max-height:94%;overflow:auto;box-shadow:0 18px 50px #000a}
+.card h1{margin:0 0 4px;font-size:30px;color:#ffd166}.card h2{margin:0 0 10px;color:#ffd166}
+.card p{line-height:1.65;margin:6px 0}
+.job{display:flex;gap:10px;align-items:center;background:#ffffff14;border:1px solid #ffffff2b;border-radius:15px;padding:10px;margin:8px 0;text-align:right;width:100%;color:#fff}
+.job .ic{font-size:30px}.job b{font-size:16px}.job small{display:block;opacity:.85;font-weight:600;line-height:1.5}
+.job .go{margin-inline-start:auto;background:#06d6a0;color:#03362a;border-radius:999px;padding:8px 14px;white-space:nowrap}
+.main{background:#ffd166;color:#4a2f00;border-radius:999px;padding:13px 30px;font-size:18px;width:100%;margin-top:10px}
+.ghost{background:#ffffff1c;color:#fff;border-radius:999px;padding:11px 20px;font-size:15px;margin-top:8px;width:100%}
+.sw{display:inline-block;width:44px;height:44px;border-radius:50%;margin:5px;border:3px solid #fff6}
+.faka{display:flex;gap:8px}.faka button{flex:1;background:#ffd166;color:#4a2f00;border-radius:14px;padding:15px 4px;font-size:19px}
+.hidden{display:none!important}
+@media(max-width:560px){#rep,#clock{display:none}#obj{top:104px;max-width:62%}#map{top:104px;width:92px;height:64px}#btns{grid-template-columns:repeat(3,52px)}.cb{height:52px}#joy{width:104px;height:104px}#knob{left:27px;top:27px}}
+</style></head><body><div id="app">
+<canvas id="cv"></canvas>
+<div id="top"><span class="chip logo">🌊 رزق البحر</span><span class="chip" id="money">💰 ١٢٥٠ج</span><span class="chip" id="lvl">⭐ مستوى ١</span><span class="chip" id="rep">❤️ سمعة ٥٠</span><span class="chip" id="clock">☀️ ٩:٠٠</span><span class="sp"></span>
+<button class="ib" id="sndBtn" title="الصوت">🔊</button><button class="ib" id="wxBtn" title="الطقس">🌧️</button><button class="ib" id="camBtn" title="الكاميرا">🎥</button>
+<a id="apkBtn" href="apk/rizq-albahr-ar.apk" download style="text-decoration:none">📲 ثبّت APK</a></div>
+<div id="obj">🎯 اشتغل واكبر وعيش إسكندرية<small>روح مكتب العمل الأصفر أو اركب مركبة قريبة</small></div>
+<canvas id="map" width="236" height="164"></canvas>
+<div id="msg"></div>
+<div id="ctrl"><div id="joy"><div id="knob"></div></div>
+<div id="btns">
+<button class="cb" id="leftBtn">◀<br>شمال</button><button class="cb big" id="gasBtn">▲<br>بنزين</button><button class="cb" id="rightBtn">▶<br>يمين</button>
+<button class="cb warn" id="hornBtn">📣<br>كلاكس</button><button class="cb" id="brakeBtn">▼<br>فرامل</button><button class="cb big" id="actBtn">🚪<br>اركب</button>
+</div></div>
+
+<div class="overlay" id="startOv"><div class="card">
+<h1>🌊 رزق البحر</h1><p><b>عيش إسكندرية من الصفر:</b> شاب سكندري بيشتغل على الكورنيش بين محطة الرمل والمنشية وستانلي. وصّل أكل سخن، لمّ زباين بالتوك توك والتاكسي، وسوق الباص بمحطات وفكة — واكبر مستوى ورا مستوى.</p>
+<p>🛵 توصيل &nbsp;🛺 توك توك &nbsp;🚕 تاكسي &nbsp;🚌 باص &nbsp;🏁 سباق كورنيش &nbsp;🔧 ورشة &nbsp;🌧️ نوة &nbsp;👮 شرطة مخالفات</p>
+<p id="saveInfo"></p>
+<button class="main" id="playBtn">▶ ابدأ الشغل</button>
+<button class="ghost" id="howBtn">إزاي ألعب؟</button>
+<p id="how" class="hidden">امشِ بالعصاية الشمال، وقرّب من مركبة واضغط «اركب». البنزين والفرامل واليمين والشمال للقيادة. روح مكتب العمل الأصفر واختار وظيفة، واتبع السهم الأصفر والخريطة. خلي بالك من السرعة والخبطات: الشرطة بتغرّم. الفكة الصح بتكسبك بقشيش وسمعة.</p>
+</div></div>
+
+<div class="overlay hidden" id="officeOv"><div class="card"><h2>🏢 مكتب العمل</h2><p id="officeInfo"></p><div id="jobs"></div>
+<button class="job" id="raceBtn"><span class="ic">🏁</span><span><b>سباق الكورنيش</b><small>٥ بوابات من القلعة لستانلي ضد الوقت — جايزة ٤٠٠ج</small></span><span class="go">سابق</span></button>
+<button class="job" id="shopBtn"><span class="ic">🔧</span><span><b>الورشة</b><small>لون وموتور أقوى لمركباتك</small></span><span class="go">ادخل</span></button>
+<button class="ghost" data-close="officeOv">اقفل وكمل مشي</button></div></div>
+
+<div class="overlay hidden" id="shopOv"><div class="card"><h2>🔧 الورشة</h2><p id="shopInfo"></p>
+<p><b>لون المركبة — ١٥٠ج</b></p><div id="colors"></div>
+<button class="job" id="engineBtn"><span class="ic">⚙️</span><span><b>تطوير الموتور</b><small id="engineInfo"></small></span><span class="go">طوّر</span></button>
+<button class="ghost" data-close="shopOv">رجوع</button></div></div>
+
+<div class="overlay hidden" id="fakaOv"><div class="card"><h2>💵 الفكة</h2><p id="fakaTxt"></p><div class="faka" id="fakaBtns"></div></div></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const ar=n=>Math.round(n).toLocaleString("ar-EG");
+let save;try{save=JSON.parse(localStorage.getItem("rizqAlbahrV1"))}catch(e){}
+save=Object.assign({money:1250,xp:0,level:1,rep:50,jobs:0,color:0,engine:0,best:0},save||{});
+const persist=()=>localStorage.setItem("rizqAlbahrV1",JSON.stringify(save));
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)$("apkBtn").style.display="none";
+$("saveInfo").textContent=save.jobs?`أهلًا بيك تاني يا بطل — مستوى ${ar(save.level)}، ${ar(save.money)}ج، ${ar(save.jobs)} مشوار خلصته.`:"أول يوم شغل: معاك ١٢٥٠ج وموتوسيكل توصيل. الباقي عليك.";
+/* ---------- audio (generated) ---------- */
+let AC=null,sndOn=true,engOsc=null,engGain=null;
+function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();engOsc=AC.createOscillator();engGain=AC.createGain();engOsc.type="sawtooth";engOsc.frequency.value=55;engGain.gain.value=0;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;engOsc.connect(f);f.connect(engGain);engGain.connect(AC.destination);engOsc.start()}catch(e){}}
+function beep(fr,d=.12,type="sine",g=.12){if(!AC||!sndOn)return;const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=fr;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+const coin=()=>{beep(950,.09,"square",.07);setTimeout(()=>beep(1420,.14,"square",.07),80)};
+const hornS=()=>{beep(370,.35,"square",.09);beep(466,.35,"square",.07)};
+/* ---------- three ---------- */
+const renderer=new THREE.WebGLRenderer({canvas:$("cv"),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87c5e8);scene.fog=new THREE.Fog(0x87c5e8,140,420);
+const camera=new THREE.PerspectiveCamera(58,1,.1,600);
+const sun=new THREE.DirectionalLight(0xfff2d8,1.25);sun.position.set(60,90,40);sun.castShadow=true;
+sun.shadow.mapSize.set(512,512);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbfe3ff,0x8a7a5a,.75));
+const M=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+function box(w,h,d,c,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cyl(rt,rb,h,c,x=0,y=0,z=0,parent=scene,seg=14){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),M(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function sign(txt,w=10,h=2.4,bg="#073b4c",fg="#ffd166"){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font="900 58px Tahoma";g.textAlign="center";g.textBaseline="middle";g.fillText(txt,256,68);
+ const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));return m}
+/* ground, sea, corniche */
+const colliders=[];
+function flat(w,d,c,x,z,y=.02){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(c,.95));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m}
+flat(540,104,0xbfae8e,0,-40,0);                 // land
+flat(540,15,0x3c4148,0,0,.04);                  // corniche road
+flat(540,4,0xd8cfb8,0,9.5,.05);                 // sea sidewalk
+flat(540,4,0xd8cfb8,0,-9.5,.05);                // city sidewalk
+for(let x=-260;x<265;x+=10)flat(4,.35,0xf5eeda,x,0,.07);
+const seaGeo=new THREE.PlaneGeometry(560,90,72,14);
+const sea=new THREE.Mesh(seaGeo,new THREE.MeshStandardMaterial({color:0x0e7fa8,roughness:.25,metalness:.35,transparent:true,opacity:.94}));
+sea.rotation.x=-Math.PI/2;sea.position.set(0,.12,58);scene.add(sea);
+const seaBase=seaGeo.attributes.position.array.slice();
+/* buildings */
+const bColors=[0xe8dcc4,0xdcc7a8,0xcfe0e8,0xf0e2c8,0xe3cdb2,0xd8e4da];
+for(let x=-245;x<250;x+=rnd(15,22)){if(Math.abs(x)<16)continue;const w=rnd(11,16),h=rnd(13,34),d=13,z=-26-rnd(0,7);
+ const b=box(w,h,d,pick(bColors),x,h/2,z);colliders.push({x,z,hw:w/2+.6,hd:d/2+.6});
+ const winM=M(0x274b5c,.4);for(let wy=3;wy<h-1;wy+=4.6)for(let wx=-w/2+2;wx<w/2-1;wx+=3.6){const wm=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.7),winM);wm.position.set(x+wx,wy,z+d/2+.06);scene.add(wm)}
+ box(w+.6,.7,d+.6,0x9a7b58,x,h+.3,z);}
+for(let x=-230;x<240;x+=rnd(24,38)){const w=rnd(13,19),h=rnd(18,40);box(w,h,14,pick(bColors),x,h/2,-52);}
+/* palms + lamps */
+const lampHeads=[];
+for(let x=-250;x<255;x+=17){cyl(.14,.2,5.4,0x8a6b48,x,2.7,10.8);for(let i=0;i<6;i++){const leaf=box(3.4,.08,.7,0x2e9e5b,x,5.6,10.8);leaf.rotation.y=i*Math.PI/3;leaf.rotation.z=.5;leaf.position.x+=Math.cos(i*Math.PI/3)*1.3;leaf.position.z+=Math.sin(i*Math.PI/3)*1.3}}
+for(let x=-245;x<250;x+=22){cyl(.09,.12,5.6,0x37424a,x,2.8,-8.6);const hd=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0x000000}));hd.position.set(x,5.8,-8.6);scene.add(hd);lampHeads.push(hd)}
+/* tram line + tram */
+flat(540,3.4,0x6b6f66,0,-15,.06);
+for(const dz of[-.8,.8])box(540,.08,.12,0xb9c2c9,0,.14,-15+dz);
+const tram=new THREE.Group();scene.add(tram);
+box(15,3.4,3,0x2a9d8f,0,2.2,0,tram);box(15.2,.5,3.2,0xf4f1de,0,4.1,0,tram);
+for(let i=-3;i<=3;i++)box(1.5,1.3,.1,0x173f4d,i*2,2.7,1.53,tram);
+const tramSign=sign("ترام الرمل",6,1.3,"#0b5563","#ffffff");tramSign.position.set(0,4.9,0);tram.add(tramSign);
+tram.position.set(-120,0,-15);let tramDir=1;
+/* landmarks (original stylized) */
+function landmark(x,z,txt){const s=sign(txt,11,2.6);s.position.set(x,7.5,z);scene.add(s);cyl(.12,.12,6,0x37424a,x-4,3,z);cyl(.12,.12,6,0x37424a,x+4,3,z)}
+/* library disc */
+const lib=new THREE.Group();lib.position.set(-145,0,-24);scene.add(lib);
+const disc=cyl(13,14,4,0xd9c9a3,0,9,0,lib,28);disc.rotation.z=.42;
+for(let i=0;i<9;i++)box(1,7,1,0xb8a888,-9+i*2.2,3.5,6,lib);
+colliders.push({x:-145,z:-24,hw:14,hd:9});landmark(-145,-13,"مكتبة إسكندرية");
+/* citadel in sea */
+const cit=new THREE.Group();cit.position.set(-212,0,42);scene.add(cit);
+box(20,3,14,0xcbb58e,0,1,0,cit);
+box(13,9,10,0xd8c49c,0,7,0,cit);box(4,13,4,0xc9ae7e,-7,8,-4,cit);box(4,13,4,0xc9ae7e,7,8,-4,cit);
+cyl(.1,.1,7,0x37424a,0,15,0,cit);box(3.4,1.8,.08,0xce1126,1.8,17.6,0,cit);
+landmark(-212,14,"قلعة قايتباي");
+/* Stanley bridge arches */
+for(let i=0;i<5;i++){const x=128+i*16;const arch=new THREE.Mesh(new THREE.TorusGeometry(7,.55,8,20,Math.PI),M(0xe8e0cc));arch.position.set(x,1,34);scene.add(arch);
+ cyl(.5,.6,7,0xd8cdb2,x-7,3,34);cyl(.5,.6,7,0xd8cdb2,x+7,3,34)}
+box(86,.8,7,0x9aa0a6,160,8.4,34);landmark(160,13,"كوبري ستانلي");
+/* casino on sea + montaza gate + market */
+cyl(6,7,5,0xf2ead8,92,2.5,20,scene,18);const dome=new THREE.Mesh(new THREE.SphereGeometry(5.4,18,10,0,Math.PI*2,0,Math.PI/2),M(0x2a9d8f));dome.position.set(92,5,20);dome.castShadow=true;scene.add(dome);
+landmark(92,12,"كازينو الشاطبي");
+box(2.4,11,2.4,0xe8dcc4,214,5.5,-13);box(2.4,11,2.4,0xe8dcc4,228,5.5,-13);box(17,2,3,0xd8c49c,221,11.5,-13);landmark(221,-8,"المنتزه");
+for(let i=0;i<7;i++){const x=34+i*6;box(4.4,2.2,3,pick([0xef476f,0xffd166,0x06d6a0,0x118ab2]),x,2.6,-21);box(4,1.6,2.6,0x8a6b48,x,.8,-21);
+ for(let j=0;j<5;j++){const f=new THREE.Mesh(new THREE.SphereGeometry(.42,8,7),M(pick([0xff9f1c,0xe63946,0x80b918])));f.position.set(x-1.4+j*.7,1.85,-19.6);scene.add(f)}}
+landmark(52,-16,"سوق المنشية");landmark(-62,-12,"محطة الرمل");landmark(62,-12,"المنشية");
+/* office */
+const office=new THREE.Group();office.position.set(0,0,-19);scene.add(office);
+box(15,7,9,0xffd166,0,3.5,0,office);box(16,.8,10,0x073b4c,0,7.4,0,office);box(3.4,4.6,.3,0x073b4c,0,2.3,4.6,office);
+const os=sign("🏢 مكتب العمل",10,2.3,"#073b4c","#ffd166");os.position.set(0,9.2,4.8);office.add(os);
+colliders.push({x:0,z:-19,hw:8.2,hd:5.2});
+/* people */
+function person(shirt,skin=0xc98d64){const g=new THREE.Group();
+ const body=cyl(.34,.42,1.05,shirt,0,1.05,0,g,10);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),M(skin));head.position.y=1.92;head.castShadow=true;g.add(head);
+ cyl(.36,.38,.22,0x2b2b2b,0,2.18,0,g,10);
+ const l1=box(.24,.85,.24,0x33415c,-.18,.45,0,g),l2=box(.24,.85,.24,0x33415c,.18,.45,0,g);
+ const a1=box(.18,.8,.18,shirt,-.52,1.15,0,g),a2=box(.18,.8,.18,shirt,.52,1.15,0,g);
+ g.userData={l1,l2,a1,a2,ph:rnd(0,6)};return g}
+const hero=person(0x118ab2);scene.add(hero);hero.position.set(0,0,-5);
+const peds=[];for(let i=0;i<16;i++){const p=person(pick([0xef476f,0xffd166,0x06d6a0,0xf4f1de,0x9b5de5]));p.position.set(rnd(-230,230),0,pick([9.5,-9.5])+rnd(-1,1));p.userData.dir=pick([-1,1]);p.userData.sp=rnd(1.2,2.4);scene.add(p);peds.push(p)}
+/* vehicles */
+function wheel(r,x,z,parent){const w=cyl(r,r,.32,0x1c1c1e,x,r,z,parent,14);w.rotation.x=Math.PI/2;const hub=cyl(r*.45,r*.45,.36,0xc9ced6,x,r,z,parent,10);hub.rotation.x=Math.PI/2;return w}
+function makeVehicle(kind,color){const g=new THREE.Group();const bodyM=new THREE.MeshStandardMaterial({color,roughness:.35,metalness:.25});
+ const B=(w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||bodyM);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+ if(kind==="moto"){B(2.1,.5,.55,0,.75,0);B(.9,.75,.6,-.35,1.25,0);B(.7,.5,.5,.75,1.15,0,M(0x222831));wheel(.42,.95,0,g);wheel(.42,-.95,0,g);
+  B(.85,.85,.85,-1.05,1.55,0,M(0xef476f));const s=sign("سخن 🔥",1.5,.5,"#ef476f","#fff");s.position.set(-1.05,1.55,.46);g.add(s)}
+ else if(kind==="tuk"){B(2.6,1.5,1.7,0,1.25,0);B(2.7,.25,1.8,0,2.15,0,M(0x222831));B(.9,1,.1,1.15,1.55,0,M(0x9fd8e8));wheel(.4,1.15,0,g);wheel(.4,-.95,.8,g);wheel(.4,-.95,-.8,g)}
+ else if(kind==="taxi"){B(4.2,.95,1.9,0,.85,0);B(2.3,.85,1.75,-.15,1.7,0);B(2.34,.6,1.79,-.15,1.78,0,M(0x9fd8e8));B(4.24,.32,1.94,0,.62,0,M(0x222831));
+  const s=sign("تاكسي",1.6,.55,"#222831","#ffd166");s.position.set(-.15,2.45,0);g.add(s);wheel(.46,1.45,.92,g);wheel(.46,1.45,-.92,g);wheel(.46,-1.45,.92,g);wheel(.46,-1.45,-.92,g)}
+ else{B(8.6,2.5,2.5,0,1.85,0);B(8.64,1,2.54,0,2.35,0,M(0x9fd8e8));B(8.64,.5,2.54,0,.85,0,M(0xf4f1de));
+  const s=sign("باص الكورنيش",4.4,.9,"#073b4c","#ffd166");s.position.set(0,3.5,0);g.add(s);
+  wheel(.62,3,1.2,g);wheel(.62,3,-1.2,g);wheel(.62,-3,1.2,g);wheel(.62,-3,-1.2,g)}
+ g.userData.bodyM=bodyM;return g}
+const VEH={
+ moto:{name:"موتوسيكل توصيل",icon:"🛵",lvl:1,max:26,acc:15,x:-14,z:-6,color:0x118ab2},
+ tuk:{name:"توك توك",icon:"🛺",lvl:2,max:19,acc:11,x:-7,z:-6,color:0xffd166},
+ taxi:{name:"تاكسي إسكندرية",icon:"🚕",lvl:3,max:30,acc:14,x:8,z:-6,color:0xffc300},
+ bus:{name:"باص الكورنيش",icon:"🚌",lvl:4,max:22,acc:8,x:20,z:-6,color:0x06d6a0}};
+for(const k in VEH){const v=VEH[k];v.obj=makeVehicle(k,save.color&&k!=="taxi"?save.color:v.color);v.obj.position.set(v.x,0,v.z);v.heading=0;v.speed=0;scene.add(v.obj)}
+/* traffic + police */
+const traffic=[];for(let i=0;i<9;i++){const c=makeVehicle("taxi",pick([0xe63946,0xf4f1de,0x4361ee,0x8ecae6,0x606c38]));const lane=i%2?4.2:-4.2;c.position.set(rnd(-240,240),0,lane);c.rotation.y=lane>0?Math.PI:0;scene.add(c);traffic.push({obj:c,lane,sp:rnd(7,12)*(lane>0?-1:1)})}
+const police=makeVehicle("taxi",0xf4f1de);police.position.set(-40,0,4);scene.add(police);
+const siren=new THREE.Mesh(new THREE.BoxGeometry(1.1,.3,.5),new THREE.MeshStandardMaterial({color:0x2244ff,emissive:0x2244ff,emissiveIntensity:1}));siren.position.set(0,2.35,0);police.add(siren);
+/* objective marker + arrow */
+const marker=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.22,8,28),new THREE.MeshBasicMaterial({color:0xffd166}));ring.rotation.x=Math.PI/2;ring.position.y=.3;marker.add(ring);
+const beam=cyl(.5,.9,16,0xffd166,0,8,0,marker,12);beam.material=new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.35});marker.visible=false;scene.add(marker);
+const arrow=new THREE.Mesh(new THREE.ConeGeometry(.55,1.5,4),new THREE.MeshBasicMaterial({color:0xffd166}));arrow.visible=false;scene.add(arrow);
+/* rain */
+const rainGeo=new THREE.BufferGeometry();const rainPos=new Float32Array(900*3);
+for(let i=0;i<900;i++){rainPos[i*3]=rnd(-70,70);rainPos[i*3+1]=rnd(0,45);rainPos[i*3+2]=rnd(-50,50)}
+rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfe3ff,size:.32,transparent:true,opacity:.8}));rain.visible=false;scene.add(rain);
+/* ---------- game state ---------- */
+const PLACES=[["محطة الرمل",-62,-11],["المنشية",62,-11],["مكتبة إسكندرية",-145,-11],["كازينو الشاطبي",92,10],["كوبري ستانلي",160,10],["قلعة قايتباي",-212,11],["المنتزه",221,-11],["سوق المنشية",52,-17],["مكتب العمل",0,-11],["سبورتنج",120,-11],["الشاطبي",40,10],["بحري",-185,-11]];
+const S={playing:false,mode:"walk",veh:null,heading:0,speed:0,job:null,race:null,wanted:0,time:9,weather:"clear",cam:0,keys:{},joy:{x:0,y:0},dmg:0,cool:0};
+let msgT;function msg(t,ms=2600){$("msg").textContent=t;$("msg").classList.add("show");clearTimeout(msgT);msgT=setTimeout(()=>$("msg").classList.remove("show"),ms)}
+function hud(){$("money").textContent="💰 "+ar(save.money)+"ج";$("lvl").textContent="⭐ مستوى "+ar(save.level)+" · خبرة "+ar(save.xp);
+ $("rep").textContent="❤️ سمعة "+ar(save.rep)+(S.wanted?" · 👮 مطلوب":"");
+ const hh=Math.floor(S.time),mm=Math.floor((S.time-hh)*60);
+ $("clock").textContent=(S.weather==="nawwa"?"🌊 نوة":S.weather==="rain"?"🌧️ مطر":(hh>=6&&hh<18?"☀️":"🌙"))+" "+hh+":"+String(mm).padStart(2,"0")}
+function objective(t,sub){$("obj").innerHTML="🎯 "+t+(sub?"<small>"+sub+"</small>":"")}
+function gain(money,xp,rep){save.money=Math.max(0,save.money+money);save.xp+=xp;save.rep=clamp(save.rep+rep,0,100);
+ const need=save.level*120;if(save.xp>=need&&save.level<8){save.level++;save.xp-=need;msg("🎉 مستوى جديد "+ar(save.level)+"! اتفتحت شغلانة أكبر",4200);beep(660,.2,"square",.1);setTimeout(()=>beep(990,.3,"square",.1),180)}
+ persist();hud()}
+function fine(amount,why){if(S.cool>0)return;S.cool=2.5;save.money=Math.max(0,save.money-amount);S.wanted=Math.min(3,S.wanted+1);S.dmg+=amount/10;persist();hud();
+ msg("👮 "+why+" — غرامة "+ar(amount)+"ج",3400);beep(220,.3,"square",.1)}
+/* jobs */
+const JOBS={
+ moto:{title:"توصيل أكل سخن",desc:"خد الأوردر ووصّله قبل ما يبرد — السخونية بتقل مع الوقت",base:70},
+ tuk:{title:"توك توك الحارة",desc:"لمّ زبون من الشارع ووصّله، وحاسب بالفكة الصح",base:55},
+ taxi:{title:"تاكسي الكورنيش",desc:"مشوار أطول وأجرة أكبر وتقييم نجوم وفكة",base:110},
+ bus:{title:"باص بمحطات",desc:"٣ محطات ركاب وفكة لكل راكب — اختبار سواقة حقيقي",base:190}};
+function openOffice(){audio();$("officeInfo").innerHTML=`رصيدك <b>${ar(save.money)}ج</b> · مستوى ${ar(save.level)} · سمعة ${ar(save.rep)} · خلصت ${ar(save.jobs)} مشوار`;
+ $("jobs").innerHTML="";for(const k in JOBS){const v=VEH[k],j=JOBS[k],locked=save.level<v.lvl;
+  const b=document.createElement("button");b.className="job";b.disabled=locked;
+  b.innerHTML=`<span class="ic">${v.icon}</span><span><b>${j.title}</b><small>${locked?"🔒 يتفتح مستوى "+ar(v.lvl)+" — اشتغل واكسب خبرة":j.desc+" · أجرة من "+ar(j.base)+"ج"}</small></span><span class="go">${locked?"مقفول":"اشتغل"}</span>`;
+  b.onclick=()=>{startJob(k)};$("jobs").appendChild(b)}
+ $("officeOv").classList.remove("hidden")}
+function startJob(kind){$("officeOv").classList.add("hidden");const v=VEH[kind];
+ S.veh=kind;S.mode="drive";hero.visible=false;S.heading=v.heading;S.speed=0;S.dmg=0;
+ const from=pick(PLACES);let to=pick(PLACES);if(to===from)to=PLACES[(PLACES.indexOf(from)+5)%PLACES.length];
+ const stops=kind==="bus"?[from,pick(PLACES),to]:[from,to];
+ S.job={kind,stage:0,stops,timer:kind==="bus"?150:95,hot:100,fare:JOBS[kind].base+Math.round(Math.abs(to[1]-from[1])/4)};
+ setMarker(stops[0]);objective(v.icon+" روح خد "+(kind==="moto"?"الأوردر":"الزبون")+" من "+stops[0][0],"اتبع السهم الأصفر · الوقت "+ar(S.job.timer)+" ثانية");
+ msg(v.icon+" "+JOBS[kind].title+" — يلا يا بطل!");beep(740,.15,"square",.08);hud()}
+function setMarker(p){marker.position.set(p[1],0,p[2]);marker.visible=true;arrow.visible=true}
+function jobArrive(){const j=S.job;j.stage++;
+ if(j.stage<j.stops.length){const last=j.stage===j.stops.length-1;setMarker(j.stops[j.stage]);
+  objective((last?"🏁 وصّل لـ ":"🚏 محطة جاية: ")+j.stops[j.stage][0],j.kind==="moto"?"الأكل سخن "+ar(j.hot)+"٪ — اسرع!":"الزبون ركب، خليك هادي في السواقة");
+  msg(j.kind==="moto"?"🍔 خدت الأوردر سخن!":"🧑 الزبون ركب، يلا بينا");beep(880,.15,"square",.08);return}
+ marker.visible=false;arrow.visible=false;const timeBonus=Math.max(0,Math.round(j.timer*1.2));
+ const hotBonus=j.kind==="moto"?Math.round(j.hot*.8):0;
+ const stars=clamp(5-Math.floor(S.dmg/8)-(j.timer<10?1:0),1,5);
+ j.pay=j.fare+timeBonus+hotBonus;j.stars=stars;S.job=null;save.jobs++;
+ if(j.kind==="moto"){gain(j.pay,26,stars-3);coin();msg("⭐".repeat(stars)+" وصل سخن! كسبت "+ar(j.pay)+"ج",4200);objective("✅ مشوار خلص","ارجع مكتب العمل لشغلانة جديدة")}
+ else faka(j)}
+function faka(j){const bills=[50,100,200,500].filter(b=>b>j.pay);const bill=bills[0]||500;const change=bill-j.pay;
+ $("fakaTxt").innerHTML=`الأجرة والمكافأة <b>${ar(j.pay)}ج</b> والزبون دفع <b>${ar(bill)}ج</b>.<br>ترجع له فكة كام؟ ${"⭐".repeat(j.stars)}`;
+ const opts=[change,change+10,Math.max(5,change-15)].sort(()=>Math.random()-.5);
+ $("fakaBtns").innerHTML="";opts.forEach(o=>{const b=document.createElement("button");b.textContent=ar(o)+"ج";
+  b.onclick=()=>{$("fakaOv").classList.add("hidden");if(o===change){gain(j.pay+25,30,4);coin();msg("💵 فكة صح وبقشيش! كسبت "+ar(j.pay+25)+"ج",4200)}
+   else{gain(j.pay,18,-5);msg("😬 فكة غلط، الزبون زعل — كسبت "+ar(j.pay)+"ج بس",4200)}
+   objective("✅ مشوار خلص","ارجع مكتب العمل لشغلانة جديدة")};$("fakaBtns").appendChild(b)});
+ $("fakaOv").classList.remove("hidden")}
+/* race */
+$("raceBtn").onclick=()=>{$("officeOv").classList.add("hidden");if(S.mode!=="drive"){S.veh="taxi";S.mode="drive";hero.visible=false;S.heading=VEH.taxi.heading}
+ S.race={i:0,t:0,gates:[[-190,0],[-90,0],[0,0],[90,0],[170,0]]};S.job=null;setMarker(["",-190,0]);
+ objective("🏁 سباق الكورنيش — بوابة ١ من ٥","عدّي البوابات الصفرا بأسرع وقت");msg("🏁 انطلق!")};
+/* workshop */
+function openShop(){$("officeOv").classList.add("hidden");$("shopInfo").innerHTML=`رصيدك <b>${ar(save.money)}ج</b>`;
+ $("engineInfo").textContent=save.engine>=3?"الموتور في آخره 🔥":"مستوى موتور "+ar(save.engine)+" — التطوير "+ar(300+save.engine*250)+"ج وسرعة أعلى";
+ const cols=[0xffd166,0xef476f,0x06d6a0,0x118ab2,0x9b5de5,0xf4f1de];$("colors").innerHTML="";
+ cols.forEach(c=>{const b=document.createElement("button");b.className="sw";b.style.background="#"+c.toString(16).padStart(6,"0");
+  b.onclick=()=>{if(save.money<150){msg("💸 فلوسك ما تكفيش، اشتغل مشوار الأول");return}save.money-=150;save.color=c;
+   for(const k in VEH)if(k!=="taxi")VEH[k].obj.userData.bodyM.color.setHex(c);persist();hud();openShop();msg("🎨 لون جديد يا نجم!");coin()};$("colors").appendChild(b)});
+ $("shopOv").classList.remove("hidden")}
+$("shopBtn").onclick=openShop;
+$("engineBtn").onclick=()=>{const cost=300+save.engine*250;if(save.engine>=3||save.money<cost){msg("💸 ما ينفعش دلوقتي");return}
+ save.money-=cost;save.engine++;persist();hud();openShop();msg("⚙️ موتور أقوى! السرعة زادت");coin()};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add("hidden"));
+/* controls */
+const held={};function bindHold(id,key){const e=$(id);const on=ev=>{ev.preventDefault();held[key]=true;audio()};const off=()=>held[key]=false;
+ e.addEventListener("pointerdown",on);e.addEventListener("pointerup",off);e.addEventListener("pointerleave",off);e.addEventListener("pointercancel",off)}
+bindHold("gasBtn","gas");bindHold("brakeBtn","brake");bindHold("leftBtn","left");bindHold("rightBtn","right");
+addEventListener("keydown",e=>{S.keys[e.key.toLowerCase()]=true;if(e.key===" ")e.preventDefault()});
+addEventListener("keyup",e=>S.keys[e.key.toLowerCase()]=false);
+const joy=$("joy"),knob=$("knob");let joyId=null;
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e);audio()});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)moveJoy(e)});
+const joyEnd=()=>{joyId=null;S.joy={x:0,y:0};knob.style.left="";knob.style.top=""};
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+function moveJoy(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+ S.joy={x:dx,y:dy};knob.style.left=(r.width/2-25+dx*32)+"px";knob.style.top=(r.height/2-25+dy*32)+"px"}
+function nearVehicle(){let best=null,bd=7;for(const k in VEH){const p=VEH[k].obj.position,d=Math.hypot(p.x-hero.position.x,p.z-hero.position.z);if(d<bd){bd=d;best=k}}return best}
+$("actBtn").onclick=()=>{audio();if(S.mode==="drive"){const v=VEH[S.veh];v.heading=S.heading;v.speed=0;S.mode="walk";S.speed=0;hero.visible=true;
+   hero.position.set(v.obj.position.x+2.5,0,v.obj.position.z+2.5);$("actBtn").innerHTML="🚪<br>اركب";msg("نزلت من "+v.name);return}
+ const k=nearVehicle();if(k){if(save.level<VEH[k].lvl){msg("🔒 "+VEH[k].name+" يتفتح مستوى "+ar(VEH[k].lvl));return}
+  S.veh=k;S.mode="drive";S.heading=VEH[k].heading;S.speed=0;hero.visible=false;$("actBtn").innerHTML="🚪<br>انزل";msg(VEH[k].icon+" ركبت "+VEH[k].name+" — دوس بنزين")}
+ else if(Math.hypot(hero.position.x,hero.position.z+11)<9)openOffice();
+ else msg("قرّب من مركبة أو مكتب العمل الأصفر")};
+$("hornBtn").onclick=()=>{audio();hornS();msg("📣 بيييب! وسّع يا عم")};
+$("sndBtn").onclick=()=>{sndOn=!sndOn;$("sndBtn").textContent=sndOn?"🔊":"🔇";if(engGain)engGain.gain.value=0};
+$("wxBtn").onclick=()=>{S.weather=S.weather==="clear"?"rain":S.weather==="rain"?"nawwa":"clear";applyWeather();
+ msg(S.weather==="clear"?"☀️ الجو صافي":S.weather==="rain"?"🌧️ مطر على الكورنيش":"🌊 نوة! هوا وموج عالي، سوق بحذر")};
+$("camBtn").onclick=()=>{S.cam=(S.cam+1)%3;msg(["🎥 كاميرا ورا","🎥 كاميرا عالية","🎥 كاميرا قريبة"][S.cam])};
+$("howBtn").onclick=()=>$("how").classList.toggle("hidden");
+$("playBtn").onclick=()=>{audio();$("startOv").classList.add("hidden");S.playing=true;msg("🌊 صباح الرزق يا سكندري! روح مكتب العمل الأصفر",4200);beep(660,.15,"square",.08)};
+function applyWeather(){rain.visible=S.weather!=="clear";scene.fog.far=S.weather==="nawwa"?240:S.weather==="rain"?320:420;hud()}
+/* ---------- main loop ---------- */
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener("resize",resize);resize();
+const mapC=$("map").getContext("2d");
+function drawMap(px,pz){const g=mapC;g.clearRect(0,0,236,164);g.fillStyle="#0e7fa8";g.fillRect(0,0,236,52);
+ g.fillStyle="#cbb58e";g.fillRect(0,52,236,112);g.fillStyle="#3c4148";g.fillRect(0,74,236,12);
+ const X=x=>(x+260)/520*236,Z=z=>80+z*1.15;
+ g.fillStyle="#ffd166";g.fillRect(X(0)-4,Z(-19)-4,8,8);
+ if(marker.visible){g.fillStyle="#ef476f";g.beginPath();g.arc(X(marker.position.x),Z(marker.position.z),6,0,7);g.fill()}
+ g.fillStyle="#fff";g.beginPath();g.arc(X(px),Z(pz),5,0,7);g.fill();g.strokeStyle="#073b4c";g.stroke()}
+let last=performance.now(),tGlob=0;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.1,(now-last)/1000);last=now;tGlob+=dt;
+ /* sea waves */
+ const pos=seaGeo.attributes.position,amp=S.weather==="nawwa"?.85:S.weather==="rain"?.45:.22;
+ for(let i=0;i<pos.count;i++){const x=seaBase[i*3],y=seaBase[i*3+1];pos.array[i*3+2]=Math.sin(x*.08+tGlob*1.7)*amp+Math.cos(y*.16+tGlob*1.2)*amp*.6}
+ pos.needsUpdate=true;
+ /* tram + traffic + peds */
+ tram.position.x+=tramDir*11*dt;if(Math.abs(tram.position.x)>245)tramDir*=-1;tram.rotation.y=tramDir>0?0:Math.PI;
+ for(const t of traffic){t.obj.position.x+=t.sp*dt;if(t.obj.position.x>255)t.obj.position.x=-255;if(t.obj.position.x<-255)t.obj.position.x=255}
+ for(const p of peds){p.position.x+=p.userData.dir*p.userData.sp*dt;if(Math.abs(p.position.x)>245)p.userData.dir*=-1;
+  const s=Math.sin(tGlob*7+p.userData.ph);p.userData.l1.rotation.x=s*.7;p.userData.l2.rotation.x=-s*.7;p.userData.a1.rotation.x=-s*.6;p.userData.a2.rotation.x=s*.6;
+  p.rotation.y=p.userData.dir>0?Math.PI/2:-Math.PI/2;p.position.y=Math.abs(Math.sin(tGlob*7+p.userData.ph))*.06}
+ /* rain fall */
+ if(rain.visible){const rp=rainGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.array[i*3+1]-=38*dt;rp.array[i*3]+=(S.weather==="nawwa"?-9:0)*dt;
+   if(rp.array[i*3+1]<0){rp.array[i*3+1]=45;rp.array[i*3]=hero.position.x+rnd(-70,70);rp.array[i*3+2]=hero.position.z+rnd(-50,50)}}rp.needsUpdate=true}
+ /* day cycle */
+ if(S.playing)S.time=(S.time+dt/55)%24;
+ const dayF=clamp(Math.sin((S.time-6)/12*Math.PI),0,1);
+ sun.intensity=.25+dayF*1.05;sun.position.set(Math.cos((S.time-6)/12*Math.PI)*120,20+dayF*90,50);
+ const sky=new THREE.Color().setHSL(.55,.65,.18+dayF*.5);if(S.weather!=="clear")sky.lerp(new THREE.Color(0x5a6b76),.55);
+ scene.background=sky;scene.fog.color=sky;
+ lampHeads.forEach(h=>h.material.emissive.setHex(dayF<.35?0xffc46b:0x000000));
+ /* player */
+ const gas=held.gas||S.keys.w||S.keys.arrowup,brake=held.brake||S.keys.s||S.keys.arrowdown;
+ const left=held.left||S.keys.a||S.keys.arrowleft,right=held.right||S.keys.d||S.keys.arrowright;
+ let px,pz,heading=S.heading;
+ if(S.mode==="walk"){let mx=S.joy.x,mz=S.joy.y;
+   if(S.keys.a||S.keys.arrowleft)mx-=1;if(S.keys.d||S.keys.arrowright)mx+=1;if(S.keys.w||S.keys.arrowup)mz-=1;if(S.keys.s||S.keys.arrowdown)mz+=1;
+   const m=Math.hypot(mx,mz);if(m>.12){hero.position.x+=mx/m*7.5*dt;hero.position.z+=mz/m*7.5*dt;hero.rotation.y=Math.atan2(mx,mz);
+    const s=Math.sin(tGlob*10);hero.userData.l1.rotation.x=s*.8;hero.userData.l2.rotation.x=-s*.8;hero.userData.a1.rotation.x=-s*.7;hero.userData.a2.rotation.x=s*.7}
+   hero.position.x=clamp(hero.position.x,-252,252);hero.position.z=clamp(hero.position.z,-34,13);
+   px=hero.position.x;pz=hero.position.z;heading=hero.rotation.y;
+   const k=nearVehicle();$("actBtn").innerHTML=k?"🚪<br>اركب":"🏢<br>مكتب";
+ }else{const v=VEH[S.veh],max=v.max+save.engine*3;
+   if(gas)S.speed+=v.acc*dt;else if(brake)S.speed-=22*dt;else S.speed-=S.speed*.55*dt;
+   if(S.weather==="nawwa")S.speed-=S.speed*.18*dt;
+   S.speed=clamp(S.speed,-8,max);
+   const steer=(left?1:0)-(right?1:0)+(-S.joy.x);
+   if(Math.abs(S.speed)>.4)S.heading+=clamp(steer,-1,1)*1.55*dt*Math.sign(S.speed)*clamp(Math.abs(S.speed)/9,.35,1);
+   v.obj.position.x+=Math.cos(S.heading)*S.speed*dt;v.obj.position.z-=Math.sin(S.heading)*S.speed*dt;
+   v.obj.position.x=clamp(v.obj.position.x,-252,252);v.obj.position.z=clamp(v.obj.position.z,-34,13);
+   v.obj.rotation.y=S.heading;v.obj.rotation.z=clamp(steer,-1,1)*clamp(Math.abs(S.speed)/max,0,1)*.06;
+   v.obj.position.y=Math.abs(Math.sin(tGlob*22))*.02*clamp(Math.abs(S.speed)/10,0,1);
+   px=v.obj.position.x;pz=v.obj.position.z;heading=S.heading;
+   /* collisions */
+   for(const c of colliders){if(Math.abs(px-c.x)<c.hw&&Math.abs(pz-c.z)<c.hd){if(Math.abs(S.speed)>9)fine(60,"خبطت مبنى");
+     v.obj.position.x=px< c.x?c.x-c.hw:c.x+c.hw;S.speed*=.25;px=v.obj.position.x}}
+   for(const t of traffic){if(Math.hypot(t.obj.position.x-px,t.obj.position.z-pz)<4.4&&Math.abs(S.speed)>6){fine(80,"خبطت عربية");S.speed*=.3}}
+   for(const p of peds){if(Math.hypot(p.position.x-px,p.position.z-pz)<2.2&&Math.abs(S.speed)>5){fine(120,"كنت هتخبط واحد بيعدي! كلاكس بدري");S.speed*=.35;p.position.x+=6}}
+   if(Math.abs(S.speed)>24&&Math.abs(pz)<8&&Math.random()<dt*.25)fine(50,"سرعة زيادة على الكورنيش");
+   if(engOsc&&sndOn){engOsc.frequency.value=55+Math.abs(S.speed)*4.2;engGain.gain.value=S.playing?.028+Math.abs(S.speed)*.0016:0}
+ }
+ S.cool=Math.max(0,S.cool-dt);
+ /* police chase */
+ siren.material.emissive.setHex(Math.sin(tGlob*14)>0?0xff2244:0x2244ff);
+ if(S.wanted>0&&S.playing){const dx=px-police.position.x,dz=pz-police.position.z,d=Math.hypot(dx,dz);
+   if(d>5){police.position.x+=dx/d*17*dt;police.position.z+=dz/d*17*dt;police.rotation.y=Math.atan2(-dz,dx)}
+   else if(Math.abs(S.speed)<3){save.money=Math.max(0,save.money-100*S.wanted);msg("👮 الشرطة وقفتك ودفعت "+ar(100*S.wanted)+"ج — سوق على مهلك",4200);S.wanted=0;persist();hud()}}
+ else{police.position.x+=Math.sin(tGlob*.12)*2*dt;police.rotation.y=0}
+ /* job / race progress */
+ if(S.job&&S.playing){S.job.timer-=dt;if(S.job.kind==="moto")S.job.hot=Math.max(20,S.job.hot-dt*1.1);
+   const st=S.job.stops[S.job.stage],d=Math.hypot(px-st[1],pz-st[2]);
+   if(S.job.timer<=0){msg("⏰ الوقت خلص والمشوار راح عليك",3600);gain(0,4,-4);S.job=null;marker.visible=false;arrow.visible=false;objective("ارجع مكتب العمل","مشوار جديد يستناك")}
+   else if(d<5.5&&Math.abs(S.speed)<4)jobArrive();
+   else if(Math.floor(tGlob*2)!==Math.floor((tGlob-dt)*2))objective((S.job.stage===0?"🎯 روح لـ ":"🏁 وصّل لـ ")+st[0],
+     "المسافة "+ar(d*10)+"م · الوقت "+ar(S.job.timer)+"ث"+(S.job.kind==="moto"?" · سخن "+ar(S.job.hot)+"٪":"")+" · سرعة "+ar(Math.abs(S.speed)*3.6)+"كم/س")}
+ if(S.race&&S.playing){S.race.t+=dt;const g=S.race.gates[S.race.i],d=Math.hypot(px-g[0],pz-g[1]);
+   if(d<9){S.race.i++;beep(990,.15,"square",.09);
+     if(S.race.i>=S.race.gates.length){const t=Math.round(S.race.t),prize=t<75?400:t<110?250:120;
+       if(!save.best||t<save.best)save.best=t;gain(prize,35,3);coin();msg("🏁 خلصت السباق في "+ar(t)+"ث وكسبت "+ar(prize)+"ج",4600);
+       S.race=null;marker.visible=false;arrow.visible=false;objective("✅ سباق خلص","أحسن وقت "+ar(save.best)+"ث")}
+     else{setMarker(["",S.race.gates[S.race.i][0],0]);objective("🏁 بوابة "+ar(S.race.i+1)+" من ٥","الوقت "+ar(S.race.t)+"ث")}}}
+ /* marker pulse + arrow */
+ if(marker.visible){ring.scale.setScalar(1+Math.sin(tGlob*5)*.13);arrow.position.set(px,4.6+Math.sin(tGlob*4)*.3,pz);
+   arrow.rotation.z=Math.PI/2;arrow.rotation.y=-Math.atan2(-(marker.position.z-pz),marker.position.x-px)}
+ /* camera */
+ const dist=S.cam===1?34:S.cam===2?11:19,hei=S.cam===1?26:S.cam===2?5.5:9;
+ const back=heading;
+ let cx,cz,lx,lz;
+ if(S.mode==="drive"){cx=px-Math.cos(back)*dist;cz=pz+Math.sin(back)*dist;lx=px+Math.cos(back)*7;lz=pz-Math.sin(back)*7}
+ else{cx=px-9;cz=pz+19;lx=px+3;lz=pz-4}
+ camera.position.lerp(new THREE.Vector3(clamp(cx,-265,265),hei,clamp(cz,-34,70)),.06);
+ camera.lookAt(lx,2,lz);
+ drawMap(px,pz);
+ if(Math.floor(tGlob)!==Math.floor(tGlob-dt))hud();
+ renderer.render(scene,camera);
+}
+hud();applyWeather();requestAnimationFrame(animate);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+window.__rizq={S,save,VEH,startJob,openOffice,gain,hero,marker};
+</script></body></html>
