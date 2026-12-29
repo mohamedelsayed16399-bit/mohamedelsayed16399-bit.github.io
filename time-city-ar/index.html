@@ -140,6 +140,24 @@ body.hudFold #needs,body.hudFold #repBox,body.hudFold #ticker,body.hudFold #btns
 .dlgScene svg{position:absolute;inset:0;width:100%;height:100%}
 .dlgScene span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#082f49;text-shadow:0 1px 0 #fff}
 @media (prefers-reduced-motion: reduce){.portrait{animation:none!important}}
+
+/* v9 جولة منافس */
+#tc9EventChip{display:block;width:100%;margin-top:6px;padding:10px 12px;border-radius:14px;border:2px solid #f59e0b;
+ background:linear-gradient(135deg,#451a03,#78350f);color:#fde68a;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer}
+#tc9EventChip.hidden{display:none}
+.tc9choice{display:block;width:100%;text-align:right;margin:8px 0;padding:13px;border-radius:14px;border:2px solid #155e75;
+ background:#082f3f;color:#e0f2fe;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;min-height:52px}
+.tc9choice:active{transform:scale(.98)}
+.tc9bar{height:14px;border-radius:8px;background:#1e293b;overflow:hidden;margin:4px 0 10px}
+.tc9bar i{display:block;height:100%;border-radius:8px}
+#tc9BusRide{position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:80;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;color:#e0f2fe;font-weight:900;font-size:20px;overflow:hidden}
+#tc9BusRide .bus{font-size:84px;animation:tc9drive 1.25s ease-in-out forwards}
+@keyframes tc9drive{from{transform:translateX(46vw)}to{transform:translateX(-46vw)}}
+body.tc9danger::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
+ box-shadow:inset 0 0 90px 34px rgba(220,38,38,.55);animation:tc9pulse 1.1s ease-in-out infinite}
+@keyframes tc9pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){#tc9BusRide .bus{animation:none}body.tc9danger::after{animation:none}}
 </style>
 </head>
 <body>
@@ -164,9 +182,12 @@ body.hudFold #needs,body.hudFold #repBox,body.hudFold #ticker,body.hudFold #btns
   <button class="iconBtn" id="bSound" title="الصوت" aria-label="تشغيل أو كتم الصوت">🔊</button>
   <button class="iconBtn" id="bMap" title="خريطة المدينة" aria-label="خريطة المدينة">🗺️</button>
   <button class="iconBtn" id="bFont" title="خط كبير" aria-label="تبديل الخط الكبير">🔠</button>
+  <button class="iconBtn" id="tc9Bus" title="حافلة المدينة" aria-label="حافلة المدينة: تنقل مقابل دقائق">🚌</button>
+  <button class="iconBtn" id="tc9Moral" title="سمعة الشارع" aria-label="سمعة الشارع والمسارات الأخلاقية">⚖️</button>
 </div>
 <div id="ticker"><span id="tickerTxt"></span></div>
 <div class="hidden" id="sideChip" aria-live="polite"></div>
+<button class="hidden" id="tc9EventChip" aria-live="polite"></button>
 <div class="hidden" id="escortChip" aria-live="polite"><span id="escortTxt"></span><button id="escortCancel" aria-label="إلغاء المرافقة">✕ إلغاء</button></div>
 </div>
 <div class="hud" id="nearLbl"><span id="nearTxt" class="hidden"></span></div>
@@ -182,7 +203,7 @@ body.hudFold #needs,body.hudFold #repBox,body.hudFold #ticker,body.hudFold #btns
   <p style="color:#fca5a5;font-weight:700">إذا وصل عدّادك إلى الصفر… تموت في مكانك. انتبه لمن حولك: بعضهم ينفد وقتهم أمام عينيك.</p>
   <p>تبدأ بـ<b>٥ أيام</b> فقط. هل تستطيع أن تعيش سنة… ثم تبني إرثًا؟</p>
   <div class="goalCard" id="firstGoal">🎯 <b>هدفك الأول: أول لقمة</b><br><span>الخطوة التالية: امشِ بالعصا إلى 🍽️ مطعم الشبعان واضغط «تفاعل» وكُل وجبة. مؤشر الهدف أعلى الشاشة يرشدك بالاتجاه والمسافة خطوة بخطوة.</span></div>
-  <p style="font-size:13px;color:#a5f3fc">النسخة المطورة ٨ — شريط هدف مدمج أسفل صف المعلومات بلا أي تداخل على الموبايل، خط عربي مضمّن، هدف واحد وخطوة تالية، خريطة مكانية للأحياء، وتأكيد تكلفة السفر قبل خصم أي وقت من عمرك. حفظك القديم يُرحَّل تلقائيًا دون فقدان.</p>
+  <p style="font-size:13px;color:#a5f3fc">النسخة المطورة ٩ — مدينة حية: أحداث شارع مفاجئة بقرارات أخلاقية تترك أثرًا مرئيًا على سمعتك، حافلة مدينة تنقلك مقابل دقائق، أحياء بنقش وشعار خاص، نبض خطر يشتد كلما اقترب عدّادك من الصفر، ومهلة تعلّم في أول ساعة لعب. حفظك القديم يُرحَّل تلقائيًا دون فقدان.</p>
   <button class="bigBtn" id="startBtn">▶ ابدأ الحياة</button>
   <button class="bigBtn hidden" id="contBtn">↩ أكمل من حيث توقفت</button>
   <button class="bigBtn" id="apkBtn">📲 ثبّت التطبيق على موبايلك</button>
@@ -324,7 +345,7 @@ function newState(){return{
   px:1300,py:1050,dir:1,walk:0,moving:false,running:false,
   inv:{},journal:[],questsDone:[],questIdx:0,loan:0,loanDue:0,deposit:0,
   fine:0,wanted:0,rentPaidDay:1,clothes:0,survived:0,earned:0,spent:0,given:0,
-  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:8,
+  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:9,
   career:{title:'عامل حر',level:1,xp:0},skills:0,stockPrice:2*DAY,stocks:0,stockProfit:0,
   insuranceUntil:0,insuranceClaims:0,property:0,propertyIncome:0,car:0,carTrips:0,
   family:{partner:'',kids:0,happiness:55},relations:{},gangRep:0,gangJobs:0,courtCases:0,
@@ -1783,7 +1804,7 @@ rb.addEventListener('pointerdown',e=>{e.preventDefault();runHeld=true;rb.style.b
 
 /* ---------- المحاكاة ---------- */
 let lastT=performance.now(),heartT=0,saveT=0,priceT=0,stepT=0,tickT=1;
-function drainRate(){let r=SCALE;
+function drainRate(){let r=SCALE;if((S.playSec||0)<600)r*=.68; /* v9: مهلة تعلّم أول ساعة لعب */
   if(S.food<25)r*=1.5;if(S.food<=0)r*=1.8;
   if(S.health<30)r*=1.6;if(S.energy<=0)r*=1.4;
   if(S.running&&S.moving)r*=1.35;if(S.weather==='heat')r*=1.12;if(S.weather==='rain'&&S.moving)r*=1.06;
@@ -1865,7 +1886,7 @@ function update(dt){if(!playing||S.dead)return;S.playSec=(S.playSec||0)+dt;tickM
     if(workState.pos>1){workState.pos=1;workState.dir=-1;}if(workState.pos<0){workState.pos=0;workState.dir=1;}
     const cur=$('workCursor');if(cur)cur.style.right='calc('+(workState.pos*100)+'% - 3px)';}
   /* نبض الخطر */
-  if(S.balance<6*HOUR){heartT-=dt;if(heartT<=0){sfx.heart();heartT=clamp(S.balance/HOUR,.45,1.4);}}
+  if(S.balance<12*HOUR){heartT-=dt;if(heartT<=0){sfx.heart();heartT=clamp(S.balance/HOUR*.16,.45,1.6);}}
   saveT-=dt;if(saveT<=0){saveT=6;save();}
   tickT-=dt;if(tickT<=0){tickT=1.5;checkQuests();tickSystems();}
   if(S.balance<=0){S.balance=0;die(S.health<=0?'انهار جسدك ونفد عدّادك في الشارع':'نفد عدّادك… وسقطت حيث تقف');return;}
@@ -2028,6 +2049,16 @@ function draw(){const nf=S?nightF():0;
   ctx.fillStyle=gg;ctx.fillRect(0,0,W,H);
   /* أحياء المدينة */
   for(const d of DISTRICTS){ctx.fillStyle=d.c;ctx.fillRect(d.x-camX,d.y-camY,d.w,d.h);
+    /* v9: نقش وشعار لكل حي */
+    ctx.save();ctx.beginPath();ctx.rect(d.x-camX,d.y-camY,d.w,d.h);ctx.clip();
+    const emblem=d.name.includes('الذهبي')?'🏦':d.name.includes('العمال')?'🏭':d.name.includes('الفقيرة')?'🏚️':'🎓';
+    ctx.font='150px system-ui';ctx.globalAlpha=.10;ctx.textAlign='center';
+    for(let gx=d.x+190;gx<d.x+d.w;gx+=430)for(let gy=d.y+200;gy<d.y+d.h;gy+=400)
+      ctx.fillText(emblem,gx-camX,gy-camY);
+    ctx.globalAlpha=.16;ctx.fillStyle='#fff';
+    for(let gx=d.x+60;gx<d.x+d.w;gx+=120)for(let gy=d.y+60;gy<d.y+d.h;gy+=120){
+      ctx.beginPath();ctx.arc(gx-camX+((gy/120)%2)*40,gy-camY,3.2,0,7);ctx.fill();}
+    ctx.restore();ctx.globalAlpha=1;
     ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='800 22px TimeCityArabic,system-ui';ctx.textAlign='center';
     ctx.fillText(d.name,d.x+d.w/2-camX,d.y+42-camY);}
   /* بلاط أرصفة حول المباني */
@@ -2278,6 +2309,197 @@ window.__game={get S(){return S},get npcs(){return npcs},get panelOpen(){return 
 S=migrateSave(loadSave()||newState());initNPCs();updateHUD();updateQuestBar();applyBigFont();applyHudFold();ensureSideQuests();ensurePersonal();
 $('tickerTxt').textContent=eventTxt;
 requestAnimationFrame(loop);
+</script>
+
+<script>
+/* ===== v9 جولة منافس: أحداث شارع + مسارات أخلاقية + حافلة + بداية عادلة ===== */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var H=3600,MIN=60;
+function toast9(m){try{toast(m,4200);}catch(e){}}
+function ensure(){
+  if(typeof S==='undefined'||!S)return null;
+  if(!S.moral9||typeof S.moral9!=='object')S.moral9={mercy:0,greed:0,justice:0,events:0};
+  return S.moral9;
+}
+function moralTitle(){
+  var m=ensure();if(!m)return'متوازن';
+  var best=Math.max(m.mercy,m.greed,m.justice);
+  if(best<2)return'وجه جديد في الحي';
+  if(m.mercy===best)return'💚 رحيم الحي';
+  if(m.justice===best)return'⚖️ عادل الحي';
+  return'🤑 طامع الحي';
+}
+function addMoral(kind,n){var m=ensure();if(m)m[kind]+=n;}
+/* ---------- أحداث الشارع ---------- */
+var EVENTS=[
+ {icon:'🚑',title:'رجل سقط في الشارع',text:function(a){return a+' سقط فجأة وعدّاده يقترب من الصفر. المارة يتفرجون… ماذا تفعل؟';},
+  choices:[
+   {label:'💚 أعطيه ساعة من عمري',run:function(){if(!spend(H,'إنقاذ مارٍّ في الشارع'))return'عدّادك لا يحتمل ساعة كاملة!';
+      addMoral('mercy',2);S.rep+=3;S.helped++;return'نهض الرجل باكيًا: «أعطيتني عمرًا!» سمعتك ارتفعت.';}},
+   {label:'📞 أطلب الإسعاف وأنتظر معه',run:function(){addMoral('mercy',1);S.rep+=1;S.energy=clamp(S.energy-6,0,100);
+      return'وصلت الإسعاف في الوقت المناسب. تعبت قليلًا، لكن ضميرك مرتاح.';}},
+   {label:'🚶 أكمل طريقي، ليس شأني',run:function(){addMoral('greed',1);S.rep=Math.max(0,S.rep-1);
+      return'مشيت… وصوت سقوطه يطاردك. الحي لاحظ.';}}]},
+ {icon:'🧒',title:'طفل تائه يبكي',text:function(a){return 'طفل صغير يمسك يدك: «عمو، مش عارف أروح البيت…» وأمه تعمل قرب '+a+'.';},
+  choices:[
+   {label:'🤝 أوصّله بنفسي لأمه',run:function(){addMoral('mercy',2);S.rep+=2;S.energy=clamp(S.energy-8,0,100);
+      earn(30*MIN,'مكافأة أم الطفل');return'احتضنته أمه وأعطتك ٣٠ دقيقة شكرًا. قلبك دافئ.';}},
+   {label:'👮 أسلّمه لأقرب شرطي',run:function(){addMoral('justice',1);S.rep+=1;
+      return'الشرطي ابتسم: «تصرف مسؤول». الطفل في أمان.';}},
+   {label:'🙄 أتجاهله، وقتي أغلى',run:function(){addMoral('greed',2);S.rep=Math.max(0,S.rep-2);
+      return'بكاؤه ابتعد خلفك. بعض الوقت يُدفع من الروح.';}}]},
+ {icon:'🏃',title:'لص يخطف وقت عجوز',text:function(a){return 'شاب خطف محفظة وقت من عجوز قرب '+a+' ويجري الآن أمامك!';},
+  choices:[
+   {label:'💪 أطارده وأستعيد المحفظة',run:function(){addMoral('justice',2);S.rep+=3;S.energy=clamp(S.energy-14,0,100);
+      earn(45*MIN,'مكافأة استعادة المحفظة');return'أمسكت به! العجوز أعطتك ٤٥ دقيقة وسمعتك صارت حديث الحي.';}},
+   {label:'📢 أصرخ: حرامي! وأبلّغ الشرطة',run:function(){addMoral('justice',1);S.rep+=1;
+      return'هرب اللص لكن الشرطة سجلت أوصافه بفضلك.';}},
+   {label:'🤐 أتظاهر أني لم أرَ شيئًا',run:function(){addMoral('greed',1);
+      return'العجوز تنظر إليك بخيبة. المدينة تتذكر الصامتين.';}}]},
+ {icon:'🎻',title:'عازف شارع عجوز',text:function(a){return 'عازف كمان قرب '+a+' يعزف لحنًا يوقف المارة، وقبعته فارغة تقريبًا.';},
+  choices:[
+   {label:'🎁 أهديه ٣٠ دقيقة وأستمع',run:function(){if(!spend(30*MIN,'هدية لعازف الشارع'))return'لا تملك ٣٠ دقيقة فائضة!';
+      addMoral('mercy',1);S.energy=clamp(S.energy+16,0,100);S.rep+=1;
+      return'عزف لك لحنًا خاصًا. طاقتك تجددت.';}},
+   {label:'🎵 أستمع فقط وأصفّق',run:function(){S.energy=clamp(S.energy+7,0,100);
+      return'دقائق من الجمال مجانًا… تقريبًا.';}},
+   {label:'💼 أعرض شراء كمانه بسعر بخس',run:function(){addMoral('greed',2);
+      if(Math.random()<.5){earn(2*H,'بيع كمان العازف');return'باعه مضطرًا وبعته بربح ساعتين. الربح مرّ.';}
+      S.rep=Math.max(0,S.rep-2);return'رفض بغضب والمارة وبّخوك. سمعتك تضررت.';}}]},
+ {icon:'🛒',title:'بائع متجول يعرض صفقة',text:function(a){return 'بائع قرب '+a+' يهمس: «وجبة فاخرة بنصف ثمن المطعم… بلا أسئلة».';},
+  choices:[
+   {label:'🍲 أشتري وأشبع (٢٠ دقيقة)',run:function(){var cost=(ensure()&&S.moral9.mercy>=4)?12*MIN:20*MIN;
+      if(!spend(cost,'وجبة البائع المتجول'))return'عدّادك أقل من ثمن الوجبة!';
+      S.food=clamp(S.food+55,0,100);S.ate++;
+      return cost<20*MIN?'البائع عرفك: «لرحيم الحي سعر خاص!» شبعت بثمن أقل.':'شبعت… الطعم غريب قليلًا لكن بطنك ممتلئة.';}},
+   {label:'🧐 أفحص بضاعته وأحذّر المارة',run:function(){addMoral('justice',1);
+      return'اكتشفت أكلًا منتهيًا! حذّرت المارة فهرب البائع.';}},
+   {label:'🚶 لا، شكرًا',run:function(){return'ابتعدت. أحيانًا الرفض حكمة.';}}]},
+ {icon:'💼',title:'محفظة وقت ضائعة',text:function(a){return 'وجدت محفظة وقت فيها ٣ ساعات قرب '+a+'، واسم صاحبها مكتوب عليها.';},
+  choices:[
+   {label:'🤲 أعيدها لصاحبها',run:function(){addMoral('justice',2);addMoral('mercy',1);S.rep+=2;
+      earn(30*MIN,'مكافأة إعادة المحفظة');return'صاحبها كاد يبكي وأعطاك ٣٠ دقيقة مكافأة أمانة.';}},
+   {label:'🏦 أسلّمها لبنك الوقت',run:function(){addMoral('justice',1);S.rep+=1;
+      return'البنك سجّل أمانتك في ملفك. سمعة نظيفة.';}},
+   {label:'🤑 آخذ الساعات الثلاث',run:function(){addMoral('greed',3);earn(3*H,'محفظة ضائعة');S.stolen++;
+      if(Math.random()<.4){S.wanted=Math.min(5,(S.wanted||0)+1);return'أخذتها… لكن كاميرا الشارع رأتك! الشرطة تبحث عنك.';}
+      return'ثلاث ساعات زيادة في عدّادك. وثلاث ساعات نقصًا في نومك الليلة.';}}]}
+];
+var activeEvent=null,eventTimer=25;
+function spawnEvent(force){
+  if(typeof S==='undefined'||!S||S.dead)return null;
+  var ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  var ang=Math.random()*Math.PI*2,d=180+Math.random()*220;
+  activeEvent={ev:ev,x:clamp(S.px+Math.cos(ang)*d,60,WORLD.w-60),
+               y:clamp(S.py+Math.sin(ang)*d,60,WORLD.h-60),ttl:150};
+  updateChip();
+  toast9(ev.icon+' حدث في الشارع قربك: '+ev.title+' — اتبع الشريط الذهبي');
+  return activeEvent;
+}
+function updateChip(){
+  var chip=$('tc9EventChip');if(!chip)return;
+  if(!activeEvent||typeof S==='undefined'||!S){chip.classList.add('hidden');return;}
+  var d=Math.round(Math.hypot(activeEvent.x-S.px,activeEvent.y-S.py)/10);
+  chip.textContent=activeEvent.ev.icon+' '+activeEvent.ev.title+' — على بعد '+d+'م (اضغط للاقتراب)';
+  chip.classList.remove('hidden');
+}
+function openEvent(){
+  if(!activeEvent)return;
+  var d=Math.hypot(activeEvent.x-S.px,activeEvent.y-S.py);
+  if(d>300){toast9('🚶 اقترب أكثر من الحدث — المسافة الآن '+Math.round(d/10)+'م');return;}
+  var ev=activeEvent.ev,place=S.district||'وسط المدينة';
+  var html='<h3>'+ev.icon+' '+ev.title+'</h3><p>'+ev.text(place)+'</p>';
+  ev.choices.forEach(function(c,i){
+    html+='<button class="tc9choice" data-tc9choice="'+i+'">'+c.label+'</button>';});
+  openPanel(html);
+  document.querySelectorAll('[data-tc9choice]').forEach(function(b){
+    b.onclick=function(){
+      var c=ev.choices[+b.getAttribute('data-tc9choice')];
+      var result=c.run();var m=ensure();if(m)m.events++;
+      activeEvent=null;updateChip();
+      openPanel('<h3>'+ev.icon+' '+ev.title+'</h3><p style="font-size:17px;line-height:1.9">'+result+'</p>'+
+        '<p>⚖️ سمعة الشارع الآن: <b>'+moralTitle()+'</b> • ⭐ سمعة: '+S.rep+'</p>'+
+        '<button class="tc9choice" id="tc9EvDone">▶ أكمل يومي</button>');
+      var done=$('tc9EvDone');if(done)done.onclick=function(){closePanel();};
+      try{save();updateHUD();}catch(e){}
+    };});
+}
+var chip=$('tc9EventChip');if(chip)chip.onclick=openEvent;
+/* مؤقت أحداث + نبض خطر بصري */
+setInterval(function(){
+  if(typeof S==='undefined'||!S||typeof playing==='undefined'||!playing||S.dead){
+    document.body.classList.remove('tc9danger');return;}
+  document.body.classList.toggle('tc9danger',S.balance<12*H);
+  if(activeEvent){activeEvent.ttl-=2;if(activeEvent.ttl<=0){activeEvent=null;updateChip();
+    toast9('🌆 انتهى حدث الشارع قبل وصولك… المدينة لا تنتظر');}else updateChip();}
+  else{eventTimer-=2;if(eventTimer<=0){eventTimer=55+Math.random()*50;spawnEvent();}}
+},2000);
+/* ---------- سمعة الشارع ---------- */
+function openMoral(){
+  var m=ensure();if(!m)return;
+  var mx=Math.max(6,m.mercy+m.greed+m.justice);
+  function bar(label,v,color){return '<div><b>'+label+': '+v+'</b><div class="tc9bar"><i style="width:'+
+    Math.round(v/mx*100)+'%;background:'+color+'"></i></div></div>';}
+  openPanel('<h3>⚖️ سمعة الشارع — '+moralTitle()+'</h3>'+
+    '<p>قراراتك في أحداث الشارع ترسم صورتك أمام الحي، ولها آثار حقيقية:</p>'+
+    bar('💚 الرحمة',m.mercy,'#22c55e')+bar('⚖️ العدل',m.justice,'#38bdf8')+bar('🤑 الطمع',m.greed,'#f59e0b')+
+    '<p>🌆 أحداث شارع عشتها: <b>'+m.events+'</b></p>'+
+    '<p>'+(m.mercy>=4?'💚 <b>أثر الرحمة يعمل:</b> الباعة المتجولون يبيعونك بسعر خاص.':'💚 رحمة ٤+: الباعة المتجولون يعطونك سعرًا خاصًا.')+'<br>'+
+    (m.justice>=4?'⚖️ <b>أثر العدل يعمل:</b> سمعتك النظيفة ترفع ⭐ عند كل حدث عادل.':'⚖️ عدل ٤+: سمعتك تسبقك في الحي.')+'<br>'+
+    (m.greed>=4?'🤑 <b>أثر الطمع:</b> الحي يهمس عنك… احذر الشرطة والكاميرات.':'🤑 طمع ٤+: مكاسب سريعة، وخطر أكبر مع الشرطة.')+'</p>'+
+    '<button class="tc9choice" id="tc9MoralClose">إغلاق</button>');
+  var b=$('tc9MoralClose');if(b)b.onclick=function(){closePanel();};
+}
+var mb=$('tc9Moral');if(mb)mb.onclick=openMoral;
+/* ---------- حافلة المدينة ---------- */
+function openBus(){
+  if(typeof S==='undefined'||!S)return;
+  var fare=20*MIN;
+  var html='<h3>🚌 حافلة المدينة</h3><p>تذكرة واحدة: <b>٢٠ دقيقة من عمرك</b> لأي مكان — أرخص من المترو، وأسرع من قدميك. عدّادك الآن: <b>'+fmt(S.balance)+'</b></p>';
+  PLACES.forEach(function(p){
+    html+='<button class="tc9choice" data-tc9bus="'+p.id+'">'+p.icon+' '+p.name+' — ٢٠ دقيقة</button>';});
+  openPanel(html);
+  document.querySelectorAll('[data-tc9bus]').forEach(function(b){
+    b.onclick=function(){
+      var p=PLACES.find(function(x){return x.id===b.getAttribute('data-tc9bus');});
+      if(!p)return;
+      if(!spend(fare,'تذكرة حافلة إلى '+p.name)){toast9('⏳ عدّادك لا يحتمل تذكرة الحافلة!');return;}
+      closePanel();
+      var ride=document.createElement('div');ride.id='tc9BusRide';
+      ride.innerHTML='<div class="bus">🚌</div><div>في الطريق إلى '+p.name+'…</div>';
+      document.body.appendChild(ride);
+      setTimeout(function(){
+        ride.remove();
+        S.px=p.x+p.w/2;S.py=p.y+p.h+70;S.carTrips=(S.carTrips||0)+1;
+        toast9('🚌 وصلت إلى '+p.name+' — دفعت ٢٠ دقيقة من عمرك');
+        try{save();updateHUD();}catch(e){}
+      },1300);
+    };});
+}
+var bb=$('tc9Bus');if(bb)bb.onclick=openBus;
+/* ---------- بداية عادلة: اختيار أول ساعة ---------- */
+function starterChoice(){
+  if(typeof S==='undefined'||!S||S.starter9||S.day>1||(S.playSec||0)>120)return;
+  openPanel('<h3>🎒 حقيبة البداية</h3><p>قبل أن تبدأ أول يوم في مدينة الوقت، اختر ما يعينك في أول ساعة:</p>'+
+    '<button class="tc9choice" data-tc9start="food">🍲 وجبة مشبعة — شبع كامل وصحة أفضل</button>'+
+    '<button class="tc9choice" data-tc9start="tools">🧰 أدوات عمل — مهارة وخبرة مهنية من أول يوم</button>'+
+    '<button class="tc9choice" data-tc9start="friend">🤝 معرفة في الحي — سمعة وعلاقة جاهزة</button>');
+  document.querySelectorAll('[data-tc9start]').forEach(function(b){
+    b.onclick=function(){
+      var k=b.getAttribute('data-tc9start');S.starter9=k;
+      if(k==='food'){S.food=100;S.health=clamp(S.health+8,0,100);toast9('🍲 شبعت قبل أول خطوة');}
+      if(k==='tools'){S.skills=(S.skills||0)+1;S.career.xp+=18;toast9('🧰 مهارة أولى في جيبك');}
+      if(k==='friend'){S.rep+=5;toast9('🤝 الحي يعرف اسمك من أول يوم (+٥ سمعة)');}
+      closePanel();try{save();updateHUD();}catch(e){}
+    };});
+}
+var startBtn=$('startBtn');
+if(startBtn)startBtn.addEventListener('click',function(){setTimeout(starterChoice,600);});
+window.__tc9={spawnEvent:spawnEvent,openEvent:openEvent,openBus:openBus,openMoral:openMoral,
+  starterChoice:starterChoice,moralTitle:moralTitle,getActive:function(){return activeEvent;}};
+})();
 </script>
 </body>
 </html>
