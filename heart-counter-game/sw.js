@@ -1,13 +1,15 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v12';
+const CACHE = 'heart-counter-v13-3d';
 const ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',
-  'icon-512.png'
+  'icon-512.png',
+  'three.min.js',
+  'heart3d.js'
 ];
 
 self.addEventListener('install', event => {
