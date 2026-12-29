@@ -1,8 +1,8 @@
 // Service Worker — ألعاب الحارة: أوفلاين فعلي + تحديث فوري عند وجود نت (2026-12-29)
-const CACHE='egypt-games-dev20261229-v4-cc0';
+const CACHE='egypt-games-20261229-v5-actors3d';
 const CORE=["./","./index.html","./sw.js","./manifest.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./three.min.js","./scene3d.js",
 "./car/","./car/index.html","./roof/","./roof/index.html","./fight/","./fight/index.html","./nile/","./nile/index.html","./tomb/","./tomb/index.html","./football/","./football/index.html",
-"./shots/car.jpg","./shots/roof.jpg","./shots/fight.jpg","./shots/nile.jpg","./shots/tomb.jpg","./shots/football.jpg","./shots/sotouh.jpg","./shots/foul.jpg","./shots/balcony.jpg","./shots/taxi.jpg"];
+"./shots/car.jpg","./shots/roof.jpg","./shots/fight.jpg","./shots/nile.jpg","./shots/tomb.jpg","./shots/football.jpg","./shots/sotouh.jpg","./shots/foul.jpg","./shots/balcony.jpg","./shots/taxi.jpg","./chars/Casual.glb","./chars/Rogue.glb","./chars/Rogue_Hooded.glb","./chars/CREDITS.txt","../shared3d/pack.js"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('egypt-games-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
