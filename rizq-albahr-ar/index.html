@@ -80,7 +80,14 @@ button{font-family:inherit;border:0;cursor:pointer;font-weight:800}button:active
  #btns{grid-template-columns:repeat(3,54px);gap:6px}.cb{height:54px}
  #joy{width:96px;height:96px}#knob{left:28px;top:28px}
 }
-</style></head><body><div id="app">
+/* ===== v8: owner screenshots 20:03 — small banner, buttons per mode ===== */
+#reqBtn{top:84px!important;max-width:min(300px,58vw)!important;width:max-content;padding:6px 11px!important;
+ font-size:11px!important;line-height:1.3;border-radius:14px!important;background:#d81b60e0}
+body.walk #gasBtn,body.walk #brakeBtn,body.walk #leftBtn,body.walk #rightBtn,body.walk #hornBtn{display:none!important}
+body.walk #btns{grid-template-columns:64px}
+body.walk #actBtn{height:64px;font-size:15px}
+body.drive #btns{grid-template-columns:repeat(3,54px)}
+</style></head><body class="walk"><div id="app">
 <canvas id="cv"></canvas>
 <div id="top"><span class="chip logo">🌊 رزق البحر</span><span class="chip" id="money">💰 ١٢٥٠ج</span><span class="chip" id="lvl">⭐ مستوى ١</span><span class="chip" id="rep">❤️ سمعة ٥٠</span><span class="chip" id="clock">☀️ ٩:٠٠</span><span class="sp"></span>
 <button class="ib" id="sndBtn" title="الصوت">🔊</button><button class="ib" id="wxBtn" title="الطقس">🌧️</button><button class="ib" id="camBtn" title="الكاميرا">🎥</button>
@@ -410,9 +417,9 @@ const coneMats=[];for(let i=0;i<7;i++)coneMats.push([28+i*4.5,0,6.4,rnd(0,6.28),
 for(let i=0;i<5;i++)coneMats.push([-196+i*4.5,0,-6.4,rnd(0,6.28),1]);
 loadModel("palm").then(m=>{if(m)modelInstanced(m,4.9,palmMatsA)});
 loadModel("palm-bend").then(m=>{if(m)modelInstanced(m,4.9,palmMatsB)});
-{const bush=new THREE.InstancedMesh(new THREE.SphereGeometry(.52,10,8),M(0x2e7d32,.95),bushMats.length);
- const dm=new THREE.Object3D();bushMats.forEach((m,i)=>{dm.position.set(m[0],.42,m[2]);
-  dm.scale.set(m[4],m[4]*.82,m[4]);dm.rotation.y=m[3];dm.updateMatrix();bush.setMatrixAt(i,dm.matrix)});
+{const bush=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,.45,.9),M(0x256b2e,.95),bushMats.length);
+ const dm=new THREE.Object3D();bushMats.forEach((m,i)=>{dm.position.set(m[0],.25,m[2]);
+  dm.scale.set(m[4],m[4]*.9,m[4]);dm.rotation.y=m[3]*.12;dm.updateMatrix();bush.setMatrixAt(i,dm.matrix)});
  bush.instanceMatrix.needsUpdate=true;bush.castShadow=true;scene.add(bush)}
 loadModel("cone").then(m=>{if(m)modelInstanced(m,9,coneMats)});
 loadModel("lamp").then(m=>{if(m)modelInstanced(m,8.4,lampXs.map(x=>[x,0,-8.6,0,1]),Math.PI)});
@@ -456,7 +463,7 @@ colliders.push({x:0,z:-19,hw:8.2,hd:5.2});
 const peopleReg=[];
 let personSeq=0;
 const SKINS=[0xf6d7b8,0xf4cda6,0xeebd94,0xe3ac7d,0xd69a6b,0xc98a5e,0xb57a52,0x96603e,0x77482c];
-const SHIRTS=[0xef476f,0xffd166,0x06d6a0,0xf4f1de,0x9b5de5,0x118ab2,0xf7f3e8,0x8d99ae,0x2a9d8f,0xe76f51,0x4361ee,0xffffff];
+const SHIRTS=[0xef476f,0xffd166,0x06d6a0,0xf4f1de,0xe67e22,0x118ab2,0xf7f3e8,0x8d99ae,0x2a9d8f,0xe76f51,0x4361ee,0xffffff];
 function person(shirt,skin,opts={}){
  if(window.People3D){
   skin=skin||pick(SKINS);
@@ -464,8 +471,8 @@ function person(shirt,skin,opts={}){
   const g=window.People3D.makePerson({char:(personSeq++)%3,tint,skin,
    anim:opts.anim||"Idle",sit:!!opts.sit,sitDrop:opts.sitDrop});
   /* correct human proportions: taller and slimmer than the chibi base */
-  g.scale.set(.86,1.24,.86);
-  if(g.userData.bones&&g.userData.bones.Head)g.userData.bones.Head.scale.set(.84,.84,.84);
+  g.scale.set(.90,1.30,.90);
+  if(g.userData.bones&&g.userData.bones.Head)g.userData.bones.Head.scale.set(.80,.80,.80);
   dressPerson(g,shirt,skin,opts); /* v7: every person gets a face + varied dress */
   g.userData.ph=rnd(0,6);
   const d=()=>new THREE.Group();
@@ -480,39 +487,52 @@ function person(shirt,skin,opts={}){
 function dressPerson(g,shirt,skin,opts){
  const r=Math.random();
  const headY=1.34; /* head centre in local model space */
- /* v7: readable face on EVERY person — eyes, brows, nose, mouth, cheeks */
+ /* v8: face + accessories are children of the Head BONE (through the
+    inverse-bind matrix, so model-space coordinates still apply) — they
+    follow every head bob/tilt and can never float above the head. */
+ const hg=new THREE.Group();
+ const headBone=g.userData.bones&&g.userData.bones.Head;
+ if(headBone&&g.userData.bindMats&&g.userData.bindMats.Head){
+  hg.matrix.copy(g.userData.bindMats.Head);hg.matrixAutoUpdate=false;headBone.add(hg);
+ }else g.add(hg);
  const eyeM=M(0x1d1d22,.35);
  for(const sx of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.021,8,6),eyeM);
-  e.position.set(sx*.052,headY+.035,.13);g.add(e);
-  const br=box(.056,.015,.012,0x2b2118,sx*.052,headY+.088,.134,g);br.castShadow=false;
+  e.position.set(sx*.052,headY+.035,.13);hg.add(e);
+  const br=box(.056,.015,.012,0x2b2118,sx*.052,headY+.088,.134,hg);br.castShadow=false;
   const ch=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),M(0xe58e73,.8));
-  ch.position.set(sx*.085,headY-.045,.115);ch.scale.set(1,.7,.45);g.add(ch)}
+  ch.position.set(sx*.085,headY-.045,.115);ch.scale.set(1,.7,.45);hg.add(ch)}
  const nose=new THREE.Mesh(new THREE.SphereGeometry(.023,8,6),M(skin,.65));
- nose.position.set(0,headY-.02,.142);nose.scale.set(.8,1.25,.8);g.add(nose);
- const mouth=box(.056,.013,.01,0x9c4a3c,0,headY-.098,.132,g);mouth.castShadow=false;
+ nose.position.set(0,headY-.02,.142);nose.scale.set(.8,1.25,.8);hg.add(nose);
+ const mouth=box(.056,.013,.01,0x9c4a3c,0,headY-.098,.132,hg);mouth.castShadow=false;
  if(opts.sit)return;
- if(r<.30){ /* hijab: cap set BACK so the face is fully visible + shoulder drape behind */
-  const hc=pick([0xf4f1de,0xef476f,0x118ab2,0x9b5de5,0x2a9d8f,0xffd166,0x4361ee,0xe76f51]);
+ if(r<.30){ /* hijab: cap set BACK so the face is fully visible + shoulder drape behind.
+    Human colours only — no purple/green/black heads. */
+  const hc=pick([0xf4f1de,0xef476f,0x118ab2,0xe8dcc8,0xd9a05b,0xffd166,0x4361ee,0xe76f51]);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.175,18,14,0,Math.PI*2,0,Math.PI*.72),M(hc,.9));
   cap.material.side=THREE.DoubleSide;cap.position.set(0,headY+.045,-.045);cap.rotation.x=-.38;
-  cap.castShadow=true;g.add(cap);
-  const back=box(.3,.42,.07,hc,0,headY-.3,-.15,g);back.rotation.x=.12;
-  for(const sx of[-1,1]){const side=box(.06,.34,.2,hc,sx*.165,headY-.22,-.04,g);side.rotation.z=sx*.08}
- }else if(r<.45){ /* cap */
-  const cc=pick([0xce1126,0x118ab2,0x222831,0xffd166]);
+  cap.castShadow=true;hg.add(cap);
+  const back=box(.3,.42,.07,hc,0,headY-.3,-.15,hg);back.rotation.x=.12;
+  for(const sx of[-1,1]){const side=box(.06,.34,.2,hc,sx*.165,headY-.22,-.04,hg);side.rotation.z=sx*.08}
+ }else if(r<.45){ /* cap, seated on the skull */
+  const cc=pick([0xce1126,0x118ab2,0x37424a,0xffd166]);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.17,16,10,0,Math.PI*2,0,Math.PI*.52),M(cc,.85));
-  cap.position.set(0,headY+.065,0);cap.castShadow=true;g.add(cap);
-  const brim=cyl(.125,.145,.022,cc,0,headY+.075,.19,g,14);brim.scale.z=1.25;
- }else if(r<.56){ /* taqiya / white skullcap */
-  cyl(.145,.16,.105,0xf7f3e8,0,headY+.125,0,g,16);
- }else if(r<.68){ /* beard under the mouth, face stays visible */
-  const bd=new THREE.Mesh(new THREE.SphereGeometry(.105,14,10),M(pick([0x2b2118,0x4a3728,0x777777]),.95));
-  bd.position.set(0,headY-.135,.055);bd.scale.set(1.05,.95,.8);g.add(bd);
+  cap.position.set(0,headY+.055,0);cap.castShadow=true;hg.add(cap);
+  const brim=cyl(.125,.145,.022,cc,0,headY+.065,.19,hg,14);brim.scale.z=1.25;
+ }else if(r<.56){ /* taqiya / white skullcap, bottom edge on the skull */
+  cyl(.148,.163,.09,0xf7f3e8,0,headY+.105,0,hg,16);
+ }else{ /* natural hair: dark brown/black/grey, face fully visible */
+  const hairC=pick([0x241a12,0x2b2118,0x3a2a1c,0x4a3728,0x1d1d22,0x6b5a4a,0x8a8a8a]);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.168,18,14,0,Math.PI*2,0,Math.PI*.60),M(hairC,.95));
+  hair.material.side=THREE.DoubleSide;
+  hair.position.set(0,headY+.035,-.022);hair.rotation.x=-.30;hair.castShadow=true;hg.add(hair);
+  if(r<.72){ /* beard under the mouth, face stays visible */
+   const bd=new THREE.Mesh(new THREE.SphereGeometry(.105,14,10),M(pick([0x2b2118,0x4a3728,0x777777]),.95));
+   bd.position.set(0,headY-.135,.055);bd.scale.set(1.05,.95,.8);hg.add(bd)}
  }
  if(Math.random()<.2){ /* glasses */
   for(const sx of[-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.047,.009,6,18),M(0x222831,.4));
-   ring.position.set(sx*.056,headY+.035,.14);g.add(ring)}
-  box(.032,.012,.012,0x222831,0,headY+.04,.14,g)}
+   ring.position.set(sx*.056,headY+.035,.14);hg.add(ring)}
+  box(.032,.012,.012,0x222831,0,headY+.04,.14,hg)}
  if(Math.random()<.3){ /* shopping / beach bag in hand */
   const bag=box(.21,.27,.1,pick([0xffd166,0xef476f,0x06d6a0,0xf4f1de]),.34,.68,.03,g);
   bag.rotation.z=.08}
@@ -1118,7 +1138,7 @@ $("drawerGive").onclick=()=>{$("drawerOv").classList.add("hidden");
 let liveReq=null,reqTimer=18;
 function spawnRequest(){if(liveReq||!S.playing)return;const from=pick(STOPS);let to=pick(STOPS);if(to===from)return;
  liveReq={from,to,pay:60+Math.round(Math.hypot(from[1]-to[1],from[2]-to[2])*1.4),t:45};
- const b=$("reqBtn");b.textContent=`📲 راكب في ${from[0]} عايز ${to[0]} — ${ar(liveReq.pay)}ج (دوس لقبول)`;b.style.display="block";beep(1040,.12,"square",.07)}
+ const b=$("reqBtn");b.textContent=`📲 ${from[0]} ← ${to[0]} · ${ar(liveReq.pay)}ج`;b.style.display="block";beep(1040,.12,"square",.07)}
 $("reqBtn").onclick=()=>{if(!liveReq)return;audio();
  if(S.mode!=="drive"){msg("🚕 اركب التاكسي أو أي مركبة الأول وبعدين اقبل الطلب");return}
  S.job={kind:"taxi",stage:0,stops:[liveReq.from,liveReq.to],timer:120,hot:100,fare:liveReq.pay};
@@ -1232,6 +1252,7 @@ let sekkaLast=performance.now();
 setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-sekkaLast)/1000);sekkaLast=now;
  if(!S.playing)return;
  wheelEl.style.display=S.mode==="drive"?"block":"none";
+ document.body.classList.toggle("drive",S.mode==="drive");document.body.classList.toggle("walk",S.mode!=="drive");
  const n=nearestStop();$("nearChip").textContent="🚏 "+n.stop[0]+" · "+ar(n.dist*10)+"م";
  if(S.mode==="drive"&&Math.abs(S.speed)>2&&!S.rail){save.fuel=clamp(save.fuel-dt*Math.abs(S.speed)*.045,0,100);
   save.wear=clamp(save.wear+dt*Math.abs(S.speed)*.02,0,100);
@@ -1594,7 +1615,7 @@ window.__wetMat=new THREE.MeshStandardMaterial({color:0x9fc8dd,roughness:.05,met
  const planters=[];for(let x=-448;x<250;x+=28)planters.push([x,.42,0]);
  instanced(new THREE.BoxGeometry(7,.85,1.5),M(0x8d6e63,.9),planters);
  const shrubs=[];for(let x=-450;x<252;x+=7)shrubs.push([x+rnd(-1,1),.82,rnd(-.25,.25),rnd(0,6),rnd(.8,1.25),rnd(.65,1),rnd(.8,1.2)]);
- instanced(new THREE.SphereGeometry(.5,12,9),M(0x2e7d32,.95),shrubs);
+ instanced(new THREE.BoxGeometry(1.55,.45,.9),M(0x256b2e,.95),shrubs);
  /* bollards + bins + cafe tables/umbrellas along promenade */
  const boll=[];for(let x=-456;x<254;x+=12){boll.push([x,.42,8.7]);boll.push([x+6,.42,-8.7])}
  instanced(new THREE.CylinderGeometry(.13,.16,.85,10),
@@ -1768,8 +1789,8 @@ window.__wetMat=new THREE.MeshStandardMaterial({color:0x9fc8dd,roughness:.05,met
   m.position.set(x,y,z);m.castShadow=true;taxi.add(m);return m};
  const shieldF=TB(.07,.95,1.62,.98,1.78,0,glassM);shieldF.rotation.z=-.52;   /* sloped windshield */
  const shieldR=TB(.07,.9,1.62,-1.32,1.78,0,glassM);shieldR.rotation.z=.5;    /* sloped rear glass */
- const roofC=cyl(.92,.92,1.9,0,-.18,2.18,0,taxi,18,bodyM);                  /* curved roof */
- roofC.rotation.x=Math.PI/2;roofC.scale.y=.32;
+ const roofC=cyl(.5,.5,1.85,0,-.18,2.02,0,taxi,18,bodyM);                   /* curved roof */
+ roofC.rotation.x=Math.PI/2;roofC.scale.set(1,.35,1);
  const trunk=TB(.85,.14,1.8,-1.78,1.32,0);trunk.rotation.z=.1;
  for(const sx of[-1,1])for(const wx of[1.5,-1.5]){                          /* wheel arches */
   const arch=new THREE.Mesh(new THREE.TorusGeometry(.56,.09,8,18,Math.PI),darkM);
@@ -1840,6 +1861,45 @@ window.__wetMat=new THREE.MeshStandardMaterial({color:0x9fc8dd,roughness:.05,met
   im.instanceMatrix.needsUpdate=true;im.receiveShadow=true;scene.add(im)}
 })();
 
+/* ================= v8: owner screenshots 20:03 =================
+   Accessories ride the Head bone (dressPerson above), natural hair,
+   no purple/green heads, hedge boxes instead of green balls, small
+   passenger banner, drive buttons only while driving, and 3D relief
+   on every facade so walls are never flat. */
+(function visualV8(){
+ window.__v8=true;
+ function inst(geo,mat,list){if(!list.length)return;
+  const im=new THREE.InstancedMesh(geo,mat,list.length),dm=new THREE.Object3D();
+  list.forEach((p,i)=>{dm.position.set(p[0],p[1],p[2]);dm.rotation.set(0,p[3]||0,0);
+   dm.scale.set(p[4]||1,p[5]||1,p[6]||1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});
+  im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;scene.add(im)}
+ const cornices=[],slabs=[],rails=[],awnings=[],pillars=[],sideCorn=[];
+ for(const b of bList){
+  const fz=b.z+b.d/2, floors=Math.max(2,Math.round(b.h/3.1));
+  for(let f=1;f<floors;f++){const y=f*(b.h/floors);
+   cornices.push([b.x,y,fz+.16,0,b.w+.3,1,1]);
+   sideCorn.push([b.x-b.w/2-.16,y,b.z,Math.PI/2,b.d+.3,1,1]);
+   sideCorn.push([b.x+b.w/2+.16,y,b.z,Math.PI/2,b.d+.3,1,1]);
+   for(let c2=0;c2<3;c2++){const bx=b.x-b.w/3+c2*(b.w/3);
+    slabs.push([bx,y-.55,fz+.55,0,Math.min(3.4,b.w/3.4),1,1]);
+    rails.push([bx,y-.28,fz+1.02,0,Math.min(3.4,b.w/3.4),1,1])}}
+  awnings.push([b.x,3.55,fz+.6,0,b.w*.8,1,1]);
+  for(let p=0;p<4;p++)pillars.push([b.x-b.w/2+.6+p*((b.w-1.2)/3),1.65,fz+.35,0,1,1,1]);
+ }
+ inst(new THREE.BoxGeometry(1,.22,.34),M(0xf1e6cf,.85),cornices);
+ inst(new THREE.BoxGeometry(1,.22,.34),M(0xe4d5b8,.85),sideCorn);
+ inst(new THREE.BoxGeometry(1,.16,1.05),M(0xe8dfca,.85),slabs);
+ inst(new THREE.BoxGeometry(1,.42,.06),new THREE.MeshStandardMaterial(
+  {color:0x4a5a66,roughness:.45,metalness:.6,envMapIntensity:.8,transparent:true,opacity:.75}),rails);
+ const awnIM=(()=>{const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.09,1.15),
+   new THREE.MeshStandardMaterial({roughness:.8}),awnings.length),dm=new THREE.Object3D();
+  awnings.forEach((p,i)=>{dm.position.set(p[0],p[1],p[2]);dm.rotation.set(.42,0,0);
+   dm.scale.set(p[4],1,1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);
+   im.setColorAt(i,new THREE.Color( [0x2a7d8f,0xb3543f,0x4d8a72,0x3a6b8a][i%4]))});
+  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
+  im.castShadow=true;scene.add(im);return im})();
+ inst(new THREE.BoxGeometry(.42,3.3,.42),M(0xd9c9a8,.85),pillars);
+})();
 hud();applyWeather();requestAnimationFrame(animate);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 window.__rizq={S,save,VEH,startJob,openOffice,gain,hero,marker,assetsReady:()=>assetsPending<=0,assetsPending:()=>assetsPending,drawCalls:()=>renderer.info.render.calls,scene,camera};

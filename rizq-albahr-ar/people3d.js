@@ -89,12 +89,13 @@ function material(charIdx,tint,skin){
     "float lum = dot(sampledDiffuseColor.rgb, vec3(0.35,0.45,0.20));"+
     "float mx = max(sampledDiffuseColor.r, max(sampledDiffuseColor.g, sampledDiffuseColor.b));"+
     "float mn = min(sampledDiffuseColor.r, min(sampledDiffuseColor.g, sampledDiffuseColor.b));"+
-    "bool isSkin = sampledDiffuseColor.r > 0.07 && sampledDiffuseColor.r > sampledDiffuseColor.g"+
+    "bool isSkin = sampledDiffuseColor.r > 0.34 && sampledDiffuseColor.r > sampledDiffuseColor.g"+
     " && sampledDiffuseColor.g >= sampledDiffuseColor.b"+
-    " && (sampledDiffuseColor.r - sampledDiffuseColor.g) > 0.008"+
-    " && (sampledDiffuseColor.r - sampledDiffuseColor.g) < 0.38 && mx < 0.92;"+
+    " && (sampledDiffuseColor.r - sampledDiffuseColor.g) > 0.03"+
+    " && (sampledDiffuseColor.r - sampledDiffuseColor.g) < 0.30"+
+    " && (sampledDiffuseColor.g - sampledDiffuseColor.b) > 0.02 && mx < 0.92;"+
     "if(isSkin) sampledDiffuseColor.rgb = uSkin * clamp(lum * 2.35, 0.32, 1.3);"+
-    "else if(mx - mn > 0.07 && mx > 0.17) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);"+
+    "else if(mx - mn > 0.07 && mx > 0.17 && sampledDiffuseColor.b >= sampledDiffuseColor.r) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);"+
     "diffuseColor *= sampledDiffuseColor;")};
   m.customProgramCacheKey=function(){return "people-recolor"};
   matCache[key]=m}
@@ -181,6 +182,8 @@ function makePerson(opts){
  g.userData.setSit=function(v,drop){state.sit=!!v;if(drop!==undefined)state.sitDrop=drop};
  g.userData.personState=state;
  g.userData.bones=byName;
+ var bindMats={};D.nodes.forEach(function(n,i){bindMats[n[1]]=ibm[i]});
+ g.userData.bindMats=bindMats;
  update(0.001);
  return g}
 window.People3D={makePerson:makePerson,clips:Object.keys(clips)};
