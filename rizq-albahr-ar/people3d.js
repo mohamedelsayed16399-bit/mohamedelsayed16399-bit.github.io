@@ -38,14 +38,39 @@ var texCache=D.chars.map(function(c){
  var t=new THREE.Texture();t.flipY=false;
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
  var img=new Image();
- img.onload=function(){t.image=img;t.needsUpdate=true};img.src=c.tex;
- return t});
+ img.onload=function(){t.image=img;t.needsUpdate=true;
+  (t.userData.waiters||[]).forEach(function(fn){fn(img)})};img.src=c.tex;
+ t.userData.img=img;return t});
+/* skin-tone variants: recolor only skin-like palette pixels toward the
+   target tone, preserving shading; clothes/hair keep their colors */
+var skinTexCache={};
+function skinTexture(charIdx,skin){
+ var key=charIdx+"_"+skin;
+ if(skinTexCache[key])return skinTexCache[key];
+ var t=new THREE.Texture();t.flipY=false;
+ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+ skinTexCache[key]=t;
+ var tr=(skin>>16)&255,tg=(skin>>8)&255,tb=skin&255;
+ function paint(img){
+  var cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;
+  var g=cv.getContext("2d");g.drawImage(img,0,0);
+  var id=g.getImageData(0,0,cv.width,cv.height),d=id.data;
+  for(var i=0;i<d.length;i+=4){
+   var r=d[i],gg=d[i+1],b=d[i+2];
+   if(r>52&&r>gg&&gg>=b&&(r-gg)>8&&(r-gg)<110&&(gg-b)>2&&(gg-b)<85&&r<248){
+    var lum=(r*.55+gg*.35+b*.1)/150;
+    d[i]=Math.min(255,tr*lum);d[i+1]=Math.min(255,tg*lum);d[i+2]=Math.min(255,tb*lum)}}
+  g.putImageData(id,0,0);t.image=cv;t.needsUpdate=true}
+ var base=texCache[charIdx],img=base.userData.img;
+ if(img.complete&&img.width)paint(img);
+ else{base.userData.waiters=base.userData.waiters||[];base.userData.waiters.push(paint)}
+ return t}
 var matCache={};
-function material(charIdx,tint){
- var key=charIdx+"_"+(tint||0xffffff);
+function material(charIdx,tint,skin){
+ var key=charIdx+"_"+(tint||0xffffff)+"_"+(skin||0);
  if(!matCache[key])matCache[key]=new THREE.MeshStandardMaterial({
-  map:texCache[charIdx],color:tint||0xffffff,roughness:.82,metalness:0,
-  envMapIntensity:.45});
+  map:skin?skinTexture(charIdx,skin):texCache[charIdx],
+  color:tint||0xffffff,roughness:.82,metalness:0,envMapIntensity:.5});
  return matCache[key]}
 var _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion();
 function sampleClip(clip,t,bones,weight,acc){
@@ -83,7 +108,7 @@ function makePerson(opts){
   b.quaternion.set(n[3][0],n[3][1],n[3][2],n[3][3]);
   b.scale.set(n[4][0],n[4][1],n[4][2]);return b});
  D.nodes.forEach(function(n,i){if(n[0]>=0)bones[n[0]].add(bones[i])});
- var mesh=new THREE.SkinnedMesh(geoms[charIdx],material(charIdx,opts.tint));
+ var mesh=new THREE.SkinnedMesh(geoms[charIdx],material(charIdx,opts.tint,opts.skin));
  mesh.castShadow=true;mesh.receiveShadow=false;mesh.frustumCulled=false;
  /* GLTFLoader structure: mesh and root bone are siblings under one parent,
     bound with identity bind matrix (IBM from file). */
