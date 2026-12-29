@@ -44,13 +44,14 @@ var texCache=D.chars.map(function(c){
 /* skin-tone variants: recolor only skin-like palette pixels toward the
    target tone, preserving shading; clothes/hair keep their colors */
 var skinTexCache={};
-function skinTexture(charIdx,skin){
- var key=charIdx+"_"+skin;
+function skinTexture(charIdx,skin,tint){
+ var key=charIdx+"_"+skin+"_"+(tint||0);
  if(skinTexCache[key])return skinTexCache[key];
  var t=new THREE.Texture();t.flipY=false;
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
  skinTexCache[key]=t;
  var tr=(skin>>16)&255,tg=(skin>>8)&255,tb=skin&255;
+ var cr=((tint||0xffffff)>>16)&255,cg=((tint||0xffffff)>>8)&255,cb=(tint||0xffffff)&255;
  function paint(img){
   var cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;
   var g=cv.getContext("2d");g.drawImage(img,0,0);
@@ -59,7 +60,12 @@ function skinTexture(charIdx,skin){
    var r=d[i],gg=d[i+1],b=d[i+2];
    if(r>52&&r>gg&&gg>=b&&(r-gg)>8&&(r-gg)<110&&(gg-b)>2&&(gg-b)<85&&r<248){
     var lum=(r*.55+gg*.35+b*.1)/150;
-    d[i]=Math.min(255,tr*lum);d[i+1]=Math.min(255,tg*lum);d[i+2]=Math.min(255,tb*lum)}}
+    d[i]=Math.min(255,tr*lum);d[i+1]=Math.min(255,tg*lum);d[i+2]=Math.min(255,tb*lum)}
+   else if(tint&&Math.max(r,gg,b)-Math.min(r,gg,b)>34&&Math.max(r,gg,b)>45){
+    /* recolor clothes only: skin/hair/white keep their own colors,
+       so faces are never tinted green/pink by the shirt color */
+    var cl=(r*.35+gg*.45+b*.2)/150;
+    d[i]=Math.min(255,cr*cl);d[i+1]=Math.min(255,cg*cl);d[i+2]=Math.min(255,cb*cl)}}
   g.putImageData(id,0,0);t.image=cv;t.needsUpdate=true}
  var base=texCache[charIdx],img=base.userData.img;
  if(img.complete&&img.width)paint(img);
@@ -68,9 +74,30 @@ function skinTexture(charIdx,skin){
 var matCache={};
 function material(charIdx,tint,skin){
  var key=charIdx+"_"+(tint||0xffffff)+"_"+(skin||0);
- if(!matCache[key])matCache[key]=new THREE.MeshStandardMaterial({
-  map:skin?skinTexture(charIdx,skin):texCache[charIdx],
-  color:tint||0xffffff,roughness:.82,metalness:0,envMapIntensity:.5});
+ if(!matCache[key]){
+  var m=new THREE.MeshStandardMaterial({
+   map:texCache[charIdx],color:0xffffff,roughness:.82,metalness:0,envMapIntensity:.5});
+  /* GPU recolor: skin pixels take the skin tone, saturated clothes take
+     the shirt tint. One shared texture per character — no canvas repaint
+     per variant (that blocked the main thread), faces never tinted. */
+  m.onBeforeCompile=function(sh){
+   sh.uniforms.uSkin={value:new THREE.Color(skin||0xe3ac7d)};
+   sh.uniforms.uTint={value:new THREE.Color(tint||0xffffff)};
+   sh.fragmentShader="uniform vec3 uSkin;uniform vec3 uTint;\n"+sh.fragmentShader.replace(
+    "#include <map_fragment>",
+    "vec4 sampledDiffuseColor = texture2D( map, vMapUv );"+
+    "float lum = dot(sampledDiffuseColor.rgb, vec3(0.35,0.45,0.20));"+
+    "float mx = max(sampledDiffuseColor.r, max(sampledDiffuseColor.g, sampledDiffuseColor.b));"+
+    "float mn = min(sampledDiffuseColor.r, min(sampledDiffuseColor.g, sampledDiffuseColor.b));"+
+    "bool isSkin = sampledDiffuseColor.r > 0.07 && sampledDiffuseColor.r > sampledDiffuseColor.g"+
+    " && sampledDiffuseColor.g >= sampledDiffuseColor.b"+
+    " && (sampledDiffuseColor.r - sampledDiffuseColor.g) > 0.008"+
+    " && (sampledDiffuseColor.r - sampledDiffuseColor.g) < 0.38 && mx < 0.92;"+
+    "if(isSkin) sampledDiffuseColor.rgb = uSkin * clamp(lum * 2.35, 0.32, 1.3);"+
+    "else if(mx - mn > 0.07 && mx > 0.05) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);"+
+    "diffuseColor *= sampledDiffuseColor;")};
+  m.customProgramCacheKey=function(){return "people-recolor"};
+  matCache[key]=m}
  return matCache[key]}
 var _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion();
 function sampleClip(clip,t,bones,weight,acc){
