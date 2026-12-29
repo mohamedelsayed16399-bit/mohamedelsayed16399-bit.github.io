@@ -1,15 +1,23 @@
-// Service Worker — إصلاح أوفلاين 2026-12-27 (echoes-game)
-const CACHE='echoes-game-fix20261227-v1-a2dff71a';
-const CORE=["./", "./index.html", "./sw.js", "./manifest.json", "./icon.svg"];
+// Service Worker — أصداء الموتى: أوفلاين فعلي + تحديث فوري عند وجود نت (2026-12-29)
+const CACHE='echoes-game-dev20261229-v2';
+const CORE=["./","./index.html","./sw.js","./manifest.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('echoes-game-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const url=new URL(e.request.url);
- if(url.origin!==self.location.origin)return; // خارجي: شبكة فقط، لا نرجع HTML مكان سكريبت
+ if(url.origin!==self.location.origin)return;
+ if(e.request.mode==='navigate'){
+  // network-first: fresh version when online, cached game when offline
+  e.respondWith(fetch(e.request).then(res=>{
+    if(res&&res.ok){const c=res.clone();caches.open(CACHE).then(k=>k.put('./index.html',c))}
+    return res;
+  }).catch(()=>caches.match('./index.html').then(hit=>hit||new Response('offline',{status:504}))));
+  return;
+ }
  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
    const net=fetch(e.request).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(CACHE).then(k=>k.put(e.request,c))}return res}).catch(()=>null);
    if(hit){net.catch(()=>{});return hit}
-   return net.then(res=>res||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:504,statusText:'offline'})));
+   return net.then(res=>res||new Response('',{status:504,statusText:'offline'}));
  }));
 });

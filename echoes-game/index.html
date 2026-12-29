@@ -6009,7 +6009,7 @@ function shoot(){
  // settling on the exact old values (aimed .07/.035,
  // hip .02/0 by assist); recoil and the screen-reader
  // label are unchanged, fresh run unaimed.
- const magnet=(.032+.013*aasK)+((.07+.025*aasK)-(.032+.013*aasK))*aimSpreadK; /* round 1229: hip .032 aimed .07; assist .045/.095 */ /* round 842: aim magnet eases on aimSpreadK, settled exact; round 903: assist factor aasK blends too */
+ const magnet=(.035+.015*aasK)+((.07+.03*aasK)-(.035+.015*aasK))*aimSpreadK /* dev20261229 */; /* round 1229: hip .032 aimed .07; assist .045/.095 */ /* round 842: aim magnet eases on aimSpreadK, settled exact; round 903: assist factor aasK blends too */
  // round 546: the shot test only carried head (1.62) and torso
  // (1.15) centres, so a crosshair placed exactly on a zombie's
  // legs missed clean -- measured full boot, aiming: leg height
@@ -17828,7 +17828,7 @@ function frameBody(){
   // on diagonals; forward unchanged.
   const dirTgt=moving?(()=>{const l=Math.hypot(mx,mz)||1,fx=-mz/l,sx=Math.abs(mx)/l;
    return fx>=0?1-(1-.78)*sx*(1-fx):.58+(.78-.58)*sx;})():1;
-  const speed=(3.8+2.9*sprintSpeedK)*dirSpeedK*(1-.38*aimSpeedK) /* round 1229: walk 3.8 sprint 6.7 aim-move -.38 */*(1-.22*reloadSpeedK)*(1-.45*medSpeedK)*(1-.52*speedK); // round 820: directional factor eases on dirSpeedK, settled 1/.78/.58 exact; round 819: sprint base eases on sprintSpeedK, settled 3.55/6.3 exact; round 818: reload/heal walk factors ease on reloadSpeedK/medSpeedK, settled .78/.55 exact; round 817: aim walk factor eases on aimSpeedK, settled 1/.52 exact; round 816: crouch walk factor eases on speedK, settled 1/.48 exact; round 29: crouch walk
+  const speed=(4.15+2.85*sprintSpeedK)*dirSpeedK*(1-.32*aimSpeedK) /* dev20261229 */ /* round 1229: walk 3.8 sprint 6.7 aim-move -.38 */*(1-.22*reloadSpeedK)*(1-.45*medSpeedK)*(1-.52*speedK); // round 820: directional factor eases on dirSpeedK, settled 1/.78/.58 exact; round 819: sprint base eases on sprintSpeedK, settled 3.55/6.3 exact; round 818: reload/heal walk factors ease on reloadSpeedK/medSpeedK, settled .78/.55 exact; round 817: aim walk factor eases on aimSpeedK, settled 1/.52 exact; round 816: crouch walk factor eases on speedK, settled 1/.48 exact; round 29: crouch walk
   const target=_moveT.set(0,0,0);
   if(moving){const len=Math.max(mag,1e-6);
    const mv=Pure.move(P.yaw,mx/len,mz/len);
@@ -23623,5 +23623,319 @@ window.ECHOES={S,P,zombies,Pure,hud,shoot,reload,damageZombie,collide,moveStep,c
 b.onclick=function(){var r=real(); if(r){r.scrollIntoView({block:'center'});setTimeout(()=>r.click(),60)} b.remove()};
 // اختفاء تلقائي لو اللعب بدأ فعلًا (زر البدء الحقيقي اختفى/القائمة قفلت)
 var n=0,iv=setInterval(function(){n++;var r=real();if(!r||r.offsetParent===null&&getComputedStyle(r).display==='none'){} if(n>40)clearInterval(iv)},1000);
-})()</script></body>
+})()</script><script>
+/* echoes-dev-2026-12-29: progression/daily/zone2/behavior-types/tutorial/share/auto-fire.
+   Additive layer over window.ECHOES; original save key echoes3d untouched. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function ready(fn){if(window.ECHOES)fn();else setTimeout(function(){ready(fn)},120)}
+ready(function(){
+var E=window.ECHOES,S=E.S,P=E.P;
+var KEY='echoes-progress-v1';
+var today=function(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+var CH=[
+ {id:'kills',t:'اقضِ على 15 زومبي النهارده',goal:15,unit:'قتلة'},
+ {id:'head',t:'5 قتلات بضربة رأس النهارده',goal:5,unit:'ضربة رأس'},
+ {id:'escape',t:'اهرب مرة واحدة النهارده',goal:1,unit:'هروب'},
+ {id:'wave',t:'اوصل للموجة 3 النهارده',goal:3,unit:'موجة'},
+ {id:'silent',t:'3 قتلات صامتة النهارده',goal:3,unit:'قتلة صامتة'},
+ {id:'survive',t:'اصمد 4 دقائق في جولة واحدة',goal:240,unit:'ثانية'}];
+function seed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return Math.abs(h)}
+var store;
+try{store=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){store=null}
+if(!store||typeof store!=='object')store={xp:0,kills:0,escapes:0,runs:0,daily:null,streak:0,lastClaim:'',tut:0,zone:'building',autoFire:1};
+if(store.daily&&store.daily.date!==today())store.daily=null;
+if(!store.daily)store.daily={date:today(),idx:seed(today())%CH.length,prog:0,claimed:0};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function level(){var l=1,x=store.xp;while(x>=l*100){x-=l*100;l++}return{l:l,cur:x,need:l*100}}
+var RANKS=['ناجٍ جديد','صياد ممرات','حارس المبنى','قنّاص الظلام','أسطورة الأصداء','رعب الموتى'];
+function rank(){return RANKS[Math.min(RANKS.length-1,level().l-1)]}
+function addXP(n,why){var before=level().l;store.xp+=n;var after=level().l;save();render();
+ if(after>before)toast('⭐ مستوى جديد '+after+' — '+rank()+(after===2?' • اتفتحت منطقة الشارع 🌃':after===3?' • بداية كل جولة: علاج وذخيرة زيادة':after===5?' • بداية كل جولة: قنبلة زيادة':''));
+ else if(why)toast('+'+n+' خبرة — '+why);}
+
+/* ---------- UI ---------- */
+var css=document.createElement('style');
+css.textContent='#devCards{max-width:520px;margin:8px auto;text-align:right}'
++'.devCard{background:rgba(10,14,20,.82);border:1px solid #c9a227;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.55}'
++'.devCard b{color:#fde68a}.xpbar{height:10px;background:#1a0505;border:1px solid #c9a227;border-radius:6px;overflow:hidden;margin:6px 0}'
++'.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#b45309,#f59e0b)}'
++'.devRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}'
++'.devBtn{flex:1;min-height:48px;border-radius:10px;border:1px solid #c9a227;background:#141a24;color:#f5e9c9;font:700 15px system-ui;cursor:pointer;padding:8px}'
++'.devBtn.on{background:linear-gradient(135deg,#92400e,#b91c1c);color:#fff}'
++'.devBtn:disabled{opacity:.45}'
++'#coach{position:fixed;bottom:calc(120px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2147483645;background:rgba(5,8,12,.92);border:1.5px solid #f59e0b;color:#fff;border-radius:14px;padding:12px 16px;font:800 17px system-ui;text-align:center;max-width:92vw;display:none;box-shadow:0 8px 28px rgba(0,0,0,.6)}'
++'#coach button{margin-top:8px;min-height:44px;padding:6px 18px;border-radius:999px;border:1px solid #c9a227;background:#141a24;color:#fde68a;font:700 14px system-ui;cursor:pointer}'
++'#devToast{position:fixed;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483645;background:rgba(5,8,12,.92);border:1px solid #f59e0b;color:#fde68a;border-radius:999px;padding:9px 18px;font:800 15px system-ui;display:none;max-width:94vw;text-align:center}';
+document.head.appendChild(css);
+var toastEl=document.createElement('div');toastEl.id='devToast';document.body.appendChild(toastEl);
+var toastT=null;
+function toast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){toastEl.style.display='none'},3400)}
+
+/* hide the scary text wall + duplicate start button; one clear play button remains */
+var how=$('howto');if(how)how.style.display='none';
+var fix=$('fixStartBtn');if(fix)fix.style.display='none';
+var startScr=$('start'),playBtn=$('play');
+var cards=document.createElement('div');cards.id='devCards';
+cards.innerHTML=
+ '<div class="devCard" id="progCard"></div>'
++'<div class="devCard" id="dailyCard"></div>'
++'<div class="devCard"><b>🗺️ المنطقة</b><div class="devRow">'
++'<button class="devBtn" id="zoneBuilding">🏢 المبنى — قصة الهروب</button>'
++'<button class="devBtn" id="zoneStreet">🌃 الشارع — صمود ليلي</button></div>'
++'<div id="zoneNote" style="font-size:13px;opacity:.85;margin-top:4px"></div></div>'
++'<div class="devCard"><b>🧟 أنواع جديدة في الممرات</b><br>🟣 <b>الصارخ</b> بينبّه اللي حواليه • 🟢 <b>الباصق</b> بيضرب من بعيد • 🔵 <b>المتربّص</b> بيتحرك بس وانت مش باصص عليه'
++'<div class="devRow"><button class="devBtn" id="tutBtn">🎓 شرح تفاعلي باللعب</button>'
++'<button class="devBtn" id="autoBtn"></button>'
++'<button class="devBtn" id="shareBtn">📤 شارك نتيجتي</button></div></div>';
+if(startScr&&playBtn){
+ var h1=startScr.querySelector('h1');
+ if(h1&&h1.nextSibling)startScr.insertBefore(cards,h1.nextSibling);else startScr.insertBefore(cards,playBtn);
+ cards.after(playBtn);
+ /* collapse the settings wall behind one toggle: first screen = play first */
+ var groups=startScr.querySelectorAll('.setgroup');
+ if(groups.length){
+  var det=document.createElement('details');det.id='devSettings';
+  det.style.cssText='max-width:520px;margin:10px auto;text-align:right';
+  var sum=document.createElement('summary');
+  sum.textContent='⚙️ الإعدادات والتحكم والوصول';
+  sum.style.cssText='min-height:52px;display:flex;align-items:center;justify-content:center;border:1px solid #c9a227;border-radius:12px;background:rgba(10,14,20,.82);color:#fde68a;font:800 16px system-ui;cursor:pointer;padding:10px';
+  det.appendChild(sum);
+  groups[0].parentNode.insertBefore(det,groups[0]);
+  groups.forEach(function(g){det.appendChild(g)});
+ }
+}
+if(playBtn){playBtn.style.fontSize='24px';playBtn.style.minHeight='64px';playBtn.style.width='min(92vw,420px)'}
+
+function render(){
+ var lv=level(),ch=CH[store.daily.idx];
+ var pc=$('progCard');if(pc)pc.innerHTML='<b>⭐ المستوى '+lv.l+' — '+rank()+'</b> • خبرة '+store.xp
+  +'<div class="xpbar"><i style="width:'+Math.round(100*lv.cur/lv.need)+'%"></i></div>'
+  +'قتلاتك الكلية: '+store.kills+' • مرات الهروب: '+store.escapes+' • جولات: '+store.runs
+  +(store.streak>1?' • 🔥 سلسلة أيام: '+store.streak:'');
+ var dc=$('dailyCard');if(dc){
+  var done=store.daily.prog>=ch.goal;
+  dc.innerHTML='<b>📅 تحدّي النهارده:</b> '+ch.t+'<br>التقدم: '+Math.min(store.daily.prog,ch.goal)+' / '+ch.goal+' '+ch.unit
+   +(store.daily.claimed?' • ✅ استلمت المكافأة':done?' • 🎁 المكافأة جاهزة!':' • المكافأة: 100 خبرة')
+   +(done&&!store.daily.claimed?'<div class="devRow"><button class="devBtn on" id="claimBtn">🎁 استلم 100 خبرة</button></div>':'');
+  var cb=$('claimBtn');if(cb)cb.onclick=function(){
+   store.daily.claimed=1;
+   var y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+   store.streak=(store.lastClaim===ys)?(store.streak||0)+1:1;store.lastClaim=today();save();addXP(100,'تحدّي النهارده خلص 🎉');render();};
+ }
+ var zb=$('zoneBuilding'),zs=$('zoneStreet'),zn=$('zoneNote'),unlocked=lv.l>=2;
+ if(zb)zb.classList.toggle('on',store.zone==='building');
+ if(zs){zs.classList.toggle('on',store.zone==='street');zs.disabled=!unlocked;
+  zs.textContent=unlocked?'🌃 الشارع — صمود ليلي':'🔒 الشارع — يفتح في المستوى 2';}
+ if(zn)zn.textContent=store.zone==='street'
+  ?'منطقة ثانية: تبدأ في الشارع ليلًا والموتى جايين موجات — اصمد واجمع خبرة أسرع.'
+  :'اصعد للدور الثاني، هات مفتاح مكتب المدير، واهرب من الباب الشرقي لعربية النجاة.';
+ var ab=$('autoBtn');if(ab){ab.textContent='🔫 إطلاق تلقائي عند التصويب: '+(store.autoFire?'شغال':'مقفول');ab.classList.toggle('on',!!store.autoFire)}
+}
+var zb2=$('zoneBuilding'),zs2=$('zoneStreet');
+if(zb2)zb2.onclick=function(){store.zone='building';save();render();var m=$('mstory');if(m)m.click()};
+if(zs2)zs2.onclick=function(){if(level().l<2){toast('🔒 منطقة الشارع تفتح في المستوى 2 — العب جولة واجمع خبرة');return}
+ store.zone='street';save();render();var m=$('mwaves');if(m)m.click()};
+
+function shareText(){
+ var lv=level();
+ return '🧟 أصداء الموتى — مستواي '+lv.l+' ('+rank()+') • قتلاتي '+store.kills+' • هروبي '+store.escapes+' مرة'
+  +(S&&S.kills?' • آخر جولة: '+S.kills+' قتلة':'')
+  +'\nلعبة زومبي عربية مجانية أوفلاين: https://mohamedelsayed16399-bit.github.io/echoes-game/';
+}
+function doShare(){
+ var t=shareText();
+ if(navigator.share){navigator.share({title:'أصداء الموتى',text:t}).catch(function(){})}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('📋 اتنسخت نتيجتك — الصقها في أي مكان')},function(){toast(t)})}
+ else toast(t);
+}
+var sb=$('shareBtn');if(sb)sb.onclick=doShare;
+var ab2=$('autoBtn');if(ab2)ab2.onclick=function(){store.autoFire=store.autoFire?0:1;save();render();
+ toast(store.autoFire?'🔫 الإطلاق التلقائي شغال: صوّب على الزومبي وهيضرب لوحده':'🔫 الإطلاق التلقائي مقفول — اضرب بنفسك')};
+
+/* end-screen share + progress line */
+var endScr=$('end');
+if(endScr){var eb=document.createElement('button');eb.className='devBtn on';eb.id='endShareBtn';
+ eb.textContent='📤 شارك النتيجة';eb.style.cssText='display:block;width:min(92vw,420px);margin:10px auto;min-height:52px';
+ eb.onclick=doShare;var again=$('again');if(again&&again.parentNode)again.parentNode.insertBefore(eb,again);else endScr.appendChild(eb)}
+
+/* ---------- interactive tutorial (learn by playing) ---------- */
+var coach=document.createElement('div');coach.id='coach';document.body.appendChild(coach);
+var tutStep=-1,tutBase=null;
+var STEPS=[
+ {t:'🕹️ حرّك العصا اللي تحت عشان تمشي',done:function(){var j=E.joy();return Math.hypot(j.x,j.y)>.35}},
+ {t:'👀 اسحب الشاشة يمين وشمال عشان تبص حواليك',done:function(){return Math.abs(P.yaw-tutBase.yaw)>.35}},
+ {t:'🎯 دوس زرار التصويب عشان تثبّت إيدك',done:function(){return !!S.aiming}},
+ {t:'🔥 صوّب على زومبي واضرب — أو سيب الإطلاق التلقائي يشتغل',done:function(){return S.shots>tutBase.shots||S.kills>tutBase.kills}},
+ {t:'🔦 الكشاف بيكشفك! جرّب تطفيه وانت بتتسلل',done:function(){return S.flips>tutBase.flips}},
+ {t:'🏃 دوس الجري واهرب منهم — وبكده خلص الشرح، بالتوفيق يا بطل! 🎉',done:function(){return !!S.running}}];
+function showCoach(){
+ if(tutStep<0||tutStep>=STEPS.length){coach.style.display='none';return}
+ coach.innerHTML=STEPS[tutStep].t+'<br><button id="coachSkip">تخطّي الشرح</button>';
+ coach.style.display='block';
+ var sk=$('coachSkip');if(sk)sk.onclick=function(){endTut(true)};
+}
+function endTut(skipped){tutStep=-1;coach.style.display='none';store.tut=1;save();
+ if(!skipped)addXP(30,'خلصت الشرح التفاعلي 🎓')}
+function startTut(){tutStep=0;tutBase={yaw:P.yaw,shots:S.shots,kills:S.kills,flips:S.flips};showCoach()}
+var tb=$('tutBtn');if(tb)tb.onclick=function(){store.tut=0;save();if(playBtn)playBtn.click();setTimeout(startTut,600)};
+
+/* ---------- behavioral zombie types ---------- */
+var rolesAssigned=false;
+function assignRoles(){
+ rolesAssigned=true;
+ var alive=E.zombies.filter(function(z){return z.alive&&!z.street});
+ alive.forEach(function(z){z._role=null});
+ var normals=alive.filter(function(z){return z.type==='normal'});
+ var picks=normals.slice();
+ /* deterministic-ish spread: every 3rd normal gets a role, rotating */
+ var roleCycle=['screamer','spitter','stalker'];
+ picks.forEach(function(z,i){
+  if(i%2!==1)return;
+  var role=roleCycle[Math.floor(i/2)%3];z._role=role;z._roleT=2+Math.random()*2;z._screamed=false;
+  if(z.bar&&z.bar.material)z.bar.material.color.set(role==='screamer'?0xa855f7:role==='spitter'?0x22c55e:0x38bdf8);
+  if(role==='screamer'){z.hp=Math.round(z.hp*.8);z.maxhp=Math.round(z.maxhp*.8)}
+  if(role==='stalker'&&z.g)z.g.scale.setScalar((z.baseScale||1)*1.04);
+ });
+}
+function tickRoles(dt){
+ E.zombies.forEach(function(z){
+  if(!z.alive||!z._role)return;
+  var dx=P.pos.x-z.g.position.x,dz=P.pos.z-z.g.position.z,dist=Math.hypot(dx,dz);
+  var dy=Math.abs(P.pos.y-z.g.position.y);
+  if(z._role==='screamer'&&z.aggro&&!z._screamed){
+   z._screamed=true;
+   E.zombies.forEach(function(o){if(o!==z&&o.alive&&Math.hypot(o.g.position.x-z.g.position.x,o.g.position.z-z.g.position.z)<14)E.alertZombie(o)});
+   toast('🟣 الصارخ صرخ! اللي حواليه سمعوك — اهرب أو اقضِ عليه بسرعة');
+  }
+  if(z._role==='stalker'&&z.aggro&&dist<14&&dy<2.5){
+   /* freezes while the player looks at it */
+   var fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
+   var dot=dist>0?(fx*(-dx)/dist+fz*(-dz)/dist):1;
+   if(dot>.86)z.stagger=Math.max(z.stagger||0,.18);
+  }
+  if(z._role==='spitter'&&z.aggro&&dy<2){
+   z._roleT-=dt;
+   if(z._roleT<=0){z._roleT=3.6;
+    if(dist>3.2&&dist<9.5){
+     toast('🟢 الباصق بيجهّز بصقة — اتحرك!');
+     setTimeout(function(){
+      if(!S.playing||S.over||!z.alive)return;
+      var d2=Math.hypot(P.pos.x-z.g.position.x,P.pos.z-z.g.position.z);
+      if(d2>2.6&&d2<10.5&&Math.abs(P.pos.y-z.g.position.y)<2){E.hurt(6,z.g.position);toast('🟢 بصقة الباصق صابتك! قرّب منه أو ابعد عن خطه')}
+     },650);
+    }}}
+ });
+}
+
+/* ---------- auto-fire when crosshair is on a zombie (Dead Trigger style, optional) ---------- */
+function tickAutoFire(){
+ if(!store.autoFire||!S.playing||S.over||S.weapon!=='gun')return;
+ if(S.mag<=0){if(S.reserve>0)E.reload();return}
+ var cam=E.camera,fx,fy,fz,ox,oy,oz;
+ if(cam&&cam.getWorldDirection){var v=cam.getWorldDirection({x:0,y:0,z:0,set:function(x,y,z){this.x=x;this.y=y;this.z=z;return this},negate:function(){this.x*=-1;this.y*=-1;this.z*=-1;return this},normalize:function(){var l=Math.sqrt(this.x*this.x+this.y*this.y+this.z*this.z)||1;this.x/=l;this.y/=l;this.z/=l;return this}});
+  fx=v.x;fy=v.y;fz=v.z;ox=cam.position.x;oy=cam.position.y;oz=cam.position.z}
+ else{fx=-Math.sin(P.yaw);fy=0;fz=-Math.cos(P.yaw);ox=P.pos.x;oy=P.pos.y+1.55;oz=P.pos.z}
+ for(var i=0;i<E.zombies.length;i++){var z=E.zombies[i];
+  if(!z.alive)continue;
+  var dx=z.g.position.x-ox,dy=(z.g.position.y+1.15)-oy,dz=z.g.position.z-oz;
+  var dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+  if(dist<1.6||dist>26)continue;
+  var dot=(fx*dx+fy*dy+fz*dz)/dist;
+  var cone=S.aiming?.97:.95;
+  if(dot>cone){E.shoot();return}
+ }
+}
+
+/* ---------- run tracking: progression + daily + zone2 + bonuses ---------- */
+var prev={kills:0,hkills:0,silkills:0,shots:0,flips:0},wasPlaying=false,runStartT=0,zoneApplied=false,prevWave=0,lastStartAt=0;
+function dailyAdd(kind,n){
+ var ch=CH[store.daily.idx];if(ch.id!==kind||store.daily.claimed)return;
+ store.daily.prog=Math.min(ch.goal,store.daily.prog+n);save();render();
+ if(store.daily.prog>=ch.goal)toast('🎁 تحدّي النهارده خلص! ارجع للقائمة واستلم 100 خبرة');
+}
+function onRunStart(){
+ var now=Date.now();if(now-lastStartAt<4000)return;lastStartAt=now;
+ if((S.time||0)<0.6)store.runs++;save();rolesAssigned=false;zoneApplied=false;prevWave=0;
+ prev={kills:S.kills,hkills:S.hkills,silkills:S.silkills,shots:S.shots,flips:S.flips};
+ runStartT=S.time||0;
+ var lv=level().l;
+ if(lv>=3){S.med=Math.min(9,S.med+1);S.reserve+=8;setTimeout(function(){toast('⭐ مكافأة المستوى '+lv+': علاج وذخيرة زيادة في بداية الجولة')},900)}
+ if(lv>=5){S.gren+=1}
+ if(store.zone==='street'&&lv>=2){
+  var tries=0;
+  var iv=setInterval(function(){
+   tries++;
+   if(S.playing&&!S.over){
+    clearInterval(iv);
+    P.pos.set(6,0,16);P.yaw=Math.PI;P.vel.set(0,0,0);
+    try{E.wakeStreet()}catch(e){}
+    relocateWaveToStreet();
+    S.reserve+=16;S.med=Math.min(9,S.med+2);
+    toast('🌃 منطقة الشارع: اصمد للموجات! ذخيرة وعلاج زيادة معاك');
+    zoneApplied=true;
+   }else if(tries>20)clearInterval(iv);
+  },300);
+ }
+ if(!store.tut)setTimeout(function(){if(S.playing)startTut()},700);
+ assignRoles();
+}
+var STREET_ARENA=[[-6,22],[9,26],[15,20],[0,29],[18,14],[-2,18],[12,30]];
+function relocateWaveToStreet(){
+ var i=0;
+ E.zombies.forEach(function(z){
+  if(!z.alive||z.street)return;
+  var pt=STREET_ARENA[i%STREET_ARENA.length];i++;
+  z.g.position.set(pt[0],0,pt[1]);z.home={x:pt[0],y:0,z:pt[1]};
+  z.aggro=true;z.path=null;z.lastSeen={x:P.pos.x,y:0,z:P.pos.z};
+ });
+}
+function onRunEnd(){
+ var endt=$('endt'),txt=endt?endt.textContent:'';
+ var won=/نجوت|هربت|حرّرت|خاطف|كسبت|فزت/.test(txt);
+ if(won){store.escapes++;save();addXP(150,'هروب ناجح 🏆');dailyAdd('escape',1)}
+ render();
+}
+setInterval(function(){
+ try{
+  if(S.playing&&!wasPlaying)onRunStart();
+  if(!S.playing&&wasPlaying&&S.over)onRunEnd();
+  wasPlaying=!!S.playing;
+  if(S.playing&&!S.over){
+   if(!rolesAssigned)assignRoles();
+   var dk=S.kills-prev.kills,dh=S.hkills-prev.hkills,ds=S.silkills-prev.silkills;
+   if(dk>0){store.kills+=dk;save();addXP(10*dk,dk>1?dk+' قتلات':'قتلة 🧟');dailyAdd('kills',dk)}
+   if(dh>0){addXP(5*dh,'ضربة رأس 🎯');dailyAdd('head',dh)}
+   if(ds>0)dailyAdd('silent',ds);
+   if(S.wave>prevWave){prevWave=S.wave;if(store.zone==='street'&&zoneApplied)setTimeout(relocateWaveToStreet,400);if(S.wave>1)addXP(25,'وصلت للموجة '+S.wave+' 🌊');dailyAdd('wave',0);
+    var ch=CH[store.daily.idx];if(ch.id==='wave'&&!store.daily.claimed){store.daily.prog=Math.max(store.daily.prog,Math.min(ch.goal,S.wave));save();render()}}
+   var surv=Math.floor((S.time||0)-runStartT);
+   var ch2=CH[store.daily.idx];
+   if(ch2.id==='survive'&&!store.daily.claimed&&surv>store.daily.prog){store.daily.prog=Math.min(ch2.goal,surv);save()}
+   prev={kills:S.kills,hkills:S.hkills,silkills:S.silkills,shots:S.shots,flips:S.flips};
+   if(store.zone==='street'&&level().l>=2&&(S.time||0)>0.4&&
+      (!zoneApplied||(P.pos.x<-4&&P.pos.z>4&&P.pos.y<2))){
+    P.pos.set(6,0,16);P.yaw=Math.PI;P.vel.set(0,0,0);
+    try{E.wakeStreet()}catch(e){}
+    relocateWaveToStreet();
+    if(!zoneApplied){S.reserve+=16;S.med=Math.min(9,S.med+2);
+     toast('🌃 منطقة الشارع: اصمد للموجات! ذخيرة وعلاج زيادة معاك')}
+    zoneApplied=true;
+   }
+   tickRoles(.25);tickAutoFire();
+   if(tutStep>=0&&tutStep<STEPS.length&&STEPS[tutStep].done()){
+    tutStep++;tutBase={yaw:P.yaw,shots:S.shots,kills:S.kills,flips:S.flips};
+    if(tutStep>=STEPS.length)endTut(false);else showCoach();
+   }
+  }
+ }catch(e){}
+},250);
+render();
+window.__echoesDev={store:function(){return store},level:level,render:render,startTut:startTut,assignRoles:assignRoles,zoneApplied:function(){return zoneApplied},tickAutoFire:tickAutoFire};
+});
+})();
+
+</script>
+</body>
 </html>
