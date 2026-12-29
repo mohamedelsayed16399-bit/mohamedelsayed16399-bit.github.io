@@ -163,6 +163,9 @@ html.w3d-on #game{visibility:hidden!important}
 .ztab{flex:1;min-height:44px;border-radius:12px;border:2px solid #0e5a6d;background:#e8f6f8;color:#083b4c;font-weight:900;font-size:15px;cursor:pointer}
 .ztab[aria-selected="true"]{background:#0e5a6d;color:#fff}
 .v12row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.v13row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.v13row .btn{min-height:44px;flex:1}
+.v13row input[type=range]{flex:1;min-height:44px;accent-color:#0e7c86}
 .v12row .btn{min-height:44px;flex:1}
 body.hiContrast .ztab{background:#000;color:#fff;border-color:#fff}
 body.hiContrast .ztab[aria-selected="true"]{background:#fff;color:#000}
@@ -337,7 +340,7 @@ const FOUNTAIN={x:900,y:790,r:56};
 
 let S=null; // حالة اللعبة
 function newState(cfg){
- return {v:12,season:null,alt:{ch:0,choices:''},decade:{step:0,done:false,choices:''},zoneVisits:{},zoneActs:{},hiContrast:false,vol:80,minimap:true,lian:{ch:0,choices:''},rivalWins:0,rivalLosses:0,rivalWeek:0,epilogue:{step:0,done:false,choices:''},escort:null,escortDone:0,escortDay:{},profArcs:{},rival:{},healed:0,ceremony:{active:false,step:0,done:false,choices:''},style:{study:0,work:0,social:0,sport:0,project:0,help:0,club:0,prof:0},arcs:{},facQuest:null,facQuestDone:0,facQuestCd:0,bubbleDay:{},name:cfg.name,gender:cfg.gender,skin:cfg.skin,shirt:cfg.shirt,hair:cfg.hair||HAIRS[0],look:cfg.look||'casual',fac:cfg.fac,year:1,term:1,weather:'sun',housing:1,jobLevel:1,profRel:{},npcRel:{},memories:{},profMem:{},sideQuests:[],sideDone:0,sideFailed:0,decisions:{},music:true,bigFont:false,bonds:{},deepDay:{},deepCount:0,clubQuest:null,clubQuestDone:0,clubQuestCd:0,profQuest:null,profQuestDone:0,profQuestCd:0,ambient:true,hudOpen:null,postGrad:{active:false,step:0,talked:[],done:false},budgetDay:0,termEnded:false,helped:0,tournaments:0,trips:0,offers:0,termHistory:[],cumulative:0,
+ return {v:13,fest:{ch:0,choices:''},reunion:{step:0,done:false,choices:''},adapt:null,volMus:80,volSfx:80,volAmb:80,haptics:true,quality:'auto',season:null,alt:{ch:0,choices:''},decade:{step:0,done:false,choices:''},zoneVisits:{},zoneActs:{},hiContrast:false,vol:80,minimap:true,lian:{ch:0,choices:''},rivalWins:0,rivalLosses:0,rivalWeek:0,epilogue:{step:0,done:false,choices:''},escort:null,escortDone:0,escortDay:{},profArcs:{},rival:{},healed:0,ceremony:{active:false,step:0,done:false,choices:''},style:{study:0,work:0,social:0,sport:0,project:0,help:0,club:0,prof:0},arcs:{},facQuest:null,facQuestDone:0,facQuestCd:0,bubbleDay:{},name:cfg.name,gender:cfg.gender,skin:cfg.skin,shirt:cfg.shirt,hair:cfg.hair||HAIRS[0],look:cfg.look||'casual',fac:cfg.fac,year:1,term:1,weather:'sun',housing:1,jobLevel:1,profRel:{},npcRel:{},memories:{},profMem:{},sideQuests:[],sideDone:0,sideFailed:0,decisions:{},music:true,bigFont:false,bonds:{},deepDay:{},deepCount:0,clubQuest:null,clubQuestDone:0,clubQuestCd:0,profQuest:null,profQuestDone:0,profQuestCd:0,ambient:true,hudOpen:null,postGrad:{active:false,step:0,talked:[],done:false},budgetDay:0,termEnded:false,helped:0,tournaments:0,trips:0,offers:0,termHistory:[],cumulative:0,
   week:1,day:1,hour:8,money:600,energy:90,hunger:80,mood:75,friends:20,knowledge:15,skill:15,
   project:0,lectures:0,sections:0,shifts:0,sports:0,clubActs:0,club:null,midterm:null,final:null,
   gpa:0,xp:0,level:1,ach:[],log:[],px:900,py:672,sound:true,internship:false,scholarship:false,
@@ -457,7 +460,26 @@ function normalizeSave(s){if(!s||typeof s!=='object'||Array.isArray(s))return nu
  for(const z of ZONES){
   o.zoneVisits[z.id]=Math.round(num(s.zoneVisits&&s.zoneVisits[z.id],0,99999,0));
   o.zoneActs[z.id]=Math.round(num(s.zoneActs&&s.zoneActs[z.id],0,99999,0));}
- o.v=12;return o}
+ o.fest={ch:Math.round(num(s.fest&&s.fest.ch,0,4,0)),
+  choices:String((s.fest&&s.fest.choices)||'').replace(/[^01]/g,'').slice(0,4)};
+ if(o.fest.choices.length<o.fest.ch)o.fest.ch=o.fest.choices.length;
+ o.reunion={step:Math.round(num(s.reunion&&s.reunion.step,0,4,0)),done:!!(s.reunion&&s.reunion.done),
+  choices:String((s.reunion&&s.reunion.choices)||'').replace(/[^01]/g,'').slice(0,4)};
+ if(o.reunion.done&&o.reunion.step<4){o.reunion.done=false;o.reunion.step=o.reunion.choices.length}
+ if(o.reunion.done&&!(o.decade&&o.decade.done))o.reunion.done=false;
+ if(o.reunion.step>0&&!(o.decade&&o.decade.done)){o.reunion.step=0;o.reunion.choices=''}
+ const ad=(s.adapt&&typeof s.adapt==='object')?s.adapt:null;
+ o.adapt=ad&&STYLE_CATS[ad.cat]?{day:Math.round(num(ad.day,0,99999,0)),cat:ad.cat,
+  prog:Math.round(num(ad.prog,0,99,0)),target:Math.round(num(ad.target,1,9,3)),
+  reward:Math.round(num(ad.reward,0,999,90)),doneCount:Math.round(num(ad.doneCount,0,999,0)),
+  claimed:!!ad.claimed}:null;
+ if(o.adapt)o.adapt.prog=Math.min(o.adapt.prog,o.adapt.target);
+ o.volMus=Math.round(num(s.volMus,0,100,s.vol==null?80:num(s.vol,0,100,80)));
+ o.volSfx=Math.round(num(s.volSfx,0,100,s.vol==null?80:num(s.vol,0,100,80)));
+ o.volAmb=Math.round(num(s.volAmb,0,100,s.vol==null?80:num(s.vol,0,100,80)));
+ o.haptics=s.haptics===undefined?true:!!s.haptics;
+ o.quality=['auto','high','low'].includes(s.quality)?s.quality:'auto';
+ o.v=13;return o}
 function weather(){return WEATHERS.find(w=>w.id===(S&&S.weather))||WEATHERS[0]}
 function rollWeather(){S.weather=pick(WEATHERS).id;S.mood=clamp(S.mood+weather().mood,0,100)}
 function fac(){return FACULTIES.find(f=>f.id===S.fac)}
@@ -481,13 +503,14 @@ function checkAch(){if(S.lectures>=1)unlock('first_lecture');if(S.money>=3000)un
  if(typeof profArcsDone==='function'&&profArcsDone()>=1)unlock('profarc');
  if((S.healed||0)>=1)unlock('peacemaker');
  if(S.ceremony&&S.ceremony.done)unlock('ceremony');
- if(typeof v12CheckAch==='function')v12CheckAch();}
+ if(typeof v12CheckAch==='function')v12CheckAch();
+ if(typeof v13CheckAch==='function')v13CheckAch();}
 
 /* ===== صوت ===== */
 let AC=null;
 function sfx(f){if(!S||!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';
- g.gain.setValueAtTime(.12*volF(),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);
+ g.gain.setValueAtTime(.12*volF('sfx'),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);
  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.25)}catch(e){}}
 
 
@@ -606,17 +629,19 @@ function legacy(){calcGPA();const cum=S.cumulative||S.gpa;
   Math.min(typeof styleProfile==='function'?styleProfile().diverse:0,6)*.5+
   Math.min((S.lian&&S.lian.ch)||0,4)*2+Math.min(S.rivalWins||0,4)*1.5+((S.epilogue&&S.epilogue.done)?5:0)+
   Math.min((S.season&&S.season.done)||0,4)*2+Math.min(typeof endingsCount==='function'?endingsCount():0,16)*.75+
-  Math.min((S.alt&&S.alt.ch)||0,4)*2+((S.decade&&S.decade.done)?6:0));
- const grade=score>=212?'S':score>=120?'A':score>=90?'B':score>=55?'C':'D';
+  Math.min((S.alt&&S.alt.ch)||0,4)*2+((S.decade&&S.decade.done)?6:0)+
+  Math.min((S.fest&&S.fest.ch)||0,4)*2+Math.min((S.reunion&&S.reunion.step)||0,4)*2+
+  Math.min((S.adapt&&S.adapt.doneCount)||0,6)*1);
+ const grade=score>=250?'S':score>=120?'A':score>=90?'B':score>=55?'C':'D';
  return{score,grade}}
 function legacyHTML(){const L=legacy(),cf=closestFriend();
  return `<br>👑 إرثك الجامعي: <b>${L.grade}</b> (${L.score} نقطة) · مهام جانبية: ${S.sideDone} · قرارات: ${Object.keys(S.decisions).length} · ذكريات: ${memCount()}`+
   (cf?`<br>💚 أقرب صديق لقلبك: ${esc(cf.name)} ❤ ${cf.rel}`:'')+`<br>🌟 أقواس مكتملة: ${typeof arcsDone==='function'?arcsDone():0}/16 · 🏛️ مهام كلية: ${S.facQuestDone||0}`+
-  `<br>🧭 مرافقات: ${S.escortDone||0} · 📜 أقواس أساتذة: ${typeof profArcsDone==='function'?profArcsDone():0}/3 · 🕊️ خصومات أصلحتها: ${S.healed||0} · 🎊 حفل التخرج: ${S.ceremony&&S.ceremony.done?'اكتمل':'لسه'}`+(typeof v12LegacyLine==='function'?v12LegacyLine():'')}
+  `<br>🧭 مرافقات: ${S.escortDone||0} · 📜 أقواس أساتذة: ${typeof profArcsDone==='function'?profArcsDone():0}/3 · 🕊️ خصومات أصلحتها: ${S.healed||0} · 🎊 حفل التخرج: ${S.ceremony&&S.ceremony.done?'اكتمل':'لسه'}`+(typeof v12LegacyLine==='function'?v12LegacyLine():'')+(typeof v13LegacyLine==='function'?v13LegacyLine():'')}
 function checksum(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)}
-function exportCode(){const j=JSON.stringify(S);return 'UNI8.'+btoa(unescape(encodeURIComponent(j)))+'.'+checksum(j)}
+function exportCode(){const j=JSON.stringify(S);return 'UNI9.'+btoa(unescape(encodeURIComponent(j)))+'.'+checksum(j)}
 function importCode(code){try{const p=String(code||'').trim().split('.');
-  if(p.length!==3||!['UNI2','UNI3','UNI4','UNI5','UNI6','UNI7','UNI8'].includes(p[0]))return null;
+  if(p.length!==3||!['UNI2','UNI3','UNI4','UNI5','UNI6','UNI7','UNI8','UNI9'].includes(p[0]))return null;
   const j=decodeURIComponent(escape(atob(p[1])));
   if(checksum(j)!==p[2])return null;
   return normalizeSave(JSON.parse(j))}catch(e){return null}}
@@ -636,7 +661,7 @@ function musicNote(){if(!S||!S.music||!S.sound||document.hidden)return;
   const mel=S.week>=8?MELODIES.exam:S.hour>=19?MELODIES.night:S.weather==='rain'?MELODIES.rain:MELODIES.day;
   const semi=mel[musicStep%32];musicStep++;
   const tone=(f,vol,type,dur)=>{const o=AC.createOscillator(),g=AC.createGain();
-   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol*volF(),AC.currentTime);
+   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol*volF('mus'),AC.currentTime);
    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+dur+.05)};
   tone(root*Math.pow(2,semi/12),.05,'triangle',.85);
@@ -866,7 +891,7 @@ function updateAmbient(){if(!ambNodes||!S)return;try{
  const za=ZONE_AMB[curPlaceId]||[480,.018];
  const freq=S.weather==='rain'?1050:S.hour>=19?Math.min(za[0],320):za[0];
  ambNodes.f.frequency.setTargetAtTime(freq,AC.currentTime,.4);
- ambNodes.g.gain.setTargetAtTime(on?za[1]:0,AC.currentTime,.4)}catch(e){}}
+ ambNodes.g.gain.setTargetAtTime(on?za[1]*volF('amb'):0,AC.currentTime,.4)}catch(e){}}
 /* فروع نهايات وما بعد التخرج */
 function decisionCounts(){const c={team0:0,team1:0,offer0:0,offer1:0,festival0:0,festival1:0};
  for(const k in S.decisions){const id=k.split('-').pop(),ch=S.decisions[k].choice;
@@ -1278,7 +1303,8 @@ const STYLE_CATS={study:['📚','المذاكرة','عقل المكتبة'],work
  club:['🎪','الأنشطة','نجم الأنشطة'],prof:['👨‍🏫','الأساتذة','تلميذ الأساتذة']};
 function styleCount(cat){if(!S||!STYLE_CATS[cat])return;if(!S.style)S.style={};
  S.style[cat]=(S.style[cat]||0)+1;
- if(typeof seasonProgress==='function')seasonProgress(cat)}
+ if(typeof seasonProgress==='function')seasonProgress(cat);
+ if(typeof adaptProgress==='function')adaptProgress(cat)}
 function styleProfile(){const st=(S&&S.style)||{};const rows=Object.keys(STYLE_CATS)
   .map(k=>({k,n:st[k]||0})).sort((a,b)=>b.n-a.n);
  const total=rows.reduce((a,r)=>a+r.n,0);
@@ -1724,7 +1750,7 @@ const player={x:900,y:672,vx:0,vy:0,phase:0,moving:false,dir:1};
 /* ===== رسم ===== */
 const cv=$('game'),ctx=cv.getContext('2d');
 let VW=0,VH=0,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;
+function resize(){DPR=Math.min(devicePixelRatio||1,typeof qualityDprCap==='function'?qualityDprCap():2);VW=innerWidth;VH=innerHeight;
  cv.width=VW*DPR;cv.height=VH*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',resize);resize();
 
@@ -2295,7 +2321,8 @@ function npcPanel(n){n.rel=(S.npcRel[n.name]!=null?S.npcRel[n.name]:n.rel);
   interactBond(n.name);postGradTalk(n.name);gainXP(6);save();});
 }
 
-function professorPanel(pr){const rel=S.profRel[pr.name]||0;
+function professorPanel(pr){if(typeof v13ProfPanel==='function')return v13ProfPanel(pr);
+ const rel=S.profRel[pr.name]||0;
  const mem=S.profMem[pr.name]||[],sec=PROF_SECRETS[pr.name]||[];
  const memHTML=mem.length?`<div class="mem">🧠 ${pr.name} فاكرة/فاكر: «${esc(mem[mem.length-1].t)}»</div>`:'';
  const secHTML=sec.map((t,i)=>{const need=i===0?25:50;
@@ -2416,9 +2443,10 @@ $('btnStats').onclick=()=>{calcGPA();
  ${styleHTML()}
  ${typeof v9StatsHTML==='function'?v9StatsHTML():''}
  ${typeof v12StatsHTML==='function'?v12StatsHTML():''}
+ ${typeof v13StatsHTML==='function'?v13StatsHTML():''}
  <h3>💾 نسخة احتياطية من حفظك</h3>
  <p class="desc">انسخ الكود واحفظه بره اللعبة، والصقه هنا لاسترجاعه على أي جهاز. الكود التالف بيترفض من غير ما يمس حفظك الحالي.</p>
- <textarea class="code" id="saveCode" aria-label="كود الحفظ" placeholder="UNI8.… (يقبل UNI7/UNI6/UNI5/UNI4/UNI3/UNI2 القديم)"></textarea>
+ <textarea class="code" id="saveCode" aria-label="كود الحفظ" placeholder="UNI9.… (يقبل UNI8/UNI7/UNI6/UNI5/UNI4/UNI3/UNI2 القديم)"></textarea>
  <div class="row" style="margin-top:8px"><button class="btn btn2" id="exportBtn">📤 اعرض كود حفظي</button>
  <button class="btn" id="importBtn">📥 استرجع من الكود</button></div>
  ${slotsHTML()}
@@ -2536,7 +2564,10 @@ if('serviceWorker' in navigator){let swReloaded=false;
  navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ===== v9: قوس ليان + ذاكرة منافس + خريطة مصغرة + تباين/صوت + خاتمة ===== */
-function volF(){return S?clamp((S.vol==null?80:S.vol),0,100)/100:0.8}
+function volF(chan){if(!S)return 0.8;
+ const key=chan==='mus'?'volMus':chan==='sfx'?'volSfx':chan==='amb'?'volAmb':null;
+ const v=key&&S[key]!=null?S[key]:(S.vol==null?80:S.vol);
+ return clamp(v,0,100)/100}
 ACHS.push(
  {id:'lian_arc',icon:'🌸',name:'رفيقة السنوات',desc:'أكمل فصول قوس ليان الأربعة عبر السنوات'},
  {id:'rival_win',icon:'⚔️',name:'كسرت كريم',desc:'اكسب تحدي كريم المنافس الأسبوعي'},
@@ -2878,6 +2909,238 @@ setInterval(()=>{if(!S)return;ensureV12UI();if(!v12Chips)return;
  v12Chips.decade.classList.toggle('hidden',!(inGame&&decadeAvail()))},700);
 
 
+/* ===== v13: مهرجان الكليات + ألبوم ما بعد عشر سنوات + تحدي أسلوب مكيف + صوت/اهتزاز/جودة + تبويبات أساتذة ===== */
+ACHS.push(
+ {id:'fest13',icon:'🎪',name:'روح المهرجان',desc:'أكمل فصول فرع «مهرجان الكليات» الأربعة'},
+ {id:'reunion13',icon:'📸',name:'ألبوم العشر سنوات',desc:'أكمل محطات ألبوم ما بعد عشر سنوات الأربع'},
+ {id:'adapt13',icon:'🧭',name:'وازنت أسلوبك',desc:'أكمل 3 تحديات أسلوب يومية مكيفة'},
+ {id:'profTabs13',icon:'👨‍🏫',name:'قريب من أساتذتك',desc:'علاقة 50+ مع أستاذ وافتح حكاياته'});
+function v13CheckAch(){if(S.fest&&S.fest.ch>=4)unlock('fest13');
+ if(S.reunion&&S.reunion.done)unlock('reunion13');
+ if(S.adapt&&S.adapt.doneCount>=3)unlock('adapt13');
+ if(Math.max(0,...Object.values(S.profRel||{}))>=50)unlock('profTabs13')}
+/* فرع ثالث: مهرجان الكليات — قرار كل فصل يغيّر نص الفصل التالي فعليًا */
+const FEST=[
+ {day:25,t:'الفصل الأول — لجنة المهرجان',b:'اتحاد الطلاب بيجهز مهرجان الكليات السنوي، ومريم طلبت منك تقود جناح كليتك. الوقت ضيق والامتحانات قربت، لكن الجناح محتاج فكرة تليق بالكلية.',opts:[
+  ['أقود الجناح بفكرة جريئة',s=>{s.friends=clamp(s.friends+7,0,100);s.mood=clamp(s.mood+6,0,100);s.npcRel['مريم']=clamp((s.npcRel['مريم']||0)+8,0,100);return 'فكرتك الجريئة جمعت الكلية كلها حول الجناح.'}],
+  ['أدعم من ورا الكواليس',s=>{s.skill=clamp(s.skill+6,0,100);s.knowledge=clamp(s.knowledge+4,0,100);return 'شغلك الهادئ في الكواليس خلّى كل حاجة تمشي بلا أخطاء.'}]]},
+ {day:70,t:'الفصل الثاني — ليلة الافتتاح',
+  tA:'لأنك قدت الجناح بفكرة جريئة، صار جناح كليتك حديث الحرم، ولجنة المهرجان عرضت عليك تقدم فقرة الافتتاح على المسرح الرئيسي قدام الجامعة كلها.',
+  tB:'لأنك دعمت من ورا الكواليس، صرت الشخص اللي الكل بينده عليه لما حاجة تعطل، ومريم قالت: «من غيرك الافتتاح ما كانش هيتم».',
+  opts:[
+  ['أطلع المسرح وأقدم الفقرة',s=>{s.friends=clamp(s.friends+9,0,100);s.mood=clamp(s.mood+8,0,100);return 'التصفيق كان أطول من الفقرة نفسها.'}],
+  ['أسيب المسرح لزملائي وأدير الليلة',s=>{s.skill=clamp(s.skill+7,0,100);s.friends=clamp(s.friends+5,0,100);return 'أدرت الليلة كمحترف، واسمك اتكتب في شكر المهرجان.'}]]},
+ {day:115,t:'الفصل الثالث — جائزة أفضل جناح',
+  tA:'لأنك طلعت المسرح، صارت صورتك على ملصق المهرجان، وكليتك تنافس على جائزة أفضل جناح والتصويت بيقفل الليلة.',
+  tB:'لأنك أدرت الليلة من ورا الكواليس، لجنة التحكيم سألت عن «العقل المنظم» ورا جناح كليتك، والجائزة بقت قريبة.',
+  opts:[
+  ['أحشد الدفعة للتصويت',s=>{s.friends=clamp(s.friends+8,0,100);s.mood=clamp(s.mood+6,0,100);return 'الدفعة كلها صوتت، وكسبتم الجائزة بصوت واحد فارق.'}],
+  ['أركز على جودة الجناح نفسه',s=>{s.skill=clamp(s.skill+8,0,100);s.project=clamp(s.project+6,0,100);return 'الجودة كسبت: الجائزة راحت لجناحكم بإجماع اللجنة.'}]]},
+ {day:160,t:'الفصل الرابع — مهرجان الخريجين',
+  tA:'لأنك حشدت الدفعة، صار مهرجان السنة دي يتحكي عنه كأسطورة، ودعوك تنظم نسخة الخريجين بعد التخرج.',
+  tB:'لأنك ركزت على الجودة، صار جناح كليتك نموذجًا يُدرَّس للجان المهرجانات الجاية، ودعوك تكتب دليل التنظيم.',
+  opts:[
+  ['أقبل وأبني تقليدًا يدوم',s=>{s.friends=clamp(s.friends+8,0,100);s.mood=clamp(s.mood+8,0,100);return 'التقليد بدأ بيك، وكل سنة هيفتكروا أول مهرجان.'}],
+  ['أسلّم الراية لجيل جديد',s=>{s.skill=clamp(s.skill+6,0,100);s.knowledge=clamp(s.knowledge+5,0,100);return 'سلمت الراية بابتسامة، وشفت جيلًا جديدًا بيكبر قدامك.'}]]}];
+function festAvail(){return S&&S.fest&&S.fest.ch<4&&absDay()>=FEST[S.fest.ch].day}
+function festEnding(){const c=S.fest?S.fest.choices:'';const a=[...c].filter(x=>x==='0').length;
+ return a>=3?'🎪 نهاية الفرع: روح المهرجان — الحرم يعرفك بصوتك وحضورك':
+  a<=1?'🎪 نهاية الفرع: عقل المهرجان — الحرم يعرفك بتنظيمك وجودتك':
+  '🎪 نهاية الفرع: توازن المهرجان — جمعت الحضور والتنظيم معًا'}
+function openFest(){if(!S.fest)S.fest={ch:0,choices:''};
+ if(S.fest.ch>=4){toast(festEnding());return}
+ if(!festAvail()){toast('🎪 فصل «مهرجان الكليات» القادم يفتح في اليوم '+FEST[S.fest.ch].day+' من الجامعة');return}
+ const ch=FEST[S.fest.ch];
+ const body=S.fest.ch===0?ch.b:(S.fest.choices[S.fest.ch-1]==='0'?ch.tA:ch.tB);
+ openPanel('<h2>🎪 '+ch.t+'</h2><p class="desc" style="font-size:16px">'+body+'</p>'
+  +'<p class="desc">فصل '+(S.fest.ch+1)+' من 4 · قرارك يغيّر نص الفصل الجاي فعليًا</p>'
+  +ch.opts.map((o,i)=>'<button class="act" data-fest="'+i+'"><span><b>'+o[0]+'</b></span></button>').join('')
+  +'<button class="btn btn2" onclick="closePanel()">لاحقًا</button>');
+ document.querySelectorAll('[data-fest]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fest;
+  const msg=ch.opts[i][1](S);S.fest.ch++;S.fest.choices+=String(i);
+  remember('مريم',ch.t+' — '+msg);
+  if(S.fest.ch>=4)unlock('fest13');
+  sfx(880);save();updateHUD();checkAch();
+  openPanel('<h2>🎪 '+ch.t+'</h2><p class="desc">'+msg+'</p><p class="desc">تقدم مهرجان الكليات: '+S.fest.ch+'/4 فصول</p>'
+   +(S.fest.ch>=4?'<p class="desc">'+festEnding()+'</p>':'')
+   +'<button class="btn" onclick="closePanel()">أكمل</button>')});}
+/* ألبوم ما بعد عشر سنوات — بعد عشر سنوات بعد الجامعة */
+const REUNION=[
+ {t:'المحطة الأولى — مكتبة الذكريات',b:'بعد عشر سنوات، رجعت المكتبة المركزية. أمينة المكتبة عرفتك وقالت: «مقعدك لسه محجوز في قلوبنا». طالبة سنة أولى تذاكر في مكانك القديم.',opts:[
+  ['أهديها كتابي المفضل',s=>{s.mood=clamp(s.mood+8,0,100);s.knowledge=clamp(s.knowledge+4,0,100);return 'كتبت لها إهداءً في أول صفحة: «الطريق يستاهل».'}],
+  ['أجلس جنبها وأحكي عن الدفعة',s=>{s.friends=clamp(s.friends+7,0,100);return 'حكاياتك خلّتها تحب الجامعة قبل ما تبدأ.'}]]},
+ {t:'المحطة الثانية — صورة النافورة',b:'الدفعة كلها اتجمعت عند النافورة لصورة الألبوم الرسمية. المصور سأل: «مين يقف في النص؟» والكل بص لك.',opts:[
+  ['أقف في النص وأجمع الكل',s=>{s.friends=clamp(s.friends+9,0,100);s.mood=clamp(s.mood+7,0,100);return 'الصورة صارت غلاف ألبوم الدفعة الرسمي.'}],
+  ['أخلي الكل في النص وأصورهم بنفسي',s=>{s.skill=clamp(s.skill+6,0,100);s.mood=clamp(s.mood+6,0,100);return 'صورتك لهم صارت أجمل ذكرى في الألبوم.'}]]},
+ {t:'المحطة الثالثة — مسرح المهرجان',b:'على مسرح المهرجان، جيل جديد بيقدم فقرته. مريم همست: «فاكر أول مهرجان لينا؟» واللجنة طلبت منك كلمة قصيرة.',opts:[
+  ['أحكي قصة أول مهرجان',s=>{s.friends=clamp(s.friends+8,0,100);return 'القاعة كلها ضحكت وبكت في نفس الدقيقة.'}],
+  ['أشجع الجيل الجديد وأسلّمهم المشعل',s=>{s.mood=clamp(s.mood+9,0,100);s.skill=clamp(s.skill+5,0,100);return 'المشعل انتقل، والحكاية بتكمل من غير ما تنطفئ.'}]]},
+ {t:'المحطة الرابعة — مقعد الوداع',b:'آخر محطة في الألبوم: مقعد الحديقة اللي كنت بتذاكر عليه. الشمس بتغيب، والدفعة بتودع بعضها على وعد لمّة جديدة.',opts:[
+  ['أوعد بلمّة كل سنة',s=>{s.friends=clamp(s.friends+10,0,100);s.mood=clamp(s.mood+8,0,100);return 'الوعد اتكتب في أول صفحة من الألبوم.'}],
+  ['أكتب رسالة للدفعة في الألبوم',s=>{s.knowledge=clamp(s.knowledge+5,0,100);s.mood=clamp(s.mood+9,0,100);return 'رسالتك صارت آخر صفحة… وأجمل صفحة.'}]]}];
+function reunionAvail(){return S&&S.decade&&S.decade.done&&S.reunion&&!S.reunion.done}
+function openReunion(){if(!S.reunion)S.reunion={step:0,done:false,choices:''};
+ if(S.reunion.done){toast('📸 «ألبوم العشر سنوات» اكتمل');return}
+ if(!reunionAvail()){toast('📸 ألبوم ما بعد عشر سنوات يفتح بعد إكمال «عشر سنوات بعد الجامعة»');return}
+ const st=REUNION[S.reunion.step];
+ openPanel('<h2>📸 '+st.t+'</h2><p class="desc" style="font-size:16px">'+st.b+'</p>'
+  +'<p class="desc">محطة '+(S.reunion.step+1)+' من 4</p>'
+  +st.opts.map((o,i)=>'<button class="act" data-reu="'+i+'"><span><b>'+o[0]+'</b></span></button>').join('')
+  +'<button class="btn btn2" onclick="closePanel()">لاحقًا</button>');
+ document.querySelectorAll('[data-reu]').forEach(b=>b.onclick=()=>{const i=+b.dataset.reu;
+  const msg=st.opts[i][1](S);S.reunion.step++;S.reunion.choices+=String(i);
+  if(S.reunion.step>=4){S.reunion.done=true;unlock('reunion13')}
+  sfx(920);save();updateHUD();checkAch();
+  openPanel('<h2>📸 '+st.t+'</h2><p class="desc">'+msg+'</p>'
+   +(S.reunion.done?'<p class="desc">🎓 اكتمل «ألبوم العشر سنوات». إرثك النهائي '+legacy().grade+' ('+legacy().score+' نقطة).</p><button class="btn" onclick="closePanel()">النهاية… وبداية جديدة</button>'
+    :'<button class="btn" id="reuNext">المحطة التالية</button> <button class="btn btn2" onclick="closePanel()">لاحقًا</button>'));
+  const nb=$('reuNext');if(nb)nb.onclick=openReunion;});}
+/* تحدي أسلوب يومي مكيف يوازن أضعف جوانبك */
+function adaptEnsure(){if(!S)return null;const today=absDay();
+ if(!S.adapt||S.adapt.day!==today){
+  const p=styleProfile();const rows=p.rows;
+  const weak=rows[rows.length-1].k;const top=rows[0].n,low=rows[rows.length-1].n;
+  const clarity=top-low;const target=clarity>=20?3:clarity>=8?2:2;
+  const reward=70+target*20+(clarity>=20?30:0);
+  const prev=S.adapt?S.adapt.doneCount||0:0;
+  S.adapt={day:today,cat:weak,prog:0,target,reward,doneCount:prev,claimed:false};}
+ return S.adapt}
+function adaptProgress(cat){if(!S||!cat)return;const a=adaptEnsure();if(!a||a.claimed)return;
+ if(cat===a.cat&&a.prog<a.target){a.prog++;
+  if(a.prog>=a.target)toast('🧭 اكتمل تحدي الأسلوب اليومي — استلم مكافأته من ملفك 📊');
+  save()}}
+function adaptReady(){const a=S&&adaptEnsure();return!!(a&&!a.claimed&&a.prog>=a.target)}
+function claimAdapt(){const a=adaptEnsure();if(!a)return;const c=STYLE_CATS[a.cat];
+ if(a.claimed){toast('🧭 تحدي النهاردة استُلم — تحدي جديد بكرة يوازن أضعف جوانبك');return}
+ if(a.prog<a.target){toast('🧭 تحدي الأسلوب: '+c[0]+' '+c[1]+' '+a.prog+'/'+a.target+' — وازن أضعف جانب في أسلوبك');return}
+ a.claimed=true;a.doneCount++;S.money+=a.reward;gainXP(16);
+ if(a.doneCount>=3)unlock('adapt13');
+ sfx(990);save();updateHUD();
+ toast('🧭 استلمت مكافأة تحدي الأسلوب: +'+a.reward+' جنيه (منجزة: '+a.doneCount+')');
+ const b=$('btnStats');if(b&&!$('panelWrap').classList.contains('hidden'))b.click()}
+/* منزلقات صوت منفصلة + اهتزاز + جودة أداء */
+function setVolChan(chan,v){const key=chan==='mus'?'volMus':chan==='sfx'?'volSfx':'volAmb';
+ S[key]=clamp(Math.round(+v||0),0,100);S.vol=S.volSfx;
+ const el=$(key+'Val');if(el)el.textContent=S[key]+'%';
+ if(chan==='amb'&&typeof updateAmbient==='function')updateAmbient();
+ save();if(chan!=='mus')sfx(660)}
+function toggleHaptics(){S.haptics=!S.haptics;save();
+ toast(S.haptics?'📳 الاهتزاز اللمسي يعمل':'📳 الاهتزاز اللمسي مطفي');$('btnStats').click()}
+function qualityMode(){if(!S)return 'auto';return S.quality||'auto'}
+function qualityWeak(){try{return (navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=2}catch(e){return false}}
+function qualityEffective(){const q=qualityMode();
+ if(q==='high')return 'high';if(q==='low')return 'low';
+ return qualityWeak()?'low':'auto'}
+function qualityDprCap(){const e=qualityEffective();return e==='low'?1:e==='high'?2:1.5}
+function qualityPixelRatio(){const e=qualityEffective();return e==='low'?0.75:e==='high'?1.25:1.1}
+function qualityParticles(){const e=qualityEffective();return e==='low'?8:e==='high'?26:18}
+function applyQuality(){try{if(typeof resize==='function')resize()}catch(e){}
+ try{const r=window.__W3D_RENDERER;if(r)r.setPixelRatio(qualityPixelRatio());
+  const sun=window.__W3D_SUN;if(sun)sun.castShadow=qualityEffective()!=='low';
+  const ps=window.__W3D_PARTICLES;if(ps)ps.forEach((p,i)=>{p.visible=i<qualityParticles()});}catch(e){}}
+function setQuality(q){if(!['auto','high','low'].includes(q))return;S.quality=q;save();applyQuality();
+ toast('🎚️ جودة الأداء: '+(q==='auto'?'تلقائية':q==='high'?'عالية':'خفيفة')+' (DPR '+qualityDprCap()+' · 3D '+qualityPixelRatio()+')');
+ $('btnStats').click()}
+setInterval(()=>{if(S)applyQuality()},250);
+document.addEventListener('pointerdown',e=>{
+ try{if(!S||!S.haptics)return;
+  if(!navigator.userActivation||!navigator.userActivation.hasBeenActive)return;
+  if(e.target.closest&&e.target.closest('button,.act,.hereChip,.ztab,.chipBtn'))
+   if(navigator.vibrate)navigator.vibrate(8);}catch(err){}},true);
+/* تبويبات لوحات الأساتذة */
+let v13ProfTab='acts';
+function v13ProfPanel(pr){const rel=S.profRel[pr.name]||0;
+ const mem=S.profMem[pr.name]||[],sec=PROF_SECRETS[pr.name]||[];
+ const tabs=[['acts','🎯 أفعال'],['tales','🤫 حكاياته'],['mem','🧠 ذكرياتي معه']];
+ let body='';
+ if(v13ProfTab==='acts'){
+  body=(S.profQuest&&S.profQuest.prof===pr.name?profQuestHTML():'')
+   +actBtn('pchat','💬','نقاش أكاديمي','معرفة +6 · علاقة +6','ساعة')
+   +actBtn('pmentor','🧭','اطلب إرشادًا مهنيًا','مهارة +7 · علاقة +5','ساعة')
+   +actBtn('presearch','🔬','اعرض فكرة بحث','مشروع +8% · علاقة +8','ساعتان',S.project>=100)
+   +actBtn('precommend','✉️','اطلب خطاب توصية','يحتاج علاقة 20+ · فرص عمل','ساعة',rel<20)
+   +(()=>{const av=profArcAvailable(pr),arc=PROF_ARCS[pr.name],a=profArcState(pr.name);
+    return actBtn('profarc',arc.icon,'قوسه: '+arc.title,
+     av==='done'?'✅ اكتمل · تذكار: '+arc.keep:
+     av==='wait'?'مرحلة '+(a.stage+1)+' بكرة — مرحلة واحدة كل يوم':
+     av==='rellocked'?'المرحلة الجاية تحتاج علاقة '+(15+a.stage*15)+'+ (أنت ❤ '+rel+')':
+     av==='locked'?'يبدأ عند علاقة 15+ (أنت ❤ '+rel+')':
+     'مرحلة '+((a?a.stage:0)+1)+'/3 · قرارك يفرع الحكاية','ساعة',av!=='ready')})();
+ }else if(v13ProfTab==='tales'){
+  body=sec.map((t,i)=>{const need=i===0?25:50;
+    return rel>=need?'<div class="mem secret">🤫 '+esc(t)+'</div>'
+     :'<div class="mem">🔒 حكاية شخصية عند علاقة '+need+' (أنت ❤ '+rel+')</div>'}).join('')
+   +'<p class="desc">قوسه الشخصي: '+esc(PROF_ARCS[pr.name].title)+' — '
+   +(profArcState(pr.name)&&profArcState(pr.name).stage>=3?'اكتمل 🏅 تذكار: '+esc(PROF_ARCS[pr.name].keep)
+     :'مرحلة '+(((profArcState(pr.name)||{}).stage||0)+1)+'/3')+'</p>';
+ }else{
+  const decs=DECISIONS.filter(d=>d.who===pr.name&&S.decisions[decisionKey(d)]);
+  body=(mem.length?mem.slice().reverse().map(m=>'<div class="mem">🧠 يوم '+m.d+': «'+esc(m.t)+'»</div>').join('')
+    :'<p class="desc">لسه مفيش ذكريات مع '+esc(pr.name)+' — ناقشه واطلب إرشاده وهتتكون.</p>')
+   +decs.map(d=>{const rec=S.decisions[decisionKey(d)];
+     return '<div class="mem">⚖️ فاكر قرارك في «'+esc(d.title)+'»: اخترت «'
+      +esc(d.opts[rec.choice]?d.opts[rec.choice].label:'')+'»'
+      +(rec.done?' — وشاف عاقبته.':' — ولسه مستني عاقبته.')+'</div>'}).join('');
+ }
+ openPanel('<div class="dlgHead">'+portraitSVG(pr.name,rel,84)+'<div><h2>👨‍🏫 '+pr.name+'</h2>'
+  +'<p class="desc">أستاذك في '+pr.field+' · قوة العلاقة ❤ '+rel+'</p></div></div>'
+  +'<div class="ztabs" role="tablist" aria-label="تبويبات '+esc(pr.name)+'">'
+  +tabs.map(x=>'<button class="ztab" role="tab" data-ptab="'+x[0]+'" aria-selected="'+(v13ProfTab===x[0])+'">'+x[1]+'</button>').join('')
+  +'</div>'+body
+  +'<button class="btn btn3" style="width:100%" onclick="closePanel()">إغلاق</button>');
+ document.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{v13ProfTab=b.dataset.ptab;v13ProfPanel(pr)});
+ bindActs(id=>{if(id==='profarc'){openProfArc(pr);return}
+  closePanel();styleCount('prof');S.profRel[pr.name]=clamp((S.profRel[pr.name]||0)+(id==='pchat'?6:id==='pmentor'?5:id==='presearch'?8:3),0,100);
+  if(id==='pchat'){rememberProf(pr.name,'ناقشته نقاشًا أكاديميًا ناضجًا في الحرم');toast('💬 نقاش فتح لك أبوابًا جديدة');advance(1,{knowledge:6,energy:-3});questProgress('prof')}
+  if(id==='pmentor'){rememberProf(pr.name,'طلبت إرشاده المهني وخططت معه لمستقبلك');toast('🧭 إرشاد مهني من '+pr.name);advance(1,{skill:7,mood:4,energy:-3});questProgress('prof')}
+  if(id==='presearch'){S.project=clamp(S.project+8,0,100);rememberProf(pr.name,'عرضت عليه فكرة بحث وعجبته');toast('🔬 فكرة بحثك عجبت '+pr.name);advance(2,{skill:5,energy:-7});questProgress('project')}
+  if(id==='precommend'){S.offers++;rememberProf(pr.name,'كتب لك خطاب توصية قوي');toast('✉️ حصلت على خطاب توصية قوي');advance(1,{mood:10,friends:3});questProgress('prof')}
+  celebrate(pr.name,pr.x,pr.y);profQuestTalk(pr.name);gainXP(14);save();});}
+function v13LegacyLine(){const a=S.adapt;
+ return '<br>🎪 مهرجان الكليات: '+((S.fest&&S.fest.ch)||0)+'/4 · 📸 ألبوم العشر سنوات: '
+  +(S.reunion&&S.reunion.done?'اكتمل':((S.reunion&&S.reunion.step)||0)+'/4')
+  +' · 🧭 تحديات أسلوب مكيفة: '+((a&&a.doneCount)||0)}
+function v13StatsHTML(){const a=adaptEnsure();const c=STYLE_CATS[a.cat];
+ const slider=(chan,label,key)=>'<div class="v13row"><label for="'+key+'Range" style="font-weight:800">'+label
+  +' <span id="'+key+'Val">'+S[key]+'%</span></label>'
+  +'<input type="range" id="'+key+'Range" min="0" max="100" step="5" value="'+S[key]
+  +'" aria-label="'+label+'" oninput="setVolChan(\''+chan+'\',this.value)"></div>';
+ return '<h3>🎪 مهرجان الكليات والألبوم وتحدي الأسلوب</h3><table>'
+  +'<tr><td>🎪 الفرع الثالث «مهرجان الكليات»</td><td>'+S.fest.ch+'/4 فصول'
+  +(festAvail()?' — فصل جديد متاح الآن!':S.fest.ch>=4?' — '+festEnding():' — الفصل القادم في اليوم '+FEST[S.fest.ch].day)+'</td></tr>'
+  +'<tr><td>📸 ألبوم ما بعد عشر سنوات</td><td>'
+  +(S.reunion.done?'اكتمل 🏅':reunionAvail()?'متاح الآن — محطة '+(S.reunion.step+1)+'/4':'يفتح بعد عشر سنوات بعد الجامعة')+'</td></tr>'
+  +'<tr><td>🧭 تحدي الأسلوب اليومي المكيف</td><td>'+c[0]+' '+c[1]+' '+a.prog+'/'+a.target
+  +' — يوازن أضعف جوانبك · مكافأة '+a.reward+' جنيه · منجزة: '+a.doneCount
+  +(a.claimed?' · استُلم النهاردة ✓':'')+'</td></tr></table>'
+  +'<div class="v13row"><button class="btn btn2" onclick="openFest()">🎪 مهرجان الكليات</button>'
+  +'<button class="btn btn2" onclick="openReunion()">📸 ألبوم العشر سنوات</button>'
+  +'<button class="btn btn2" onclick="claimAdapt()">🧭 استلم تحدي الأسلوب ('+a.prog+'/'+a.target+')</button></div>'
+  +'<h3>🔊 قنوات الصوت والاهتزاز والجودة</h3>'
+  +slider('mus','🎵 الموسيقى','volMus')+slider('sfx','🔔 المؤثرات','volSfx')+slider('amb','🍃 البيئة','volAmb')
+  +'<div class="v13row"><button class="btn btn2" id="hapticsBtn" aria-pressed="'+!!S.haptics+'" onclick="toggleHaptics()">'
+  +(S.haptics?'📳 الاهتزاز اللمسي: يعمل':'📳 الاهتزاز اللمسي: مطفي')+'</button></div>'
+  +'<div class="v13row" role="group" aria-label="جودة الأداء">'
+  +[['auto','تلقائية'],['high','عالية'],['low','خفيفة']].map(x=>
+    '<button class="btn '+(qualityMode()===x[0]?'':'btn2')+'" aria-pressed="'+(qualityMode()===x[0])
+    +'" onclick="setQuality(\''+x[0]+'\')">🎚️ '+x[1]+'</button>').join('')
+  +'</div><p class="desc">الجودة الفعلية الآن: '+(qualityEffective()==='low'?'خفيفة':qualityEffective()==='high'?'عالية':'تلقائية')
+  +' · دقة رسم '+qualityDprCap()+' · 3D '+qualityPixelRatio()+' · جسيمات '+qualityParticles()+'/26'
+  +' · ظلال '+(qualityEffective()==='low'?'مطفأة':'تعمل')+'</p>'}
+let v13Chips=null;
+function ensureV13UI(){if(v13Chips)return;const row=$('chipsRow');if(!row)return;
+ const mk=(id,label,fn)=>{const b=document.createElement('button');
+  b.className='chipBtn hidden';b.id=id;b.textContent=label;b.onclick=fn;row.appendChild(b);return b};
+ v13Chips={fest:mk('festChip','🎪 فصل مهرجان الكليات',openFest),
+  reunion:mk('reunionChip','📸 ألبوم العشر سنوات',openReunion),
+  adapt:mk('adaptChip','🧭 تحدي أسلوب جاهز',()=>{const b=$('btnStats');if(b)b.click()})}}
+setInterval(()=>{if(!S)return;ensureV13UI();if(!v13Chips)return;
+ const inGame=!$('hud').classList.contains('hidden');
+ v13Chips.fest.classList.toggle('hidden',!(inGame&&festAvail()));
+ v13Chips.reunion.classList.toggle('hidden',!(inGame&&reunionAvail()));
+ v13Chips.adapt.classList.toggle('hidden',!(inGame&&adaptReady()))},700);
+
+
 window.GAME={get S(){return S},player,npcs,PROFESSORS,ZONES,doAction,zonePanel,professorPanel,npcPanel,startExam,graduate,termEnd,nextTerm,normalizeSave,sleepDay,advance,closePanel,
  ensureSideQuests,questProgress,checkSideExpiry,openDecision,pendingDecision,checkConsequences,DECISIONS,SIDE_QUEST_TYPES,
  exportCode,importCode,legacy,remember,rememberProf,memCount,absDay,termDay,closestFriend,startMusic,
@@ -2892,7 +3155,7 @@ window.GAME={get S(){return S},player,npcs,PROFESSORS,ZONES,doAction,zonePanel,p
  CEREMONY,ceremonyTarget,startCeremony,objectiveInfo,openSchedule,cleanSlotName,slotName,
  get ambOn(){return !!ambNodes},shareResult,currentZone,get curPlaceId(){return curPlaceId},ZONE_AMB,drawZoneSign,
  get panelLocked(){return panelLocked},
- teleport:(x,y)=>{player.x=x;player.y=y;updateInteract()},SEASONS,ensureSeason,seasonCur,seasonProgress,seasonReady,claimSeason,realSeasonIdx,ENDINGS16,endingsCount,ALT_CH,altAvail,openAlt,DECADE,decadeAvail,openDecade,v12ZoneTabs,v12StatsHTML,get v12ZoneTab(){return v12ZoneTab},setV12ZoneTab:v=>{v12ZoneTab=v},openLian,lianAvail,openRival,rivalAvail,rivalChallenge,rivalMemory,recordRivalMemory,openEpilogue,epilogueAvail,drawMinimap,volF,LIAN_CH,EPILOGUE};
+ teleport:(x,y)=>{player.x=x;player.y=y;updateInteract()},SEASONS,ensureSeason,seasonCur,seasonProgress,seasonReady,claimSeason,realSeasonIdx,ENDINGS16,endingsCount,ALT_CH,altAvail,openAlt,DECADE,decadeAvail,openDecade,v12ZoneTabs,v12StatsHTML,get v12ZoneTab(){return v12ZoneTab},setV12ZoneTab:v=>{v12ZoneTab=v},FEST,festAvail,openFest,festEnding,REUNION,reunionAvail,openReunion,adaptEnsure,adaptProgress,adaptReady,claimAdapt,setVolChan,toggleHaptics,setQuality,qualityMode,qualityEffective,qualityDprCap,qualityPixelRatio,qualityParticles,applyQuality,v13ProfPanel,get v13ProfTab(){return v13ProfTab},setV13ProfTab:v=>{v13ProfTab=v},v13StatsHTML,openLian,lianAvail,openRival,rivalAvail,rivalChallenge,rivalMemory,recordRivalMemory,openEpilogue,epilogueAvail,drawMinimap,volF,LIAN_CH,EPILOGUE};
 </script>
 
 <script>
@@ -2920,7 +3183,7 @@ try{
 }catch(e){ fail(); return; }
 if(!renderer.getContext()){ fail(); return; }
 document.documentElement.classList.add('w3d-on');
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));window.__W3D_RENDERER=renderer;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.06;
 if('outputColorSpace' in renderer) renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -2934,7 +3197,7 @@ var camera=new THREE.PerspectiveCamera(55,1,0.1,400);
 
 var hemi=new THREE.HemisphereLight(0xcfe8ff,0x6a7a52,0.95); scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,2.1);
-sun.position.set(38,55,24); sun.castShadow=true;
+sun.position.set(38,55,24); sun.castShadow=true;window.__W3D_SUN=sun;
 sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-62; sun.shadow.camera.right=62; sun.shadow.camera.top=62; sun.shadow.camera.bottom=-62;
 sun.shadow.camera.near=5; sun.shadow.camera.far=160; sun.shadow.bias=-0.0006;
@@ -3196,7 +3459,7 @@ for(var cl=0;cl<9;cl++){
     cs.material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.92}); cs.castShadow=false; }
   scene.add(cg2); clouds.push(cg2);
 }
-var particles=[];
+var particles=[];window.__W3D_PARTICLES=particles;
 var pEmoji=CFG.particle||'✨';
 for(var pi=0;pi<26;pi++){
   var ps=iconSprite(pEmoji,rnd(0.55,1.0));
