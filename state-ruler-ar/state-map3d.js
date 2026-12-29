@@ -1,10 +1,12 @@
 /* حاكم نيراليا — دولة 3D حقيقية v2 (Three.js r160, MIT — threejs.org).
-   كل المجسمات إجرائية أصلية بالكود (لا أصول خارجية): محافظات مجسّمة، بحر،
+   محافظات مجسّمة بخامات PBR مرخصة CC0 (Poly Haven عبر ../shared3d) وانعكاس HDRI ومجسمات Kenney، بحر،
    أشجار/جبال، والوزراء الستة مجسّمون بحلقة ولاء حية. طبقة إضافية فقط:
    لا تغيّر منطق اللعب ولا الحفظ ولا زر APK. */
 (function(){
 "use strict";
-var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:2};
+var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:2,assets:false};
+function tintOf(h,amt){return new THREE.Color(happyColor(h)).lerp(new THREE.Color(0xffffff),amt==null?.42:amt).getHex();}
+var BIOME={capital:'pavement',port:'sand',north:'grass',east:'cobble',desert:'sand',south:'grass',west:'pavement',island:'sand'};
 window.__sr3d=api;
 function fail(m){api.error=String(m||"webgl");var w=document.getElementById("sr3dWrap");if(w)w.style.display="none";}
 if(!window.THREE){fail("no-three");return;}
@@ -43,7 +45,7 @@ function init(){
     '<button type="button" id="sr3dFull" aria-label="ملء الشاشة" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-width:44px;min-height:44px;font:inherit;cursor:pointer">⛶</button>'+
     '<button type="button" id="sr3dToggle" aria-pressed="true" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 12px;min-height:44px;font:inherit;cursor:pointer">إخفاء 3D</button></span></div>'+
     '<div id="sr3dHost" style="position:relative;height:min(58dvh,500px);min-height:400px;touch-action:pan-y"></div>'+
-    '<div id="sr3dInfo" style="padding:8px 12px;color:#cfe8dc;font-size:13px">اسحب للتدوير · المس محافظة أو وزيرًا · ارتفاع المحافظة = التنمية ولونها = رضا السكان · حلقة الوزير = ولاؤه</div>';
+    '<div id="sr3dInfo" style="padding:8px 12px;color:#cfe8dc;font-size:13px">اسحب للتدوير · المس محافظة أو وزيرًا · ارتفاع المحافظة = التنمية ولونها = رضا السكان · حلقة الوزير = ولاؤه · خامات Poly Haven CC0 وانعكاس HDRI</div>';
   view.parentNode.insertBefore(wrap,view);
   var host=document.getElementById("sr3dHost"),info=document.getElementById("sr3dInfo");
   var renderer;
@@ -56,7 +58,9 @@ function init(){
   host.appendChild(renderer.domElement);
   var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07333b,18,34);
   var camera=new THREE.PerspectiveCamera(46,1,.1,120);var CAMY=9.6,CAMZ=12.4;camera.position.set(0,CAMY,CAMZ);camera.lookAt(0,0,.9);
-  scene.add(new THREE.HemisphereLight(0xd8fff2,0x1a4a40,1.7));
+  scene.add(new THREE.HemisphereLight(0xd8fff2,0x1a4a40,1.4));
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+  if(window.Shared3D){api.assets=true;Shared3D.env(scene,renderer,'day',.55,false);Shared3D.adaptive(renderer);}
   var sun=new THREE.DirectionalLight(0xffe3a3,3.0);sun.position.set(6,10,4);sun.castShadow=true;
   sun.shadow.mapSize.set(512,512);sun.shadow.camera.left=-9;sun.shadow.camera.right=9;
   sun.shadow.camera.top=9;sun.shadow.camera.bottom=-9;sun.shadow.bias=-0.0004;scene.add(sun);
@@ -64,7 +68,7 @@ function init(){
   var world=new THREE.Group();scene.add(world);
   /* بحر متحرك */
   var seaGeo=new THREE.PlaneGeometry(16,13,26,20);
-  var sea=new THREE.Mesh(seaGeo,new THREE.MeshStandardMaterial({color:0x0d5a63,roughness:.35,metalness:.1,transparent:true,opacity:.96}));
+  var sea=new THREE.Mesh(seaGeo,new THREE.MeshStandardMaterial({color:0x0a4a56,roughness:.18,metalness:.05,envMapIntensity:.95,transparent:true,opacity:.96}));
   sea.rotation.x=-Math.PI/2;sea.position.y=-.18;sea.receiveShadow=true;world.add(sea);
   var seaBase=seaGeo.attributes.position.array.slice();
   var meshes={},labels={},pulses=[],routes=[];
@@ -73,7 +77,7 @@ function init(){
     var pts=p.pts.trim().split(/\s+/).map(function(q){var a=q.split(",");return [ (+a[0]-250)/48, -(+a[1]-210)/48 ];});
     var shape=new THREE.Shape();pts.forEach(function(q,i){i?shape.lineTo(q[0],q[1]):shape.moveTo(q[0],q[1]);});shape.closePath();
     var geo=new THREE.ExtrudeGeometry(shape,{depth:.34,bevelEnabled:true,bevelThickness:.07,bevelSize:.06,bevelSegments:2});
-    var mat=new THREE.MeshStandardMaterial({color:happyColor(p.happy),roughness:.55,metalness:.08});
+    var mat=window.Shared3D?Shared3D.mat(BIOME[p.id]||'grass',tintOf(p.happy,BIOME[p.id]==='cobble'?.6:.42),.32,.32,{env:.5,normalScale:.7}):new THREE.MeshStandardMaterial({color:happyColor(p.happy),roughness:.55,metalness:.08});
     var m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.castShadow=true;m.receiveShadow=true;m.userData.id=p.id;m.userData.name=p.name;
     world.add(m);meshes[p.id]=m;
     var cx=(p.x-250)/48,cz=(p.y-210)/48;
@@ -82,12 +86,12 @@ function init(){
     for(var i=0;i<n;i++){
       var h=.25+((i*37+p.name.length*11)%40)/55;
       var b=new THREE.Mesh(new THREE.BoxGeometry(.16,h,.16),
-        new THREE.MeshStandardMaterial({color:i%3?0xf2e3bb:0x9fd8c9,roughness:.6}));
+        (window.Shared3D?Shared3D.mat(['plaster','brick','roof'][i%3],i%3?0xfff0d0:0xd8f2e4,1,1,{env:.45}):new THREE.MeshStandardMaterial({color:i%3?0xf2e3bb:0x9fd8c9,roughness:.6})));
       b.position.set(cx+Math.sin(i*2.4)*.55,.35+h/2,cz+Math.cos(i*1.9)*.45);b.castShadow=true;world.add(b);
     }
     if(p.id==="capital"){
       var tower=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,1.7,10),
-        new THREE.MeshStandardMaterial({color:0xf6d488,roughness:.3,metalness:.45}));
+        (window.Shared3D?Shared3D.mat('metal',0xf6d488,1,2,{metalness:.85,roughness:.38,env:1.5}):new THREE.MeshStandardMaterial({color:0xf6d488,roughness:.3,metalness:.45})));
       tower.position.set(cx,1.25,cz);world.add(tower);
       var orb=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),
         new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xcc8a1e,emissiveIntensity:.9}));
@@ -193,12 +197,14 @@ function init(){
     ministers3d.push({group:g,armL:armL,armR:armR,ring:ring,baseY:.27});
   });
   api.ministers=ministers3d.length;
+  if(window.Shared3D){[['pine',-1.5,-3.1],['pine',-.6,-3.3],['palm',4.1,3.1],['palm',-2.7,-1.9],['house-a',.35,-1.15],['bush',-3.6,1.6]].forEach(function(d,i){
+    Shared3D.model(d[0],function(g){g.position.set(d[1],.42,d[2]);var sc=d[0]==='house-a'?.85:.8;g.scale.set(sc,sc,sc);g.rotation.y=i*1.3;world.add(g);});});}
   function refresh(){
     ministersData().forEach(function(md,i){var m3=ministers3d[i];if(!m3)return;
       var c=md[2]<50?0xc94f4c:md[2]<65?0xd99a2b:0x2ec4a6;
       m3.ring.material.color.setHex(c);m3.ring.material.emissive.setHex(c);});
     provs().forEach(function(p){var m=meshes[p.id];if(!m)return;
-      m.material.color.setHex(happyColor(p.happy));
+      m.material.color.setHex(window.Shared3D?tintOf(p.happy,BIOME[p.id]==='cobble'?.6:.42):happyColor(p.happy));
       m.scale.z=.7+(p.dev||40)/85;});
   }
   refresh();setInterval(refresh,1200);

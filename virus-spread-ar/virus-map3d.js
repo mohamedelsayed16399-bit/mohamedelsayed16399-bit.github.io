@@ -1,10 +1,10 @@
 /* موجة الفيروس — كرة عالم 3D حقيقية v2 (Three.js r160, MIT — threejs.org).
-   كل المجسمات إجرائية أصلية بالكود (لا أصول خارجية). خيالي تعليمي فقط:
+   قارات ومبانٍ بخامات PBR مرخصة CC0 (Poly Haven عبر ../shared3d) ومحيط يعكس HDRI. خيالي تعليمي فقط:
    مدن وهمية على كوكب وهمي، لا بيانات حقيقية. طبقة إضافية لا تغيّر
    منطق اللعب ولا الحفظ ولا زر APK؛ لمس مدينة يمرّر للخريطة الأصلية. */
 (function(){
 "use strict";
-var api={ready:false,frames:0,error:"",cities:0,infected:0,version:2,globe:true};
+var api={ready:false,frames:0,error:"",cities:0,infected:0,version:2,globe:true,assets:false};
 window.__virus3d=api;
 function fail(m){api.error=String(m||"webgl");var w=document.getElementById("virus3dWrap");if(w)w.style.display="none";}
 if(!window.THREE){fail("no-three");return;}
@@ -49,7 +49,7 @@ function init(){
    '<button type="button" id="virus3dFull" aria-label="ملء الشاشة" style="'+btnCss+'">⛶</button>'+
    '<button type="button" id="virus3dToggle" aria-pressed="true" style="'+btnCss+'">إخفاء 3D</button></span></div>'+
    '<div id="virus3dHost" style="position:relative;height:min(66dvh,580px);min-height:420px;touch-action:pan-y"></div>'+
-   '<div id="virus3dInfo" style="padding:8px 12px;color:#bfe3f5;font-size:13px">اسحب لتدوير الكوكب · المس مدينة لتفاصيلها · القبة الحمراء = إصابات، الحلقة النابضة = موجة انتشار، الأقواس = مسارات</div>';
+   '<div id="virus3dInfo" style="padding:8px 12px;color:#bfe3f5;font-size:13px">اسحب لتدوير الكوكب · المس مدينة لتفاصيلها · القبة الحمراء = إصابات، الحلقة النابضة = موجة انتشار، الأقواس = مسارات · خامات Poly Haven CC0 وانعكاس HDRI</div>';
   mapWrap.parentNode.insertBefore(wrap,mapWrap);
   var host=document.getElementById("virus3dHost"),info=document.getElementById("virus3dInfo");
   var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){fail(e);return;}
@@ -61,7 +61,9 @@ function init(){
   host.appendChild(renderer.domElement);
   var scene=new THREE.Scene();
   var camera=new THREE.PerspectiveCamera(44,1,.1,120);camera.position.set(0,2.2,15.5);camera.lookAt(0,0,0);
-  scene.add(new THREE.HemisphereLight(0xcfeaff,0x10283d,1.55));
+  scene.add(new THREE.HemisphereLight(0xcfeaff,0x10283d,1.45));
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+  if(window.Shared3D){api.assets=true;Shared3D.env(scene,renderer,'dusk',.7,false);Shared3D.adaptive(renderer);}
   var sun=new THREE.DirectionalLight(0xffffff,3.1);sun.position.set(9,7,9);
   sun.castShadow=false;
   sun.shadow.camera.left=-8;sun.shadow.camera.right=8;sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;
@@ -70,10 +72,10 @@ function init(){
   var world=new THREE.Group();world.rotation.x=.18;scene.add(world);
   /* الكوكب: كرة بمحيطات + قارات إجرائية مرتفعة قليلًا */
   var ocean=new THREE.Mesh(new THREE.SphereGeometry(R,42,30),
-    new THREE.MeshStandardMaterial({color:0x14608c,roughness:.38,metalness:.12}));
+    new THREE.MeshStandardMaterial({color:0x14608c,roughness:.16,metalness:.05,envMapIntensity:1.35}));
   ocean.receiveShadow=true;world.add(ocean);
-  var landMat=new THREE.MeshStandardMaterial({color:0x2e9e6b,roughness:.85,flatShading:true});
-  var landMat2=new THREE.MeshStandardMaterial({color:0xc9a95c,roughness:.9,flatShading:true});
+  var landMat=window.Shared3D?Shared3D.mat('grass',0xb8ecd2,3,3,{env:.5,normalScale:.7}):new THREE.MeshStandardMaterial({color:0x2e9e6b,roughness:.85,flatShading:true});
+  var landMat2=window.Shared3D?Shared3D.mat('sand',0xffe8b8,3,3,{env:.5,normalScale:.7}):new THREE.MeshStandardMaterial({color:0xc9a95c,roughness:.9,flatShading:true});
   DEFS.forEach(function(d,i){
     var p=latLon(d),n=p.clone().normalize();
     var patch=new THREE.Mesh(new THREE.SphereGeometry(.60+((i*37)%40)/72,10,8),
@@ -102,7 +104,7 @@ function init(){
     var q=new THREE.Quaternion().setFromUnitVectors(up,n);
     var h=.45+Math.log10(d[3]+1)*.85;
     var tower=new THREE.Mesh(new THREE.CylinderGeometry(.13,.19,h,10),
-      new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:.42,metalness:.18}));
+      (window.Shared3D?Shared3D.mat(i%2?'plaster':'brick',0xeaf6ff,1,2,{env:.55}):new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:.42,metalness:.18})));
     tower.position.copy(n.clone().multiplyScalar(R+h/2));
     tower.quaternion.copy(q);tower.castShadow=true;
     tower.userData={id:i,name:d[0]};world.add(tower);towers.push(tower);
@@ -112,7 +114,7 @@ function init(){
     tower.userData.cap=cap;
     for(var bi=0;bi<4;bi++){var bh=.18+((bi*29+i*7)%30)/70;
       var bb=new THREE.Mesh(new THREE.BoxGeometry(.12,bh,.12),
-        new THREE.MeshStandardMaterial({color:bi%2?0xbfe0ee:0x8fc3d9,roughness:.6}));
+        (window.Shared3D?Shared3D.mat(['roof','wood','pavement','metal'][bi%4],0xdceef8,1,1,{env:.5,metalness:bi%4===3?.6:0}):new THREE.MeshStandardMaterial({color:bi%2?0xbfe0ee:0x8fc3d9,roughness:.6})));
       var off=new THREE.Vector3(Math.sin(bi*1.7+i)*.3,0,Math.cos(bi*2.1+i)*.27).applyQuaternion(q);
       bb.position.copy(n.clone().multiplyScalar(R+bh/2)).add(off);
       bb.quaternion.copy(q);bb.castShadow=true;world.add(bb);}
