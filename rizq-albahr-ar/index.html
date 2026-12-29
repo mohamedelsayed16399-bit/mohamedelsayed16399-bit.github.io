@@ -87,7 +87,7 @@ body.walk #gasBtn,body.walk #brakeBtn,body.walk #leftBtn,body.walk #rightBtn,bod
 body.walk #btns{grid-template-columns:64px}
 body.walk #actBtn{height:64px;font-size:15px}
 body.drive #btns{grid-template-columns:repeat(3,54px)}
-/* ===== v9: readable faces + hero customiser ===== */
+/* ===== v10: ONE face per person (original painted face erased) + hero customiser ===== */
 #heroOv{background:linear-gradient(180deg,transparent 42%,#02161c66);align-items:flex-end;padding:0;pointer-events:none}
 #heroOv .card{pointer-events:auto;max-width:680px;width:100%;max-height:58dvh;border-radius:24px 24px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
 #heroOv h2{margin:0 0 2px;font-size:22px}#heroOv p{margin:0 0 8px;font-size:13px;opacity:.92}
@@ -531,123 +531,122 @@ function person(shirt,skin,opts={}){
 function dressPerson(g,look,opts={}){
  const headBone=g.userData.bones&&g.userData.bones.Head;
  if(g.userData.faceGroup&&g.userData.faceGroup.parent)g.userData.faceGroup.parent.remove(g.userData.faceGroup);
- const hg=new THREE.Group();hg.name="faceV9";
+ const hg=new THREE.Group();hg.name="faceV10";
+ /* face-shape = gentle scale of the ONE built face around the eye line */
+ const shapeScale={oval:[1,1],round:[1.07,.94],square:[1.06,.98],long:[.92,1.08]}[look.face]||[1,1];
  if(headBone&&g.userData.bindMats&&g.userData.bindMats.Head){
-  hg.matrix.copy(g.userData.bindMats.Head);hg.matrixAutoUpdate=false;headBone.add(hg);
+  const m=new THREE.Matrix4().makeTranslation(0,1.30,0)
+   .multiply(new THREE.Matrix4().makeScale(shapeScale[0],shapeScale[1],1))
+   .multiply(new THREE.Matrix4().makeTranslation(0,-1.30,0));
+  hg.matrix.copy(g.userData.bindMats.Head).multiply(m);hg.matrixAutoUpdate=false;headBone.add(hg);
  }else g.add(hg);
  g.userData.faceGroup=hg;
- const headY=1.345,skin=look.skin;
+ /* The model's own head (texture erased in people3d.js) IS the head:
+    half-width .285, top y~1.50, chin y~1.04, face front z~.12.
+    Features sit ON that surface — no shell, no second face. */
+ const skin=look.skin;
  const skinM=new THREE.MeshStandardMaterial({color:skin,roughness:.62,metalness:0,envMapIntensity:.38});
  const skinDark=new THREE.MeshStandardMaterial({color:new THREE.Color(skin).multiplyScalar(.82),roughness:.68,envMapIntensity:.3});
  const hairM=new THREE.MeshStandardMaterial({color:look.hair,roughness:.92,envMapIntensity:.22});
- const shape={oval:[.148,.178,.112],round:[.162,.162,.112],square:[.158,.168,.112],long:[.138,.194,.112]}[look.face]||[.148,.178,.112];
- /* Clean, readable face shell over the model's textured head. It is
-    attached to the Head bone, so it can never float or lag behind. */
- const face=new THREE.Mesh(new THREE.SphereGeometry(1,28,22),skinM);
- face.position.set(0,headY,.035);face.scale.set(shape[0],shape[1],shape[2]);
- face.castShadow=true;face.receiveShadow=true;hg.add(face);
- if(look.face==="square"){
-  const jaw=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14),skinM);
-  jaw.position.set(0,headY-.125,.045);jaw.scale.set(1.08,.62,.78);jaw.rotation.x=.08;jaw.castShadow=true;hg.add(jaw)}
- /* ears with inner ear */
+ /* ears on the sides of the real head */
  for(const sx of[-1,1]){
-  const ear=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),skinM);
-  ear.position.set(sx*(shape[0]+.012),headY-.005,.018);ear.scale.set(.42,.78,.58);ear.castShadow=true;hg.add(ear);
-  const inner=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),skinDark);
-  inner.position.set(sx*(shape[0]+.032),headY-.002,.035);inner.scale.set(.25,.62,.42);hg.add(inner)}
- /* eyes: white, coloured iris, pupil and highlight — readable close up */
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(.055,14,10),skinM);
+  ear.position.set(sx*.283,1.27,.0);ear.scale.set(.42,.85,.62);ear.castShadow=true;hg.add(ear);
+  const inner=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),skinDark);
+  inner.position.set(sx*.302,1.27,.018);inner.scale.set(.25,.65,.45);hg.add(inner)}
+ /* ONE pair of eyes: white, coloured iris, pupil, highlight, lid, brow */
  const whiteM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.28,envMapIntensity:.55});
  const irisM=new THREE.MeshStandardMaterial({color:look.eyes,roughness:.22,envMapIntensity:.65});
  const pupilM=new THREE.MeshStandardMaterial({color:0x090909,roughness:.18,envMapIntensity:.7});
  for(const sx of[-1,1]){
-  const white=new THREE.Mesh(new THREE.SphereGeometry(.033,18,14),whiteM);
-  white.position.set(sx*.058,headY+.038,.137);white.scale.set(1.08,.78,.42);hg.add(white);
-  const iris=new THREE.Mesh(new THREE.SphereGeometry(.0175,16,12),irisM);
-  iris.position.set(sx*.058,headY+.038,.151);iris.scale.set(1,1,.38);hg.add(iris);
-  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.0105,12,10),pupilM);
-  pupil.position.set(sx*.058,headY+.038,.158);pupil.scale.set(1,1,.35);hg.add(pupil);
-  const glint=new THREE.Mesh(new THREE.SphereGeometry(.0045,8,6),whiteM);
-  glint.position.set(sx*.058-.007,headY+.052,.163);hg.add(glint);
-  const lid=new THREE.Mesh(new THREE.TorusGeometry(.040,.006,6,18,Math.PI),skinDark);
-  lid.position.set(sx*.058,headY+.045,.151);lid.rotation.z=sx*.08;hg.add(lid);
-  const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.010,.052,4,8),hairM);
-  brow.position.set(sx*.060,headY+.098,.143);brow.rotation.z=Math.PI/2+sx*.10;brow.rotation.y=sx*.08;
+  const white=new THREE.Mesh(new THREE.SphereGeometry(.046,18,14),whiteM);
+  white.position.set(sx*.102,1.330,.162);white.scale.set(1.08,.80,.45);hg.add(white);
+  const iris=new THREE.Mesh(new THREE.SphereGeometry(.024,16,12),irisM);
+  iris.position.set(sx*.102,1.330,.182);iris.scale.set(1,1,.38);hg.add(iris);
+  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.014,12,10),pupilM);
+  pupil.position.set(sx*.102,1.330,.191);pupil.scale.set(1,1,.35);hg.add(pupil);
+  const glint=new THREE.Mesh(new THREE.SphereGeometry(.006,8,6),whiteM);
+  glint.position.set(sx*.102-.009,1.347,.197);hg.add(glint);
+  const lid=new THREE.Mesh(new THREE.TorusGeometry(.054,.007,6,18,Math.PI),skinDark);
+  lid.position.set(sx*.102,1.339,.180);lid.rotation.z=sx*.08;hg.add(lid);
+  const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.013,.075,4,8),hairM);
+  brow.position.set(sx*.105,1.420,.168);brow.rotation.z=Math.PI/2+sx*.10;brow.rotation.y=sx*.10;
   brow.scale.set(1,1,.55);hg.add(brow);
-  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.038,14,10),
+  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.040,14,10),
    new THREE.MeshStandardMaterial({color:new THREE.Color(skin).lerp(new THREE.Color(0xe58e73),.38),roughness:.78,envMapIntensity:.25}));
-  cheek.position.set(sx*.092,headY-.052,.118);cheek.scale.set(1,.68,.34);hg.add(cheek)}
+  cheek.position.set(sx*.165,1.205,.122);cheek.scale.set(1,.68,.34);hg.add(cheek)}
  /* nose bridge, tip and nostrils */
- const bridge=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.052,4,10),skinM);
- bridge.position.set(0,headY+.018,.145);bridge.scale.set(.72,1,.58);hg.add(bridge);
- const nose=new THREE.Mesh(new THREE.SphereGeometry(.026,16,12),skinM);
- nose.position.set(0,headY-.038,.154);nose.scale.set(.92,.78,.72);nose.castShadow=true;hg.add(nose);
+ const bridge=new THREE.Mesh(new THREE.CapsuleGeometry(.020,.070,4,10),skinM);
+ bridge.position.set(0,1.295,.172);bridge.scale.set(.72,1,.58);hg.add(bridge);
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.034,16,12),skinM);
+ nose.position.set(0,1.222,.186);nose.scale.set(.92,.78,.72);nose.castShadow=true;hg.add(nose);
  for(const sx of[-1,1]){
-  const nostril=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),skinDark);
-  nostril.position.set(sx*.014,headY-.056,.166);nostril.scale.set(1,.55,.35);hg.add(nostril)}
- /* lips and mouth line */
+  const nostril=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),skinDark);
+  nostril.position.set(sx*.018,1.200,.199);nostril.scale.set(1,.55,.35);hg.add(nostril)}
+ /* ONE mouth */
  const lipM=new THREE.MeshStandardMaterial({color:0xa85a4d,roughness:.58,envMapIntensity:.3});
- const upperLip=new THREE.Mesh(new THREE.SphereGeometry(.034,16,10),lipM);
- upperLip.position.set(0,headY-.105,.140);upperLip.scale.set(1.12,.30,.36);hg.add(upperLip);
- const lowerLip=new THREE.Mesh(new THREE.SphereGeometry(.032,16,10),lipM);
- lowerLip.position.set(0,headY-.126,.138);lowerLip.scale.set(.98,.32,.36);hg.add(lowerLip);
- const mouthLine=box(.058,.006,.006,0x6e342c,0,headY-.116,.151,hg);mouthLine.castShadow=false;
- /* beard / moustache never covers eyes, nose or lips */
+ const upperLip=new THREE.Mesh(new THREE.SphereGeometry(.044,16,10),lipM);
+ upperLip.position.set(0,1.142,.170);upperLip.scale.set(1.12,.30,.36);hg.add(upperLip);
+ const lowerLip=new THREE.Mesh(new THREE.SphereGeometry(.041,16,10),lipM);
+ lowerLip.position.set(0,1.116,.168);lowerLip.scale.set(.98,.32,.36);hg.add(lowerLip);
+ const mouthLine=box(.075,.007,.007,0x6e342c,0,1.130,.182,hg);mouthLine.castShadow=false;
+ /* ONE beard / moustache, sized to the real jaw, clear of eyes/nose/lips */
  if(look.beard==="mustache"||look.beard==="full"||look.beard==="light"){
-  const mo=new THREE.Mesh(new THREE.CapsuleGeometry(.011,.058,4,10),hairM);
-  mo.position.set(0,headY-.088,.151);mo.rotation.z=Math.PI/2;mo.scale.set(1,1,.5);hg.add(mo)}
+  const mo=new THREE.Mesh(new THREE.CapsuleGeometry(.014,.085,4,10),hairM);
+  mo.position.set(0,1.168,.182);mo.rotation.z=Math.PI/2;mo.scale.set(1,1,.5);hg.add(mo)}
  if(look.beard==="full"||look.beard==="light"){
-  const alpha=look.beard==="full"?.96:.55;
+  const alpha=look.beard==="full"?.97:.22;
   const beardM=new THREE.MeshStandardMaterial({color:look.hair,roughness:.95,transparent:alpha<1,opacity:alpha,envMapIntensity:.18});
-  const beard=new THREE.Mesh(new THREE.SphereGeometry(.142,24,16,0,Math.PI*2,Math.PI*.48,Math.PI*.52),beardM);
-  beard.material.side=THREE.DoubleSide;beard.position.set(0,headY-.045,.024);
-  beard.scale.set(shape[0]/.142,.92,.82);beard.castShadow=true;hg.add(beard);
-  const chin=new THREE.Mesh(new THREE.SphereGeometry(.072,16,12),beardM);
-  chin.position.set(0,headY-.170,.078);chin.scale.set(1.02,.62,.66);hg.add(chin)}
- /* hair and headwear, seated on the skull and clear of the face */
+  const beard=new THREE.Mesh(new THREE.SphereGeometry(.245,26,18,0,Math.PI*2,Math.PI*.54,Math.PI*.46),beardM);
+  beard.material.side=THREE.DoubleSide;beard.position.set(0,1.225,-.030);
+  beard.scale.set(1.16,1.02,.88);beard.castShadow=true;hg.add(beard);
+  const chin=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),beardM);
+  chin.position.set(0,1.045,.045);chin.scale.set(1.25,.62,.78);hg.add(chin)}
+ /* hair and headwear sized to the real skull (half-width .285, top 1.50) */
  const style=look.hairStyle;
  function hairCap(radius,theta,mat,y,z,rx){
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(radius,26,18,0,Math.PI*2,0,theta),mat);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(radius,28,20,0,Math.PI*2,0,theta),mat);
   cap.material=mat.clone();cap.material.side=THREE.DoubleSide;
-  cap.position.set(0,y,z);cap.rotation.x=rx;cap.scale.set(shape[0]/radius*1.04,1.02,shape[2]/radius*1.08);
+  cap.position.set(0,y,z);cap.rotation.x=rx;cap.scale.set(.99,1.0,.86);
   cap.castShadow=true;hg.add(cap);return cap}
  if(style==="hijab"){
   const hc=look.clothes===0xffffff?0x118ab2:look.clothes;
   const hijabM=new THREE.MeshStandardMaterial({color:hc,roughness:.88,envMapIntensity:.25});
-  hairCap(.178,Math.PI*.78,hijabM,headY+.038,-.052,-.42);
-  const back=box(.31,.46,.075,hc,0,headY-.31,-.155,hg);back.rotation.x=.10;
-  for(const sx of[-1,1]){const side=box(.065,.38,.21,hc,sx*.172,headY-.23,-.045,hg);side.rotation.z=sx*.07}
+  hairCap(.295,Math.PI*.76,hijabM,1.330,-.075,-.34);
+  const back=box(.56,.62,.09,hc,0,.98,-.27,hg);back.rotation.x=.10;
+  for(const sx of[-1,1]){const side=box(.09,.55,.34,hc,sx*.295,1.06,-.06,hg);side.rotation.z=sx*.06}
  }else if(style==="cap"){
-  hairCap(.174,Math.PI*.54,new THREE.MeshStandardMaterial({color:look.clothes,roughness:.82}),headY+.052,-.006,-.10);
-  const brim=cyl(.128,.15,.024,look.clothes,0,headY+.062,.188,hg,18);brim.scale.z=1.28;
+  hairCap(.290,Math.PI*.52,new THREE.MeshStandardMaterial({color:look.clothes,roughness:.82}),1.325,-.045,-.10);
+  const brim=cyl(.20,.235,.03,look.clothes,0,1.375,.235,hg,20);brim.scale.z=1.25;
  }else if(style==="taqiya"){
-  cyl(.150,.166,.095,0xf7f3e8,0,headY+.112,-.008,hg,20);
-  const band=new THREE.Mesh(new THREE.TorusGeometry(.158,.010,6,24),M(0xd9c9a8,.8));
-  band.position.set(0,headY+.072,-.008);band.rotation.x=Math.PI/2;hg.add(band);
+  cyl(.245,.27,.13,0xf7f3e8,0,1.465,-.05,hg,22);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.262,.013,6,26),M(0xd9c9a8,.8));
+  band.position.set(0,1.41,-.05);band.rotation.x=Math.PI/2;hg.add(band);
  }else if(style==="buzz"){
-  hairCap(.166,Math.PI*.58,hairM,headY+.030,-.026,-.34);
+  hairCap(.292,Math.PI*.52,hairM,1.365,-.06,-.26);
  }else if(style==="curly"){
-  hairCap(.170,Math.PI*.62,hairM,headY+.040,-.030,-.36);
+  hairCap(.298,Math.PI*.56,hairM,1.365,-.065,-.28);
   const curlR=seeded(Math.round(skin+look.hair)%997);
-  for(let i=0;i<34;i++){
-   const a=curlR()*Math.PI*2,rr=.055+curlR()*.105;
-   const x=Math.cos(a)*rr,z=-.018+Math.sin(a)*rr*.72;
-   if(z>.035&&Math.abs(x)<.13)continue;
-   const curl=new THREE.Mesh(new THREE.SphereGeometry(.026+curlR()*.018,10,8),hairM);
-   curl.position.set(x,headY+.125+curlR()*.070-Math.abs(x)*.16,z);curl.castShadow=true;hg.add(curl)}
+  for(let i=0;i<40;i++){
+   const a=curlR()*Math.PI*2,rr=.09+curlR()*.19;
+   const x=Math.cos(a)*rr,z=-.05+Math.sin(a)*rr*.72;
+   if(z>.06&&Math.abs(x)<.22)continue;
+   const curl=new THREE.Mesh(new THREE.SphereGeometry(.038+curlR()*.026,10,8),hairM);
+   curl.position.set(x,1.47+curlR()*.09-Math.abs(x)*.22,z);curl.castShadow=true;hg.add(curl)}
  }else if(style==="long"){
-  hairCap(.174,Math.PI*.68,hairM,headY+.040,-.038,-.40);
-  const back=box(.29,.52,.085,look.hair,0,headY-.28,-.145,hg);back.rotation.x=.08;
-  for(const sx of[-1,1]){const side=box(.075,.46,.17,look.hair,sx*.163,headY-.24,-.035,hg);side.rotation.z=sx*.05}
+  hairCap(.300,Math.PI*.62,hairM,1.360,-.07,-.32);
+  const back=box(.52,.70,.10,look.hair,0,.98,-.26,hg);back.rotation.x=.08;
+  for(const sx of[-1,1]){const side=box(.10,.62,.26,look.hair,sx*.29,1.03,-.05,hg);side.rotation.z=sx*.05}
  }else if(style!=="bald"){
-  hairCap(.172,Math.PI*.64,hairM,headY+.040,-.032,-.38);
-  const fringe=new THREE.Mesh(new THREE.SphereGeometry(.145,20,12),hairM);
-  fringe.position.set(.018,headY+.128,.055);fringe.scale.set(1.02,.34,.62);fringe.rotation.z=-.08;hg.add(fringe)}
+  hairCap(.298,Math.PI*.56,hairM,1.370,-.065,-.28);
+  const fringe=new THREE.Mesh(new THREE.SphereGeometry(.24,22,14),hairM);
+  fringe.position.set(.03,1.520,.01);fringe.scale.set(1.08,.30,.72);fringe.rotation.z=-.08;hg.add(fringe)}
  if(look.glasses){
   const frameM=M(0x222831,.38);
-  for(const sx of[-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.052,.009,8,24),frameM);
-   ring.position.set(sx*.060,headY+.040,.158);hg.add(ring);
-   const arm=box(.008,.008,.15,0x222831,sx*.116,headY+.052,.082,hg);arm.rotation.y=sx*.06}
-  box(.034,.010,.010,0x222831,0,headY+.047,.158,hg)}
+  for(const sx of[-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.070,.011,8,26),frameM);
+   ring.position.set(sx*.104,1.333,.192);hg.add(ring);
+   const arm=box(.010,.010,.24,0x222831,sx*.20,1.360,.06,hg);arm.rotation.y=sx*.06}
+  box(.05,.012,.012,0x222831,0,1.345,.192,hg)}
  if(!opts.sit&&!opts.hero&&Math.random()<.28){
   const bag=box(.21,.27,.1,pick([0xffd166,0xef476f,0x06d6a0,0xf4f1de]),.34,.68,.03,g);
   bag.rotation.z=.08}
@@ -1041,8 +1040,8 @@ function animate(now){requestAnimationFrame(animate);const dt=clamp((now-last)/1
  if(S.preview){
   hero.rotation.y=Math.sin(tGlob*.75)*.34;
   const hp=hero.position;
-  camera.position.lerp(new THREE.Vector3(hp.x,1.62,hp.z+4.15),1-Math.exp(-dt*7));
-  camera.lookAt(hp.x,.48,hp.z);
+  camera.position.lerp(new THREE.Vector3(hp.x,1.68,hp.z+4.40),1-Math.exp(-dt*7));
+  camera.lookAt(hp.x,.55,hp.z);
   if(window.__previewLight){__previewLight.position.set(hp.x-.8,2.5,hp.z+2.2);__previewLight.intensity=18}
   drawMap(hp.x,hp.z);seaUniforms.uTime.value=tGlob;camera.updateMatrixWorld();
   if(frameCount%3===0)renderer.shadowMap.needsUpdate=true;
@@ -2028,7 +2027,7 @@ window.__wetMat=new THREE.MeshStandardMaterial({color:0x9fc8dd,roughness:.05,met
 })();
 
 /* ===== v9 hero customiser: clothes, skin, eyes, hair, features ===== */
-window.__v9=true;
+window.__v9=true;window.__v10=true;
 window.__previewLight=new THREE.PointLight(0xfff2d8,0,9,1.6);scene.add(__previewLight);
 const LOOK_ROWS=[
  ["clothes","👕 الهدوم",SHIRTS.map(c=>[c,""]),true],

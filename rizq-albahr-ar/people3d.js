@@ -83,7 +83,21 @@ function material(charIdx,tint,skin,full){
   m.onBeforeCompile=function(sh){
    sh.uniforms.uSkin={value:new THREE.Color(skin||0xe3ac7d)};
    sh.uniforms.uTint={value:new THREE.Color(tint||0xffffff)};
-   sh.fragmentShader="uniform vec3 uSkin;uniform vec3 uTint;\n"+sh.fragmentShader.replace(
+   /* v10 ONE face only: vertices skinned to the Head bone (index 7) get
+      their painted texture erased to flat skin, so the model's original
+      eyes/brows/beard/hair can never show under the built face. The
+      protruding painted-beard geometry is flattened back to the jaw. */
+   sh.vertexShader="varying float vHeadBlank;\n"+sh.vertexShader.replace(
+    "#include <begin_vertex>",
+    "#include <begin_vertex>\n"+
+    "float hw=0.0;"+
+    "if(abs(skinIndex.x-7.0)<0.5)hw=max(hw,skinWeight.x);"+
+    "if(abs(skinIndex.y-7.0)<0.5)hw=max(hw,skinWeight.y);"+
+    "if(abs(skinIndex.z-7.0)<0.5)hw=max(hw,skinWeight.z);"+
+    "if(abs(skinIndex.w-7.0)<0.5)hw=max(hw,skinWeight.w);"+
+    "vHeadBlank=step(0.45,hw);"+
+    "if(vHeadBlank>0.5&&transformed.z>0.17&&transformed.y<1.30)transformed.z=0.12;");
+   sh.fragmentShader="uniform vec3 uSkin;uniform vec3 uTint;varying float vHeadBlank;\n"+sh.fragmentShader.replace(
     "#include <map_fragment>",
     "vec4 sampledDiffuseColor = texture2D( map, vMapUv );"+
     "float lum = dot(sampledDiffuseColor.rgb, vec3(0.35,0.45,0.20));"+
@@ -94,11 +108,12 @@ function material(charIdx,tint,skin,full){
     " && (sampledDiffuseColor.r - sampledDiffuseColor.g) > 0.03"+
     " && (sampledDiffuseColor.r - sampledDiffuseColor.g) < 0.30"+
     " && (sampledDiffuseColor.g - sampledDiffuseColor.b) > 0.02 && mx < 0.92;"+
-    "if(isSkin) sampledDiffuseColor.rgb = uSkin * clamp(lum * 2.35, 0.32, 1.3);"+
+    "if(vHeadBlank>0.5) sampledDiffuseColor.rgb = uSkin * 1.12;"+
+    "else if(isSkin) sampledDiffuseColor.rgb = uSkin * clamp(lum * 2.35, 0.32, 1.3);"+
     (full?"else if(mx - mn > 0.06 && mx > 0.24) sampledDiffuseColor.rgb = uTint * clamp(lum * 1.9, 0.28, 1.2);":
      "else if(mx - mn > 0.07 && mx > 0.17 && sampledDiffuseColor.b >= sampledDiffuseColor.r) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);")+
     "diffuseColor *= sampledDiffuseColor;")};
-  m.customProgramCacheKey=function(){return full?"people-recolor-full":"people-recolor"};
+  m.customProgramCacheKey=function(){return full?"people-oneface-full":"people-oneface"};
   matCache[key]=m}
  return matCache[key]}
 var _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion();
