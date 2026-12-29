@@ -401,8 +401,8 @@ const Pure={
  clamp:(v,a,b)=>typeof v!=='number'||v!==v?a:Math.max(a,Math.min(b,v)),
  objectives:['الهدف: اصعد الدور الثاني وهات مفتاح مكتب المدير','الهدف: انزل وافتح الباب الشرقي بالمفتاح','الهدف: اعبر الشارع واوصل لعربية النجاة شرقًا'],
  nextObjective:i=>Math.min(i+1,2), // 3 objectives, last is street crossing
- zombieDamage:(type,head)=>head?100:(type==='brute'?34:type==='fast'?20:26),
- playerDamage:type=>type==='brute'?22:type==='fast'?9:13,
+ zombieDamage:(type,head)=>head?100:(type==='brute'?44:type==='fast'?30:34), /* round 1229 */
+ playerDamage:type=>type==='brute'?18:type==='fast'?7:10, /* round 1229: dies-before-aiming */
  reload:(mag,reserve,cap)=>{const take=Math.min(cap-mag,reserve);return[mag+take,reserve-take];},
  move:(yaw,mx,mz)=>{const sn=Math.sin(yaw),cs=Math.cos(yaw);return[-sn*-mz+cs*mx,-cs*-mz-sn*mx];},
  fovFor:aspect=>aspect<.7?74:aspect<1?66:58,
@@ -433,7 +433,7 @@ function snd(f,d,type='sine',v=.12,slide=0,pan){tone(f,d,type==='square'?'triang
 // every other app). VOL drives master, 0 = silent.
 const XCOLS={yellow:'rgba(253,230,138,.85)',green:'rgba(74,222,128,.95)',cyan:'rgba(34,211,238,.95)',red:'rgba(248,113,113,.95)'}; /* round 894: defined early, first frame paints the crosshair before the settings section runs */
 const XCOLRGB={};for(const k in XCOLS)XCOLRGB[k]=XCOLS[k].match(/[\d.]+/g).map(Number); /* round 895 */
-let noiseBuf=null,master=null,ambGain=null,ambZoneK=1,VOL=.9,AMB=1,VIB=true,vibK=1,BRIGHT=1.3,INVY=false,INVX=false,invxS=1,invyS=1,RMOT=false,RFLASH=false,CAPS=false,capsK=0,scrK={start:1,pauseScr:1,end:1},LH=false,SPRT=false,XSZ=26,XCOL='yellow',FOVK=0,BSCL=100,BOP=100,HSCL=100,MSCL=100,xszS=-1,bsclS=-1,hsclS=-1,msclS=-1,bopS=-1,xcolS=null,FPSM=false,fpsEMA=1/60,fpsT=0,fpsColK=1,fpsK=-1,lhK=1,lhShown=false,rotK=1,rotPortrait=null,BAT=false,batAcc=0,batK=0,batPhase=0,AASSIST=false,aasK=0,GYRO=false,gyroK=0,GYSENS=.5,gysensS=-1,gyroBase=null,PLOCK=false,PADDZ=.18,paddzS=-1,PAUSED=false; /* round 911: declared early, resize() reads it at boot */ // round 144 // round 112: brightness was fixed exposure 1.3
+let noiseBuf=null,master=null,ambGain=null,ambZoneK=1,VOL=.9,AMB=1,VIB=true,vibK=1,BRIGHT=1.3,INVY=false,INVX=false,invxS=1,invyS=1,RMOT=false,RFLASH=false,CAPS=false,capsK=0,scrK={start:1,pauseScr:1,end:1},LH=false,SPRT=false,XSZ=26,XCOL='yellow',FOVK=0,BSCL=100,BOP=100,HSCL=100,MSCL=100,xszS=-1,bsclS=-1,hsclS=-1,msclS=-1,bopS=-1,xcolS=null,FPSM=false,fpsEMA=1/60,fpsT=0,fpsColK=1,fpsK=-1,lhK=1,lhShown=false,rotK=1,rotPortrait=null,BAT=false,batAcc=0,batK=0,batPhase=0,AASSIST=true,aasK=1 /* round 1229: aim assist on by default (saved choice still wins) */,GYRO=false,gyroK=0,GYSENS=.5,gysensS=-1,gyroBase=null,PLOCK=false,PADDZ=.18,paddzS=-1,PAUSED=false; /* round 911: declared early, resize() reads it at boot */ // round 144 // round 112: brightness was fixed exposure 1.3
 // round 164: the context was created/resumed on play and then
 // never suspended -- ambient wind/drone loops ran through pause,
 // app-switch (hidden) and the menu forever, and setTimeout sounds
@@ -2377,7 +2377,7 @@ function startAmbient(){const ac=audio();if(!ac||ambOn)return;ambOn=true;
 // it NaN and poisoned the projection until the next resize, and a
 // NaN devicePixelRatio made the canvas size NaN. Glitch dims are
 // dropped (last good size kept); healthy values pass through exactly.
-const dprCap=()=>{const d=devicePixelRatio;return Math.min(typeof d==="number"&&isFinite(d)&&d>0?d:1,1.25);};
+const dprCap=()=>{const d=devicePixelRatio;return Math.min(typeof d==="number"&&isFinite(d)&&d>0?d:1,1.1);}; /* round 1229: A16 heavy -- DPR cap 1.25->1.1 (-23% pixels) */
 // round 175: renderer creation was unguarded -- on a browser
 // that refuses WebGL (old WebView, GPU blocklist) the whole
 // script died here: the start screen painted but every button
@@ -2387,7 +2387,7 @@ const dprCap=()=>{const d=devicePixelRatio;return Math.min(typeof d==="number"&&
 // if every attempt fails the start screen says so persistently
 // with play disabled instead of dying silently.
 function makeRenderer(){
- const tries=[{canvas:$('c'),antialias:true,powerPreference:'high-performance'},
+ const _touchPhone=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<900; /* round 1229: MSAA off on phones */ const tries=[{canvas:$('c'),antialias:!_touchPhone,powerPreference:'high-performance'},
   {canvas:$('c'),antialias:true},
   {canvas:$('c'),antialias:false,powerPreference:'low-power'}];
  let err=null;
@@ -3316,7 +3316,7 @@ function makeSkinned(kind,tint){
  const visor=new THREE.SkinnedMesh(_skinGeoms[1],
   kind==='hero'?_heroVisorMat:_zombVisorMat);
  for(const m of [body,visor]){m.castShadow=true;m.receiveShadow=true;
-  m.frustumCulled=false;nodes[0].add(m);}
+  m.frustumCulled=true;if(m.geometry&&!m.geometry.boundingSphere)m.geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.7); /* round 1229: cull off-screen skinned */ nodes[0].add(m);}
  // bind AFTER the mesh sits under Character (scale .01, z-up rotation):
  // binding first captured an identity bindMatrix and exploded the mesh
  model.updateMatrixWorld(true);
@@ -3482,7 +3482,7 @@ let prS=-1,prTgt=-1,prFrom=-1,prApplied=-1,shadowTgt=null,shadowWait=0;
 let camSnap=false; // round 180: first frame of a fresh run snaps the camera behind the hero (see resetRun)
 let portraitK=-1; /* round 912: displayed portrait camera geometry, -1 settles instantly */
 const flash=new THREE.SpotLight(0xfff2cc,85,36,.68,.5,1.65);
-flash.castShadow=true;flash.shadow.mapSize.set(512,512);scene.add(flash,flash.target);
+flash.castShadow=true;flash.shadow.mapSize.set(384,384) /* round 1229 */;scene.add(flash,flash.target);
 const muzzle=new THREE.PointLight(0xffa726,0,9);scene.add(muzzle);
 // round 10: fake volumetric flashlight cone (additive, depthWrite off)
 const flashCone=new THREE.Mesh(new THREE.ConeGeometry(2.6,11,20,1,true),
@@ -5881,7 +5881,7 @@ function shoot(){
   // All five sites now pass alert=3; two-danger cap drops oldest.
   if(S.mag<=0){dryT=.5; /* round 592: empty-mag check pose, see pose block */ sDry();msg('الذخيرة خلصت — المخزن 0 والاحتياطي '+S.reserve,3);fireCd=.3;reload();return;} // round 379: dry-click guidance said 'press reload' though the click itself auto-starts/queues the reload, and with reserve 0 there is nothing to reload with -- measured full boot mag0/res0 slate 'الذخيرة خلصت — اضغط إعادة التعبئة • مفيش ذخيرة احتياطي…' (contradictory) and mag0/res5 the same press instruction beside the already-running reload counts. The dry fact now names mag/reserve only; the reload segment that follows carries the honest next step (counts/result, queue, or no-reserve guidance)
  const wasMed=medT>0;const hadHeal=cancelMedDeliberate(); // round 372: kept so a miss re-carries the cancel counts, see healCancelFact // round 14/61: a real shot cancels the heal; round 258: and says so
- S.mag--;S.shots=(S.shots||0)+1; /* round 499: real rounds counted in-run */fireCd=.26-.05*aimSpreadK; /* round 840: aimed fire rate eases on aimSpreadK, settled .21 exact */shotAge=0;sShot();noiseAt(P.pos,19,'🔫 زومبي سمع صوت طلقتك!');swing=.6;recoil=Math.min(1,recoil+.55); // round 10: shots attract
+ S.mag--;S.shots=(S.shots||0)+1; /* round 499: real rounds counted in-run */fireCd=.23-.04*aimSpreadK; /* round 1229: hip .23 aimed .19 */shotAge=0;sShot();noiseAt(P.pos,19,'🔫 زومبي سمع صوت طلقتك!');swing=.6;recoil=Math.min(1,recoil+.55); // round 10: shots attract
  // round 334: firing the LAST bullet was silent -- mag 1->0
  // changed only the HUD numbers, and the player learned the
  // gun was empty from the dry click on the NEXT trigger pull
@@ -6009,7 +6009,7 @@ function shoot(){
  // settling on the exact old values (aimed .07/.035,
  // hip .02/0 by assist); recoil and the screen-reader
  // label are unchanged, fresh run unaimed.
- const magnet=(.02+.01*aasK)+((.05+.025*aasK)-(.02+.01*aasK))*aimSpreadK; /* round 1226: touch magnet no longer zero with assist off (hip .02, aimed .05; assist .03/.075) */ /* round 842: aim magnet eases on aimSpreadK, settled exact; round 903: assist factor aasK blends too */
+ const magnet=(.032+.013*aasK)+((.07+.025*aasK)-(.032+.013*aasK))*aimSpreadK; /* round 1229: hip .032 aimed .07; assist .045/.095 */ /* round 842: aim magnet eases on aimSpreadK, settled exact; round 903: assist factor aasK blends too */
  // round 546: the shot test only carried head (1.62) and torso
  // (1.15) centres, so a crosshair placed exactly on a zombie's
  // legs missed clean -- measured full boot, aiming: leg height
@@ -6561,7 +6561,7 @@ function reload(){if(!S.playing)return;
  // tramples the other in the live region.
  if(wasMed){pendMed=true;if(wasQ)pendMedQ=true;msg((wasQ?'🩹 هتكمل علاجك مرتين أول ما التعبئة تخلص':'🩹 هتكمل علاجك أول ما التعبئة تخلص')+' — '+healFact(wasQ?2:1)+' • '+reloadFact('🔫 بتعبّي دلوقتي…'),3);} // round 370: queued heal names counts, see healFact
  else msg(reloadFact('🔫 بتعبّي…')+' — استنى تخلص',2);
- reloadT=1.35;if(fireBufT>0)fireBufT=Math.max(fireBufT,reloadT+.3);sReload();gearNoise(4.6,'🧟 زومبي سمع تعبئة سلاحك!');relbarShow('reload');}
+ reloadT=1.0; /* round 1229: reload 1.35s -> 1.0s */if(fireBufT>0)fireBufT=Math.max(fireBufT,reloadT+.3);sReload();gearNoise(4.6,'🧟 زومبي سمع تعبئة سلاحك!');relbarShow('reload');}
 // round 109: damage feedback was visual flash + grunt only — on
 // the phone in bright light or noise a bite from behind could go
 // unnoticed until hp collapsed. Haptics now scale with damage,
@@ -7221,7 +7221,7 @@ addEventListener('pointermove',e=>{
  // first move back only re-baselines, then drags as before.
  // A buttonless re-entry still ends look above (402).
  if(lx===null){lx=e.clientX;ly=e.clientY;return;}
- const lk=(sensS<0?SENS:sensS)*(1-(1-(asensS<0?ASENS:asensS))*aimSpreadK) /* round 901 */ /* round 841: aim look-sens eases on aimSpreadK, settled ASENS exact */;const tk=e.pointerType==='touch'?1.4:1; /* round 1226: 180deg turn 604px -> 431px on touch */P.yaw-=(e.clientX-lx)*.0052*lk*tk*invxS;P.pitch=Pure.clamp(P.pitch-(e.clientY-ly)*.004*lk*tk*invyS,-.55,.65);lx=e.clientX;ly=e.clientY;});
+ const lk=(sensS<0?SENS:sensS)*(1-(1-(asensS<0?ASENS:asensS))*aimSpreadK) /* round 901 */ /* round 841: aim look-sens eases on aimSpreadK, settled ASENS exact */;const tk=e.pointerType==='touch'?1.65:1; /* round 1229: 180deg turn 431px -> 366px on touch */P.yaw-=(e.clientX-lx)*.0052*lk*tk*invxS;P.pitch=Pure.clamp(P.pitch-(e.clientY-ly)*.004*lk*tk*invyS,-.55,.65);lx=e.clientX;ly=e.clientY;});
 const lookEnd=e=>{
  if(e.type==='pointerup'&&nonPrim(e))return; // round 399/401: non-primary release (mouse right/middle, pen barrel/eraser) never ends look/standby/fire; cancel (-1) still clears
  lookStandby.delete(e.pointerId);
@@ -14045,8 +14045,8 @@ function frameBody(){
  if(S.playing&&QUALITY==='hi'&&!BAT&&rawDt<.25){ // round 129: capped 33ms frames are intentional, not slowness
   frameEMA=frameEMA*.95+rawDt*.05;adaptT+=rawDt;adaptCool=Math.max(0,adaptCool-rawDt); // round 16: a 30s background return used to fake a slow frame and permanently downgrade quality (twice = shadows off)
   if(adaptT>1&&frameEMA>.021&&adaptStep<2&&adaptCool<=0){adaptT=0;adaptStep++;recoverT=0;adaptCool=2.5; /* round 1226: owner A16 felt heavy for ~11s before full lighten; ladder now reacts in ~1s+2.5s */
-   if(adaptStep===1)setRenderQuality(1.15,true,false);
-   else setRenderQuality(1,false,false);
+   if(adaptStep===1)setRenderQuality(1,true,false); /* round 1229 */
+   else setRenderQuality(.85,false,false);
    msg(adaptStep===1?'جودة تلقائية: خففنا دقة الرسم شوية عشان السلاسة':'جودة تلقائية: خففنا دقة الرسم أكتر وقفلنا ظل الكشاف عشان السلاسة',3);} // round 381: both downgrade steps and both recovery steps spoke one identical line, and partial recovery (pixel ratio 1.15, full is the DPR cap) claimed the high rendering was back -- measured full boot: down1/down2 identical slate at pr 1.15/1 + shadow on/off, up-partial/up-full identical slate at pr 1.15/1.6; each step now names what actually changed // round 316: auto performance notices (quality down/up, low-battery saver) pass alert=3 danger tier like system/device notices (315) -- measured: wave+brute pinned, each notice landed, empty grenade/bottle presses ~100ms later evicted it inside its 1.4s window, so a rendering/battery change the player never chose was erased before it could be read
   // round 18: downgrade was one-way -- 20s of fast frames after a
   // slow patch left shadows off forever. Sustained healthy frames
@@ -14055,7 +14055,7 @@ function frameBody(){
   else if(adaptStep>0&&adaptCool<=0){
    if(frameEMA<.0175){recoverT+=rawDt;
     if(recoverT>4){recoverT=0;adaptStep--;adaptCool=4;adaptT=0; /* round 1226 */
-     if(adaptStep===1)setRenderQuality(1.15,true,false);
+     if(adaptStep===1)setRenderQuality(1,true,false); /* round 1229 */
      else setRenderQuality(dprCap(),true,false);
      msg(adaptStep===1?'جودة تلقائية: رجّعنا ظل الكشاف ورفعنا دقة الرسم شوية — لسه أخف من العالي':'جودة تلقائية: رجّعنا الرسم العالي كامل',3);}} // round 381: partial recovery names itself partial, only step 0 claims full high // round 316: danger tier, see quality-down
    else recoverT=0;}}
@@ -17828,12 +17828,12 @@ function frameBody(){
   // on diagonals; forward unchanged.
   const dirTgt=moving?(()=>{const l=Math.hypot(mx,mz)||1,fx=-mz/l,sx=Math.abs(mx)/l;
    return fx>=0?1-(1-.78)*sx*(1-fx):.58+(.78-.58)*sx;})():1;
-  const speed=(3.55+2.75*sprintSpeedK)*dirSpeedK*(1-.48*aimSpeedK)*(1-.22*reloadSpeedK)*(1-.45*medSpeedK)*(1-.52*speedK); // round 820: directional factor eases on dirSpeedK, settled 1/.78/.58 exact; round 819: sprint base eases on sprintSpeedK, settled 3.55/6.3 exact; round 818: reload/heal walk factors ease on reloadSpeedK/medSpeedK, settled .78/.55 exact; round 817: aim walk factor eases on aimSpeedK, settled 1/.52 exact; round 816: crouch walk factor eases on speedK, settled 1/.48 exact; round 29: crouch walk
+  const speed=(3.8+2.9*sprintSpeedK)*dirSpeedK*(1-.38*aimSpeedK) /* round 1229: walk 3.8 sprint 6.7 aim-move -.38 */*(1-.22*reloadSpeedK)*(1-.45*medSpeedK)*(1-.52*speedK); // round 820: directional factor eases on dirSpeedK, settled 1/.78/.58 exact; round 819: sprint base eases on sprintSpeedK, settled 3.55/6.3 exact; round 818: reload/heal walk factors ease on reloadSpeedK/medSpeedK, settled .78/.55 exact; round 817: aim walk factor eases on aimSpeedK, settled 1/.52 exact; round 816: crouch walk factor eases on speedK, settled 1/.48 exact; round 29: crouch walk
   const target=_moveT.set(0,0,0);
   if(moving){const len=Math.max(mag,1e-6);
    const mv=Pure.move(P.yaw,mx/len,mz/len);
    target.set(mv[0]*speed*magK,0,mv[1]*speed*magK);}
-  const accel=P.ground?17:3.2; /* round 1226: owner: movement heavy -- 90% walk speed 210ms -> 135ms */
+  const accel=P.ground?(moving?26:34):5.5; /* round 1229: 90% walk ~89ms, stop ~68ms (was 135/135) */
   P.vel.x+=(target.x-P.vel.x)*Math.min(1,dt*accel);
   P.vel.z+=(target.z-P.vel.z)*Math.min(1,dt*accel);
   let hSpeed=Math.hypot(P.vel.x,P.vel.z);
@@ -17941,7 +17941,7 @@ function frameBody(){
   // label are unchanged, fresh run unaimed.
   {const aimSpreadTgt=S.aiming?1:0;
    if(aimSpreadK!==aimSpreadTgt)
-    aimSpreadK+=Math.max(-fxDt/.2,Math.min(fxDt/.2,aimSpreadTgt-aimSpreadK));} /* round 1226: full aimed spread/magnet in .2s not .35s */
+    aimSpreadK+=Math.max(-fxDt/.14,Math.min(fxDt/.14,aimSpreadTgt-aimSpreadK));} /* round 1229: full aim in .14s */
   // round 840: the aimed fire rate was a step
   // function on the aim toggle -- measured full
   // boot, hip shots refired every 16 frames and
@@ -21488,12 +21488,12 @@ function frameBody(){
     // player and the dash toward its locked line,
     // settling on the exact old facing; trigger,
     // dash speed/direction and bite gates unchanged.
-    if(z.lungeT<=.32&&z.lungeT>0){mvx=z.lungeDx*6.4;mvz=z.lungeDz*6.4 /* round 1226 */;movingZ=true;
+    if(z.lungeT<=.32&&z.lungeT>0){mvx=z.lungeDx*6.4;mvz=z.lungeDz*6.4; /* round 1229: trigger closer instead */movingZ=true;
      turnZombie(z,Math.atan2(z.lungeDx,z.lungeDz),8,dt);}
     else turnZombie(z,Math.atan2(P.pos.x-zp.x,P.pos.z-zp.z),5,dt);
     // round 586: arms posed by the lungEnv envelope below
     if(z.lungeT<=.32&&z.lungeT>0&&Math.hypot(P.pos.x-zp.x,P.pos.z-zp.z)<1.35&&
-     Math.abs(zp.y-P.pos.y)<1.8&&eyeLos&&S.time-lastBiteT>.75 /* round 1226: pack bite gate .55->.75 */){
+     Math.abs(zp.y-P.pos.y)<1.8&&eyeLos&&S.time-lastBiteT>.9 /* round 1229: pack bite gate .75->.9 */){
      // round 243: the zombie bite whoosh (fast lunge + windup strike,
      // both sites) was sound-only while groan/screech caption
      // (120/209), every stealth-break cue captions (220-240),
@@ -21525,11 +21525,11 @@ function frameBody(){
      // sites (lunge + windup) now carry the type word beside
      // the sector in slate and caption; damage, tiers and the
      // normal-zombie wording are unchanged.
-     lastBiteT=S.time;z.atkCd=1.1;z.lungeT=0;cap('[🧟 عضة زومبي'+(z.type==='brute'?' ضخم':z.type==='fast'?' سريع':'')+' — '+alertDir(z)+'!]',2);noise(.18,.1*hurtVol(Math.round(Pure.playerDamage(z.type)*(Pure.diffCfg(S.diff)).dmg)),1100,'bandpass',2400,panFor(z.g.position)); /* round 915/932 */
+     lastBiteT=S.time;z.atkCd=1.3;z.lungeT=0; /* round 1229 */cap('[🧟 عضة زومبي'+(z.type==='brute'?' ضخم':z.type==='fast'?' سريع':'')+' — '+alertDir(z)+'!]',2);noise(.18,.1*hurtVol(Math.round(Pure.playerDamage(z.type)*(Pure.diffCfg(S.diff)).dmg)),1100,'bandpass',2400,panFor(z.g.position)); /* round 915/932 */
      msg((hurt(Pure.playerDamage(z.type),zp)?'عضّك زومبي'+(z.type==='brute'?' ضخم':z.type==='fast'?' سريع':'')+' من '+hurt._dir+'! '+healCutFact()+'!':'عضّك زومبي'+(z.type==='brute'?' ضخم':z.type==='fast'?' سريع':'')+' من '+hurt._dir+'!')+hurt._fact+hurt._low,3);} // round 280: alert=2 fresh protection, see windup bite site
    }else if(z.aggro&&z.stagger<=0){
     const flat=Math.hypot(P.pos.x-zp.x,P.pos.z-zp.z);
-    if(z.type==='fast'&&sees&&z.lungeCd<=0&&flat>2.3&&flat<3.7&&Math.abs(zp.y-P.pos.y)<1.2&&
+    if(z.type==='fast'&&sees&&z.lungeCd<=0&&flat>2.3&&flat<3.3 /* round 1229: lunge only when reachable */&&Math.abs(zp.y-P.pos.y)<1.2&&
      !bodyBlock(zp,P.pos)&& // round 65/524: no lunging into the fence or a prop corner graze either
      los(_v1.set(zp.x,zp.y+.55,zp.z),_v2.set(P.pos.x,P.pos.y+.55,P.pos.z))){ // no lunging into a barrier
      z.lungeT=.85 /* round 1226: lunge telegraph .35->.53s, bite lands ~.90s not .66s */;z.lungeCd=2.8;z.lungeDx=(P.pos.x-zp.x)/(flat||1);z.lungeDz=(P.pos.z-zp.z)/(flat||1);
@@ -21619,7 +21619,7 @@ function frameBody(){
      // arms-down for seconds and then bit with no fresh telegraph.
      // The windup now only runs when the bite can land inside it:
      // arms stay raised while waiting, plunge lands with the bite.
-     const biteWait=Math.max(z.atkCd,.75-(S.time-lastBiteT)); /* round 1226 */
+     const biteWait=Math.max(z.atkCd,.9-(S.time-lastBiteT)); /* round 1229 */
      /* round 968: the bite windup itself was silent
         in the ears -- measured full boot, a normal,
         brute and fast zombie 1.2m to the side each
@@ -21729,7 +21729,7 @@ function frameBody(){
      // round 14: Mixamo attack strike waveform drives the telegraph —
      // arms held high, plunge lands with the bite at windup=.42
      // round 607: arms blend into the ATK pose in the pose block below (windK) -- assigning it here snapped them .83 rad in one frame
-     if(z.windup>.42&&z.atkCd<=0&&S.time-lastBiteT>.75 /* round 1226: pack bite gate .55->.75 */){z.atkCd=1.1;z.windup=0;lastBiteT=S.time;cap('[🧟 عضة زومبي'+(z.type==='brute'?' ضخم':z.type==='fast'?' سريع':'')+' — '+alertDir(z)+'!]',2);noise(.18,.1*hurtVol(Math.round(Pure.playerDamage(z.type)*(Pure.diffCfg(S.diff)).dmg)),1100,'bandpass',2400,panFor(z.g.position)); /* round 915/932 */
+     if(z.windup>.42&&z.atkCd<=0&&S.time-lastBiteT>.9 /* round 1229: pack bite gate .75->.9 */){z.atkCd=1.3;z.windup=0;lastBiteT=S.time; /* round 1229 */cap('[🧟 عضة زومبي'+(z.type==='brute'?' ضخم':z.type==='fast'?' سريع':'')+' — '+alertDir(z)+'!]',2);noise(.18,.1*hurtVol(Math.round(Pure.playerDamage(z.type)*(Pure.diffCfg(S.diff)).dmg)),1100,'bandpass',2400,panFor(z.g.position)); /* round 915/932 */
       if(flat<1.8){msg((hurt(Pure.playerDamage(z.type),zp)?'عضّك زومبي'+(z.type==='brute'?' ضخم':z.type==='fast'?' سريع':'')+' من '+hurt._dir+'! '+healCutFact()+'!':'عضّك زومبي'+(z.type==='brute'?' ضخم':z.type==='fast'?' سريع':'')+' من '+hurt._dir+'!')+hurt._fact+hurt._low,3);}} // round 280: damage messages (bite both sites, fall, blast self-damage) were ordinary/keep-only -- measured: bite hp 100->87, fall hp 100->76, blast hp 100->77, each slate erased the very next frame by the automatic stamina message while sprinting away; they now carry alert=2 fresh protection (277) like wave/key/door announcements (278), same-frame kill/heal-cut merging unchanged
     }else{
      /* round 1010: a committed bite windup cancelled
@@ -23496,7 +23496,7 @@ try{const st=loadStore().set;
   if(num(st.sens))setSens(st.sens);
   if(num(st.vol))setVol(st.vol);if(num(st.amb))setAmb(st.amb);
   if(num(st.bright))setBright(st.bright);
-  if(typeof st.vib==='boolean')setVib(st.vib);   if(typeof st.invy==='boolean')setInvY(st.invy);if(typeof st.invx==='boolean')setInvX(st.invx);if(typeof st.rmot==='boolean'){rmotChoice=true;setRmot(st.rmot);}if(typeof st.rfl==='boolean')setRfl(st.rfl);if(typeof st.cap==='boolean')setCaps(st.cap);if(typeof st.lh==='boolean')setLH(st.lh);if(typeof st.sprt==='boolean')setSprt(st.sprt);if(num(st.xsz))setXsz(st.xsz);if(Object.prototype.hasOwnProperty.call(XCOLS,st.xcol))setXcol(st.xcol);if(num(st.fov))setFov(st.fov);if(num(st.bscl))setBscl(st.bscl);if(num(st.hscl))setHscl(st.hscl);if(num(st.mscl))setMscl(st.mscl);if(num(st.asens))setAsens(st.asens);if(num(st.bop))setBop(st.bop);if(typeof st.fps==='boolean')setFps(st.fps);if(typeof st.bat==='boolean'){batChoice=true;setBat(st.bat);}if(typeof st.aas==='boolean')setAas(st.aas);if(typeof st.gy==='boolean')setGyro(st.gy);if(num(st.gys))setGysens(st.gys);if(typeof st.plk==='boolean')setPlock(st.plk);if(num(st.pdz))setPaddz(st.pdz);
+  if(typeof st.vib==='boolean')setVib(st.vib);   if(typeof st.invy==='boolean')setInvY(st.invy);if(typeof st.invx==='boolean')setInvX(st.invx);if(typeof st.rmot==='boolean'){rmotChoice=true;setRmot(st.rmot);}if(typeof st.rfl==='boolean')setRfl(st.rfl);if(typeof st.cap==='boolean')setCaps(st.cap);if(typeof st.lh==='boolean')setLH(st.lh);if(typeof st.sprt==='boolean')setSprt(st.sprt);if(num(st.xsz))setXsz(st.xsz);if(Object.prototype.hasOwnProperty.call(XCOLS,st.xcol))setXcol(st.xcol);if(num(st.fov))setFov(st.fov);if(num(st.bscl))setBscl(st.bscl);if(num(st.hscl))setHscl(st.hscl);if(num(st.mscl))setMscl(st.mscl);if(num(st.asens))setAsens(st.asens);if(num(st.bop))setBop(st.bop);if(typeof st.fps==='boolean')setFps(st.fps);if(typeof st.bat==='boolean'){batChoice=true;setBat(st.bat);}if(typeof st.aas==='boolean')setAas(st.aas);else setAas(true); /* round 1229: sync assist UI */if(typeof st.gy==='boolean')setGyro(st.gy);if(num(st.gys))setGysens(st.gys);if(typeof st.plk==='boolean')setPlock(st.plk);if(num(st.pdz))setPaddz(st.pdz);
   if(st.q==='hi'||st.q==='lo'){qChoice=true;setQuality(st.q);}}
  if(!(st&&typeof st==='object'&&!Array.isArray(st)&&typeof st.rmot==='boolean')&&osRmot())setRmot(true);
  if(!qChoice&&lowEndQ()){setQuality('lo');msg('📱 جهازك خفيف — بدأنا بجودة خفيفة، تقدر تعليها من الإعدادات');}}catch(e){}
@@ -23524,7 +23524,7 @@ function resetSettings(full){rmotChoice=false;batChoice=false;qChoice=false;setQ
  setSens(1);
  setVol(.9);setAmb(1);setBright(1.3);setVib(true);setInvY(false);setInvX(false);
  setRmot(osRmot());setRfl(false);setCaps(false);setLH(false);setSprt(false);
- setXsz(26);setXcol('yellow');setFov(0);setBscl(100);setHscl(100);setMscl(100);setAsens(1);setBop(100);setFps(false);setBat(batLow());setAas(false);setGyro(false);setGysens(.5);setPlock(false);setPaddz(.18);saveSet();}
+ setXsz(26);setXcol('yellow');setFov(0);setBscl(100);setHscl(100);setMscl(100);setAsens(1);setBop(100);setFps(false);setBat(batLow());setAas(true); /* round 1229 */setGyro(false);setGysens(.5);setPlock(false);setPaddz(.18);saveSet();}
 $('setdef').onclick=()=>resetSettings(true);
 $('psetdef').onclick=()=>resetSettings(false);
 // round 477: the settings-reset button lived on start + pause
