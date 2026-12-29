@@ -1,4 +1,4 @@
-const CACHE='time-city-ar-v14-tours12';
+const CACHE='time-city-ar-v15-alt13';
 const ASSETS=['./','index.html','three.min.js','../shared3d/pack.js','chars/Casual.glb','chars/CREDITS.txt','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
