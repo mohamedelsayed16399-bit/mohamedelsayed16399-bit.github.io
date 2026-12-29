@@ -58,7 +58,7 @@ button{font-family:inherit;border:0;cursor:pointer;font-weight:800}button:active
 <button class="main" id="playBtn">▶ ابدأ الشغل</button>
 <button class="ghost" id="howBtn">إزاي ألعب؟</button>
 <button class="ghost" id="creditsBtn">🎨 الأصول والتراخيص</button>
-<p id="credits" class="hidden" style="font-size:13px">خامات PBR وسماء HDRI حقيقية من <b>Poly Haven</b> (polyhaven.com) — Asphalt 01، Brick Pavement، Beige Wall 001، Coast Sand 01، Painted Metal Shutter، وسماء Kloofendal 48d Partly Cloudy — كلها بترخيص <b>CC0</b>. مجسمات العربيات والنخيل والأعمدة والأقماع من <b>Kenney</b> (kenney.nl) — Car Kit وNature Kit وCity Kit (Roads) — بترخيص <b>CC0</b>. التفاصيل الكاملة في ملف CREDITS.md.</p>
+<p id="credits" class="hidden" style="font-size:13px">خامات PBR وسماء HDRI حقيقية من <b>Poly Haven</b> (polyhaven.com) — Asphalt 01، Brick Pavement، Beige Wall 001، Coast Sand 01، Painted Metal Shutter، وسماء Kloofendal 48d Partly Cloudy — كلها بترخيص <b>CC0</b>. مجسمات العربيات والنخيل والأعمدة والأقماع من <b>Kenney</b> (kenney.nl) — Car Kit وNature Kit وCity Kit (Roads) — بترخيص <b>CC0</b>. الشخصيات المتحركة (مشي/جري/تلويح/جلوس) من <b>Quaternius</b> (quaternius.com) — Ultimate Animated Character Pack — بترخيص <b>CC0</b>. التفاصيل الكاملة في ملف CREDITS.md.</p>
 <p id="how" class="hidden">امشِ بالعصاية الشمال، وقرّب من مركبة واضغط «اركب». البنزين والفرامل واليمين والشمال للقيادة. روح مكتب العمل الأصفر واختار وظيفة، واتبع السهم الأصفر والخريطة. خلي بالك من السرعة والخبطات: الشرطة بتغرّم. الفكة الصح بتكسبك بقشيش وسمعة.</p>
 </div></div>
 
@@ -75,6 +75,8 @@ button{font-family:inherit;border:0;cursor:pointer;font-weight:800}button:active
 <div class="overlay hidden" id="fakaOv"><div class="card"><h2>💵 الفكة</h2><p id="fakaTxt"></p><div class="faka" id="fakaBtns"></div></div></div>
 </div>
 <script src="three.min.js"></script>
+<script src="people-data.js"></script>
+<script src="people3d.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -311,8 +313,8 @@ for(let x=-250,i=0;x<255;x+=17,i++)(i%2?palmMatsB:palmMatsA).push([x,0,10.2,rnd(
 const bushMats=[];for(let x=-242;x<250;x+=13)bushMats.push([x+rnd(-2,2),0,-10.9,rnd(0,6.28),rnd(.8,1.25)]);
 const coneMats=[];for(let i=0;i<7;i++)coneMats.push([28+i*4.5,0,6.4,rnd(0,6.28),1]);
 for(let i=0;i<5;i++)coneMats.push([-196+i*4.5,0,-6.4,rnd(0,6.28),1]);
-loadModel("palm").then(m=>{if(m)modelInstanced(m,5.5,palmMatsA)});
-loadModel("palm-bend").then(m=>{if(m)modelInstanced(m,5.5,palmMatsB)});
+loadModel("palm").then(m=>{if(m)modelInstanced(m,4.9,palmMatsA)});
+loadModel("palm-bend").then(m=>{if(m)modelInstanced(m,4.9,palmMatsB)});
 loadModel("bush").then(m=>{if(m)modelInstanced(m,6,bushMats)});
 loadModel("cone").then(m=>{if(m)modelInstanced(m,9,coneMats)});
 loadModel("lamp").then(m=>{if(m)modelInstanced(m,8.4,lampXs.map(x=>[x,0,-8.6,0,1]),Math.PI)});
@@ -354,14 +356,58 @@ box(15,7,9,0,0,3.5,0,office,wallMat(0xffe9a8));box(16,.8,10,0x073b4c,0,7.4,0,off
 const os=sign("🏢 مكتب العمل",10,2.3,"#073b4c","#ffd166");os.position.set(0,9.2,4.8);office.add(os);
 colliders.push({x:0,z:-19,hw:8.2,hd:5.2});
 /* people */
-function person(shirt,skin=0xc98d64){const g=new THREE.Group();
+/* real skinned animated people (Quaternius CC0, see CREDITS.md) */
+const peopleReg=[];
+let personSeq=0;
+function person(shirt,skin=0xc98d64,opts={}){
+ if(window.People3D){
+  const tint=new THREE.Color(shirt).lerp(new THREE.Color(0xffffff),.66).getHex();
+  const g=window.People3D.makePerson({char:(personSeq++)%3,tint,
+   anim:opts.anim||"Idle",sit:!!opts.sit,sitDrop:opts.sitDrop});
+  g.scale.setScalar(1.45);
+  g.userData.ph=rnd(0,6);
+  const d=()=>new THREE.Group();
+  g.userData.l1=d();g.userData.l2=d();g.userData.a1=d();g.userData.a2=d();
+  peopleReg.push(g);return g}
+ const g=new THREE.Group();
  const body=cyl(.34,.42,1.05,shirt,0,1.05,0,g,10);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),M(skin));head.position.y=1.92;head.castShadow=true;g.add(head);
  cyl(.36,.38,.22,0x2b2b2b,0,2.18,0,g,10);
  const l1=box(.24,.85,.24,0x33415c,-.18,.45,0,g),l2=box(.24,.85,.24,0x33415c,.18,.45,0,g);
  const a1=box(.18,.8,.18,shirt,-.52,1.15,0,g),a2=box(.18,.8,.18,shirt,.52,1.15,0,g);
  g.userData={l1,l2,a1,a2,ph:rnd(0,6)};return g}
 const hero=person(0x118ab2);scene.add(hero);hero.position.set(0,0,-5);
-const peds=[];for(let i=0;i<16;i++){const p=person(pick([0xef476f,0xffd166,0x06d6a0,0xf4f1de,0x9b5de5]));p.position.set(rnd(-230,230),0,pick([9.5,-9.5])+rnd(-1,1));p.userData.dir=pick([-1,1]);p.userData.sp=rnd(1.2,2.4);scene.add(p);peds.push(p)}
+const peds=[];for(let i=0;i<34;i++){const p=person(pick([0xef476f,0xffd166,0x06d6a0,0xf4f1de,0x9b5de5]),0xc98d64,{anim:i%7===0?"Run":"Walk"});p.position.set(rnd(-240,240),0,pick([9.5,-9.5])+rnd(-1,1));p.userData.dir=pick([-1,1]);p.userData.sp=i%7===0?rnd(3.4,4.4):rnd(1.2,2.4);scene.add(p);peds.push(p)}
+/* promenade benches with seated people facing the sea + standing greeters */
+for(let bx=-216;bx<=216;bx+=36){
+ box(3.2,.16,1,0x8a5a34,bx,.5,10.7);box(3.2,.7,.14,0x7a4e2c,bx,.95,11.15);
+ box(.18,.5,.9,0x5d4037,bx-1.3,.25,10.7);box(.18,.5,.9,0x5d4037,bx+1.3,.25,10.7);
+ colliders.push({x:bx,z:10.7,hw:1.8,hd:.75});
+ if((bx/36)%2===0){const sitter=person(pick([0xef476f,0x06d6a0,0xffd166]),0xc98d64,{sit:true,sitDrop:.2,anim:"Idle"});
+  sitter.position.set(bx-.7,0,10.55);scene.add(sitter);
+  const sitter2=person(pick([0x118ab2,0x9b5de5,0xf4f1de]),0xc98d64,{sit:true,sitDrop:.2,anim:"Yes"});
+  sitter2.position.set(bx+.75,0,10.55);scene.add(sitter2)}}
+/* corniche kiosks with Arabic signs (colliders: nobody walks through) */
+const kioskNames=["قهوة البحر","عصير قصب","ذرة مشوية","جرائد ومجلات","آيس كريم","فول وطعمية","شاي بالنعناع","ترمس وحمص"];
+kioskNames.forEach((nm,i)=>{const kx=-196+i*56;
+ box(4.6,3,3.2,pick([0xffe9a8,0xbfe3c8,0xffd9a0,0x9fd8e8]),kx,1.5,-12.6);
+ box(5.2,.25,3.9,0x073b4c,kx,3.15,-12.6);
+ const ks=sign(nm,4.4,1.05);ks.position.set(kx,3.85,-12.6);scene.add(ks);
+ box(4.2,.9,.5,0x8a6b48,kx,.75,-10.85);
+ colliders.push({x:kx,z:-12.6,hw:2.6,hd:1.9});
+ const keeper=person(0x06d6a0,0xc98d64,{anim:i%2?"Wave":"Idle"});
+ keeper.position.set(kx+1.4,0,-10.2);keeper.rotation.y=0;scene.add(keeper);
+ const customer=person(pick([0xef476f,0xffd166,0x118ab2]),0xc98d64,{anim:"Yes"});
+ customer.position.set(kx-.6,0,-9.9);customer.rotation.y=Math.PI;scene.add(customer)});
+/* parked cars along the city side */
+for(let i=0;i<10;i++){const px=-225+i*50+rnd(-6,6);
+ colliders.push({x:px,z:-7.6,hw:2.6,hd:1.3});
+ loadModel(pick(["sedan","suv","hatchback","van"])).then(m=>{if(!m)return;
+  const g=modelGroup(m,1.45);g.position.set(px,0,-7.6);scene.add(g)})}
+/* office + market crowd */
+for(let i=0;i<8;i++){const np=person(pick([0xef476f,0xffd166,0x06d6a0,0x118ab2]),0xc98d64,
+  {anim:["Idle","Wave","Yes","No"][i%4]});
+ np.position.set(i<4?-7+i*4.5:40+i*3.4,0,i<4?-12.5:-17.5);
+ np.rotation.y=rnd(0,6.28);scene.add(np)}
 /* vehicles */
 function wheel(r,x,z,parent){const w=cyl(r,r,.32,0x1c1c1e,x,r,z,parent,14);w.rotation.x=Math.PI/2;const hub=cyl(r*.45,r*.45,.36,0xc9ced6,x,r,z,parent,10);hub.rotation.x=Math.PI/2;return w}
 function makeVehicle(kind,color){const g=new THREE.Group();const bodyM=new THREE.MeshStandardMaterial({color,roughness:.28,metalness:.3,envMapIntensity:1});
@@ -526,8 +572,8 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.1,(now-l
  tram.position.x+=tramDir*11*dt;if(Math.abs(tram.position.x)>245)tramDir*=-1;tram.rotation.y=tramDir>0?0:Math.PI;
  for(const t of traffic){t.obj.position.x+=t.sp*dt;for(const w of t.obj.userData.wheels||[])w.rotation.x-=t.sp*dt/.45;if(t.obj.position.x>255)t.obj.position.x=-255;if(t.obj.position.x<-255)t.obj.position.x=255}
  for(const p of peds){p.position.x+=p.userData.dir*p.userData.sp*dt;if(Math.abs(p.position.x)>245)p.userData.dir*=-1;
-  const s=Math.sin(tGlob*7+p.userData.ph);p.userData.l1.rotation.x=s*.7;p.userData.l2.rotation.x=-s*.7;p.userData.a1.rotation.x=-s*.6;p.userData.a2.rotation.x=s*.6;
-  p.rotation.y=p.userData.dir>0?Math.PI/2:-Math.PI/2;p.position.y=Math.abs(Math.sin(tGlob*7+p.userData.ph))*.06}
+  p.rotation.y=p.userData.dir>0?Math.PI/2:-Math.PI/2}
+ for(const pr of peopleReg)if(pr.visible)pr.userData.updatePerson(dt);
  /* rain fall */
  if(rain.visible){const rp=rainGeo.attributes.position;for(let i=0;i<rp.count;i++){rp.array[i*3+1]-=38*dt;rp.array[i*3]+=(S.weather==="nawwa"?-9:0)*dt;
    if(rp.array[i*3+1]<0){rp.array[i*3+1]=45;rp.array[i*3]=hero.position.x+rnd(-70,70);rp.array[i*3+2]=hero.position.z+rnd(-50,50)}}rp.needsUpdate=true}
@@ -554,9 +600,19 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.1,(now-l
  let px,pz,heading=S.heading;
  if(S.mode==="walk"){let mx=S.joy.x,mz=S.joy.y;
    if(S.keys.a||S.keys.arrowleft)mx-=1;if(S.keys.d||S.keys.arrowright)mx+=1;if(S.keys.w||S.keys.arrowup)mz-=1;if(S.keys.s||S.keys.arrowdown)mz+=1;
-   const m=Math.hypot(mx,mz);if(m>.12){hero.position.x+=mx/m*7.5*dt;hero.position.z+=mz/m*7.5*dt;hero.rotation.y=Math.atan2(mx,mz);
-    const s=Math.sin(tGlob*10);hero.userData.l1.rotation.x=s*.8;hero.userData.l2.rotation.x=-s*.8;hero.userData.a1.rotation.x=-s*.7;hero.userData.a2.rotation.x=s*.7}
+   const m=Math.hypot(mx,mz);
+   if(m>.12){hero.position.x+=mx/m*7.5*dt;hero.position.z+=mz/m*7.5*dt;hero.rotation.y=Math.atan2(mx,mz);
+    if(hero.userData.setAnim)hero.userData.setAnim("Run",1.15)}
+   else if(hero.userData.setAnim)hero.userData.setAnim("Idle",1);
    hero.position.x=clamp(hero.position.x,-252,252);hero.position.z=clamp(hero.position.z,-34,13);
+   /* building collision while walking: push out along the shallow axis,
+      so the hero can never stand inside a building/kiosk/bench/car */
+   for(const c of colliders){
+    const dx=hero.position.x-c.x,dz=hero.position.z-c.z;
+    if(Math.abs(dx)<c.hw+.55&&Math.abs(dz)<c.hd+.55){
+     const pushX=c.hw+.55-Math.abs(dx),pushZ=c.hd+.55-Math.abs(dz);
+     if(pushX<pushZ)hero.position.x=c.x+Math.sign(dx||1)*(c.hw+.55);
+     else hero.position.z=c.z+Math.sign(dz||1)*(c.hd+.55)}}
    px=hero.position.x;pz=hero.position.z;heading=hero.rotation.y;
    const k=nearVehicle();$("actBtn").innerHTML=k?"🚪<br>اركب":"🏢<br>مكتب";
  }else{const v=VEH[S.veh],max=v.max+save.engine*3;
@@ -573,7 +629,10 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.1,(now-l
    px=v.obj.position.x;pz=v.obj.position.z;heading=S.heading;
    /* collisions */
    for(const c of colliders){if(Math.abs(px-c.x)<c.hw&&Math.abs(pz-c.z)<c.hd){if(Math.abs(S.speed)>9)fine(60,"خبطت مبنى");
-     v.obj.position.x=px< c.x?c.x-c.hw:c.x+c.hw;S.speed*=.25;px=v.obj.position.x}}
+     const pushX=c.hw-Math.abs(px-c.x),pushZ=c.hd-Math.abs(pz-c.z);
+     if(pushX<pushZ)v.obj.position.x=px<c.x?c.x-c.hw:c.x+c.hw;
+     else v.obj.position.z=pz<c.z?c.z-c.hd:c.z+c.hd;
+     S.speed*=.25;px=v.obj.position.x;pz=v.obj.position.z}}
    for(const t of traffic){if(Math.hypot(t.obj.position.x-px,t.obj.position.z-pz)<4.4&&Math.abs(S.speed)>6){fine(80,"خبطت عربية");S.speed*=.3}}
    for(const p of peds){if(Math.hypot(p.position.x-px,p.position.z-pz)<2.2&&Math.abs(S.speed)>5){fine(120,"كنت هتخبط واحد بيعدي! كلاكس بدري");S.speed*=.35;p.position.x+=6}}
    if(Math.abs(S.speed)>24&&Math.abs(pz)<8&&Math.random()<dt*.25)fine(50,"سرعة زيادة على الكورنيش");
@@ -603,13 +662,14 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.1,(now-l
  if(marker.visible){ring.scale.setScalar(1+Math.sin(tGlob*5)*.13);arrow.position.set(px,4.6+Math.sin(tGlob*4)*.3,pz);
    arrow.rotation.z=Math.PI/2;arrow.rotation.y=-Math.atan2(-(marker.position.z-pz),marker.position.x-px)}
  /* camera */
- const dist=S.cam===1?34:S.cam===2?11:19,hei=S.cam===1?26:S.cam===2?5.5:9;
+ const dist=S.cam===1?30:S.cam===2?9.5:16,hei=S.cam===1?22:S.cam===2?4.6:7.4;
  const back=heading;
  let cx,cz,lx,lz;
  if(S.mode==="drive"){cx=px-Math.cos(back)*dist;cz=pz+Math.sin(back)*dist;lx=px+Math.cos(back)*7;lz=pz-Math.sin(back)*7}
- else{cx=px-9;cz=pz+19;lx=px+3;lz=pz-4}
- camera.position.lerp(new THREE.Vector3(clamp(cx,-265,265),hei,clamp(cz,-34,70)),1-Math.exp(-dt*4.5));
- camera.lookAt(lx,2,lz);
+ else{cx=px-6;cz=pz+11;lx=px+2.5;lz=pz-3.5}
+ const camHei=S.mode==="walk"?6.4:hei;
+ camera.position.lerp(new THREE.Vector3(clamp(cx,-265,265),camHei,clamp(cz,-34,70)),1-Math.exp(-dt*4.5));
+ camera.lookAt(lx,1.9,lz);
  drawMap(px,pz);
  if(Math.floor(tGlob)!==Math.floor(tGlob-dt))hud();
  seaUniforms.uTime.value=tGlob;
