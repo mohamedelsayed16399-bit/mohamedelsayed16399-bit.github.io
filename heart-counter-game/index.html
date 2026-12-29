@@ -302,6 +302,26 @@ details.fold[open]>summary::after{content:'▴'}
  font-size:14px;font-weight:800;line-height:1.35;color:#9a5b00;text-decoration:none;
  background:#fff7e8;border:2px solid #f2c879;border-radius:999px;box-shadow:none}
 #startActions #apkBtn:active,.apkBtn:active{transform:scale(.97)}
+
+/* ---------- v10.1 إصلاح إعادة اختبار #4: HUD صفان كحد أقصى + APK ثانوي فعلًا ---------- */
+/* المطوي: صف علوي واحد. الموسّع: الصف العلوي + شريط تفاصيل واحد قابل للسحب أفقيًا — لا صف ثالث أبدًا */
+#hudDetails{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+ -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:8px;
+ scroll-padding-inline:8px;
+ -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);
+ mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+#hudDetails::-webkit-scrollbar{display:none}
+#hudDetails{align-items:center}
+#hudDetails>*{flex:0 0 auto;white-space:nowrap;height:44px;min-height:44px;max-height:44px;box-sizing:border-box}
+#hudDetails .hbtn{order:1}
+#hudDetails .pill{order:2}
+#hudDetails #menuBtn{order:0}
+body.hicontrast #hudDetails{background:#fff!important;border:2px solid #000}
+/* APK: ثانوي صغير باهت بعرض محتواه — لا ينافس زر اللعب/الإكمال المشبع أبدًا */
+#startActions #apkBtn,.apkBtn{width:fit-content;max-width:62%;margin:7px auto 3px;
+ padding:7px 13px;min-height:44px;font-size:13.5px;font-weight:700;color:#8a6d3b;
+ background:#fffaf0;border:1.5px solid #ecd9ae;border-radius:999px;box-shadow:none}
+@media (display-mode:standalone){#apkBtn,.apkBtn{display:none!important}}
 </style>
 </head>
 <body>
@@ -2668,10 +2688,11 @@ function setHudOpen(open,save){
 }
 function applyHudState(){return setHudOpen(hudOpenState(),false);}
 function layoutQuestBanner(){
-  const bar=$('topbar'),qb=$('questBanner');
+  const bar=$('topbar'),qb=$('questBanner'),det=$('hudDetails');
   if(!bar||!qb||!qb.style)return;
   const hgt=bar.offsetHeight;
-  if(typeof hgt==='number'&&hgt>0)qb.style.top=(hgt+16)+'px';
+  const detH=(det&&!det.classList.contains('hidden')&&det.offsetHeight)?det.offsetHeight+6:0;
+  if(typeof hgt==='number'&&hgt>0)qb.style.top=(hgt+detH+16)+'px';
 }
 function renderBonds(){
   const box=$('bondsList');if(!box)return;
