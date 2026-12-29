@@ -6494,7 +6494,7 @@ return RGBELoader;})();
 window.Shared3D=(function(){
 'use strict';
 var base=(window.__SHARED3D_BASE||'../shared3d/');
-var texCache={},modelCache={},loaded={tex:0,models:0,env:0};
+var texCache={},modelCache={},modelQueue={},loaded={tex:0,models:0,env:0};
 var lowQ=(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
 function tex(name,kind,rx,ry,srgb){
   var key=name+'_'+kind+'_'+rx+'x'+ry;
@@ -6529,12 +6529,14 @@ function env(scene,renderer,kind,intensity,bg){
 }
 function model(name,cb){
   if(modelCache[name]){cb(modelCache[name].clone(true));return}
+  if(modelQueue[name]){modelQueue[name].push(cb);return}
+  modelQueue[name]=[cb];
   var MAP={"building-a": "city", "building-b": "city", "building-c": "city", "skyscraper-a": "city", "low-building-a": "city", "low-building-b": "city", "house-a": "suburb", "house-b": "suburb", "house-c": "suburb", "fence": "suburb", "planter": "suburb", "pine": "nature", "palm": "nature", "tree": "nature", "bush": "nature", "cliff": "nature", "bridge": "nature", "campfire": "nature", "flower": "nature", "mushroom": "nature", "taxi": "car", "sedan": "car", "suv": "car"};
   new GLTFLoader().load(base+'models/'+(MAP[name]||'')+'/'+name+'.glb',function(g){
     var s=g.scene;
     s.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
       if(o.material)o.material.envMapIntensity=.6}});
-    modelCache[name]=s;loaded.models++;cb(s.clone(true));
+    modelCache[name]=s;loaded.models++;var q=modelQueue[name]||[cb];delete modelQueue[name];q.forEach(function(f){f(s.clone(true))});
   },undefined,function(){});
 }
 function credits(label){
