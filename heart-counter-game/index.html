@@ -339,6 +339,16 @@ body.hicontrast #hudDetails{background:#fff!important;border:2px solid #000}
 body.quality-light *{animation-duration:.01s!important;transition-duration:.01s!important}
 @media (display-mode:standalone){#apkBtn{display:none!important}.apkBtn{display:none!important}}
 
+/* v17: قلوب عائمة + بطاقة حكايات المصب */
+#heartsFx17{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#heartsFx17 span{position:absolute;bottom:-6vh;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,#ffd3e2,#ff7aa8 70%);opacity:.55;
+ animation:heartRise17 linear infinite}
+#heartsFx17.paused span{animation-play-state:paused}
+@keyframes heartRise17{to{transform:translateY(-118vh) translateX(4vw) scale(1.15)}}
+body.calm-motion #heartsFx17{display:none}
+.mouthCard{background:linear-gradient(145deg,#fff0f5,#e8f6ff);border:2px solid #f5a8c0;
+ border-radius:16px;padding:12px;margin:10px 0;line-height:1.9}
 /* v16: أجواء موسمية + بطاقات درب النهر والمهرجان */
 #seasonFx{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 #seasonFx span{position:absolute;top:-4vh;border-radius:60% 40% 60% 40%;opacity:.75;animation:seasonFall linear infinite}
@@ -575,6 +585,7 @@ body.calm-motion *,body.calm-motion *::before,body.calm-motion *::after{animatio
     <button class="menuBtn secondary" id="album15Btn">📸 بعد سنة: ألبوم المدينة</button>
     <button class="menuBtn secondary" id="river16Btn">🌊 درب النهر القديم — مسار جانبي بعد الألبوم</button>
     <button class="menuBtn secondary" id="season16Btn">🎪 مهرجان موسم المدينة</button>
+    <button class="menuBtn secondary" id="after17Btn">🌅 حكايات المصب — ما بعد درب النهر</button>
     <h3 class="sectionTitle">🎚️ الصوت واللمس والأداء على مقاسك</h3>
     <label class="volRow" for="volMusic">🎵 الموسيقى <input type="range" id="volMusic" min="0" max="100" step="5" value="80" aria-label="مستوى الموسيقى"></label>
     <label class="volRow" for="volSfx">🔊 المؤثرات <input type="range" id="volSfx" min="0" max="100" step="5" value="80" aria-label="مستوى المؤثرات"></label>
@@ -583,6 +594,7 @@ body.calm-motion *,body.calm-motion *::before,body.calm-motion *::after{animatio
     <button class="menuBtn ghost" id="qualityBtn">⚡ جودة الأداء: تلقائية</button>
     <button class="menuBtn ghost" id="calmBtn" aria-pressed="false">🕊️ الحركة الهادية: مطفأة</button>
     <button class="menuBtn ghost" id="seasonTuneBtn">🎼 نغمة الموسم الحالي</button>
+    <button class="menuBtn ghost" id="riverTuneBtn">🎵 نغمة درب النهر</button>
     <h3 class="sectionTitle">💾 فتحات الحفظ الثلاث</h3>
     <div class="slotGrid" id="slotBox"></div>
     <button class="menuBtn ghost" id="menuAmbBtn">🌊 أصوات البيئة: تعمل</button>
@@ -1194,7 +1206,11 @@ const ACHIEVEMENTS=[
  {id:'river16Mid',icon:'🌊',name:'على ضفة النهر',desc:'تقدّم محطتين في درب النهر القديم',reward:20,test:()=>!!(S.river16&&S.river16.stage>=2)},
  {id:'river16Done',icon:'⛵',name:'النهر يعرفك',desc:'أكمل درب النهر القديم بأربع محطات',reward:40,test:()=>!!(S.river16&&S.river16.done)},
  {id:'season16Done',icon:'🎪',name:'روح الموسم',desc:'أكمل محطتي مهرجان الموسم الحالي',reward:30,test:()=>season16CurrentDone()},
- {id:'season16Year',icon:'🗓️',name:'سنة المدينة الكاملة',desc:'أكمل مهرجانات الفصول الأربعة',reward:60,test:()=>season16DoneCount()>=4}
+ {id:'season16Year',icon:'🗓️',name:'سنة المدينة الكاملة',desc:'أكمل مهرجانات الفصول الأربعة',reward:60,test:()=>season16DoneCount()>=4},
+ {id:'after17Mid',icon:'🌅',name:'على شاطئ المصب',desc:'تقدّم محطتين في حكايات المصب',reward:20,test:()=>!!(S.after17&&S.after17.stage>=2)},
+ {id:'after17Done',icon:'🏖️',name:'حكاية لا تنتهي',desc:'أكمل حكايات المصب بثلاث محطات',reward:40,test:()=>!!(S.after17&&S.after17.done)},
+ {id:'season17Finale',icon:'🎆',name:'ختام الموسم',desc:'أكمل المحطة الختامية لمهرجان الموسم الحالي',reward:35,test:()=>season17FinaleDone()},
+ {id:'season17Year',icon:'👑',name:'أربعة ختامات',desc:'أكمل المحطات الختامية للفصول الأربعة',reward:80,test:()=>season17FinaleCount()>=4}
 ];
 /* أوزان الأدلة لكل مشتبهة + الخيوط المضللة */
 const DEDUCTION_WEIGHTS={
@@ -1257,7 +1273,8 @@ function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[
   after14:{stage:0,done:false,choices:[]},
   prefs14:{music:80,sfx:80,amb:80,haptics:true,quality:'auto'},
   album15:{stage:0,done:false,choices:[]},calm15:false,
-  river16:{stage:0,done:false,choices:[]},season16:{best:{},choices:{}}};}
+  river16:{stage:0,done:false,choices:[]},season16:{best:{},choices:{}},
+  after17:{stage:0,done:false,choices:[]}};}
 /* ترحيل آمن: يحافظ على day/step/clues وكل حقول الحفظ القديم كما هي،
    ويضيف الحقول الجديدة فقط إن غابت، دون كسر فهارس القصة. */
 function migrateState(sv){
@@ -1412,11 +1429,23 @@ function migrateState(sv){
   if(sv.season16&&typeof sv.season16==='object'){
     ['winter','spring','summer','autumn'].forEach(k=>{
       const b=sv.season16.best&&Number(sv.season16.best[k]);
-      if(isFinite(b)&&b>0)out.season16.best[k]=clamp(Math.round(b),0,2);
+      if(isFinite(b)&&b>0)out.season16.best[k]=clamp(Math.round(b),0,3);
       const ch=sv.season16.choices&&sv.season16.choices[k];
-      if(Array.isArray(ch))out.season16.choices[k]=ch.filter(c=>c===0||c===1).slice(0,2);
+      if(Array.isArray(ch))out.season16.choices[k]=ch.filter(c=>c===0||c===1).slice(0,3);
       const cur=(out.season16.choices[k]||[]).length;
       if(cur>(out.season16.best[k]||0))out.season16.best[k]=cur;});}
+  /* v17: تطهير حكايات المصب — لا تقدّم بلا درب نهر مكتمل */
+  out.after17={stage:0,done:false,choices:[]};
+  if(sv.after17&&typeof sv.after17==='object'){
+    if(Array.isArray(sv.after17.choices))
+      out.after17.choices=sv.after17.choices.filter(c=>c===0||c===1).slice(0,3);
+    out.after17.stage=clamp(Math.round(sv.after17.stage)||0,0,3);
+    if(out.after17.stage>out.after17.choices.length)
+      out.after17.stage=out.after17.choices.length;
+    out.after17.done=!!sv.after17.done&&out.after17.choices.length>=3;
+    if(out.after17.done)out.after17.stage=3;
+    if(out.after17.stage>0&&!(out.river16&&out.river16.done)){
+      out.after17={stage:0,done:false,choices:[]};}}
   Object.keys(out.achievements).forEach(k=>{
     if(!['unlocked','claimed'].includes(out.achievements[k]))delete out.achievements[k];});
   ['catch','bouquet','memory'].forEach(k=>{
@@ -1724,7 +1753,7 @@ function applyConsequence(item){
 }
 
 /* ================= v3: إرث النهايات + تصدير/استيراد ================= */
-const S_THRESHOLD=540; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
+const S_THRESHOLD=556; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
 function computeLegacy(){
   const rels=Object.values(S.relations||{});
   const avgRel=rels.length?rels.reduce((a,b)=>a+b,0)/rels.length:0;
@@ -1744,9 +1773,11 @@ function computeLegacy(){
   const album15Stage=(S.album15&&S.album15.stage)||0;
   const river16Stage=(S.river16&&S.river16.stage)||0;
   const season16Best=season16BestSum();
+  const after17Stage=(S.after17&&S.after17.stage)||0;
+  const finale17=season17FinaleDone();
   const systemsUsed=[arcStages>0,escortDone>0,initDone>0,gentleDone>0,chainDone>0,
     starDone,pqDone>0,((S.side&&S.side.done)||0)>0,caseSolved>0,
-    refusalDone,styleEvDone>0,after14Stage>0,album15Stage>0,river16Stage>0,season16Best>0].filter(Boolean).length;
+    refusalDone,styleEvDone>0,after14Stage>0,album15Stage>0,river16Stage>0,season16Best>0,after17Stage>0,finale17].filter(Boolean).length;
   /* سقوف لكل مكوّن جديد: القصة وحدها لا تصنع S أبدًا */
   const score=Math.round(S.clues.length*4+Math.min(24,(S.trust||0)*2)+Math.max(0,S.attempts)*5
     +Math.min(60,S.popularity||0)+avgRel/2+Math.min(60,((S.side&&S.side.done)||0)*6)
@@ -1756,15 +1787,15 @@ function computeLegacy(){
     +Math.min(10,initDone*2)+Math.min(10,gentleDone*2)
     +Math.min(20,chainUnique*2)+Math.min(10,branchCount*2)+Math.min(10,caseSolved*5)
     +(refusalDone?6:0)+Math.min(6,styleEvDone*2)+Math.min(12,after14Stage*3)+Math.min(12,album15Stage*3)
-    +Math.min(12,river16Stage*3)+Math.min(12,season16Best*2)
-    +(starDone?8:0)+Math.min(15,systemsUsed));
-  const grade=(score>=S_THRESHOLD&&album15Stage>=4&&river16Stage>=4&&season16CurrentDone())?'S':score>=240?'A':score>=155?'B':'C'; /* v16: بوابة S تتطلب ألبومًا ودرب نهر ومهرجان موسم حالي كاملين */
+    +Math.min(12,river16Stage*3)+Math.min(15,season16Best*2)+Math.min(9,after17Stage*3)
+    +(starDone?8:0)+Math.min(17,systemsUsed));
+  const grade=(score>=S_THRESHOLD&&album15Stage>=4&&river16Stage>=4&&after17Stage>=3&&finale17)?'S':score>=240?'A':score>=155?'B':'C'; /* v17: بوابة S تتطلب ألبومًا ودرب نهر وحكايات مصب وختام موسم حالي كاملين */
   const title={S:'إرث ذهبي 🏅',A:'إرث لامع ✨',B:'إرث دافئ 💛',C:'إرث بداية 🌱'}[grade];
   const best=Object.entries(S.relations||{}).sort((a,b)=>b[1]-a[1])[0];
   return{score,grade,title,avgRel:Math.round(avgRel),
     bestFriend:best?NPCS[best[0]].name+' ('+best[1]+')':'—',
     sideDone:(S.side&&S.side.done)||0,pqDone,avgBond:Math.round(avgBond()),
-    chainUnique,refusalDone,styleEvDone,after14Stage,album15Stage,river16Stage,season16Best,decisions:Object.keys(S.decisions||{}).length,
+    chainUnique,refusalDone,styleEvDone,after14Stage,album15Stage,river16Stage,season16Best,after17Stage,decisions:Object.keys(S.decisions||{}).length,
     memories:totalMemories(),arcStages,escortDone,initDone,gentleDone,chainDone,branchCount,starDone,systemsUsed,caseSolved};
 }
 function legacyHtml(){
@@ -1780,8 +1811,8 @@ function legacyHtml(){
     ' • ليلة النجوم '+(lg.starDone?'✅':'⏳')+' • قضايا ثانية محلولة '+lg.caseSolved+
     '<br>جولات شخصيات فريدة '+lg.chainUnique+'/10 • قوس رفض الاعتراف '+(lg.refusalDone?'✅':'⏳')+
     ' • أحداث أسلوب '+lg.styleEvDone+' • فصل ما بعد النهاية '+lg.after14Stage+'/4 محطات'+
-    ' • ألبوم المدينة '+lg.album15Stage+'/4 محطات • درب النهر '+lg.river16Stage+'/4'+' • مهرجانات مواسم '+lg.season16Best+'/8 محطات'+
-    ' • أنظمة مستخدمة '+lg.systemsUsed+'/15</div>';
+    ' • ألبوم المدينة '+lg.album15Stage+'/4 محطات • درب النهر '+lg.river16Stage+'/4'+' • مهرجانات مواسم '+lg.season16Best+'/12 محطة • حكايات المصب '+lg.after17Stage+'/3'+
+    ' • أنظمة مستخدمة '+lg.systemsUsed+'/17</div>';
 }
 function saveChecksum(str){
   let x=7;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;
@@ -1789,15 +1820,15 @@ function saveChecksum(str){
 }
 function exportSaveCode(){
   S.player={x:player.x,y:player.y};
-  const payload=JSON.stringify({v:16,save:S});
-  const code='HC16.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
+  const payload=JSON.stringify({v:17,save:S});
+  const code='HC17.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
   const el=$('saveCode');if(el)el.value=code;
   return code;
 }
 function importSaveCode(code){
   try{
     const parts=String(code||'').trim().split('.');
-    if(parts.length!==3||!/^HC(16|1[0-5]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
+    if(parts.length!==3||!/^HC(17|16|1[0-5]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
     const payload=decodeURIComponent(escape(atob(parts[1])));
     if(saveChecksum(payload)!==parts[2])return{ok:false,reason:'مجموع التحقق لا يطابق — الكود تالف'};
     const data=JSON.parse(payload);
@@ -4219,7 +4250,7 @@ function sideGoals(){
 }
 function renderJournal(){
   checkAchievements(true);
-  if(typeof renderAlbumCard==='function')renderAlbumCard();renderRiverCard16();
+  if(typeof renderAlbumCard==='function')renderAlbumCard();renderRiverCard16();renderAfterCard17();
   const w=weatherForDay(S.day),ev=DAILY_EVENTS[clamp(S.day,1,8)];
   const sty=playStyle();
   $('journalSummary').innerHTML='اليوم <b>'+Math.min(S.day,8)+'</b> • الطقس '+w.icon+' <b>'+w.name+'</b> — '+w.desc+
@@ -5553,6 +5584,7 @@ function renderAlbumCard(){
 function applyCalm15(){
   document.body.classList.toggle('calm-motion',!!S.calm15);
   if(typeof applySeasonFx16==='function')applySeasonFx16();
+  if(typeof applyHeartsFx17==='function')applyHeartsFx17();
   const b=$('calmBtn');if(b){b.setAttribute('aria-pressed',String(!!S.calm15));
     b.textContent=S.calm15?'🕊️ الحركة الهادية: تعمل':'🕊️ الحركة الهادية: مطفأة';}
 }
@@ -5573,8 +5605,8 @@ function buildMenuTabs15(){
   const card=panel.querySelector('.card');if(!card)return;
   const groups={play:['saveBtn','hc9CaseBtn','hc9ShareBtn','menuRelationsBtn','menuJournalBtn',
       'menuGamesBtn','menuEventBtn','styleEventBtn','menuPostBtn','menuEpiBtn','menuGentleBtn',
-      'menuStarBtn','after14Btn','album15Btn','river16Btn','season16Btn','menuHelpBtn','restartDayBtn','menuNewBtn'],
-    sound:['volMusic','volSfx','volAmb','hapticsBtn','qualityBtn','calmBtn','seasonTuneBtn','menuAmbBtn',
+      'menuStarBtn','after14Btn','album15Btn','river16Btn','season16Btn','after17Btn','menuHelpBtn','restartDayBtn','menuNewBtn'],
+    sound:['volMusic','volSfx','volAmb','hapticsBtn','qualityBtn','calmBtn','seasonTuneBtn','riverTuneBtn','menuAmbBtn',
       'menuFontBtn','menuContrastBtn','menuVol','menuSoundBtn','menuMusicBtn'],
     save:['slotBox','saveCode','exportBtn','importBtn']};
   const secs={};
@@ -5614,40 +5646,55 @@ const SEASON16={
             {t:'⛄ ابنِ رجل ثلج بقلب أحمر عند النافورة',reply:[L('ريم','أول رجل ثلج في المدينة عنده قلب… وعدّاده صفر.')],fx:()=>{gainRelation('reem',6);gainPop(2);}}]},
   {place:'مقهى النجوم — ليلة شتوية طويلة',lines:[L('سلمى','الشتا بيطوّل الليل عشان الحكايات تكمل يا سامي.')],
    choices:[{t:'📖 اقرأ حكاية شتوية لأطفال الحي',reply:[L('سلمى','صوتك بقى جزء من شتا الحي ده.')],fx:()=>{gainRelation('salma',6);gainPop(3);}},
-            {t:'🎻 اطلب من يوسف عزفًا هادئًا للمقهى كله',reply:[L('يوسف','العود بيحب البرد… بيخليه يغنّي أعمق.')],fx:()=>{gainRelation('youssef',6);gainCoins(6);}}]}]},
+            {t:'🎻 اطلب من يوسف عزفًا هادئًا للمقهى كله',reply:[L('يوسف','العود بيحب البرد… بيخليه يغنّي أعمق.')],fx:()=>{gainRelation('youssef',6);gainCoins(6);}}]},
+  {place:'ختام الشتاء — أطول ليلة في السنة',lines:[L('ريم','أطول ليلة يا سامي… المدينة كلها صاحية تستنى الفجر.')],
+   choices:[{t:'🕯️ شمعة في كل نافذة حتى الفجر',reply:[L('ريم','المدينة بقت منارة واحدة كبيرة.')],fx:()=>{gainRelation('reem',7);gainPop(4);}},
+            {t:'🌌 سهرة نجوم شتوية على سطح المقهى',reply:[L('سلمى','الشتا والنجوم… ما فيش أجمل.')],fx:()=>{gainRelation('salma',7);S.trust+=1;}}]}]},
  spring:{name:'الربيع',icon:'🌸',notes:[523,587,659,784],stations:[
   {place:'حديقة الحي — أول زهرة في الموسم',lines:[L('منى','الربيع وصل قبل ما الورد يجهّز نفسه يا سامي!')],
    choices:[{t:'🌷 ازرع صف ورد باسم أهل الحي',reply:[L('منى','كل وردة هتفكّرهم إن المدينة بتتولد كل سنة.')],fx:()=>{gainRelation('mona',6);gainPop(3);}},
             {t:'🦋 صوّر الفراشات وعلّقها في ركن الورد',reply:[L('منى','ركني بقى معرض ربيع كامل.')],fx:()=>{gainRelation('mona',5);gainCoins(8);}}]},
   {place:'مدرسة الحي — معرض رسم الربيع',lines:[L('ناديا','الأطفال رسموا المدينة مزهرة… ناقصهم حكم عادل.')],
    choices:[{t:'🎨 احكم على الرسوم وامنح كل طفل لقبًا',reply:[L('ناديا','كل طفل خرج فايز… دي عدالة الربيع.')],fx:()=>{gainRelation('nadia',6);gainPop(3);}},
-            {t:'🖼️ علّق الرسوم الفائزة في سوق الحي',reply:[L('ناديا','السوق بقى أجمل معرض في المدينة.')],fx:()=>{gainRelation('nadia',5);S.trust+=1;}}]}]},
+            {t:'🖼️ علّق الرسوم الفائزة في سوق الحي',reply:[L('ناديا','السوق بقى أجمل معرض في المدينة.')],fx:()=>{gainRelation('nadia',5);S.trust+=1;}}]},
+  {place:'ختام الربيع — عيد الزهر الكبير',lines:[L('منى','آخر زهرة ربيع يا سامي، والحي كله مزين.')],
+   choices:[{t:'💐 موكب زهور يجوب شوارع الحي',reply:[L('منى','الربيع مشي في شوارعنا بنفسه.')],fx:()=>{gainRelation('mona',7);gainPop(4);}},
+            {t:'🌱 ازرع شجرة الموسم في حديقة الحي',reply:[L('ناديا','شجرة تكبر مع أطفال الحي.')],fx:()=>{gainRelation('nadia',7);S.trust+=1;}}]}]},
  summer:{name:'الصيف',icon:'☀️',notes:[659,784,880,1046],stations:[
   {place:'ضفة النهر — مهرجان الصيف الكبير',lines:[L('عمر','الصيف يا سامي! النهر بينادي والمدينة كلها برّه.')],
    choices:[{t:'🚣 نظّم سباق قوارب ورقية للأطفال',reply:[L('عمر','قاربي خسر… وضحكتي كسبت.')],fx:()=>{gainRelation('omar',6);gainPop(3);}},
             {t:'🍉 وزّع بطيخًا مثلجًا على الضفة كلها',reply:[L('عمر','أنت رسميًا وزير صيف المدينة.')],fx:()=>{gainRelation('omar',5);gainCoins(6);}}]},
   {place:'سطح مقهى النجوم — سينما صيفية مفتوحة',lines:[L('سلمى','شاشة على السطح ونجوم فوقها… اختار فيلم الليلة.')],
    choices:[{t:'🎬 فيلم عن مدينة تتعلم تسمع قلوبها',reply:[L('سلمى','الحي كله حس إن الفيلم عنه.')],fx:()=>{gainRelation('salma',6);gainPop(3);}},
-            {t:'🌙 ليلة حكايات بدل الفيلم، كل واحد يحكي ذكرى',reply:[L('ريم','ذكرياتنا بقت أحلى من أي فيلم.')],fx:()=>{gainRelation('reem',6);S.trust+=1;}}]}]},
+            {t:'🌙 ليلة حكايات بدل الفيلم، كل واحد يحكي ذكرى',reply:[L('ريم','ذكرياتنا بقت أحلى من أي فيلم.')],fx:()=>{gainRelation('reem',6);S.trust+=1;}}]},
+  {place:'ختام الصيف — آخر غروب طويل',lines:[L('عمر','آخر غروب صيفي طويل يا سامي… ودّعه على مهلك.')],
+   choices:[{t:'🏖️ يوم شاطئ جماعي عند المصب',reply:[L('عمر','الصيف خلص بضحكة جماعية.')],fx:()=>{gainRelation('omar',7);gainPop(4);}},
+            {t:'🎇 ألعاب ضوئية هادئة فوق النهر',reply:[L('ريم','السما كتبت اسم المدينة بالنور.')],fx:()=>{gainRelation('reem',7);gainCoins(6);}}]}]},
  autumn:{name:'الخريف',icon:'🍂',notes:[440,523,587,659],stations:[
   {place:'شارع الشجر — سجادة أوراق ذهبية',lines:[L('ليلى','الخريف بيفرش المدينة دهب يا سامي… امشِ على مهلك.')],
    choices:[{t:'🍁 اجمع أجمل ورقة واهدِها لأمي',reply:[L('أمي','ورقة خريف من ابني… دي عندي بموسم كامل.')],fx:()=>{gainRelation('mom',7);gainPop(2);}},
             {t:'📚 اقرأ شعرًا تحت الشجرة الكبيرة للمارة',reply:[L('ليلى','الشعر والورق المتساقط… لوحة كاملة.')],fx:()=>{gainRelation('layla',6);gainPop(3);}}]},
   {place:'سوق الحي — مهرجان الحصاد',lines:[L('عم فادي','الحصاد وصل يا ابني، والمدينة بتعدّ نعمها… من غير عدّاد.')],
    choices:[{t:'🧺 ساعد البائعين في ترتيب أكشاك الحصاد',reply:[L('عم فادي','إيدك بقت من أهل السوق يا سامي.')],fx:()=>{gainRelation('fadi',6);gainCoins(8);}},
-            {t:'🥧 مسابقة أطيب فطيرة حصاد بين الجيران',reply:[L('منى','فطيرة أمي كسبت… والكل كسب.')],fx:()=>{gainRelation('mona',5);gainPop(3);}}]}]}};
+            {t:'🥧 مسابقة أطيب فطيرة حصاد بين الجيران',reply:[L('منى','فطيرة أمي كسبت… والكل كسب.')],fx:()=>{gainRelation('mona',5);gainPop(3);}}]},
+  {place:'ختام الخريف — ليلة الشكر',lines:[L('أمي','قبل ما الشتا ييجي يا ابني، المدينة بتقول شكرًا.')],
+   choices:[{t:'🍲 مائدة شكر مفتوحة لأهل الحي',reply:[L('أمي','المائدة جمعت قلوب الحي كلها.')],fx:()=>{gainRelation('mom',8);gainPop(4);}},
+            {t:'📦 صناديق خير من حصاد الموسم للمحتاجين',reply:[L('عم فادي','الحصاد الحقيقي هو اللي يتقسم.')],fx:()=>{gainRelation('fadi',7);S.trust+=1;}}]}]}};
 function season16Of(date){const m=(date||new Date()).getMonth();
   return m===11||m<=1?'winter':m<=4?'spring':m<=7?'summer':'autumn';}
 function season16BestSum(){const b=(S.season16&&S.season16.best)||{};
-  return ['winter','spring','summer','autumn'].reduce((a,k)=>a+Math.min(2,b[k]||0),0);}
+  return ['winter','spring','summer','autumn'].reduce((a,k)=>a+Math.min(3,b[k]||0),0);}
 function season16DoneCount(){const b=(S.season16&&S.season16.best)||{};
   return ['winter','spring','summer','autumn'].filter(k=>(b[k]||0)>=2).length;}
 function season16CurrentDone(){return !!S.season16&&((S.season16.best||{})[season16Of()]||0)>=2;}
+function season17FinaleDone(){return !!S.season16&&((S.season16.best||{})[season16Of()]||0)>=3;}
+function season17FinaleCount(){const b=(S.season16&&S.season16.best)||{};
+  return ['winter','spring','summer','autumn'].filter(k=>(b[k]||0)>=3).length;}
 function startSeason16(){
   if(!S.season16)S.season16={best:{},choices:{}};
   const k=season16Of(),def=SEASON16[k];
   const cur=(S.season16.choices[k]||[]).length;
-  if(cur>=2){S.season16.choices[k]=[];} /* إعادة قراءة الموسم دون فقدان إنجازه */
+  if(cur>=3){S.season16.choices[k]=[];} /* إعادة قراءة الموسم دون فقدان إنجازه */
   saveGame(true);openSeason16Stage((S.season16.choices[k]||[]).length);
   return{ok:true,season:k,stage:(S.season16.choices[k]||[]).length};}
 function openSeason16Stage(n){
@@ -5662,14 +5709,15 @@ function openSeason16Stage(n){
     addJournal(def.icon,'مهرجان '+def.name+' — '+sc.place+': '+ch.t);
     saveGame(true);checkAchievements();applySeason16Btn();
     if(n<def.stations.length-1){openSeason16Stage(n+1);return;}
-    announce16('اكتمل مهرجان موسم '+def.name+' في مدينة القلوب');
+    announce16('اكتمل مهرجان موسم '+def.name+' بمحطته الختامية في مدينة القلوب');
+    AudioSys.ensure();[659,784,988,1319].forEach((f,i)=>AudioSys.tone(f,i*.14,.36,'triangle',.09,true));
     openDialogue([L('ريم','مهرجان '+def.name+' خلص يا سامي… والموسم الجاي له حكاية تانية.'),
       L('سامي','كل موسم والمدينة بتتولد من جديد، وأنا فيها.')],null,null);}}));
   openDialogue(intro.concat(sc.lines),choices,null);}
 function applySeason16Btn(){const b=$('season16Btn');if(!b)return;
   const k=season16Of(),def=SEASON16[k];
   const cur=S.season16?((S.season16.choices[k]||[]).length):0;
-  b.textContent=def.icon+' مهرجان موسم '+def.name+(season16CurrentDone()?' — مكتمل ✅ (أعد قراءته)':cur?' ('+cur+'/2)':' — محطتان جديدتان');}
+  b.textContent=def.icon+' مهرجان موسم '+def.name+(season17FinaleDone()?' — مكتمل بختامه ✅ (أعد قراءته)':cur?' ('+cur+'/3)':' — ثلاث محطات بختام الموسم');}
 function playSeasonTune16(){const k=season16Of(),def=SEASON16[k];
   AudioSys.ensure();def.notes.forEach((f,i)=>AudioSys.tone(f,i*.16,.34,'triangle',.09,true));
   toast(def.icon+' نغمة موسم '+def.name,2200);return def.notes.slice();}
@@ -5754,7 +5802,7 @@ function renderRiverCard16(){
   card.textContent='';
   const h=document.createElement('b');
   h.textContent='🌊 درب النهر القديم — '+((S.river16&&S.river16.stage)||0)+'/4 محطات'+
-    ' • 🎪 مهرجانات المواسم '+season16BestSum()+'/8 محطات ('+season16DoneCount()+'/4 فصول)';
+    ' • 🎪 مهرجانات المواسم '+season16BestSum()+'/12 محطة ('+season16DoneCount()+'/4 فصول، ختامات '+season17FinaleCount()+'/4)';
   card.appendChild(h);
   const done=(S.river16&&S.river16.choices)||[];
   if(!done.length){const p=document.createElement('div');
@@ -5765,10 +5813,99 @@ function renderRiverCard16(){
   ['winter','spring','summer','autumn'].forEach(k=>{
     const best=(S.season16&&S.season16.best[k])||0;if(!best)return;
     const d=document.createElement('div');
-    d.textContent=SEASON16[k].icon+' مهرجان '+SEASON16[k].name+': '+best+'/2 محطات';
+    d.textContent=SEASON16[k].icon+' مهرجان '+SEASON16[k].name+': '+best+'/3 محطات';
     card.appendChild(d);});}
 
-buildMenuTabs15();applyCalm15();applyAlbum15Btn();applyRiver16Btn();applySeason16Btn();applySeasonFx16();applySeasonBadge16();
+
+/* ================= v17: حكايات المصب + قلوب عائمة + نغمة نهر ================= */
+const AFTER17=[
+ {place:'شاطئ المصب — أول صباح بعد الدرب',lines:[L('ريم','الدرب خلص يا سامي، بس المصب له حكاياته… البحر بيستقبل النهر كل يوم من جديد.'),L('عم فادي','اللي يوصل للمصب يا ابني بيتعلم إن النهايات بدايات متنكرة.')],
+  choices:[{t:'🐚 اجمع أصدافًا واهدِ كل صديق صدفة بحكاية',reply:[L('ريم','كل صدفة فيها صوت البحر… وحكاية منك.')],fx:()=>{gainRelation('reem',6);gainPop(3);}},
+           {t:'⚓ ساعد الصيادين في فرز صيد الصباح',reply:[L('عم فادي','إيدك بقت من أهل الشاطئ كمان.')],fx:()=>{gainRelation('fadi',6);gainCoins(8);}}]},
+ {place:'فنار المدينة القديم — حارس المصب',lines:[L('سلمى','الفنار ده بينوّر من مية سنة يا سامي… وما حدش فاكر اسم اللي بناه.')],
+  choices:[{t:'🔦 أعد إضاءة الفنار في احتفال صغير',reply:[L('سلمى','النور رجع، والمدينة افتكرت حارسها.')],fx:()=>{gainRelation('salma',7);gainPop(4);}},
+           {t:'📜 اكتب تاريخ الفنار على لوحة عند قاعدته',reply:[L('ناديا','الذاكرة المكتوبة ما بتطفاش.')],fx:()=>{gainRelation('nadia',6);S.trust+=1;}}]},
+ {place:'غروب المصب الأخير — حيث يبدأ كل شيء',lines:[L('ريم','آخر حكاية في المصب يا سامي… ولا هي أول حكاية في اللي جاي؟'),L('سامي','القلوب زي النهر يا ريم: ما بتقفش عند مصب، بتكمل في بحر أوسع.')],
+  choices:[{t:'🌅 غروب جماعي لكل أهل الدرب والمصب',reply:[L('ريم','أحلى ختام… لأنه مش ختام أصلًا.')],fx:()=>{gainRelation('reem',8);gainPop(4);}},
+           {t:'💌 زجاجة رسائل أمنيات تُلقى في البحر',reply:[L('سلمى','أمنيات المدينة سافرت مع الموج.')],fx:()=>{gainRelation('salma',6);gainPop(3);S.trust+=1;}}]}];
+function after17Unlocked(){return !!(S.river16&&S.river16.done);}
+function startAfter17(){
+  if(!S.after17)S.after17={stage:0,done:false,choices:[]};
+  if(!after17Unlocked()){toast('🌅 حكايات المصب تُفتح بعد إكمال درب النهر القديم',3400);
+    return{ok:false,reason:'locked'};}
+  if(S.after17.done){S.after17.stage=0;S.after17.choices=[];S.after17.done=false;}
+  saveGame(true);openAfter17Stage(S.after17.stage);
+  return{ok:true,stage:S.after17.stage};}
+function openAfter17Stage(n){
+  const sc=AFTER17[n];if(!sc)return;
+  let intro=[];
+  if(n===0){const last=(S.river16&&S.river16.choices)?S.river16.choices[3]:null;
+    intro=last===0?[L('سامي','لسه فاكر غروب الدرب الجماعي… والمصب بيكمل الحكاية.')]
+      :last===1?[L('سامي','الشجرة اللي زرعتها عند المصب كبرت… وحكاياتها بدأت.')]:[];}
+  else{const prev=S.after17.choices[n-1];
+    intro=prev===0?[L('سامي','اختياري اللي فات على الشاطئ لسه صداه في وداني…')]
+      :prev===1?[L('سامي','مشيت على مهلي في المحطة اللي فاتت، والموج ماشي على مهله.')]:[];}
+  const choices=sc.choices.map((ch,i)=>({t:ch.t,reply:ch.reply,then:()=>{
+    ch.fx();S.after17.choices[n]=i;S.after17.stage=n+1;haptic(20);
+    addJournal('🌅','حكايات المصب — '+sc.place+': '+ch.t);
+    if(n<AFTER17.length-1){saveGame(true);checkAchievements();applyAfter17Btn();openAfter17Stage(n+1);return;}
+    S.after17.done=true;saveGame(true);checkAchievements();applyAfter17Btn();updateHUD();
+    announce16('اكتملت حكايات المصب بثلاث محطات');
+    AudioSys.ensure();[523,659,784,1046].forEach((f,i)=>AudioSys.tone(f,i*.15,.38,'sine',.09,true));
+    openDialogue([L('ريم','خلصت حكايات المصب يا سامي… بس البحر لسه بيحكي.'),
+      L('سامي','وإحنا بنسمع، بقلوبنا مش بعدّاداتنا.')],null,null);}}));
+  openDialogue(intro.concat(sc.lines),choices,null);}
+function applyAfter17Btn(){const b=$('after17Btn');if(!b)return;
+  b.textContent=(S.after17&&S.after17.done)?'🌅 حكايات المصب: مكتملة 🏖️ (أعد قراءتها)':
+    '🌅 حكايات المصب — ما بعد درب النهر'+((S.after17&&S.after17.stage)?' ('+S.after17.stage+'/3)':'');}
+if($('after17Btn'))$('after17Btn').onclick=()=>{AudioSys.click();
+  $('menuPanel').classList.add('hidden');startAfter17();};
+function playRiverTune17(){const notes=[330,392,494,587,784];
+  AudioSys.ensure();notes.forEach((f,i)=>AudioSys.tone(f,i*.17,.36,'sine',.09,true));
+  toast('🎵 نغمة درب النهر',2200);return notes.slice();}
+if($('riverTuneBtn'))$('riverTuneBtn').onclick=()=>{playRiverTune17();};
+/* قلوب عائمة خفيفة: تحترم الحركة الهادية والجودة الخفيفة وتتوقف عند إخفاء التبويب */
+function applyHeartsFx17(){
+  let host=$('heartsFx17');
+  if(S.calm15||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    if(host)host.remove();return;}
+  if(host)return;
+  host=document.createElement('div');host.id='heartsFx17';
+  host.setAttribute('aria-hidden','true');
+  const count=window.__hcQuality==='light'?5:12;
+  for(let i=0;i<count;i++){const s=document.createElement('span');
+    const size=8+((i*5)%10);
+    s.style.width=size+'px';s.style.height=size+'px';
+    s.style.left=((i*61)%100)+'vw';
+    s.style.animationDuration=(11+(i%6)*2.7)+'s';
+    s.style.animationDelay=(-(i*1.73)%14)+'s';
+    host.appendChild(s);}
+  document.body.appendChild(host);}
+document.addEventListener('visibilitychange',()=>{
+  const host=$('heartsFx17');if(host)host.classList.toggle('paused',document.hidden);
+  const fx=$('seasonFx');if(fx)fx.style.animationPlayState=document.hidden?'paused':'';
+  if(fx)[...fx.children].forEach(c=>c.style.animationPlayState=document.hidden?'paused':'');});
+/* بطاقة حكايات المصب في اليوميات، نص معقّم عبر textContent */
+function renderAfterCard17(){
+  const host=$('achievementsList');if(!host||!host.parentNode)return;
+  let card=$('after17Card');
+  if(!card){card=document.createElement('div');card.id='after17Card';card.className='mouthCard';
+    const river=$('river16Card');
+    if(river&&river.parentNode)river.parentNode.insertBefore(card,river.nextSibling);
+    else host.parentNode.insertBefore(card,host);}
+  card.textContent='';
+  const h=document.createElement('b');
+  h.textContent='🌅 حكايات المصب — '+((S.after17&&S.after17.stage)||0)+'/3 محطات'+
+    ((S.after17&&S.after17.done)?' • مكتملة 🏖️':'');
+  card.appendChild(h);
+  const done=(S.after17&&S.after17.choices)||[];
+  if(!done.length){const p=document.createElement('div');
+    p.textContent=after17Unlocked()?'الحكايات مفتوحة من القائمة — ابدأ من شاطئ المصب.'
+      :'تُفتح بعد إكمال درب النهر القديم.';card.appendChild(p);}
+  done.forEach((c,i)=>{const d=document.createElement('div');
+    d.textContent='• '+AFTER17[i].place+': '+AFTER17[i].choices[c].t;card.appendChild(d);});}
+
+buildMenuTabs15();applyCalm15();applyAlbum15Btn();applyRiver16Btn();applySeason16Btn();applySeasonFx16();applySeasonBadge16();applyAfter17Btn();applyHeartsFx17();
 </script>
 <script src="three.min.js"></script>
 <script src="../shared3d/pack.js"></script>
