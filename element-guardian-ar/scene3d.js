@@ -1,4 +1,4 @@
-/* حارس العناصر — مشهد Three.js 3D حقيقي بعمق، يعكس اللاعب والأعداء (S.p / S.enemies) */
+/* حارس العناصر — مشهد Three.js 3D بأصول CC0 مرخصة (Poly Haven PBR/HDRI + Kenney glTF عبر ../shared3d)، يعكس اللاعب والأعداء */
 (function(){
 'use strict';
 if(!window.THREE)return;
@@ -13,6 +13,17 @@ var renderer,scene,camera,hero,enemyPool=[],projPool=[],clouds=[],waterfalls=[],
 var SC=0.045; // world 5600 -> 252 units along X
 function X(x){return x*SC}
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.8:r,metalness:m==null?.05:m})}
+var M={};
+function pbrMats(){if(M.grass||!window.Shared3D)return;
+ M.grass=Shared3D.mat('grass',0xffffff,70,7);
+ M.lane=Shared3D.mat('cobble',0xe8d9b8,60,1.4);
+ M.rock=Shared3D.mat('rock',0xcfd8e2,3,3);
+ M.snow=Shared3D.mat('snow',0xffffff,2,2);
+ M.plaster=Shared3D.mat('plaster',0xfff2d8,1.5,3);
+ M.wood=Shared3D.mat('wood',0xffffff,3,1);
+ M.sand=Shared3D.mat('sand',0xffffff,8,3);}
+function decor(name,x,y,z,scale,ry){if(!window.Shared3D)return;
+ Shared3D.model(name,function(g){g.position.set(x,y||0,z);g.scale.set(scale,scale,scale);g.rotation.y=ry||0;scene.add(g)});}
 function box(w,h,d,c,x,y,z,parent){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;(parent||scene).add(o);return o}
 function cone(r,h,c,x,y,z,parent,seg){var o=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||8),typeof c==='object'?c:mat(c,.9,0));o.position.set(x,y,z);o.castShadow=true;(parent||scene).add(o);return o}
 function sph(r,c,x,y,z,parent){var o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),typeof c==='object'?c:mat(c,.85,0));o.position.set(x,y,z);o.castShadow=true;(parent||scene).add(o);return o}
@@ -43,32 +54,37 @@ function tree(x,z,s,c){
 }
 function buildWorld(){
  // ground strip with depth: playable lane + foreground/background
- var ground=new THREE.Mesh(new THREE.BoxGeometry(280,1,26),mat(0x3d6b35,.95,0));
+ pbrMats();var ground=new THREE.Mesh(new THREE.BoxGeometry(280,1,26),M.grass||mat(0x3d6b35,.95,0));
  ground.position.set(126,-.5,-2);ground.receiveShadow=true;scene.add(ground);
- var lane=new THREE.Mesh(new THREE.BoxGeometry(280,.12,4.6),mat(0xc9a86a,.95,0));
+ var lane=new THREE.Mesh(new THREE.BoxGeometry(280,.12,4.6),M.lane||mat(0xc9a86a,.95,0));
  lane.position.set(126,.06,0);lane.receiveShadow=true;scene.add(lane);
  // four nation zones tint + landmarks (air, water, earth, fire along the world)
  var zones=[{c:0xbfe8ff,g:0x7fb069},{c:0x2ea8ff,g:0x3d8b6b},{c:0x7ac74f,g:0x5d7a35},{c:0xff7a2e,g:0x6b4a35}];
  zones.forEach(function(zn,zi){
    var cx=zi*63+31;
-   var tint=new THREE.Mesh(new THREE.BoxGeometry(63,.14,25),mat(zn.g,.95,0));
+   var tintMat=M.grass?M.grass.clone():null;if(tintMat)tintMat.color.set(zn.g).multiplyScalar(1.5);
+   var tint=new THREE.Mesh(new THREE.BoxGeometry(63,.14,25),tintMat||mat(zn.g,.95,0));
    tint.position.set(cx,.02,-2);tint.receiveShadow=true;scene.add(tint);
    // mountains backdrop
    for(var i=0;i<5;i++){var mx=cx-26+i*13+((i*7+zi*3)%5);
-     cone(7+(i%3)*2.2,11+(i%3)*3.4,zi===3?0x5a3a30:0x4a6b7a,mx,4.6,-17-(i%2)*4,scene,7);
-     cone(2.4,3.4,0xffffff,mx,10.6+(i%3)*3.4,-17-(i%2)*4,scene,7);}
+     var mMat=M.rock?M.rock.clone():null;if(mMat)mMat.color.set(zi===3?0xd8a888:0xc4d4e2);
+     cone(7+(i%3)*2.2,11+(i%3)*3.4,mMat||(zi===3?0x5a3a30:0x4a6b7a),mx,4.6,-17-(i%2)*4,scene,7);
+     cone(2.4,3.4,M.snow||0xffffff,mx,10.6+(i%3)*3.4,-17-(i%2)*4,scene,7);}
    // trees & rocks rows (depth layers)
+   var treeNames=['pine','palm','tree','pine'];
    for(var j=0;j<10;j++){var tx=cx-28+j*6.1+((j*13+zi)%3)*.6;
-     tree(tx,-6.5-((j+zi)%3)*1.6,.8+((j*7)%5)*.14,zi===3?0x8b5a2e:(zi===1?0x1e9e7a:0x2e8b57));
-     if(j%3===0)tree(tx+1.6,4.6,.62,zi===3?0xa06a35:0x37a05f);
-     if(j%4===1){var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.5+((j)%3)*.18),mat(0x7a7f8a,.95,0));
-       rock.position.set(tx+1,.3,-3.6);rock.castShadow=true;scene.add(rock)}}
+     decor(treeNames[zi],tx,0,-6.5-((j+zi)%3)*1.6,1.7+((j*7)%5)*.3,j*1.3+zi);
+     if(j%3===0)decor(treeNames[zi],tx+1.6,0,4.6,1.25,j);
+     if(j%4===1)decor('cliff',tx+1,0,-3.6,1.1+(j%3)*.35,j*2.1);
+     if(j%3===1)decor('bush',tx-1.2,0,3.4,1.8,j);
+     if(zi===2&&j%3===0)decor('flower',tx+.8,0,2.8,1.6,j);
+     if(zi===1&&j%4===2)decor('mushroom',tx-.8,0,-4.2,1.7,j);}
    // nation shrine: pillars + floating crystal
    var sx=cx;
-   [-2.2,2.2].forEach(function(dx){var p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,5.4,10),mat(0xe8dcc0,.8,0));
+   [-2.2,2.2].forEach(function(dx){var p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,5.4,10),M.plaster||mat(0xe8dcc0,.8,0));
      p.position.set(sx+dx,2.7,-7.5);p.castShadow=true;scene.add(p);
      box(1.2,.5,1.2,zn.c,sx+dx,5.65,-7.5)});
-   box(6.4,.55,1.4,0xe8dcc0,sx,6.15,-7.5);
+   box(6.4,.55,1.4,M.wood||0xe8dcc0,sx,6.15,-7.5);decor('fence',sx-4.4,0,-5.6,3.4,0);decor('fence',sx+4.4,0,-5.6,3.4,0);
    var cry=new THREE.Mesh(new THREE.OctahedronGeometry(1.05),new THREE.MeshBasicMaterial({color:zn.c}));
    cry.position.set(sx,4.1,-7.5);scene.add(cry);crystals.push(cry);
    var cl=new THREE.PointLight(zn.c,26,20);cl.position.set(sx,4.4,-6);scene.add(cl);
@@ -79,14 +95,15 @@ function buildWorld(){
  var pool=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,.24,20),new THREE.MeshBasicMaterial({color:0x2ea8ff,transparent:true,opacity:.8}));
  pool.position.set(94,.14,-6.4);scene.add(pool);
  // volcano + flames (fire nation)
- cone(9,13,0x4a2e28,232,5.4,-16,scene,9);
+ var vMat=M.rock?M.rock.clone():null;if(vMat)vMat.color.set(0xb08068);cone(9,13,vMat||0x4a2e28,232,5.4,-16,scene,9);
+ decor('campfire',214,0,-4.4,3.2,0);decor('campfire',226,0,3.8,2.6,1);decor('bridge',94,.1,-4.6,3.4,Math.PI/2);
  var lava=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.4,.7,12),new THREE.MeshBasicMaterial({color:0xff5a1e}));
  lava.position.set(232,11.9,-16);scene.add(lava);flames.push(lava);
  for(var f=0;f<7;f++){var fl=cone(.5,1.7,0xff8a2e,205+f*7,.85,-5.5,scene,7);
    fl.material=new THREE.MeshBasicMaterial({color:f%2?0xffa02e:0xff6a1e});flames.push(fl)}
  // air nation floating isles
- for(var a=0;a<5;a++){var isle=cone(2.6-a*.25,2.2,0x6b8b5a,8+a*12,8.6+(a%2)*1.6,-11,scene,7);
-   isle.rotation.x=Math.PI;tree(8+a*12,-11,.7).position.y=9.6+(a%2)*1.6}
+ for(var a=0;a<5;a++){var isle=cone(2.6-a*.25,2.2,M.rock||0x6b8b5a,8+a*12,8.6+(a%2)*1.6,-11,scene,7);
+   isle.rotation.x=Math.PI;decor('pine',8+a*12,9.6+(a%2)*1.6,-11,1.15,a)}
  // clouds
  for(var c2=0;c2<14;c2++){var cl2=new THREE.Group();
    sph(1.5,0xffffff,0,0,0,cl2).material=mat(0xffffff,1,0);
@@ -102,6 +119,7 @@ function init(){
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
  renderer.setSize(innerWidth,innerHeight);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
  renderer.domElement.id='gl3d';
  renderer.domElement.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;display:block';
  document.body.insertBefore(renderer.domElement,document.body.firstChild);
@@ -109,7 +127,8 @@ function init(){
  scene.background=new THREE.Color(0x9fd4f2);
  scene.fog=new THREE.Fog(0x9fd4f2,55,150);
  camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,320);camera.position.set(24,5.2,15.5);
- scene.add(new THREE.HemisphereLight(0xcfeaff,0x3d5a35,.95));
+ scene.add(new THREE.HemisphereLight(0xcfeaff,0x3d5a35,.8));
+ if(window.Shared3D){Shared3D.env(scene,renderer,'day',.65,false);Shared3D.credits();Shared3D.adaptive(renderer);}
  var sunL=new THREE.DirectionalLight(0xfff2d0,1.9);
  sunL.position.set(18,30,16);sunL.castShadow=true;
  sunL.shadow.mapSize.set(1024,1024);
