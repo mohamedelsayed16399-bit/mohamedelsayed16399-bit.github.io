@@ -1,7 +1,7 @@
 /* playhub-sw:v2 repo=egypt-games hash=b0d63b2d — precache أصول موجودة فقط.
    لا يمس localStorage/IndexedDB (بيانات المستخدم). ينظّف كاشات هذا المشروع فقط
    (Cache Storage مشترك على نطاق github.io كله). */
-const CACHE = 'playhub-egypt-games-b0d63b2d';
+const CACHE = 'playhub-egypt-games-round20261229';
 const PREFIX = 'playhub-egypt-games-';
 const PRECACHE = ["./", "index.html", "manifest.webmanifest", "manifest.json"];
 self.addEventListener('install', (e) => {

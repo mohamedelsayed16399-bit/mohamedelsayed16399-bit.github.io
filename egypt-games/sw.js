@@ -1,5 +1,5 @@
 // Service Worker — إصلاح أوفلاين 2026-12-27 (egypt-games)
-const CACHE='egypt-games-fix20261227-v1-0200a6dd';
+const CACHE='egypt-games-round20261229-v2';
 const CORE=["./", "./index.html", "./sw.js", "./manifest.json", "./icon.svg", "./car/", "./car/index.html", "./roof/", "./roof/index.html", "./fight/", "./fight/index.html", "./nile/", "./nile/index.html", "./tomb/", "./tomb/index.html", "./football/", "./football/index.html"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('egypt-games-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
