@@ -7,8 +7,8 @@ var on=localStorage.getItem(KEY)!=='0';
 var cv2=document.getElementById('game');
 var btn=document.createElement('button');
 btn.id='btn3d';btn.textContent='🧊 3D';
-btn.style.cssText='position:fixed;z-index:99990;top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;min-width:56px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(8,30,34,.85);color:#fff;font-weight:900;font-size:15px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45)';
-document.body.appendChild(btn);
+btn.style.cssText='order:4;flex:none;pointer-events:auto;min-width:56px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(8,30,34,.85);color:#fff;font-weight:900;font-size:15px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45)';
+(document.getElementById('topbar')||document.body).appendChild(btn);
 var renderer,scene,camera,hero,heroActor,enemyPool=[],compPool=[],projPool=[],clouds=[],waterfalls=[],flames=[],crystals=[],t0=performance.now(),frames=0,lastNow=0,heroOrb,heroGlow;
 var SC=0.045;
 var qualityMode='auto',qualityLite=false;
@@ -31,7 +31,7 @@ function applyQuality3D(){
  clouds.forEach(function(c,i){c.visible=!qualityLite||i%3===0});
  if(renderer.domElement.width!==Math.round(innerWidth*targetPR))renderer.setSize(innerWidth,innerHeight);
 }
-setInterval(applyQuality3D,300); // world 5600 -> 252 units along X
+setInterval(function(){applyQuality3D();btn.style.display=document.querySelector('.overlay:not(.hidden)')?'none':'';},300); // world 5600 -> 252 units along X
 function X(x){return x*SC}
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.8:r,metalness:m==null?.05:m})}
 var M={};
@@ -244,7 +244,7 @@ function init(){
  scene.fog=new THREE.Fog(0x9fd4f2,55,150);
  camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,320);camera.position.set(24,5.2,15.5);
  scene.add(new THREE.HemisphereLight(0xcfeaff,0x3d5a35,.8));
- if(window.Shared3D){Shared3D.env(scene,renderer,'day',.65,false);Shared3D.credits();if(qualityMode==='auto')Shared3D.adaptive(renderer);}
+ if(window.Shared3D){Shared3D.env(scene,renderer,'day',.65,false);Shared3D.credits();} /* لا adaptive: الوضع اليدوي/التلقائي تحكمه applyQuality3D وحدها فلا سباق دقة بكسل */
  var sunL=new THREE.DirectionalLight(0xfff2d0,1.9);
  sunL.position.set(18,30,16);sunL.castShadow=!qualityLite;
  sunL.shadow.mapSize.set(1024,1024);
