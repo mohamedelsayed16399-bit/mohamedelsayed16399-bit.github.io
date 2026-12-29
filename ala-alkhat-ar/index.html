@@ -91,7 +91,7 @@ body.inMenu #controls,body.inMenu #hud,body.inMenu #strip,body.inMenu #msg{displ
 body.inMenu #quickBar{display:none}
 #cabSpeed{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:5;display:none;
  background:#0c0f12e6;border:2px solid #ffb52e;border-radius:14px;padding:4px 18px;text-align:center}
-#cabSpeed b{font-size:30px}#cabSpeed small{display:block;font-size:11px;opacity:.85}
+#cabSpeed{padding:2px 12px;bottom:4px}#cabSpeed b{font-size:20px}#cabSpeed small{display:block;font-size:11px;opacity:.85}
 #infoPanel{position:absolute;inset:0;z-index:12;display:none;align-items:flex-start;justify-content:center;
  background:#06231fb8;padding:12px;overflow:auto}
 #infoPanel.open{display:flex}
@@ -139,6 +139,38 @@ body.inMenu #quickBar{display:none}
  .bigBtn{min-width:62px;min-height:62px}#mini{grid-template-columns:repeat(7,41px)}
  #speedBox{width:84px;height:84px}#hud{font-size:12.5px;max-width:88%}
 }
+
+/* v8 visual: compact translucent HUD — the scene owns the screen */
+header{min-height:34px;padding:2px 6px;background:#052a25e8}
+.logo{font-size:14px}.chip{font-size:11.5px;padding:2px 8px}
+.iconBtn{width:30px;height:28px;font-size:14px;border-radius:8px}
+.apkBtn{padding:5px 10px;font-size:12.5px}
+#hud{top:4px;font-size:11.5px;line-height:1.35;padding:4px 9px;max-width:56%;
+ background:#041f1bb3;border-radius:10px}
+#hud small{font-size:10.5px}
+#announcer{top:4px;max-width:min(34%,380px);font-size:12px;padding:4px 10px;
+ background:#2a1a00cc;line-height:1.4}
+#mapWrap{width:86px;height:86px;top:4px;left:4px;border-width:1.5px}
+#mapToggle{font-size:10px;padding:1px 7px}
+#quickBar{top:96px;left:4px;gap:3px}
+#quickBar button{font-size:10.5px;padding:3px 6px;border-radius:8px;background:#041f1bb3;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msg{font-size:12.5px;padding:5px 12px;bottom:6px}
+#controls{gap:4px;padding:4px 6px calc(5px + env(safe-area-inset-bottom));
+ background:#052a25e8}
+.bigBtn{min-width:48px;min-height:48px;border-radius:13px;font-size:19px;padding:4px 5px}
+.bigBtn small{font-size:10.5px}
+#notchBox{min-width:104px;border-radius:13px;padding:3px 6px}
+#notchVal{font-size:20px}
+#speedBox{width:60px;height:60px}
+#speedVal{font-size:22px}
+#mini{grid-template-columns:repeat(7,34px);gap:4px}
+.miniBtn{min-height:42px;border-radius:11px;font-size:16px}
+.miniBtn small{font-size:9.5px}
+@media(max-width:640px){.bigBtn{min-width:52px;min-height:52px}
+ #mini{grid-template-columns:repeat(7,35px)}#speedBox{width:66px;height:66px}
+ #hud{max-width:82%;font-size:11px}}
+@media(max-aspect-ratio:1/1){#quickBar{top:96px}#mapWrap{width:76px;height:76px}
+ #announcer{top:64px;max-width:78%}}
 </style></head><body class="inMenu"><div id="app">
 <header><b class="logo">🚦 <span>على الخط</span></b>
 <span class="chip"><span id="moneyChip">0 ج</span><span id="levelWrap"> · <span id="levelChip">مستوى 1</span></span></span>
@@ -379,7 +411,7 @@ function hornSound(){if(!ensureAudio())return;
   g.gain.setValueAtTime(.085,t+.42);g.gain.exponentialRampToValueAtTime(.001,t+.65);
   o.connect(fl);fl.connect(g);g.connect(eng.master);if(echo)g.connect(echo);
   o.start(t);o.stop(t+.7)});
- if(S)logArchive("📯 سرينة","صفّرت بسرينة "+LOCO_NAMES[loco]+" بصداها.");
+ if(S){S.lastHornPos=S.pos;logArchive("📯 سرينة","صفّرت بسرينة "+LOCO_NAMES[loco]+" بصداها.")}
  return;
  if(false){
  const f=modeKey==="train"?[185,233]:modeKey==="metro"?[311,370]:[392,494];
@@ -698,7 +730,14 @@ function step(dt){
  if(crossList&&isRail()){const ci=Math.min(crossList.length-1,Math.max(0,S.nextIdx-1));
   S.crossName=crossList[ci];S.crossAt=stationPos(ci+1)-420;
   if(S.crossAt>S.pos&&S.crossAt-S.pos<650&&S.crossWarned!==ci){S.crossWarned=ci;
-   logRadio(S.crossName+" قدامك على بعد "+Math.round(S.crossAt-S.pos)+" متر — هدّي وصفّر بالسرينة.")}}
+   logRadio(S.crossName+" قدامك على بعد "+Math.round(S.crossAt-S.pos)+" متر — هدّي وصفّر بالسرينة.")}
+  if(S.crossAt<=S.pos&&S.crossDone!==ci&&S.crossWarned===ci&&S.pos>0){S.crossDone=ci;
+   const horned=S.lastHornPos!==undefined&&S.lastHornPos>S.crossAt-700&&S.lastHornPos<=S.crossAt+60;
+   if(horned){S.score+=25;addSat(2,"سرينة المزلقان");
+    logArchive("🚧 مزلقان","عدّيت "+S.crossName+" بعد التصفير بالسرينة والحاجز مقفول (+25).")}
+   else{S.fine=(S.fine||0)+150;S.money-=150;addSat(-6,"من غير سرينة");
+    announce("🚧 غرامة 150 ج: عدّيت "+S.crossName+" من غير ما تصفّر بالسرينة");
+    logArchive("🚧 غرامة مزلقان","عدّيت "+S.crossName+" من غير سرينة — غرامة 150 ج.")}}}
  /* ركاب يسألون عن التأخير */
  S.delayAskT=(S.delayAskT||20)-dt;
  if(S.due<-15&&S.delayAskT<=0&&S.onboard>0){S.delayAskT=35+Math.random()*30;
