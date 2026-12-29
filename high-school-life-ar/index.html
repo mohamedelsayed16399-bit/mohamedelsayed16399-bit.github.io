@@ -201,6 +201,9 @@ html.w3d-on #gameCanvas{visibility:hidden!important}
  font-family:inherit;font-weight:900;font-size:14px;padding:10px 12px;border-radius:999px;
  box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation}
 #w3dCamBtn:active{transform:translateY(-50%) scale(.95)}
+#apkBtn{min-height:52px}
+#interiorExitBtn{position:absolute;top:8px;inset-inline-end:8px;z-index:6;min-height:48px;min-width:104px;border-radius:14px;background:#fff7ed;color:#9a3412;border:2.5px solid #f59e0b;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#interiorMissionTag{position:absolute;top:62px;inset-inline-start:8px;z-index:5;background:rgba(255,251,235,.94);color:#78350f;border:2px solid #f59e0b;border-radius:14px;padding:7px 11px;font-size:13px;font-weight:900;max-width:56%;pointer-events:none}
 @media (display-mode:standalone){#apkBtn{display:none!important}}
 body.contrast{--ink:#000}
 body.contrast .panel,body.contrast .modalCard,body.contrast .customCard{background:#fff!important;color:#000!important;border:3px solid #000}
@@ -219,7 +222,7 @@ input[type=range].volRange{width:100%;height:48px;accent-color:#2563eb}
 <div id="startScreen">
  <div class="startWrap">
   <div class="schoolArt">🏫</div>
-  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v15</div>
+  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v16</div>
   <h1>أيام المدرسة</h1>
   <p class="tagline">ترم كامل مضغوط في مدرسة ثانوية: ٤ أسابيع وحصص وبطولات ورحلات وصداقات تتذكرك!</p>
   <div id="firstGoal">🎯 <b>هدفك الأول:</b> ابدأ يومك الأول، اختر قرارك في حدث الصباح، ثم ادخل حصتك الأولى وتعرّف على زملائك.</div>
@@ -656,7 +659,10 @@ const ACHIEVEMENTS=[
  {id:"starDone",icon:"🔭",name:"ليلة المرصد",desc:"أكمل الفرع الثالث «ليلة المرصد» مع آدم بفصوله الأربعة"},
  {id:"coop2",icon:"🤝",name:"شريك المشاريع",desc:"أكمل مشروعين تعاونيين مع شريكين"},
  {id:"examAdapt3",icon:"🧠",name:"عقل التحدي",desc:"أجب عن ٣ أسئلة تحدي مكيفة صحيحة في الاختبارات"},
- {id:"councilDone",icon:"🏛️",name:"مجلس الخريجين",desc:"أكمل محطات مجلس الخريجين الثلاث بعد الألبوم"}
+ {id:"councilDone",icon:"🏛️",name:"مجلس الخريجين",desc:"أكمل محطات مجلس الخريجين الثلاث بعد الألبوم"},
+ {id:"interior1",icon:"🚪",name:"داخل المبنى",desc:"أكمل مهمة داخل مبنى مدرسي مشيًا"},
+ {id:"interiorAll",icon:"🏫",name:"قلب المدرسة من الداخل",desc:"أكمل مهام المكتبة والفصل والمعمل من الداخل"},
+ {id:"covenantDone",icon:"🤝",name:"ميثاق الأجيال",desc:"أكمل محطات ميثاق الأجيال الأربع بعد المجلس"}
 ];
 /* أسرار الزملاء: تُفتح عند صداقة ٤٥ ثم ٧٠ */
 const SECRETS={
@@ -1176,6 +1182,86 @@ const COUNCIL_STATIONS=[
   choices:[{t:"أتكلم أنا باسم الدفعة كلها",fx:{xp:60,pop:16,mood:14},msg:"كلمتك أبكت المعلمين والخريجين معًا. قال مدير المدرسة: «هذه الدفعة لا تُنسى». 🏛️"},
            {t:"كل زميل يقول جملة واحدة",fx:{xp:60,mood:18},msg:"عشر جمل من عشر قلوب، ثم صمت طويل وتصفيق أطول. هكذا تُختم السنوات. 🏛️"}]}
 ];
+
+/* --- v16: دخول مبانٍ من الداخل + ميثاق الأجيال ما بعد المجلس --- */
+const INTERIORS={
+ library:{title:"داخل المكتبة",icon:"📚",wall:"#ede9fe",floor:"#fef3c7",accent:"#7c3aed",
+  mission:{title:"علامات الكتب الضائعة",desc:"ابحث مشيًا داخل المكتبة عن ٣ علامات كتب ذهبية مخبأة بين الرفوف، وتحدث مع ليلى، ثم أكمل المهمة.",spot:"علامة كتب ذهبية",spotIcon:"🔖"},
+  furniture:[{x:8,y:22,w:30,h:12,label:"رف القصص",icon:"📖",color:"#c4b5fd"},{x:62,y:22,w:30,h:12,label:"رف العلوم",icon:"🔬",color:"#a7f3d0"},{x:8,y:52,w:26,h:11,label:"طاولة قراءة",icon:"🪑",color:"#fde68a"},{x:66,y:52,w:26,h:11,label:"ركن الهدوء",icon:"🌿",color:"#bbf7d0"}],
+  spots:[{x:20,y:40,label:"بين رفوف القصص"},{x:82,y:42,label:"قرب رف العلوم"},{x:50,y:68,label:"تحت نافذة القراءة"}],
+  npcs:[{id:"layla",x:50,y:42,main:true,
+    q:"ليلى تهمس بين الرفوف: «وجدت علامة كتب قديمة عليها اسم خريج من عشر سنوات. هل نعيدها لصاحبها أم نجعلها بداية معرض ذكريات؟»",
+    choices:[{t:"نعيدها لصاحبها مع رسالة",msg:"ابتسمت ليلى: «الوفاء أجمل من العرض». كتبتما رسالة قصيرة، وستصل العلامة لصاحبها مع صورة المكتبة.",fx:{xp:18,mood:8}},
+             {t:"نبدأ معرض ذكريات الخريجين",msg:"لمعت عينا ليلى: «معرض صغير قرب الباب!» صارت العلامة أول قطعة، وكل زميل سيضيف ذكرى.",fx:{xp:20,pop:6}}],
+    againA:"ليلى تقول: «وصل رد صاحب العلامة! كتب: شكرًا لأن مكتبتنا ما زالت تتذكرنا».",
+    againB:"ليلى تشير للمعرض: «انظر، صارت عندنا تسع ذكريات في يومين!»"},
+   {id:"mariam",x:78,y:72,
+    q:"مريم عند ركن الحاسوب: «أرتب فهرس المكتبة رقميًا. هل أرتبه حسب الموضوع أم حسب ذكريات الطلاب مع كل كتاب؟»",
+    choices:[{t:"حسب الموضوع ليسهل البحث",msg:"وافقت مريم: «منطقي! وسأضيف وسمًا صغيرًا للذكريات». صار الفهرس أسرع وأدفأ.",fx:{xp:16,mood:6}},
+             {t:"حسب الذكريات، فالكتب قلوب",msg:"ضحكت مريم: «فهرس قلوب إذن!» وبدأت ببطاقة: كتاب غيّر حياة ليلى.",fx:{xp:16,pop:5}}],
+    againA:"مريم تقول: «الفهرس الجديد وفّر على الجميع نصف وقت البحث».",
+    againB:"مريم تقول: «بطاقات الذكريات صارت أكثر ما يقرأه الزوار»."}]},
+ classroom:{title:"داخل الفصل",icon:"🪑",wall:"#fef9c3",floor:"#fde68a",accent:"#d97706",
+  mission:{title:"بطاقات لوحة الفصل",desc:"اجمع مشيًا ٣ بطاقات ملونة سقطت بين المقاعد، وتحدث مع سارة، ثم أكمل المهمة.",spot:"بطاقة لوحة ملونة",spotIcon:"🗂️"},
+  furniture:[{x:10,y:24,w:80,h:10,label:"سبورة الفصل",icon:"🖍️",color:"#a7f3d0"},{x:10,y:50,w:24,h:11,label:"مقاعد الصف الأول",icon:"🪑",color:"#fca5a5"},{x:66,y:50,w:24,h:11,label:"مقاعد النافذة",icon:"🪟",color:"#93c5fd"},{x:38,y:72,w:24,h:10,label:"مكتب المعلمة",icon:"🍎",color:"#fcd34d"}],
+  spots:[{x:22,y:42,label:"بين المقاعد الأولى"},{x:78,y:42,label:"قرب النافذة"},{x:50,y:62,label:"أمام مكتب المعلمة"}],
+  npcs:[{id:"sara",x:50,y:44,main:true,
+    q:"سارة ترتب لوحة الفصل: «عندنا مساحة أخيرة في اللوحة. هل نضع صورة الفصل كله أم رسائل تشجيع للطلاب الجدد؟»",
+    choices:[{t:"صورة الفصل كله في المنتصف",msg:"علّقت سارة الصورة وابتسمت: «كلما تعب أحدنا، رأى أنه ليس وحده».",fx:{xp:18,mood:10}},
+             {t:"رسائل تشجيع للجدد",msg:"كتبت سارة أول رسالة: «أهلًا بك، مكانك محفوظ بيننا». امتلأت المساحة بقلوب صغيرة.",fx:{xp:18,pop:7}}],
+    againA:"سارة تقول: «الصورة صارت أول ما ينظر إليه الفصل صباحًا».",
+    againB:"سارة تقول: «طالب جديد قرأ رسائلكم وبكى من الفرح»."},
+   {id:"nour",x:20,y:74,
+    q:"نور ترسم على دفترها: «أصمم ملصقًا للفصل. ألوان صاخبة تفرح العين، أم هادئة تريح القلب؟»",
+    choices:[{t:"صاخبة، الفصل يحتاج طاقة",msg:"رسمت نور شمسًا ضاحكة بألوان نارية: «هذا فصلنا حين نضحك».",fx:{xp:16,mood:8}},
+             {t:"هادئة، الفصل يحتاج سكينة",msg:"رسمت نور بحرًا هادئًا وقت الفجر: «وهذا فصلنا حين نفكر».",fx:{xp:16,mood:8}}],
+    againA:"نور تقول: «الملصق الصاخب صار خلفية صور الفصل كلها».",
+    againB:"نور تقول: «الملصق الهادئ يهدئنا قبل الاختبارات»."}]},
+ lab:{title:"داخل معمل العلوم",icon:"🧪",wall:"#d1fae5",floor:"#ecfdf5",accent:"#059669",
+  mission:{title:"قوارير التجربة الآمنة",desc:"اجمع مشيًا ٣ قوارير تجربة آمنة مرقمة بين الطاولات، وتحدث مع آدم، ثم أكمل المهمة.",spot:"قارورة تجربة آمنة",spotIcon:"🧪"},
+  furniture:[{x:8,y:24,w:32,h:12,label:"طاولة التجارب",icon:"⚗️",color:"#6ee7b7"},{x:60,y:24,w:32,h:12,label:"خزانة الأدوات",icon:"🧰",color:"#fde68a"},{x:8,y:56,w:28,h:11,label:"حوض الغسيل",icon:"🚰",color:"#bae6fd"},{x:64,y:56,w:28,h:11,label:"منصة الروبوت",icon:"🤖",color:"#ddd6fe"}],
+  spots:[{x:24,y:44,label:"قرب طاولة التجارب"},{x:76,y:44,label:"أمام خزانة الأدوات"},{x:50,y:76,label:"قرب منصة الروبوت"}],
+  npcs:[{id:"adam",x:50,y:42,main:true,
+    q:"آدم يضبط روبوتًا صغيرًا: «الروبوت يتعلم ترتيب القوارير. هل نعلّمه السرعة أولًا أم الدقة والأمان؟»",
+    choices:[{t:"الدقة والأمان قبل كل شيء",msg:"أومأ آدم: «عالِم حقيقي». صار الروبوت بطيئًا لكنه لم يكسر قارورة واحدة.",fx:{xp:20,mood:8}},
+             {t:"السرعة، ونتعلم من الأخطاء",msg:"ركض الروبوت واصطدم بوسادة الأمان فضحكتما. قال آدم: «خطأ آمن خير من خوف دائم».",fx:{xp:20,pop:6}}],
+    againA:"آدم يقول: «الروبوت الدقيق صار مساعد المعلمة الرسمي».",
+    againB:"آدم يقول: «الروبوت السريع تعلم أخيرًا أين يقف»."},
+   {id:"mariam",x:82,y:76,
+    q:"مريم تبرمج حساس الروبوت: «هل يتعرف على الألوان أم على الأصوات أولًا؟»",
+    choices:[{t:"الألوان، ليرتب القوارير",msg:"برمجت مريم الحساس، فبدأ الروبوت يفرز الأحمر من الأزرق بفخر.",fx:{xp:16,mood:6}},
+             {t:"الأصوات، ليستجيب لندائنا",msg:"صفقت مريم فالتفت الروبوت إليها. «إنه يسمعنا!» قالت بفرح.",fx:{xp:16,pop:5}}],
+    againA:"مريم تقول: «حساس الألوان صار أدق من عيني».",
+    againB:"مريم تقول: «الروبوت يأتي حين نناديه باسمه الآن»."}]}
+};
+const COVENANT_STATIONS=[
+ {place:"garden",icon:"🌻",title:"ميثاق الأجيال: شجرة الدفعة",
+  text:"بعد مجلس الخريجين، اقترح المجلس ميثاقًا يربط دفعتكم بمن يأتي بعدكم. أول بند: شجرة تُزرع في الحديقة. هل تحمل لوحة بأسمائكم، أم رسالة مغلقة تُفتح بعد عشر سنوات؟",
+  choices:[{t:"لوحة بأسماء الدفعة كلها",fx:{xp:55,pop:12,mood:10},msg:"نُقشت الأسماء على لوحة خشبية صغيرة. قال حسن: «الشجرة ستحفظنا ونحن نكبر بعيدًا عنها»."},
+           {t:"رسالة مغلقة لعشر سنوات",fx:{xp:55,mood:14},msg:"كتب كل خريج سطرًا وخُتمت الرسالة في صندوق معدني تحت الشجرة. موعدنا بعد عشر سنوات!" }]},
+ {place:"bus",icon:"🚌",title:"ميثاق الأجيال: رحلة الأجيال",
+  tA:"لوحة الأسماء صارت محطة صور لكل زائر، والآن يقترح المجلس رحلة سنوية تجمع الخريجين والطلاب الحاليين في حافلة واحدة.",
+  tB:"الرسالة المغلقة صارت سر المدرسة الجميل، والآن يقترح المجلس رحلة سنوية تجمع الخريجين والطلاب الحاليين في حافلة واحدة.",
+  text:"وجهة الرحلة الأولى محل خلاف: متحف العلوم الذي أحببتموه، أم حيّكم القديم لتروا كيف تغير؟",
+  choices:[{t:"متحف العلوم، حيث بدأ فضولنا",fx:{xp:55,pop:10,mood:12},msg:"في المتحف، شرح الخريجون للطلاب الجدد كما شُرح لهم يومًا. دائرة العلم اكتملت."},
+           {t:"حيّنا القديم، حيث بدأت حكايتنا",fx:{xp:55,mood:16},msg:"مشيتم في الشوارع القديمة تحكون لكل زاوية قصة، والطلاب الجدد يسجلون كل كلمة."}]},
+ {place:"shop",icon:"🎒",title:"ميثاق الأجيال: صندوق الأدوات",
+  tA:"رحلة المتحف ألهمت الجميع، فاقترح المجلس صندوق أدوات مدرسية يموّله الخريجون لمن يحتاجه من الطلاب.",
+  tB:"رحلة الحي القديم ألهمت الجميع، فاقترح المجلس صندوق أدوات مدرسية يموّله الخريجون لمن يحتاجه من الطلاب.",
+  text:"كيف يُدار الصندوق؟ بمساهمات شهرية صغيرة ثابتة، أم بسوق خيري سنوي يقيمه الخريجون والطلاب معًا؟",
+  choices:[{t:"مساهمات شهرية صغيرة ثابتة",fx:{xp:60,pop:12,mood:10},msg:"مبلغ صغير كل شهر صار نهرًا لا ينقطع: حقائب ودفاتر تصل لمن يحتاجها بكرامة وهدوء."},
+           {t:"سوق خيري سنوي مشترك",fx:{xp:60,mood:16},msg:"صار السوق الخيري عيد المدرسة: خريجون يبيعون وطلاب يصنعون، والربح كله لصندوق الأدوات."}]},
+ {place:"courtyard",icon:"🤝",title:"ميثاق الأجيال: التوقيع في الفناء",
+  tA:"الصندوق الثابت صار مضمونًا، وبقي التوقيع الأخير على الميثاق في فناء المدرسة أمام الطلاب الحاليين.",
+  tB:"السوق الخيري صار تقليدًا محبوبًا، وبقي التوقيع الأخير على الميثاق في فناء المدرسة أمام الطلاب الحاليين.",
+  text:"من يوقّع أولًا باسم الدفعة؟ أنت، أم أصغر طالب حالي يوقّع نيابة عن المستقبل؟",
+  choices:[{t:"أوقّع أنا باسم الدفعة",fx:{xp:70,pop:16,mood:14},msg:"وقّعت والفناء كله يصفق. قال المدير: «ميثاقكم سيعيش أطول من سنواتكم هنا». 🤝"},
+           {t:"أصغر طالب يوقّع عن المستقبل",fx:{xp:70,mood:18},msg:"يد صغيرة وقّعت بخط متعثر، فبكى الخريجون ضاحكين. هكذا تُسلَّم الأمانة. 🤝"}]}
+];
+const COVENANT_ENDINGS={
+ bold:"🤝 خاتمة ميثاق الأجيال «حارس الاسم»: اخترت الحضور والثبات، فصار اسم دفعتكم على الشجرة والصندوق والميثاق.",
+ calm:"🌻 خاتمة ميثاق الأجيال «زارع الرسائل»: اخترت الصبر والتسليم، فصارت رسائلكم وسوقكم وتوقيع الصغار أجمل إرث.",
+ blend:"🌈 خاتمة ميثاق الأجيال «جسر الأجيال»: وازنت بين الحضور والتسليم، فصار ميثاقكم جسرًا يمشي عليه من بعدكم."};
 const SAVE_KEY="hsl_save_v1", SOUND_KEY="hsl_sound_v1";
 
 /* ---------- منطق اللعبة ---------- */
@@ -1210,7 +1296,9 @@ const HSL={
    tour:null,tourToday:{},toursDone:0,tourIds:[],grad:null,gradDone:0,gradTitle:null,jealousResolved:0,
    arc:{stage:0,path:"",lastDay:-1,done:false},seasons:{claimed:[],progress:{},postCycle:0},grudges:{},grudgeResolved:0,reunion:{step:0,done:false},
    alt:{stage:0,path:"",lastDay:-1,done:false,ending:null},cal:{claimed:[],progress:{}},after:{step:0,path:"",done:false},adapt:{day:-1,have:0,done:0},
-   star:{stage:0,path:"",lastDay:-1,done:false,ending:null},coop:{partner:null,project:null,stage:0,lastDay:-1,path:""},coopDone:0,coopPartners:[],examAdapt:{level:1,hardCorrect:0,hardTotal:0,best:1,lastPct:-1},council:{step:0,path:"",done:false}
+   star:{stage:0,path:"",lastDay:-1,done:false,ending:null},coop:{partner:null,project:null,stage:0,lastDay:-1,path:""},coopDone:0,coopPartners:[],examAdapt:{level:1,hardCorrect:0,hardTotal:0,best:1,lastPct:-1},council:{step:0,path:"",done:false},
+   interior:{inside:null,x:50,y:88,found:{},missions:[],talks:{},talkDay:{},visits:0},
+   covenant:{step:0,path:"",done:false,ending:null}
   };
   Object.keys(SUBJECTS).forEach(k=>s.grades[k]={correct:0,total:0});
   CLASSMATES.forEach(c=>{s.friendship[c.id]=10;s.quests[c.id]="none"});
@@ -1832,6 +1920,101 @@ const HSL={
    (s.news=s.news||[]).push("🏛️ اكتمل مجلس الخريجين: ثلاث محطات وفاء بعد الألبوم، ودفعتكم صارت قدوة!")}
   this._achieve();
   return{ok:true,msg:ch.msg,title:v.station.title,done:done,step:s.council.step}},
+
+ /* --- v16: مبانٍ من الداخل وميثاق الأجيال --- */
+ interiorView(){const s=this.state;
+  if(!s.interior)s.interior={inside:null,x:50,y:88,found:{},missions:[],talks:{},talkDay:{},visits:0};
+  const it=s.interior,def=it.inside?INTERIORS[it.inside]:null;
+  const found=def?((it.found&&it.found[it.inside])||[]):[];
+  return{inside:it.inside,def:def,x:it.x,y:it.y,found:found.slice(),
+   missions:(it.missions||[]).slice(),talks:Object.assign({},it.talks||{}),
+   missionDone:def?(it.missions||[]).includes(it.inside):false,
+   mainTalked:def?!!(it.talks&&it.talks[it.inside+":"+def.npcs[0].id]):false,
+   visits:it.visits||0,buildings:Object.keys(INTERIORS)}},
+ enterInterior(place){const s=this.state,def=INTERIORS[place];
+  if(!def)return{ok:false,msg:"هذا المكان لا يُدخل من الداخل بعد."};
+  if(!["break","club","evening","ended"].includes(s.phase))
+   return{ok:false,msg:"الدخول من الداخل في الفسحة أو وقت النوادي أو المساء."};
+  if(s.escort)return{ok:false,msg:"أنت ترافق زميلًا الآن، أوصله أو ألغِ المرافقة أولًا."};
+  if(s.tour||s.grad)return{ok:false,msg:"أكمل الجولة أو الحفل أولًا ثم ادخل المبنى."};
+  if(s.place!==place)return{ok:false,msg:"اذهب إلى "+PLACES[place].name+" أولًا ثم ادخل من بابها."};
+  if(!s.interior)s.interior={inside:null,x:50,y:88,found:{},missions:[],talks:{},talkDay:{},visits:0};
+  s.interior.inside=place;s.interior.x=50;s.interior.y=84;s.interior.visits=(s.interior.visits||0)+1;
+  this._log("دخلت "+def.title+" من الداخل.");
+  return{ok:true,place:place,msg:def.icon+" "+def.title+" — امشِ بالجويستيك واضغط «تفاعل» قرب اللمعات والأشخاص."}},
+ exitInterior(){const s=this.state,v=this.interiorView();
+  if(!v.inside)return{ok:false,msg:"أنت لست داخل مبنى الآن."};
+  const place=v.inside;s.interior.inside=null;
+  return{ok:true,place:place,msg:"خرجت من "+PLACES[place].name+" إلى الفناء. 🚪"}},
+ _interiorMissionCheck(){const s=this.state,v=this.interiorView();
+  if(!v.inside||v.missionDone)return null;
+  if(v.found.length>=3&&v.mainTalked){
+   s.interior.missions.push(v.inside);
+   this._fx({xp:45,mood:14,pop:8});
+   (s.news=s.news||[]).push(v.def.icon+" اكتملت مهمة «"+v.def.mission.title+"» داخل "+PLACES[v.inside].name+"!");
+   this._log("أكملت مهمة داخل "+PLACES[v.inside].name+": "+v.def.mission.title);
+   this._achieve();
+   return v.def.mission.title}
+  return null},
+ interiorCollect(idx,pos){const s=this.state,v=this.interiorView();
+  if(!v.inside)return{ok:false,msg:"ادخل مبنى أولًا."};
+  const spot=v.def.spots[idx];if(!spot)return{ok:false,msg:"اختيار غير صحيح."};
+  if(pos&&Math.hypot(pos.x-spot.x,pos.y-spot.y)>16)
+   return{ok:false,msg:"اقترب مشيًا من اللمعة قرب "+spot.label+" ثم اضغط تفاعل."};
+  if(v.found.includes(idx))return{ok:false,msg:"جمعت هذه من قبل ✔"};
+  if(!s.interior.found)s.interior.found={};
+  (s.interior.found[v.inside]=s.interior.found[v.inside]||[]).push(idx);
+  this._fx({xp:12,mood:5});
+  const done=this._interiorMissionCheck();this._achieve();
+  return{ok:true,idx:idx,found:s.interior.found[v.inside].length,missionDone:!!done,
+   msg:v.def.mission.spotIcon+" وجدت "+v.def.mission.spot+" ("+s.interior.found[v.inside].length+"/٣) "+spot.label+"."+(done?" 🎉 اكتملت مهمة «"+done+"»!":"")}},
+ interiorTalk(npcId,idx,pos){const s=this.state,v=this.interiorView();
+  if(!v.inside)return{ok:false,msg:"ادخل مبنى أولًا."};
+  const npc=v.def.npcs.find(n=>n.id===npcId);
+  if(!npc)return{ok:false,msg:"هذا الشخص ليس داخل هذا المبنى الآن."};
+  if(pos&&Math.hypot(pos.x-npc.x,pos.y-npc.y)>18)
+   return{ok:false,msg:"اقترب مشيًا من "+(CLASSMATES.find(c=>c.id===npcId)||{}).name+" ثم اضغط تفاعل."};
+  const mate=CLASSMATES.find(c=>c.id===npcId);
+  const key=v.inside+":"+npcId;
+  if(!s.interior.talks)s.interior.talks={};
+  if(!s.interior.talkDay)s.interior.talkDay={};
+  const prev=s.interior.talks[key];
+  if(prev&&s.interior.talkDay[key]===this.absDay()){
+   return{ok:true,again:true,id:npcId,name:mate?mate.name:npcId,
+    msg:prev==="a"?npc.againA:npc.againB,title:v.def.title}}
+  const ch=npc.choices[idx];if(!ch)return{ok:false,msg:"اختيار غير صحيح.",needChoice:true,id:npcId,name:mate?mate.name:npcId,q:npc.q,choices:npc.choices.map(c=>c.t)};
+  s.interior.talks[key]=idx===0?"a":"b";s.interior.talkDay[key]=this.absDay();
+  this._fx(ch.fx);
+  s.friendship[npcId]=clamp((s.friendship[npcId]||10)+6,0,100);
+  this._remember(npcId,"تحدثنا داخل "+PLACES[v.inside].name+": "+ch.t);
+  const done=this._interiorMissionCheck();this._achieve();
+  return{ok:true,id:npcId,name:mate?mate.name:npcId,msg:ch.msg,title:v.def.title,
+   missionDone:!!done,friendship:s.friendship[npcId]}},
+ covenantView(){const s=this.state;if(!s.covenant)s.covenant={step:0,path:"",done:false,ending:null};
+  const c=s.covenant,step=Math.min(c.step,COVENANT_STATIONS.length-1),def=COVENANT_STATIONS[step];
+  const prev=c.path.slice(-1);
+  const intro=c.step===0?"":(prev==="a"?def.tA:def.tB);
+  return{step:c.step,done:!!c.done,path:c.path,ending:c.ending||null,
+   station:c.done?null:def,intro:intro,
+   endingText:c.done?(COVENANT_ENDINGS[c.ending]||COVENANT_ENDINGS.blend):null,
+   unlocked:!!(s.council&&s.council.done)}},
+ covenantChoose(idx){const s=this.state,v=this.covenantView();
+  if(!v.unlocked)return{ok:false,msg:"«ميثاق الأجيال» يفتح بعد إكمال مجلس الخريجين."};
+  if(v.done)return{ok:false,msg:"ميثاق الأجيال اكتمل ووُقّع في الفناء. 🤝"};
+  if(s.place!==v.station.place)
+   return{ok:false,msg:"المحطة التالية في "+PLACES[v.station.place].name+" — اذهب إليها ثم عد للوحة الترم."};
+  const ch=v.station.choices[idx];if(!ch)return{ok:false,msg:"اختيار غير صحيح."};
+  s.covenant.step++;s.covenant.path+=idx===0?"a":"b";
+  this._fx(ch.fx);this._log(v.station.title+": "+ch.msg);
+  let done=false;
+  if(s.covenant.step>=COVENANT_STATIONS.length){s.covenant.done=true;done=true;
+   const ac=s.covenant.path.split("").filter(c=>c==="a").length;
+   s.covenant.ending=ac>=3?"bold":ac<=1?"calm":"blend";
+   this._fx({xp:90,mood:20,pop:16});
+   (s.news=s.news||[]).push("🤝 اكتمل ميثاق الأجيال: أربع محطات بعد المجلس، وإرث دفعتكم صار جسرًا لمن بعدكم!")}
+  this._achieve();
+  return{ok:true,msg:ch.msg,title:v.station.title,done:done,step:s.covenant.step,
+   endingText:done?COVENANT_ENDINGS[s.covenant.ending]:null}},
  secretProgress(){const s=this.state;
   const stories=this.storiesDone();
   const tours=(s.tourIds||[]).length;
@@ -2351,9 +2534,11 @@ const HSL={
    star:Math.min(8,((s.star&&s.star.stage)||0)*2),
    coop:Math.min(8,(s.coopDone||0)*2),
    examAdapt:Math.min(6,(s.examAdapt&&s.examAdapt.hardCorrect)||0),
-   council:Math.min(6,((s.council&&s.council.step)||0)*2)};
+   council:Math.min(6,((s.council&&s.council.step)||0)*2),
+   interior:Math.min(8,(((s.interior&&s.interior.missions)||[]).length)*2+Math.min(2,Object.keys((s.interior&&s.interior.talks)||{}).length)),
+   covenant:Math.min(8,((s.covenant&&s.covenant.step)||0)*2)};
   const points=Object.values(parts).reduce((a,b)=>a+b,0);
-  const grade=points>=310?"S":points>=165?"A":points>=120?"B":points>=75?"C":"D";
+  const grade=(points>=338&&s.covenant&&s.covenant.done)?"S":points>=165?"A":points>=120?"B":points>=75?"C":"D";
   return{points:points,grade:grade,closest:closest?closest.name:"—",
    closestFriendship:closest?(s.friendship[closest.id]||0):0,
    sideDone:s.sideDone||0,decisions:Object.keys(s.decisions||{}).length,
@@ -2438,6 +2623,9 @@ const HSL={
   if((s.coopDone||0)>=2)give("coop2");
   if(((s.examAdapt&&s.examAdapt.hardCorrect)||0)>=3)give("examAdapt3");
   if(s.council&&s.council.done)give("councilDone");
+  if(s.interior&&(s.interior.missions||[]).length>=1)give("interior1");
+  if(s.interior&&(s.interior.missions||[]).length>=3)give("interiorAll");
+  if(s.covenant&&s.covenant.done)give("covenantDone");
   if(got.length&&typeof HSL.onAchievement==="function")got.forEach(a=>HSL.onAchievement(a));
   return got;
  },
@@ -2462,12 +2650,12 @@ const HSL={
   const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let b64="";
   for(let i=0;i<bytes.length;i+=3){const a=bytes.charCodeAt(i),b=i+1<bytes.length?bytes.charCodeAt(i+1):0,c=i+2<bytes.length?bytes.charCodeAt(i+2):0;
    b64+=ABC[a>>2]+ABC[((a&3)<<4)|(b>>4)]+(i+1<bytes.length?ABC[((b&15)<<2)|(c>>6)]:"=")+(i+2<bytes.length?ABC[c&63]:"=")}
-  return "HS9."+b64+"."+sum.toString(36);
+  return "HS10."+b64+"."+sum.toString(36);
  },
  importSave(code){
   try{
    const parts=String(code||"").trim().split(".");
-   if(parts.length!==3||(parts[0]!=="HS9"&&parts[0]!=="HS8"&&parts[0]!=="HS7"&&parts[0]!=="HS6"&&parts[0]!=="HS5"&&parts[0]!=="HS4"&&parts[0]!=="HS3"))return{ok:false,msg:"كود الحفظ غير صالح."};
+   if(parts.length!==3||(parts[0]!=="HS10"&&parts[0]!=="HS9"&&parts[0]!=="HS8"&&parts[0]!=="HS7"&&parts[0]!=="HS6"&&parts[0]!=="HS5"&&parts[0]!=="HS4"&&parts[0]!=="HS3"))return{ok:false,msg:"كود الحفظ غير صالح."};
    const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let bin="";
    const clean=parts[1].replace(/=+$/,"");
    for(let i=0;i<clean.length;i+=4){const v=[0,1,2,3].map(k=>ABC.indexOf(clean[i+k]||"A"));
@@ -2707,6 +2895,37 @@ const HSL={
      :{step:0,path:"",done:false};
    if(s.council.path.length>s.council.step)s.council.path=s.council.path.slice(0,s.council.step);
    if(!(s.after&&s.after.done))s.council={step:0,path:"",done:false};
+
+   /* ترحيل v15→v16 + تطهير حقول v16 */
+   const int0=(s.interior&&typeof s.interior==="object")?s.interior:{};
+   const cleanFound={};
+   Object.keys(INTERIORS).forEach(k=>{
+     const arr=(int0.found&&Array.isArray(int0.found[k]))?int0.found[k]:[];
+     cleanFound[k]=[...new Set(arr.filter(i=>Number.isInteger(i)&&i>=0&&i<3))].slice(0,3)});
+   const cleanMissions=[...new Set((Array.isArray(int0.missions)?int0.missions:[])
+     .filter(k=>INTERIORS[k]&&cleanFound[k].length>=3))].slice(0,3);
+   const cleanTalks={},cleanTalkDay={};
+   Object.keys(INTERIORS).forEach(k=>INTERIORS[k].npcs.forEach(n=>{
+     const key=k+":"+n.id;
+     if(int0.talks&&["a","b"].includes(int0.talks[key]))cleanTalks[key]=int0.talks[key];
+     if(int0.talkDay&&cleanTalks[key])cleanTalkDay[key]=clamp(int0.talkDay[key]===undefined?-1:int0.talkDay[key],-1,30)}));
+   s.interior={inside:INTERIORS[int0.inside]?int0.inside:null,
+     x:clamp(int0.x===undefined?50:int0.x,6,94),y:clamp(int0.y===undefined?88:int0.y,18,94),
+     found:cleanFound,missions:cleanMissions,talks:cleanTalks,talkDay:cleanTalkDay,
+     visits:clamp(int0.visits||0,0,9999)};
+   if(s.interior.inside&&s.place!==s.interior.inside)s.interior.inside=null;
+   const cov0=s.covenant;
+   s.covenant=(cov0&&typeof cov0==="object")
+     ?{step:clamp(cov0.step||0,0,4),
+       path:(typeof cov0.path==="string"&&/^[ab]{0,4}$/.test(cov0.path))?cov0.path:"",
+       done:clamp(cov0.step||0,0,4)>=4,
+       ending:["bold","calm","blend"].includes(cov0.ending)?cov0.ending:null}
+     :{step:0,path:"",done:false,ending:null};
+   if(s.covenant.path.length>s.covenant.step)s.covenant.path=s.covenant.path.slice(0,s.covenant.step);
+   if(s.covenant.done&&!s.covenant.ending){const cac=s.covenant.path.split("").filter(c=>c==="a").length;
+     s.covenant.ending=cac>=3?"bold":cac<=1?"calm":"blend"}
+   if(!s.covenant.done)s.covenant.ending=null;
+   if(!(s.council&&s.council.done))s.covenant={step:0,path:"",done:false,ending:null};
    if(s.slotName!==undefined)s.slotName=cleanSlotName(s.slotName);
    this.state=s;
    if(!s.initiative||s.initiative.day!==this.absDay())this._genInitiative();
@@ -2760,7 +2979,9 @@ let userGestured=false;
 function buzz(pat){if(!hapticOn||!userGestured)return;try{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return}catch(e){}try{if(navigator.vibrate)navigator.vibrate(pat)}catch(e){}}
 let qualityMode="auto";try{const q=localStorage.getItem("hsl_quality");
  if(["auto","high","low"].includes(q))qualityMode=q}catch(e){}
-function qualityDPRCap(){return qualityMode==="low"?1:qualityMode==="high"?2:1.5}
+let adaptiveDprCap=1.5;
+function qualityDPRCap(){return qualityMode==="low"?1:qualityMode==="high"?2:adaptiveDprCap}
+window.__hsPerf={frames:0,emaMs:16.7,fps:60,adaptations:0,get dprCap(){return qualityDPRCap()}};
 window.__hsQuality={get mode(){return qualityMode},vols:vols,
  get haptic(){return hapticOn},dprCap:qualityDPRCap};
 try{if(localStorage.getItem("hsl_contrast")==="1")document.body.classList.add("contrast")}catch(e){}
@@ -3114,7 +3335,9 @@ function enterGame(){
  $("startScreen").style.display="none";$("app").style.display="block";$("nav").style.display="flex";
  hudFold=true;applyHudFold();updateAmbient();
  const p=PLACES[HSL.state.place]||PLACES.courtyard;playerPos.x=p.x;playerPos.y=p.y;
+ if(HSL.state.interior&&HSL.state.interior.inside){playerPos.x=HSL.state.interior.x;playerPos.y=HSL.state.interior.y}
  escortPos=HSL.state.escort?{x:p.x+4,y:p.y+4,walk:0,moving:false}:null;
+ syncInteriorUI();
  groupPos={};ensureGroupPos();
  resizeCanvas();render();autosave();maybeOpenDecision();
 }
@@ -3130,7 +3353,9 @@ function render(){
  $("stats").innerHTML=bars.map(b=>'<div class="stat">'+b[0]+" "+b[1]+'<div class="bar"><i style="width:'+b[1]+"%;background:"+b[2]+'"></i></div></div>').join("");
  {const _o=HSL.objective().replace(/ — اضغط «التالي»[^:]*$/," — اضغط «التالي»");$("objectiveText").textContent=_o;$("objectiveText").title=_o;}
  $("nextBtn").textContent=s.phase==="evening"?"🌙 نم":s.phase==="exam"?"🎓 الاختبار":s.phase==="ended"?"🏆 النهاية":"التالي ▶";
- $("placeTag").textContent=PLACES[s.place].icon+" "+PLACES[s.place].name;
+ $("placeTag").textContent=(s.interior&&s.interior.inside&&INTERIORS[s.interior.inside])
+  ?INTERIORS[s.interior.inside].icon+" "+INTERIORS[s.interior.inside].title
+  :PLACES[s.place].icon+" "+PLACES[s.place].name;
  const chips=(s.sideQuests||[]).map(q=>{const d=SIDE_QUESTS.find(x=>x.type===q.type);
   const left=q.deadline-HSL.absDay();
   return "<span class='chip'>"+(d?d.icon+" "+d.title:q.type)+" "+q.have+"/"+q.need+" • ⏳"+(left<=0?"اليوم آخر مهلة":"بقي "+left+" يوم")+"</span>"}).join("");
@@ -3253,7 +3478,8 @@ function closeModal(){modalKind=null;$("modal").classList.remove("open")}
 document.addEventListener("keydown",e=>{
  if(e.key!=="Escape")return;
  if($("panel").classList.contains("open")){closePanel();return}
- if($("modal").classList.contains("open")&&["talk","info","ending"].includes(modalKind))closeModal();
+ if($("modal").classList.contains("open")&&["talk","info","ending"].includes(modalKind)){closeModal();return}
+ if(HSL.state&&HSL.state.interior&&HSL.state.interior.inside)exitInteriorUI();
 });
 $("panel").addEventListener("click",e=>{if(e.target===$("panel"))closePanel()});
 
@@ -3427,7 +3653,7 @@ function panelAchieve(){
  showPanel("achieve",h);applySearch("achieve");
 }
 function panelHelp(){
- showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v15</b></p>"+
+ showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v16</b></p>"+
  "<p>🎯 <b>الهدف:</b> عِش ترمًا مضغوطًا من ٤ أسابيع (الأحد–الخميس كل أسبوع) بجدول متغير وطقس ورحلات وبطولات، واجتز اختبارات الأسابيع واختبار الترم، واحصل على واحدة من ٧ نهايات.</p>"+
  "<p>🕹️ <b>التحكم:</b> جويستيك اللمس أو الأسهم/WASD للحركة، وزر «تفاعل» أو حرف E للحديث واستخدام الأماكن. زر «التالي» يبدأ الحصة/الحدث أو ينتقل للفترة التالية.</p>"+
  "<p>📅 <b>يومك:</b> حدث صباحي ← حصتان (٤ أسئلة) ← فسحة ← حصتان ← نوادٍ وبطولات ← مساء للواجبات والمشروع ← نوم ومصروف جديد (٣٠ جنيهًا). كل أسبوع مشروع واختبار ورحلة، والمتجر المدرسي يبيع أدوات تنفعك طوال الترم.</p>"+
@@ -3599,6 +3825,97 @@ function openCouncil(){
  h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
  showPanel("council",h);
 }
+
+/* --- v16 واجهة: ميثاق الأجيال وداخل المباني --- */
+function openCovenant(){
+ const v=HSL.covenantView();
+ let h="<h2>🤝 ميثاق الأجيال — ما بعد المجلس</h2>";
+ if(!v.unlocked)h+="<p class='sub'>يفتح بعد إكمال مجلس الخريجين (٣ محطات).</p>";
+ else if(v.done)h+="<p style='font-size:16px'>"+esc(v.endingText)+"</p>"+
+  "<p style='text-align:center'><span class='tag done'>🤝 الميثاق موقّع</span></p>";
+ else{
+  const st=v.station;
+  h+="<p class='sub'>المحطة "+(v.step+1)+" من ٤: "+st.icon+" "+esc(st.title)+"</p>"+
+   "<div class='placeScene'>"+placeSVG(st.place)+"</div>"+
+   (v.intro?"<p style='font-size:15.5px'><b>أثر قرارك السابق:</b> "+esc(v.intro)+"</p>":"")+
+   "<p style='font-size:16px'>"+esc(st.text)+"</p>";
+  if(HSL.state.place!==st.place)
+   h+="<p class='sub'>اذهب إلى "+PLACES[st.place].name+" أولًا، ثم عد واختر قرارك في هذه المحطة.</p>"+
+    "<button class='btn-primary bigBtn' data-act='travel:"+st.place+"'>اذهب إلى "+PLACES[st.place].name+"</button>";
+  else st.choices.forEach((c,i)=>{h+="<button class='choice' data-act='covenantChoose:"+i+"'>"+esc(c.t)+"</button>"});
+ }
+ h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
+ showPanel("covenant",h);
+}
+function syncInteriorUI(){
+ const stage=$("stage");if(!stage)return;
+ let btn=document.getElementById("interiorExitBtn");
+ if(!btn){btn=document.createElement("button");btn.id="interiorExitBtn";btn.type="button";
+  btn.textContent="🚪 اخرج من المبنى";btn.setAttribute("aria-label","اخرج من المبنى إلى الفناء");
+  btn.onclick=()=>{sfx.click();exitInteriorUI()};stage.appendChild(btn)}
+ let tag=document.getElementById("interiorMissionTag");
+ if(!tag){tag=document.createElement("div");tag.id="interiorMissionTag";tag.setAttribute("role","status");
+  tag.setAttribute("aria-live","polite");stage.appendChild(tag)}
+ const v=HSL.state?HSL.interiorView():null;
+ const inside=!!(v&&v.inside);
+ btn.style.display=inside?"block":"none";
+ tag.style.display=inside?"block":"none";
+ if(inside)tag.textContent=v.def.mission.spotIcon+" "+v.def.mission.title+": "+
+  (v.missionDone?"اكتملت ✔ استمتع بالداخل أو اخرج":
+   "اجمع "+v.found.length+"/٣ وتحدث مع "+(CLASSMATES.find(c=>c.id===v.def.npcs[0].id)||{}).name);
+}
+function enterInteriorUI(place){
+ const res=HSL.enterInterior(place);
+ if(!res.ok){toast(res.msg);sfx.bad();return res}
+ closePanel();closeModal();
+ playerPos.x=50;playerPos.y=84;playerPos.moving=false;tapTarget=null;
+ syncInteriorUI();render();autosave();sfx.good();buzz(18);toast(res.msg);
+ return res;
+}
+function exitInteriorUI(){
+ const res=HSL.exitInterior();
+ if(!res.ok){toast(res.msg);return res}
+ const p=PLACES[res.place];playerPos.x=p.x;playerPos.y=p.y;playerPos.moving=false;tapTarget=null;
+ syncInteriorUI();render();autosave();sfx.good();toast(res.msg);
+ return res;
+}
+function openInteriorTalk(npcId){
+ const v=HSL.interiorView();if(!v.inside)return;
+ const npc=v.def.npcs.find(n=>n.id===npcId);if(!npc)return;
+ const mate=CLASSMATES.find(c=>c.id===npcId);
+ const key=v.inside+":"+npcId;
+ const talkedToday=v.talks[key]&&HSL.state.interior.talkDay[key]===HSL.absDay();
+ let h="<div class='portraitWrap'><div class='portrait anim-"+(CELEB[npcId]||"wave")+"'>"+
+  portraitSVG(mate,HSL.state.friendship[npcId]||50,96)+"</div></div>"+
+  "<h2 style='text-align:center'>"+esc(mate?mate.name:npcId)+" — "+esc(v.def.title)+"</h2>";
+ if(talkedToday){
+  h+="<p style='font-size:16.5px;text-align:center'>"+esc(v.talks[key]==="a"?npc.againA:npc.againB)+"</p>"+
+   "<button class='btn-primary bigBtn' data-act='closeModalBtn'>حسنًا 💛</button>";
+ }else{
+  h+="<p style='font-size:16.5px'>"+esc(npc.q)+"</p>";
+  npc.choices.forEach((c,i)=>{h+="<button class='choice' data-act='interiorTalk:"+npcId+":"+i+"'>"+esc(c.t)+"</button>"});
+  h+="<button class='bigBtn' data-act='closeModalBtn'>لاحقًا</button>";
+ }
+ showModal(h,"talk");voiceTone(npcId);celebrate(npcId);
+}
+function openInteriorPanel(){
+ const v=HSL.interiorView();if(!v.inside){openPlaceMenu();return}
+ let h="<h2>"+v.def.icon+" "+esc(v.def.title)+"</h2>"+
+  "<p class='sub'>"+esc(v.def.mission.desc)+"</p>"+
+  "<p><span class='tag"+(v.missionDone?" done":"")+"'>"+v.def.mission.spotIcon+" "+
+  (v.missionDone?"المهمة مكتملة ✔":"التقدم "+v.found.length+"/٣")+"</span>"+
+  "<span class='tag'>💬 حديث "+(CLASSMATES.find(c=>c.id===v.def.npcs[0].id)||{}).name+": "+
+  (v.mainTalked?"تم ✔":"لم يتم بعد")+"</span></p>";
+ v.def.npcs.forEach(n=>{const m=CLASSMATES.find(c=>c.id===n.id);
+  h+="<button class='choice' data-act='interiorTalkOpen:"+n.id+"'>💬 تحدث مع "+esc(m?m.name:n.id)+
+   (n.main?" (حديث المهمة)":"")+"</button>"});
+ v.def.spots.forEach((sp,i)=>{
+  h+="<button class='choice' data-act='interiorGoSpot:"+i+"'>"+v.def.mission.spotIcon+" "+
+   (v.found.includes(i)?"✔ جُمعت: ":"اذهب مشيًا إلى لمعة: ")+esc(sp.label)+"</button>"});
+ h+="<button class='btn-amber bigBtn' data-act='interiorExit'>🚪 اخرج من المبنى إلى الفناء</button>"+
+  "<button class='btn-primary bigBtn' data-act='closePanel'>أكمل المشي بالداخل</button>";
+ showPanel("interior",h);
+}
 function panelTerm(){
  const s=HSL.state,w=HSL.weather();
  let h="<h2>🌦️ الترم والطقس والرحلات</h2><p class='sub'>الأسبوع "+(s.week+1)+" من "+TERM_WEEKS+" • "+DAYS[s.day]+" • "+w.icon+" "+w.name+": "+w.desc+"</p>";
@@ -3676,6 +3993,20 @@ function panelTerm(){
     " — اذهب إلى "+PLACES[couv.station.place].name+" واختر قرارك.")+"</p>"+
    (couv.done?"":"<button class='btn-amber bigBtn' data-act='councilOpen'>🏛️ افتح محطة المجلس "+(couv.step+1)+"</button>");
  }
+ const intv=HSL.interiorView();
+ h+="<h3>🚪 داخل مباني المدرسة</h3><p class='sub'>ادخل المكتبة والفصل ومعمل العلوم من الداخل: امشِ بالجويستيك بين الأثاث (اصطدام حقيقي)، تحدث بحوارات متفرعة، وأكمل مهمة كل مبنى. مهام داخلية مكتملة: "+
+  intv.missions.length+"/٣</p>";
+ Object.keys(INTERIORS).forEach(k=>{
+  h+="<button class='choice' data-act='interiorGo:"+k+"'>"+INTERIORS[k].icon+" "+
+   (intv.missions.includes(k)?"✔ ":"")+"ادخل "+PLACES[k].name+" من الداخل — "+esc(INTERIORS[k].mission.title)+"</button>"});
+ const covv=HSL.covenantView();
+ if(covv.unlocked){
+  h+="<h3>🤝 ميثاق الأجيال — ما بعد المجلس</h3><p class='sub'>"+
+   (covv.done?esc(covv.endingText):
+    "المحطة "+(covv.step+1)+" من ٤: "+covv.station.icon+" "+esc(covv.station.title)+
+    " — قرارك يغيّر نص المحطة التالية. اذهب إلى "+PLACES[covv.station.place].name+" واختر قرارك.")+"</p>"+
+   (covv.done?"":"<button class='btn-amber bigBtn' data-act='covenantOpen'>🤝 افتح محطة الميثاق "+(covv.step+1)+"</button>");
+ }
  showPanel("term",h);
 }
 const PANELS={schedule:panelSchedule,places:panelPlaces,homework:panelHomework,clubs:panelClubs,friends:panelFriends,achieve:panelAchieve,term:panelTerm,help:panelHelp};
@@ -3687,7 +4018,7 @@ $("navFriends").onclick=()=>{sfx.click();panelFriends()};
 $("navAchieve").onclick=()=>{sfx.click();panelAchieve()};
 $("navTerm").onclick=()=>{sfx.click();panelTerm()};
 $("navHelp").onclick=()=>{sfx.click();panelHelp()};
-window.__hsBridge={showPanel,closePanel,toast,autosave,render,HSL,CLASSMATES,openPlaceMenu,panelTerm,panelFriends,panelHelp,panelAchieve,showEnding,openArc,openAlt,openAfter,openStar,openCoop,openCouncil,getQuiz:()=>quiz,chatterState:()=>({timer:!!chatterTimer,kind:ambKind})}; /* v15 bridge */
+window.__hsBridge={showPanel,closePanel,toast,autosave,render,HSL,CLASSMATES,openPlaceMenu,panelTerm,panelFriends,panelHelp,panelAchieve,showEnding,openArc,openAlt,openAfter,openStar,openCoop,openCouncil,openCovenant,enterInteriorUI,exitInteriorUI,openInteriorPanel,openInteriorTalk,syncInteriorUI,getQuiz:()=>quiz,chatterState:()=>({timer:!!chatterTimer,kind:ambKind})}; /* v15 bridge */
 
 document.addEventListener("input",e=>{
  const map={volMusic:"music",volSfx:"sfx",volAmb:"amb"};
@@ -3748,13 +4079,34 @@ document.addEventListener("click",e=>{
  else if(act==="councilOpen"){openCouncil();return}
  else if(act==="councilChoose"){res=HSL.councilChoose(parseInt(arg,10));
   if(res.ok){sfx.fanfare();buzz(24);toast(res.title+" ✔");openCouncil()}else toast(res.msg);autosave();render();return}
+ else if(act==="covenantOpen"){openCovenant();return}
+ else if(act==="covenantChoose"){res=HSL.covenantChoose(parseInt(arg,10));
+  if(res.ok){sfx.fanfare();buzz(24);toast(res.title+" ✔");openCovenant()}else toast(res.msg);autosave();render();return}
+ else if(act==="interiorGo"){res=HSL.travel(arg);
+  if(res.ok){playerPos.x=PLACES[arg].x;playerPos.y=PLACES[arg].y;enterInteriorUI(arg)}else toast(res.msg);return}
+ else if(act==="interiorEnter"){enterInteriorUI(arg);return}
+ else if(act==="interiorExit"){closePanel();exitInteriorUI();return}
+ else if(act==="interiorTalkOpen"){const v=HSL.interiorView();
+  const npc=v.def?v.def.npcs.find(n=>n.id===arg):null;
+  if(npc&&Math.hypot(npc.x-playerPos.x,npc.y-playerPos.y)>18){
+   closePanel();tapTarget={x:npc.x,y:npc.y};
+   toast("امشِ إلى "+(CLASSMATES.find(c=>c.id===arg)||{}).name+" داخل المبنى ثم اضغط «تفاعل» 💬");return}
+  closePanel();openInteriorTalk(arg);return}
+ else if(act==="interiorTalk"){const pp2=arg.split(":");
+  const r=HSL.interiorTalk(pp2[0],parseInt(pp2[1],10),{x:playerPos.x,y:playerPos.y});
+  if(r.ok){celebrate(pp2[0]);voiceTone(pp2[0]);render();autosave();syncInteriorUI();
+   showModal("<div class='endingArt'>💬</div><h2 style='text-align:center'>"+esc(r.title)+"</h2><p style='font-size:16.5px;text-align:center'>"+esc(r.msg)+"</p><button class='btn-primary bigBtn' data-act='closeModalBtn'>جميل 💛</button>","talk");
+   sfx.fanfare();buzz(20)}else toast(r.msg);return}
+ else if(act==="interiorGoSpot"){const v=HSL.interiorView();const sp=v.def?v.def.spots[parseInt(arg,10)]:null;
+  closePanel();if(sp)tapTarget={x:sp.x,y:sp.y};toast(sp?"امشِ إلى اللمعة "+sp.label+" ثم اضغط «تفاعل»":"");return}
+ else if(act==="closeModalBtn"){closeModal();return}
  else if(act==="afterChoose"){res=HSL.afterChoose(parseInt(arg,10));
   if(res.ok){sfx.fanfare();buzz(24);toast(res.title+" ✔");openAfter()}else toast(res.msg);autosave();render();return}
  else if(act==="achTab"){achTab=arg;try{localStorage.setItem("hsl_achtab",arg)}catch(e){}panelAchieve();return}
  else if(act==="haptic"){hapticOn=!hapticOn;
   try{localStorage.setItem("hsl_haptic",hapticOn?"1":"0")}catch(e){}
   if(hapticOn)buzz(30);toast(hapticOn?"📳 الاهتزاز اللمسي يعمل":"📳 الاهتزاز اللمسي متوقف");panelHelp();return}
- else if(act==="quality"){if(["auto","high","low"].includes(arg)){qualityMode=arg;
+ else if(act==="quality"){if(["auto","high","low"].includes(arg)){qualityMode=arg;if(arg==="auto")adaptiveDprCap=1.5;
   try{localStorage.setItem("hsl_quality",arg)}catch(e){}
   resizeCanvas();toast("⚙️ جودة الأداء: "+(arg==="low"?"خفيفة — أخف على جهازك":arg==="high"?"عالية":"تلقائية"));}
   panelHelp();return}
@@ -4098,6 +4450,7 @@ function openPlaceMenu(){
  const here=CLASSMATES.filter(m=>HSL.matePlace(m)===s.place||m.place===s.place);
  const teachersHere=Object.values(TEACHERS).filter(t=>t.place===s.place);
  const ptabs=[["actions","✨ أفعال المكان"],["people","💛 ناس المكان"],["memories","💭 ذكرياتي هنا"]];
+ if(INTERIORS[s.place])h+="<button class='btn-green bigBtn' data-act='interiorEnter:"+s.place+"'>🚪 ادخل "+p.name+" من الداخل — امشِ وتحدث وأكمل مهمة «"+esc(INTERIORS[s.place].mission.title)+"»</button>";
  h+="<div class='tabs' role='tablist' aria-label='أقسام المكان'>"+ptabs.map(t=>
   "<button class='tab' role='tab' aria-selected='"+(placeTab===t[0])+"' data-act='placeTab:"+t[0]+"'>"+t[1]+"</button>").join("")+"</div>";
  if(placeTab==="people"){
@@ -4141,6 +4494,7 @@ function openPlaceMenu(){
  }
  const inter=INTERACTIONS[s.place];
  if(inter)h+="<button class='choice' data-act='placeAction'>"+inter.icon+" "+inter.title+" — "+inter.desc+"</button>";
+
  if(s.place==="shop"){
   h+="<h3>🎒 المتجر المدرسي 🪙 مصروفك: "+s.money+" جنيه</h3>";
   SHOP.forEach(it=>{const owned=s.inventory.includes(it.id);
@@ -4155,6 +4509,22 @@ function openPlaceMenu(){
 }
 function interact(){
  const s=HSL.state;if(!s)return;
+ if(s.interior&&s.interior.inside){
+  const v=HSL.interiorView();
+  let bestNpc=null,bestNpcD=18;
+  v.def.npcs.forEach(n=>{const d=Math.hypot(n.x-playerPos.x,n.y-playerPos.y);
+   if(d<bestNpcD){bestNpcD=d;bestNpc=n}});
+  if(bestNpc){openInteriorTalk(bestNpc.id);return}
+  let bestSpot=-1,bestSpotD=16;
+  v.def.spots.forEach((sp,i)=>{if(v.found.includes(i))return;
+   const d=Math.hypot(sp.x-playerPos.x,sp.y-playerPos.y);
+   if(d<bestSpotD){bestSpotD=d;bestSpot=i}});
+  if(bestSpot>=0){const r=HSL.interiorCollect(bestSpot,{x:playerPos.x,y:playerPos.y});
+   toast(r.msg);if(r.ok){sfx.fanfare();buzz(22)}else sfx.bad();
+   render();autosave();syncInteriorUI();return}
+  if(Math.hypot(50-playerPos.x,92-playerPos.y)<12){exitInteriorUI();return}
+  openInteriorPanel();return;
+ }
  /* أقرب شخصية */
  let best=null,bestD=13;
  npcPositions(performance.now()/1000).forEach(n=>{
@@ -4167,6 +4537,7 @@ function interact(){
 $("interactBtn").onclick=()=>{sfx.click();interact()};
 $("nextBtn").onclick=()=>{
  const s=HSL.state;if(!s)return;sfx.click();
+ if(s.interior&&s.interior.inside){toast("اخرج من المبنى أولًا بزر الخروج أو باب المبنى 🚪");return}
  if(s.phase==="event")openEvent();
  else if(s.phase==="lesson")openQuiz("lesson");
  else if(s.phase==="exam")openQuiz("exam");
@@ -4211,8 +4582,65 @@ function npcPositions(time){
  return out;
 }
 const TREES=[[8,14],[36,8],[64,10],[92,16],[10,48],[90,50],[34,94],[66,96],[6,88],[94,90],[50,44],[28,54],[72,56]];
+
+/* --- v16: رسم داخل المبنى --- */
+function roomXY(x,y){return{x:CW*0.05+(x/100)*CW*0.90,y:CH*0.15+(y/100)*CH*0.81}}
+function drawInterior(time){
+ const s=HSL.state,v=HSL.interiorView();if(!v.def)return;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ ctx.fillStyle=v.def.wall;ctx.fillRect(0,0,CW,CH);
+ /* نوافذ ساطعة */
+ for(let i=0;i<3;i++){const wx=CW*(0.14+i*0.32);
+  ctx.fillStyle="#bae6fd";roundRect(ctx,wx,14,CW*0.20,CH*0.11,10);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();
+  ctx.fillStyle="#fef08a";ctx.beginPath();ctx.arc(wx+CW*0.15,34,11,0,7);ctx.fill()}
+ /* أرضية بلاط */
+ const fl=roomXY(0,14),fr=roomXY(100,100);
+ ctx.fillStyle=v.def.floor;ctx.fillRect(0,fl.y,CW,CH-fl.y);
+ ctx.strokeStyle="rgba(120,53,15,.16)";ctx.lineWidth=2;
+ for(let gx=0;gx<=100;gx+=12.5){const a=roomXY(gx,14),b=roomXY(gx,100);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ for(let gy=14;gy<=100;gy+=12){const a=roomXY(0,gy),b=roomXY(100,gy);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ /* باب الخروج */
+ const door=roomXY(50,92);
+ ctx.fillStyle="#92400e";roundRect(ctx,door.x-30,door.y-52,60,58,8);ctx.fill();
+ ctx.fillStyle="#fde68a";roundRect(ctx,door.x-22,door.y-44,44,42,6);ctx.fill();
+ ctx.font="bold 15px \"Noto Sans Arabic\",system-ui";ctx.textAlign="center";ctx.fillStyle="#78350f";
+ ctx.fillText("🚪 خروج",door.x,door.y-18);
+ /* أثاث مرتب بالعمق مع شخصيات */
+ const items=[];
+ v.def.furniture.forEach(f=>items.push({depth:f.y+f.h,kind:"furn",f:f}));
+ v.def.npcs.forEach(n=>items.push({depth:n.y+2,kind:"npc",n:n}));
+ items.push({depth:playerPos.y+2.5,kind:"player"});
+ items.sort((a,b)=>a.depth-b.depth);
+ items.forEach(it=>{
+  if(it.kind==="furn"){const f=it.f,a=roomXY(f.x,f.y),b=roomXY(f.x+f.w,f.y+f.h);
+   ctx.fillStyle="rgba(0,0,0,.14)";roundRect(ctx,a.x+3,a.y+5,b.x-a.x,b.y-a.y,10);ctx.fill();
+   ctx.fillStyle=f.color;roundRect(ctx,a.x,a.y,b.x-a.x,b.y-a.y,10);ctx.fill();
+   ctx.strokeStyle="rgba(30,41,59,.35)";ctx.lineWidth=2;ctx.stroke();
+   ctx.font="bold 13px \"Noto Sans Arabic\",system-ui";ctx.textAlign="center";ctx.fillStyle="#1e293b";
+   ctx.fillText(f.icon+" "+f.label,(a.x+b.x)/2,(a.y+b.y)/2+5)}
+  else if(it.kind==="npc"){const n=it.n,p=roomXY(n.x,n.y);
+   const mate=CLASSMATES.find(c=>c.id===n.id);
+   drawChar(ctx,p.x,p.y,58,mate,0,false,s.friendship[n.id]||50,time);
+   label(p.x,p.y-62,(mate?mate.name:n.id)+(n.main?" 💬":""))}
+  else{const p=roomXY(playerPos.x,playerPos.y);
+   ctx.strokeStyle="#f59e0b";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y+3,20,8,0,0,7);ctx.stroke();
+   drawChar(ctx,p.x,p.y,64,s.player,playerPos.walk,playerPos.moving,s.stats.mood,time);
+   label(p.x,p.y-68,"⭐ "+s.player.name)}
+ });
+ /* لمعات المهمة */
+ v.def.spots.forEach((sp,i)=>{if(v.found.includes(i))return;
+  const p=roomXY(sp.x,sp.y),pulse=1+Math.sin(time*5+i)*0.18;
+  ctx.fillStyle="rgba(245,158,11,.28)";ctx.beginPath();ctx.ellipse(p.x,p.y,26*pulse,11*pulse,0,0,7);ctx.fill();
+  ctx.font=(26*pulse)+"px \"Noto Sans Arabic\",system-ui";ctx.textAlign="center";
+  ctx.fillText(v.def.mission.spotIcon,p.x,p.y-14+Math.sin(time*4+i)*4);
+  label(p.x,p.y+22,sp.label)});
+}
 function drawWorld(time){
  const s=HSL.state;if(!s)return;
+ if(s.interior&&s.interior.inside){drawInterior(time);return}
  ctx.setTransform(DPR,0,0,DPR,0,0);
  /* سماء */
  const sky=ctx.createLinearGradient(0,0,0,CH);
@@ -4397,7 +4825,13 @@ let lastT=performance.now();
 function loop(now){
  requestAnimationFrame(loop);
  if($("app").style.display==="none")return;
- const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ const rawDt=(now-lastT)/1000;
+ const dt=Math.min(.05,rawDt);lastT=now;
+ if(rawDt>0&&rawDt<1){window.__hsPerf.frames++;
+  window.__hsPerf.emaMs=window.__hsPerf.emaMs*0.95+rawDt*1000*0.05;
+  window.__hsPerf.fps=Math.round(1000/Math.max(1,window.__hsPerf.emaMs));
+  if(qualityMode==="auto"&&window.__hsPerf.frames%120===0&&window.__hsPerf.emaMs>26&&adaptiveDprCap>1){
+   adaptiveDprCap=adaptiveDprCap>1.25?1.25:1;window.__hsPerf.adaptations++;resizeCanvas()}}
  let vx=joyVec.x,vy=joyVec.y;
  if(keys.ArrowLeft||keys.a)vx-=1;if(keys.ArrowRight||keys.d)vx+=1;
  if(keys.ArrowUp||keys.w)vy-=1;if(keys.ArrowDown||keys.s)vy+=1;
@@ -4405,13 +4839,27 @@ function loop(now){
  if(modalOpen){vx=0;vy=0}
  let mag=Math.hypot(vx,vy);
  if(mag<.12){vx=0;vy=0;mag=0}
+ const insideNow=!!(HSL.state.interior&&HSL.state.interior.inside);
  if(!mag&&tapTarget&&!modalOpen){
   const dx=tapTarget.x-playerPos.x,dy=tapTarget.y-playerPos.y,d=Math.hypot(dx,dy);
   if(d<1.2)tapTarget=null;
+  else if(insideNow){vx=dx/d;vy=dy/d;mag=1}
   else{vx=(dx-dy)*.92;vy=(dx+dy)*.46;const m2=Math.hypot(vx,vy)||1;vx/=m2;vy/=m2;mag=1}
  }
  playerPos.moving=mag>.15;
- if(playerPos.moving){
+ if(playerPos.moving&&insideNow){
+  const v=HSL.interiorView(),speed=30;
+  const blocked=(nx,ny)=>v.def.furniture.some(f=>
+   nx>f.x-3&&nx<f.x+f.w+3&&ny>f.y-2&&ny<f.y+f.h+3);
+  const nx=Math.max(6,Math.min(94,playerPos.x+vx*speed*dt*Math.min(1,mag)));
+  const ny=Math.max(18,Math.min(94,playerPos.y+vy*speed*dt*Math.min(1,mag)));
+  if(!blocked(nx,playerPos.y))playerPos.x=nx;
+  if(!blocked(playerPos.x,ny))playerPos.y=ny;
+  playerPos.walk+=dt*11;
+  HSL.state.interior.x=Math.round(playerPos.x*10)/10;
+  HSL.state.interior.y=Math.round(playerPos.y*10)/10;
+ }
+ else if(playerPos.moving){
   /* تحويل اتجاه الشاشة إلى إحداثيات أيزومترية */
   const wx=(vx/ .92+vy/.46)/2,wy=(vy/.46-vx/.92)/2;
   const wm=Math.hypot(wx,wy)||1,speed=26;
@@ -4476,6 +4924,11 @@ window.addEventListener("keyup",e=>{keys[e.key.length===1?e.key.toLowerCase():e.
 /* النقر على الأرض للتحرك إليها */
 canvas.addEventListener("pointerdown",e=>{
  const r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+ if(HSL.state&&HSL.state.interior&&HSL.state.interior.inside){
+  tapTarget={x:Math.max(6,Math.min(94,((px/CW)-0.05)/0.90*100)),
+             y:Math.max(18,Math.min(94,((py/CH)-0.15)/0.81*100))};
+  return;
+ }
  const sc=CW/58,dx=(px-CW/2)/(sc*.92),dy=(py-CH*.52)/(sc*.46);
  tapTarget={x:Math.max(4,Math.min(96,playerPos.x+(dx+dy)/2)),y:Math.max(4,Math.min(96,playerPos.y+(dy-dx)/2))};
 });
