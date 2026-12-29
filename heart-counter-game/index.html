@@ -191,6 +191,13 @@ body.bigfont .rules{font-size:17px}
 /* ---------- v5: تبويبات علاقات وفتحات حفظ ومرافقة وحوار متحرك ---------- */
 #escortPill{border-color:#2ec4b6;background:#e6fff9}
 .relTabs{display:flex;gap:8px;margin:12px 0}
+.placeTabs{display:flex;gap:8px;margin:12px 0}
+.placeTabs button{flex:1;min-height:48px;border-radius:14px;border:2px solid #ffd3e0;background:#fff;font-weight:900;font-size:15px;cursor:pointer}
+.placeTabs button[aria-selected="true"]{background:#ff5d8f;color:#fff;border-color:#ff5d8f}
+.placePerson{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #ffe3ec;border-radius:14px;padding:8px 10px;margin:8px 0;text-align:right}
+.placePerson .grow{flex:1}
+.placePerson button{min-height:48px;border-radius:12px;border:2px solid #ffb3c8;background:#fff0f4;font-weight:900;padding:6px 12px;cursor:pointer}
+.placeMem{background:#fff;border:2px solid #ffe3ec;border-radius:14px;padding:10px 12px;margin:8px 0;text-align:right;font-weight:700}
 .relTabs button{flex:1;min-height:48px;border-radius:14px;border:2px solid #ffd3e0;background:#fff;
  font-weight:900;font-size:15px;color:#26324a;padding:10px 4px}
 .relTabs button[aria-selected="true"]{background:linear-gradient(145deg,#ff5d8f,#ff3b6b);color:#fff;border-color:#fff}
@@ -530,6 +537,7 @@ body.hicontrast #hudDetails{background:#fff!important;border:2px solid #000}
     <button class="menuBtn ghost" id="menuJournalBtn">📔 اليوميات والإنجازات والأهداف</button>
     <button class="menuBtn ghost" id="menuGamesBtn">🎲 الألعاب المصغرة</button>
     <button class="menuBtn ghost" id="menuEventBtn">🎉 حدث اليوم والطقس</button>
+    <button class="menuBtn ghost" id="styleEventBtn">🎭 حدث أسلوبك اليومي — المدينة تعرفك</button>
     <button class="menuBtn ghost" id="menuPostBtn">🎊 مهام احتفال ما بعد النهاية</button>
     <button class="menuBtn ghost" id="menuEpiBtn">🌅 خاتمة ما بعد الاحتفال</button>
     <button class="menuBtn ghost" id="menuGentleBtn">🌈 أيام هادئة: مهمة لطيفة متجددة</button>
@@ -559,7 +567,14 @@ body.hicontrast #hudDetails{background:#fff!important;border:2px solid #000}
     <div id="placeScene"></div>
     <p id="placeDesc"></p>
     <div class="miniHud" id="placeStats"></div>
-    <div class="actionGrid" id="placeActions"></div>
+    <div class="placeTabs" role="tablist" aria-label="أقسام المكان">
+      <button role="tab" data-placetab="actions" aria-selected="true">✨ أفعال المكان</button>
+      <button role="tab" data-placetab="people" aria-selected="false">👥 ناس المكان</button>
+      <button role="tab" data-placetab="memories" aria-selected="false">📔 ذكرياتي هنا</button>
+    </div>
+    <div id="placeSecActions"><div class="actionGrid" id="placeActions"></div></div>
+    <div id="placeSecPeople" class="hidden"><div id="placePeople"></div></div>
+    <div id="placeSecMemories" class="hidden"><div id="placeMemories"></div></div>
     <button class="menuBtn ghost" data-close="placePanel">🚶 اخرج إلى المدينة</button>
   </div>
 </div>
@@ -1121,7 +1136,10 @@ const ACHIEVEMENTS=[
  {id:'searcher',icon:'🔍',name:'باحث المدينة',desc:'ابحث في المدينة 3 مرات',reward:10,test:()=>!!(S.stats&&S.stats.searches>=3)},
  {id:'case1',icon:'✉️',name:'رسالة بلا توقيع',desc:'حل القضية الثانية مرة',reward:14,test:()=>!!(S.case2&&S.case2.solved>=1)},
  {id:'case3',icon:'🕵️',name:'محقق الرسائل',desc:'حل القضية الثانية 3 مرات بحلول متغيرة',reward:22,test:()=>!!(S.case2&&S.case2.solved>=3)},
- {id:'chain6',icon:'🌆',name:'ابن المدينة',desc:'أكمل الجولات المتسلسلة الست كلها',reward:34,test:()=>!!(S.chain&&S.chain.completed&&S.chain.completed.length>=6)}
+ {id:'chain6',icon:'🌆',name:'ابن المدينة',desc:'أكمل الجولات المتسلسلة الست كلها',reward:34,test:()=>!!(S.chain&&S.chain.completed&&S.chain.completed.length>=6)},
+ {id:'chain10',icon:'💗',name:'قلب المدينة كله',desc:'أكمل جولات الشخصيات العشر كلها',reward:48,test:()=>!!(S.chain&&S.chain.completed&&S.chain.completed.length>=10)},
+ {id:'refusalDone',icon:'🌿',name:'صداقة ناضجة',desc:'أكمل قوس رفض الاعتراف بثلاثة مشاهد',reward:26,test:()=>!!(S.refusal&&S.refusal.done)},
+ {id:'styleEv3',icon:'🎭',name:'المدينة تعرفك',desc:'أكمل 3 أحداث أسلوب يومية',reward:24,test:()=>!!(S.styleEv&&S.styleEv.done>=3)}
 ];
 /* أوزان الأدلة لكل مشتبهة + الخيوط المضللة */
 const DEDUCTION_WEIGHTS={
@@ -1178,7 +1196,9 @@ function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[
   arcs:{},escort:{active:null,done:0,completed:[]},
   initiative:{done:0,lastDay:0,pending:null},gentle:{done:0,active:null,seq:0},
   chain:{active:null,done:0,completed:[]},star:{active:false,stop:0,done:false,count:0},
-  case2:{solved:0,played:0,active:null,last:null}};}
+  case2:{solved:0,played:0,active:null,last:null},
+  refusal:{stage:0,done:false,accepted:false,choices:[]},
+  styleEv:{done:0,lastDay:0,lastStyle:null}};}
 /* ترحيل آمن: يحافظ على day/step/clues وكل حقول الحفظ القديم كما هي،
    ويضيف الحقول الجديدة فقط إن غابت، دون كسر فهارس القصة. */
 function migrateState(sv){
@@ -1337,7 +1357,7 @@ function migrateState(sv){
     out.chain.done=clamp(Math.round(sv.chain.done)||0,0,999);
     if(Array.isArray(sv.chain.completed))
       out.chain.completed=[...new Set(sv.chain.completed
-        .filter(id=>CHAIN_DEFS.some(d=>d.id===id)))].slice(0,6);
+        .filter(id=>CHAIN_DEFS.some(d=>d.id===id)))].slice(0,10);
     const ca=sv.chain.active;
     if(ca&&typeof ca==='object'&&CHAIN_DEFS.some(d=>d.id===ca.id))
       out.chain.active={id:ca.id,stop:clamp(Math.round(ca.stop)||0,0,2)};
@@ -1362,6 +1382,27 @@ function migrateState(sv){
       out.case2.active={culprit:ca2.culprit,left:clamp(Math.round(ca2.left)||0,0,2),
         done:!!ca2.done,won:!!ca2.won};
   }
+  /* v13: تطهير قوس رفض الاعتراف وحدث الأسلوب وإنجازات وهمية */
+  out.refusal={stage:0,done:false,accepted:false,choices:[]};
+  if(sv.refusal&&typeof sv.refusal==='object'){
+    if(Array.isArray(sv.refusal.choices))
+      out.refusal.choices=sv.refusal.choices.filter(c=>c===0||c===1).slice(0,3);
+    out.refusal.stage=clamp(Math.round(sv.refusal.stage)||0,0,3);
+    if(out.refusal.stage>out.refusal.choices.length)
+      out.refusal.stage=out.refusal.choices.length;
+    out.refusal.done=!!sv.refusal.done&&out.refusal.choices.length>=3;
+    if(out.refusal.done)out.refusal.stage=3;
+    out.refusal.accepted=!!sv.refusal.accepted&&out.refusal.done;
+  }
+  out.styleEv={done:0,lastDay:0,lastStyle:null};
+  if(sv.styleEv&&typeof sv.styleEv==='object'){
+    out.styleEv.done=clamp(Math.round(sv.styleEv.done)||0,0,999);
+    out.styleEv.lastDay=clamp(Math.round(sv.styleEv.lastDay)||0,0,8);
+    if(['romantic','helper','listener','detective','player','social'].includes(sv.styleEv.lastStyle))
+      out.styleEv.lastStyle=sv.styleEv.lastStyle;
+  }
+  Object.keys(out.achievements).forEach(k=>{
+    if(!ACHIEVEMENTS.some(a=>a.id===k))delete out.achievements[k];});
   const chSrc=out.daily.chained,chClean={};
   if(chSrc&&typeof chSrc==='object')Object.keys(chSrc).forEach(key=>{
     if(NPCS[key])chClean[key]=!!chSrc[key];});
@@ -1568,6 +1609,7 @@ function applyConsequence(item){
 }
 
 /* ================= v3: إرث النهايات + تصدير/استيراد ================= */
+const S_THRESHOLD=493; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
 function computeLegacy(){
   const rels=Object.values(S.relations||{});
   const avgRel=rels.length?rels.reduce((a,b)=>a+b,0)/rels.length:0;
@@ -1580,24 +1622,29 @@ function computeLegacy(){
   const branchCount=Object.values(S.arcs||{}).filter(a=>a&&a.branch).length;
   const starDone=!!(S.star&&S.star.done);
   const caseSolved=(S.case2&&S.case2.solved)||0;
+  const chainUnique=(S.chain&&S.chain.completed)?S.chain.completed.length:0;
+  const refusalDone=!!(S.refusal&&S.refusal.done);
+  const styleEvDone=(S.styleEv&&S.styleEv.done)||0;
   const systemsUsed=[arcStages>0,escortDone>0,initDone>0,gentleDone>0,chainDone>0,
-    starDone,pqDone>0,((S.side&&S.side.done)||0)>0,caseSolved>0].filter(Boolean).length;
+    starDone,pqDone>0,((S.side&&S.side.done)||0)>0,caseSolved>0,
+    refusalDone,styleEvDone>0].filter(Boolean).length;
   /* سقوف لكل مكوّن جديد: القصة وحدها لا تصنع S أبدًا */
-  const score=Math.round(S.clues.length*4+(S.trust||0)*2+Math.max(0,S.attempts)*5
-    +(S.popularity||0)+avgRel/2+((S.side&&S.side.done)||0)*6
+  const score=Math.round(S.clues.length*4+Math.min(24,(S.trust||0)*2)+Math.max(0,S.attempts)*5
+    +Math.min(60,S.popularity||0)+avgRel/2+Math.min(60,((S.side&&S.side.done)||0)*6)
     +Object.keys(S.decisions||{}).length*4+((S.post&&S.post.step)||0)*5
-    +pqDone*5+((S.epi&&S.epi.step)||0)*5+avgBond()/4
+    +Math.min(50,pqDone*5)+((S.epi&&S.epi.step)||0)*5+avgBond()/4
     +Math.min(24,arcStages*2)+Math.min(15,escortDone*3)
     +Math.min(10,initDone*2)+Math.min(10,gentleDone*2)
-    +Math.min(18,chainDone*3)+Math.min(10,branchCount*2)+Math.min(10,caseSolved*5)
-    +(starDone?8:0)+Math.min(8,systemsUsed));
-  const grade=score>=355?'S':score>=240?'A':score>=155?'B':'C';
+    +Math.min(20,chainUnique*2)+Math.min(10,branchCount*2)+Math.min(10,caseSolved*5)
+    +(refusalDone?6:0)+Math.min(6,styleEvDone*2)
+    +(starDone?8:0)+Math.min(11,systemsUsed));
+  const grade=score>=S_THRESHOLD?'S':score>=240?'A':score>=155?'B':'C';
   const title={S:'إرث ذهبي 🏅',A:'إرث لامع ✨',B:'إرث دافئ 💛',C:'إرث بداية 🌱'}[grade];
   const best=Object.entries(S.relations||{}).sort((a,b)=>b[1]-a[1])[0];
   return{score,grade,title,avgRel:Math.round(avgRel),
     bestFriend:best?NPCS[best[0]].name+' ('+best[1]+')':'—',
     sideDone:(S.side&&S.side.done)||0,pqDone,avgBond:Math.round(avgBond()),
-    decisions:Object.keys(S.decisions||{}).length,
+    chainUnique,refusalDone,styleEvDone,decisions:Object.keys(S.decisions||{}).length,
     memories:totalMemories(),arcStages,escortDone,initDone,gentleDone,chainDone,branchCount,starDone,systemsUsed,caseSolved};
 }
 function legacyHtml(){
@@ -1610,7 +1657,9 @@ function legacyHtml(){
     '<br>مراحل قصص الشخصيات '+lg.arcStages+' • مرافقات '+lg.escortDone+
     ' • مبادرات '+lg.initDone+' • أيام هادئة '+lg.gentleDone+
     '<br>جولات متسلسلة '+lg.chainDone+' • تفرعات قصص '+lg.branchCount+
-    ' • ليلة النجوم '+(lg.starDone?'✅':'⏳')+' • قضايا ثانية محلولة '+lg.caseSolved+' • أنظمة مستخدمة '+lg.systemsUsed+'/9</div>';
+    ' • ليلة النجوم '+(lg.starDone?'✅':'⏳')+' • قضايا ثانية محلولة '+lg.caseSolved+
+    '<br>جولات شخصيات فريدة '+lg.chainUnique+'/10 • قوس رفض الاعتراف '+(lg.refusalDone?'✅':'⏳')+
+    ' • أحداث أسلوب '+lg.styleEvDone+' • أنظمة مستخدمة '+lg.systemsUsed+'/11</div>';
 }
 function saveChecksum(str){
   let x=7;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;
@@ -1618,15 +1667,15 @@ function saveChecksum(str){
 }
 function exportSaveCode(){
   S.player={x:player.x,y:player.y};
-  const payload=JSON.stringify({v:10,save:S});
-  const code='HC10.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
+  const payload=JSON.stringify({v:13,save:S});
+  const code='HC13.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
   const el=$('saveCode');if(el)el.value=code;
   return code;
 }
 function importSaveCode(code){
   try{
     const parts=String(code||'').trim().split('.');
-    if(parts.length!==3||!/^HC(10|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
+    if(parts.length!==3||!/^HC(1[0-3]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
     const payload=decodeURIComponent(escape(atob(parts[1])));
     if(saveChecksum(payload)!==parts[2])return{ok:false,reason:'مجموع التحقق لا يطابق — الكود تالف'};
     const data=JSON.parse(payload);
@@ -2147,7 +2196,23 @@ const CHAIN_DEFS=[
  {id:'chainSalma',npc:'salma',icon:'☕',title:'جولة سلمى وحكايات المقهى',
   stops:[{place:'cafe',lines:[L('سلمى','نبدأ من مقهاي: هنا تُروى حكايات الحي كلها.'),L('سامي','وأنتِ راوية الحي الأولى يا سلمى.')]},
          {place:'market',lines:[L('سلمى','السوق محطة ثانية: بنّ طازج وحكاية جديدة من كل دكان.'),L('سامي','رائحة البن والحكايات لا تُقاوم.')]},
-         {place:'fountain',lines:[L('سلمى','النافورة آخر محطة… هنا تنتهي الحكايات وتبدأ القلوب.'),L('سامي','جولة كاملة يا سلمى، من المقهى إلى النافورة.')]}]}
+         {place:'fountain',lines:[L('سلمى','النافورة آخر محطة… هنا تنتهي الحكايات وتبدأ القلوب.'),L('سامي','جولة كاملة يا سلمى، من المقهى إلى النافورة.')]}]},
+ {id:'chainLayla',npc:'layla',icon:'🎀',title:'جولة ليلى والشريط الأصفر',
+  stops:[{place:'school',lines:[L('ليلى','المدرسة أول محطة: هنا ضحكت أول مرة على نكتة عمر السخيفة.'),L('سامي','وشريطك الأصفر كان بيضحك معاكي يا ليلى.')]},
+         {place:'market',lines:[L('ليلى','السوق محطة ثانية: اشتريت الشريط الأصفر من هنا بالضبط.'),L('سامي','أشهر شريط في الحي كله، والسوق شاهد.')]},
+         {place:'park',lines:[L('ليلى','الحديقة آخر محطة… هنا هقول لعمر إن قلبي اختاره من زمان.'),L('سامي','جولة كاملة يا ليلى، وقلبك أخيرًا هيتكلم.')]}]},
+ {id:'chainKarim',npc:'karim',icon:'🏆',title:'جولة كريم بلا منافسة',
+  stops:[{place:'school',lines:[L('كريم','المدرسة أول محطة: هنا كنت بحسب عدّادات الكل بدل ما أذاكر.'),L('سامي','والنهارده بتحسب صحابك يا كريم، دي أهم حسابات.')]},
+         {place:'library',lines:[L('كريم','المكتبة محطة ثانية: قرأت هنا إن الصداقة مش سباق… وصدّقت أخيرًا.'),L('سامي','أحلى كتاب قرأته في حياتك يا صاحبي.')]},
+         {place:'fountain',lines:[L('كريم','النافورة آخر محطة: أمنيتي إن عدّادك يفضل منوّر دايمًا يا سامي.'),L('سامي','جولة كاملة يا كريم، من منافس لأخ.')]}]},
+ {id:'chainFadi',npc:'fadi',icon:'🌷',title:'جولة عم فادي وسر الورد',
+  stops:[{place:'flowers',lines:[L('عم فادي','محل الورد أول محطة: هنا علّمت ريم تزرع الورد الأزرق بإيدها.'),L('سامي','سر الورد الأزرق بدأ من هنا يا عم فادي.')]},
+         {place:'market',lines:[L('عم فادي','السوق محطة ثانية: أختار البذور من هنا من أربعين سنة.'),L('سامي','خبرة أربعين سنة في كل بذرة يا عم فادي.')]},
+         {place:'cafe',lines:[L('عم فادي','مقهى سلمى آخر محطة: قهوة على حسابي، وريم أمانة في قلبك يا ابني.'),L('سامي','جولة كاملة يا عم فادي، والأمانة في عيني.')]}]},
+ {id:'chainMom',npc:'mom',icon:'🏠',title:'جولة أمي وحكايات البيت',
+  stops:[{place:'home',lines:[L('أمي','البيت أول محطة يا سامي: هنا كبرت، وهنا قلبك اتعلم يحب.'),L('سامي','كل حكاية حلوة بدأت من هنا يا أمي.')]},
+         {place:'market',lines:[L('أمي','السوق محطة ثانية: بشتري من هنا مكونات أكلة قلبك المفضلة.'),L('سامي','ريحة أكلك بتوصل لآخر الحي يا أمي.')]},
+         {place:'park',lines:[L('أمي','الحديقة آخر محطة: كنت بتلعب هنا وانت صغير، ودلوقتي قلبك كبر.'),L('سامي','جولة كاملة يا أمي، من البيت لقلب المدينة.')]}]}
 ];
 function chainDef(id){return CHAIN_DEFS.find(d=>d.id===id)||null;}
 function chainForNpc(npc){return CHAIN_DEFS.find(d=>d.npc===npc)||null;}
@@ -3764,6 +3829,113 @@ function doPlaceAction(placeId,actionId){
   AudioSys.clue();
   return{ok:true,reply:action.reply+bonus,coins:S.coins,popularity:S.popularity,energy:S.energy};
 }
+/* v13: حدث يومي يتكيف مع أسلوب اللاعب */
+const STYLE_EVENTS={
+ romantic:{npc:'reem',title:'وردة بلا مناسبة',text:'المدينة عرفت أسلوبك الرومانسي، فجهّزت لك ريم وردة زرقاء وقالت: «دي للي بيحب بصدق».',
+  choices:[{t:'💙 اقبلها واشكرها بقصيدة قصيرة',reply:'ريم احمرّت وقالت: أسلوبك الرومانسي بيكبر كل يوم.',fx:()=>{gainRelation('reem',6);S.trust+=1;}},
+           {t:'🌹 اهدِ الوردة لأمك',reply:'أمك بكت من الفرحة: الرومانسية الحقيقية تبدأ من البيت.',fx:()=>{gainRelation('mom',7);gainPop(3);}}]},
+ helper:{npc:'salma',title:'يد المساعدة',text:'أسلوبك المساعد صار معروفًا: سلمى طلبت مساعدتك في توصيل طلبات المقهى لكبار الحي.',
+  choices:[{t:'🤝 وصّل الطلبات بنفسك',reply:'كبار الحي دعوا لك، وسمعتك كمساعد صارت أسطورة صغيرة.',fx:()=>{gainPop(6);gainCoins(10);}},
+           {t:'👥 اجمع عمر وكريم يساعدوك',reply:'الفريق خلّص في ساعة، وكريم قال: المساعدة جماعية أحلى.',fx:()=>{gainRelation('omar',4);gainRelation('karim',4);gainPop(4);}}]},
+ listener:{npc:'nadia',title:'حكاية تُروى لك',text:'لأنك مستمع جيد، الأستاذة نادية حكت لك سرًا قديمًا عن أول عدّاد قلوب في الحي.',
+  choices:[{t:'🗣️ اسمع للنهاية ودوّن الحكاية',reply:'نادية قالت: من يسمع بقلبه يحفظ تاريخ الحي كله.',fx:()=>{gainRelation('nadia',6);S.trust+=1;}},
+           {t:'📖 اقترح كتابة الحكاية في المكتبة',reply:'المكتبة خصصت ركنًا لحكايات الحي باسمك كمستمعها الأول.',fx:()=>{gainPop(5);gainRelation('nadia',4);}}]},
+ detective:{npc:'layla',title:'لغز صغير للمحقق',text:'أسلوبك المحقق لفت نظر ليلى: شريط أصفر مفقود وأدلة متناثرة في السوق.',
+  choices:[{t:'🕵️ تتبّع الأدلة حتى النهاية',reply:'وجدت الشريط عند بائع الحلوى، وليلى قالت: محقق الحي الأول!',fx:()=>{gainRelation('layla',6);gainCoins(8);}},
+           {t:'🧠 علّم ليلى طريقة الاستنتاج',reply:'ليلى حلّت اللغز بنفسها وقالت: علّمتني أشوف الخيوط.',fx:()=>{gainRelation('layla',5);S.trust+=1;}}]},
+ player:{npc:'mona',title:'بطولة الحي المصغرة',text:'منى نظّمت بطولة ألعاب مصغرة باسمك لأن أسلوبك اللاعب صار مشهورًا.',
+  choices:[{t:'🎲 العب البطولة للنهاية',reply:'فزت بقلب الجمهور قبل الجائزة، ومنى رفعت كأسًا من الكرتون باسمك.',fx:()=>{gainPop(6);gainCoins(12);}},
+           {t:'🎉 خلّي منى تفوز بالنهائي',reply:'منى صرخت من الفرحة: أخي بطل حتى وهو بيخسر!',fx:()=>{gainRelation('mona',7);gainPop(3);}}]},
+ social:{npc:'youssef',title:'لمة الحي',text:'أسلوبك الاجتماعي جمع الحي: يوسف اقترح لمة غنائية في الحديقة على شرفك.',
+  choices:[{t:'🎉 نظّم اللمة وادعُ الجميع',reply:'الحي كله غنّى، ويوسف قال: وجودك بيجمعنا يا سامي.',fx:()=>{gainPop(7);gainRelation('youssef',5);}},
+           {t:'🎵 اطلب أغنية لكل شخصية',reply:'كل شخصية سمعت أغنيتها، والقلوب فوق الرؤوس رقصت.',fx:()=>{gainPop(5);S.trust+=1;}}]}
+};
+function openStyleEvent(){
+  const sty=playStyle();
+  if(!S.styleEv)S.styleEv={done:0,lastDay:0,lastStyle:null};
+  if(sty.id==='forming'||!STYLE_EVENTS[sty.id]){
+    openDialogue([L('🎭 حدث أسلوبك','أسلوب لعبك لسه بيتشكّل يا سامي. العب أكثر — جامل، ساعد، اسمع، حقق، العب، أو اجمع الناس — وستجهّز لك المدينة حدثًا على مقاس أسلوبك.')]);
+    return{ok:false,reason:'forming'};
+  }
+  if(S.styleEv.lastDay===S.day){
+    openDialogue([L('🎭 حدث أسلوبك','حدث أسلوبك اليومي تم بالفعل اليوم ('+sty.icon+' '+sty.label+'). غدًا حدث جديد على مقاس أسلوبك.')]);
+    return{ok:false,reason:'done-today'};
+  }
+  const ev=STYLE_EVENTS[sty.id];
+  const choices=ev.choices.map(ch=>({t:ch.t,
+    reply:[L(NPCS[ev.npc].name,ch.reply)],
+    then:()=>{
+      ch.fx();S.styleEv.done++;S.styleEv.lastDay=S.day;S.styleEv.lastStyle=sty.id;
+      addJournal('🎭','حدث أسلوب ('+sty.label+'): '+ev.title+'.');
+      checkAchievements();updateHUD();saveGame(true);
+      toast('🎭 حدث أسلوبك اكتمل! ('+S.styleEv.done+')',3000);
+    }}));
+  openDialogue([L('🎭 أسلوبك: '+sty.icon+' '+sty.label,sty.comment),
+                L(NPCS[ev.npc].name+' — '+ev.title,ev.text)],choices,null);
+  return{ok:true,style:sty.id};
+}
+/* v13: تبويبات فرعية للوحة المكان */
+let placeTab='actions';
+function setPlaceTab(tab){
+  placeTab=['actions','people','memories'].includes(tab)?tab:'actions';
+  document.querySelectorAll('[data-placetab]').forEach(b=>
+    b.setAttribute('aria-selected',b.dataset.placetab===placeTab?'true':'false'));
+  $('placeSecActions').classList.toggle('hidden',placeTab!=='actions');
+  $('placeSecPeople').classList.toggle('hidden',placeTab!=='people');
+  $('placeSecMemories').classList.toggle('hidden',placeTab!=='memories');
+  if(placeTab==='people')renderPlacePeople();
+  if(placeTab==='memories')renderPlaceMemories();
+}
+function renderPlacePeople(){
+  const placeId=currentPlaceId;if(!placeId)return;
+  const door=PLACES[placeId].door;
+  const rows=Object.keys(NPCS).map(id=>({id,d:dist(npcRt[id],door)}))
+    .sort((a,b)=>a.d-b.d).slice(0,5);
+  const box=$('placePeople');box.innerHTML='';
+  const head=document.createElement('p');
+  head.textContent='أقرب ناس المكان إليك الآن — ابدأ جولة أي شخصية من هنا:';
+  box.appendChild(head);
+  rows.forEach(({id,d})=>{
+    const n=NPCS[id],def=chainForNpc(id);
+    const doneToday=!!(S.daily&&S.daily.chained&&S.daily.chained[id]);
+    const completed=!!(S.chain&&S.chain.completed&&def&&S.chain.completed.includes(def.id));
+    const row=document.createElement('div');row.className='placePerson';
+    row.innerHTML='<span class="grow"><b>'+esc(n.name)+'</b> — '+esc(n.role)+
+      '<br><small>علاقة '+(S.relations[id]||0)+' • على بعد '+Math.round(d)+'م'+
+      (def?' • '+def.icon+' '+esc(def.title)+(completed?' ✅':''):'')+'</small></span>';
+    if(def){
+      const b=document.createElement('button');
+      b.textContent=doneToday?'🧭 جولة اليوم تمت':def.icon+' ابدأ الجولة';
+      b.disabled=doneToday;
+      b.onclick=()=>{AudioSys.click();$('placePanel').classList.add('hidden');
+        const r=startChain(def.id);if(!r.ok)toast('⚠️ '+r.reason,3000);};
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+}
+function renderPlaceMemories(){
+  const placeId=currentPlaceId;if(!placeId)return;
+  const p=PLACES[placeId];
+  const entries=(S.journal||[]).filter(j=>j.text&&j.text.includes(p.name)).slice(0,8);
+  const usedToday=Object.keys((S.daily&&S.daily.actions)||{})
+    .filter(k=>k.startsWith(placeId+':'))
+    .reduce((a,k)=>a+(S.daily.actions[k]||0),0);
+  const box=$('placeMemories');box.innerHTML='';
+  const head=document.createElement('div');head.className='placeMem';
+  head.textContent=p.icon+' أفعالك هنا اليوم: '+usedToday+' — وذكرياتك المسجلة في هذا المكان: '+entries.length;
+  box.appendChild(head);
+  if(!entries.length){
+    const e=document.createElement('div');e.className='placeMem';
+    e.textContent='لا ذكريات مسجلة هنا بعد. جرّب أفعال المكان أو جولة شخصية تمر به، وستُكتب ذكرياتك هنا.';
+    box.appendChild(e);return;
+  }
+  entries.forEach(j=>{
+    const e=document.createElement('div');e.className='placeMem';
+    e.textContent=(j.icon||'📝')+' اليوم '+j.day+': '+j.text;
+    box.appendChild(e);
+  });
+}
 function openPlacePanel(placeId){
   currentPlaceId=placeId;
   const p=PLACES[placeId],scene=PLACE_SCENES[placeId];
@@ -3773,7 +3945,7 @@ function openPlacePanel(placeId){
     p.icon+' '+scene.furniture+' • طقس اليوم: '+weatherForDay(S.day).icon+' '+weatherForDay(S.day).name+'</div>';
   AudioSys.ensure();AudioSys.updateAmbient();
   $('placeDesc').textContent=p.desc;
-  renderPlaceActions();
+  renderPlaceActions();setPlaceTab('actions');
   $('placePanel').classList.remove('hidden');
   AudioSys.talk();
 }
@@ -4370,9 +4542,59 @@ function runFinal(st){
        triggerAnim('reem');triggerAnim('sami');gainBond('reem','mona',8);gainBond('reem','fadi',5);
        burstHearts(player.x,player.y,40);burstHearts(npcRt.reem.x,npcRt.reem.y,40);
        S.step++;saveGame(true);winEnding();}},
-    wrong('ليلى'),wrong('سلمى')
+    wrong('ليلى'),wrong('سلمى'),
+    {t:'🌿 «ريم… أنا مش قادر أعترف دلوقتي»',
+     reply:[L('ريم','…مش قادر؟ بعد كل اللي فات يا سامي؟'),L('سامي','قلبي محتاج يفهم نفسه الأول. اديني وقت، ومش ههرب منك.')],
+     then:()=>startRefusalArc()}
   ];
   openDialogue(st.lines,choices,null);
+}
+/* v13: قوس رفض الاعتراف — نهاية كاملة قابلة للعب بثلاثة مشاهد واختيارات */
+const REFUSAL_SCENES=[
+ {place:'النافورة وقت الغروب',lines:[L('ريم','سامي، أنا مستنياك من زمان… ليه سكتّ في آخر لحظة؟')],
+  choices:[
+   {t:'💙 «خفت أخسر صداقتك لو قلبي غلط»',reply:[L('ريم','الخوف الصادق أحسن من كلام حلو كداب. كمّل، أنا سامعاك.')],fx:()=>{gainRelation('reem',6);S.trust+=1;}},
+   {t:'🌿 «محتاج وقت أفهم قلبي بجد»',reply:[L('ريم','الوقت اللي يفهم القلب مش وقت ضايع. بس ما تطوّلش عليّا.')],fx:()=>{gainRelation('reem',4);gainPop(2);}}]},
+ {place:'محل الورد صباح اليوم التالي',lines:[L('عم فادي','ريم زرعت وردة زرقا جديدة النهارده وقالت: دي لسامي لما يقرر.'),L('ريم','الوردة مش هتستنى للأبد يا سامي… بس هتستنى شوية.')],
+  choices:[
+   {t:'🌹 ساعد ريم في تنسيق الباقة',reply:[L('ريم','إيدك بتترعش وانت بترتب الورد… قلبك بيقول اللي لسانك ساكت عنه.')],fx:()=>{gainRelation('reem',6);gainRelation('fadi',4);}},
+   {t:'✉️ اكتب قصيدة وسيبها عند الباقة',reply:[L('ريم','(تقرأ وتبتسم بدموع) كتبت اللي ما قدرتش تقوله… وصل يا سامي.')],fx:()=>{gainRelation('reem',5);S.trust+=1;gainCoins(6);}}]},
+ {place:'مقهى النجوم بعد أسبوع',lines:[L('سلمى','أسبوع كامل يا سامي، وريم بتيجي كل يوم تسأل: قرر؟'),L('ريم','النهارده آخر سؤال يا سامي: قلبك قال إيه؟')],
+  choices:[
+   {t:'💙 «قلبي قال: انتي يا ريم، من أول يوم»',reply:[L('ريم','أخيرًا! التأخير علّمني إن حبك مش لحظة… ده اختيار.')],fx:()=>{gainRelation('reem',8);},branch:'confess'},
+   {t:'🌿 «قلبي قال: صداقتنا أغلى ما عندي»',reply:[L('ريم','(تبتسم بحزن ناضج) الصداقة الصادقة برضه حب يا سامي، بس من نوع تاني.')],fx:()=>{gainRelation('reem',6);gainPop(4);},branch:'friendship'}]}
+];
+function startRefusalArc(){
+  if(!S.refusal)S.refusal={stage:0,done:false,accepted:false,choices:[]};
+  S.refusal.stage=0;S.refusal.choices=[];S.refusal.done=false;S.refusal.accepted=false;
+  addJournal('🌿','رفضت الاعتراف عند النافورة وطلبت وقتًا لفهم قلبك.');
+  saveGame(true);openRefusalStage(0);
+}
+function openRefusalStage(n){
+  const sc=REFUSAL_SCENES[n];if(!sc)return;
+  const choices=sc.choices.map((ch,i)=>({t:ch.t,reply:ch.reply,
+    then:()=>{
+      ch.fx();S.refusal.choices[n]=i;S.refusal.stage=n+1;
+      addJournal('🌿','قوس الرفض — '+sc.place+': '+ch.t);
+      if(n<REFUSAL_SCENES.length-1){saveGame(true);checkAchievements();openRefusalStage(n+1);return;}
+      S.refusal.done=true;checkAchievements(true);saveGame(true);
+      if(ch.branch==='confess'){
+        toast('💙 رجعت للاعتراف بقلب فاهم نفسه!',3200);
+        const st=currentStep();
+        if(st&&st.t==='final')runFinal(st);
+        else{S.flags.confessed=true;S.finished=true;winEnding();}
+      }else{
+        S.refusal.accepted=true;S.finished=true;S.freeRoam=true;saveGame(true);
+        showEnding('🌿','نهاية الصداقة الناضجة',
+          'لم يعترف سامي، لكنه لم يهرب أيضًا: واجه خوفه، وسمع قلبه، واختار صداقة صادقة مع ريم بلا كذب ولا هروب. '+
+          'عدّاد القلوب لم يعد صفرًا؛ صار قلبًا ناضجًا يعرف أن الحب الصادق أحيانًا يقول «ليس الآن» بصدق. '+
+          'والباب لم يُغلق: تستطيع الرجوع والاعتراف متى فهم قلبك نفسه تمامًا.',
+          [['💙 ارجع واعترف لريم عند النافورة',()=>{S.refusal.accepted=false;S.finished=false;S.freeRoam=false;const st=currentStep();if(st&&st.t==='final')runFinal(st);else{S.flags.confessed=true;winEnding();}},''],
+           ['🌈 تجوّل حر في المدينة',()=>{updateHUD();saveGame(true);},'secondary'],
+           ['🎮 قصة جديدة من الصفر',()=>confirmNewGame(),'ghost']],'extra');
+      }
+    }}));
+  openDialogue([L('🌿 قوس رفض الاعتراف — المشهد '+(n+1)+'/3',sc.place)].concat(sc.lines),choices,null);
 }
 function loseAttempt(reason){
   S.attempts--;S.hour=Math.min(20,S.hour+2);camShake=9;AudioSys.bad();
@@ -4613,6 +4835,8 @@ $('menuJournalBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('
   renderJournal();$('journalPanel').classList.remove('hidden');};
 $('menuGamesBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');openGamesPanel();};
 $('menuEventBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');openDailyEvent();};
+$('styleEventBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');openStyleEvent();};
+document.querySelectorAll('[data-placetab]').forEach(b=>b.onclick=()=>{AudioSys.click();setPlaceTab(b.dataset.placetab);});
 $('menuPostBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');startPostCelebration();};
 $('menuEpiBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');startEpilogue();};
 $('menuGentleBtn').onclick=()=>{AudioSys.click();$('menuPanel').classList.add('hidden');startGentle();};
