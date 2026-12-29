@@ -1,5 +1,5 @@
 // Service Worker — أصداء الموتى: أوفلاين فعلي + تحديث فوري عند وجود نت (2026-12-29)
-const CACHE='echoes-game-dev20261229-v2';
+const CACHE='echoes-game-dev20261229-v3-cc0';
 const CORE=["./","./index.html","./sw.js","./manifest.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('echoes-game-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
