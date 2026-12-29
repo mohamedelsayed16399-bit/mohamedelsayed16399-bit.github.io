@@ -166,6 +166,10 @@ html.w3d-on #game{visibility:hidden!important}
 .v13row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
 .v13row .btn{min-height:44px;flex:1}
 .v13row input[type=range]{flex:1;min-height:44px;accent-color:#0e7c86}
+.v14row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.v14row .btn{min-height:44px;flex:1}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.calm-motion *,body.calm-motion *::before,body.calm-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .v12row .btn{min-height:44px;flex:1}
 body.hiContrast .ztab{background:#000;color:#fff;border-color:#fff}
 body.hiContrast .ztab[aria-selected="true"]{background:#fff;color:#000}
@@ -340,7 +344,7 @@ const FOUNTAIN={x:900,y:790,r:56};
 
 let S=null; // حالة اللعبة
 function newState(cfg){
- return {v:13,fest:{ch:0,choices:''},reunion:{step:0,done:false,choices:''},adapt:null,volMus:80,volSfx:80,volAmb:80,haptics:true,quality:'auto',season:null,alt:{ch:0,choices:''},decade:{step:0,done:false,choices:''},zoneVisits:{},zoneActs:{},hiContrast:false,vol:80,minimap:true,lian:{ch:0,choices:''},rivalWins:0,rivalLosses:0,rivalWeek:0,epilogue:{step:0,done:false,choices:''},escort:null,escortDone:0,escortDay:{},profArcs:{},rival:{},healed:0,ceremony:{active:false,step:0,done:false,choices:''},style:{study:0,work:0,social:0,sport:0,project:0,help:0,club:0,prof:0},arcs:{},facQuest:null,facQuestDone:0,facQuestCd:0,bubbleDay:{},name:cfg.name,gender:cfg.gender,skin:cfg.skin,shirt:cfg.shirt,hair:cfg.hair||HAIRS[0],look:cfg.look||'casual',fac:cfg.fac,year:1,term:1,weather:'sun',housing:1,jobLevel:1,profRel:{},npcRel:{},memories:{},profMem:{},sideQuests:[],sideDone:0,sideFailed:0,decisions:{},music:true,bigFont:false,bonds:{},deepDay:{},deepCount:0,clubQuest:null,clubQuestDone:0,clubQuestCd:0,profQuest:null,profQuestDone:0,profQuestCd:0,ambient:true,hudOpen:null,postGrad:{active:false,step:0,talked:[],done:false},budgetDay:0,termEnded:false,helped:0,tournaments:0,trips:0,offers:0,termHistory:[],cumulative:0,
+ return {v:14,green:{ch:0,choices:''},lemmah:{step:0,done:false,choices:''},appt:null,apptDone:0,questMem:[],calmMotion:REDUCED,fest:{ch:0,choices:''},reunion:{step:0,done:false,choices:''},adapt:null,volMus:80,volSfx:80,volAmb:80,haptics:true,quality:'auto',season:null,alt:{ch:0,choices:''},decade:{step:0,done:false,choices:''},zoneVisits:{},zoneActs:{},hiContrast:false,vol:80,minimap:true,lian:{ch:0,choices:''},rivalWins:0,rivalLosses:0,rivalWeek:0,epilogue:{step:0,done:false,choices:''},escort:null,escortDone:0,escortDay:{},profArcs:{},rival:{},healed:0,ceremony:{active:false,step:0,done:false,choices:''},style:{study:0,work:0,social:0,sport:0,project:0,help:0,club:0,prof:0},arcs:{},facQuest:null,facQuestDone:0,facQuestCd:0,bubbleDay:{},name:cfg.name,gender:cfg.gender,skin:cfg.skin,shirt:cfg.shirt,hair:cfg.hair||HAIRS[0],look:cfg.look||'casual',fac:cfg.fac,year:1,term:1,weather:'sun',housing:1,jobLevel:1,profRel:{},npcRel:{},memories:{},profMem:{},sideQuests:[],sideDone:0,sideFailed:0,decisions:{},music:true,bigFont:false,bonds:{},deepDay:{},deepCount:0,clubQuest:null,clubQuestDone:0,clubQuestCd:0,profQuest:null,profQuestDone:0,profQuestCd:0,ambient:true,hudOpen:null,postGrad:{active:false,step:0,talked:[],done:false},budgetDay:0,termEnded:false,helped:0,tournaments:0,trips:0,offers:0,termHistory:[],cumulative:0,
   week:1,day:1,hour:8,money:600,energy:90,hunger:80,mood:75,friends:20,knowledge:15,skill:15,
   project:0,lectures:0,sections:0,shifts:0,sports:0,clubActs:0,club:null,midterm:null,final:null,
   gpa:0,xp:0,level:1,ach:[],log:[],px:900,py:672,sound:true,internship:false,scholarship:false,
@@ -479,7 +483,26 @@ function normalizeSave(s){if(!s||typeof s!=='object'||Array.isArray(s))return nu
  o.volAmb=Math.round(num(s.volAmb,0,100,s.vol==null?80:num(s.vol,0,100,80)));
  o.haptics=s.haptics===undefined?true:!!s.haptics;
  o.quality=['auto','high','low'].includes(s.quality)?s.quality:'auto';
- o.v=13;return o}
+ o.green={ch:Math.round(num(s.green&&s.green.ch,0,4,0)),
+  choices:String((s.green&&s.green.choices)||'').replace(/[^01]/g,'').slice(0,4)};
+ if(o.green.choices.length<o.green.ch)o.green.ch=o.green.choices.length;
+ o.lemmah={step:Math.round(num(s.lemmah&&s.lemmah.step,0,4,0)),done:!!(s.lemmah&&s.lemmah.done),
+  choices:String((s.lemmah&&s.lemmah.choices)||'').replace(/[^01]/g,'').slice(0,4)};
+ if(o.lemmah.done&&o.lemmah.step<4){o.lemmah.done=false;o.lemmah.step=o.lemmah.choices.length}
+ if(o.lemmah.done&&!(o.reunion&&o.reunion.done))o.lemmah.done=false;
+ if(o.lemmah.step>0&&!(o.reunion&&o.reunion.done)){o.lemmah.step=0;o.lemmah.choices=''}
+ const ap=(s.appt&&typeof s.appt==='object'&&Array.isArray(s.appt.list))?s.appt:null;
+ o.appt=ap?{day:Math.round(num(ap.day,0,99999,0)),
+  list:ap.list.filter(x=>x&&SIDE_QUEST_TYPES.some(t=>t.kind===x.kind)).slice(0,2).map(x=>({
+   kind:x.kind,hour:Math.round(num(x.hour,8,21,10)),
+   status:['pending','done','missed'].includes(x.status)?x.status:'pending'}))}:null;
+ if(o.appt&&!o.appt.list.length)o.appt=null;
+ o.apptDone=Math.round(num(s.apptDone,0,999,0));
+ o.questMem=Array.isArray(s.questMem)?s.questMem.filter(x=>x&&SIDE_QUEST_TYPES.some(t=>t.kind===x.kind)
+  &&['done','missed'].includes(x.result)).slice(-12).map(x=>({kind:x.kind,result:x.result,
+  day:Math.round(num(x.day,0,99999,0)),src:['side','appt'].includes(x.src)?x.src:'side'})):[];
+ o.calmMotion=s.calmMotion===undefined?REDUCED:!!s.calmMotion;
+ o.v=14;return o}
 function weather(){return WEATHERS.find(w=>w.id===(S&&S.weather))||WEATHERS[0]}
 function rollWeather(){S.weather=pick(WEATHERS).id;S.mood=clamp(S.mood+weather().mood,0,100)}
 function fac(){return FACULTIES.find(f=>f.id===S.fac)}
@@ -504,7 +527,8 @@ function checkAch(){if(S.lectures>=1)unlock('first_lecture');if(S.money>=3000)un
  if((S.healed||0)>=1)unlock('peacemaker');
  if(S.ceremony&&S.ceremony.done)unlock('ceremony');
  if(typeof v12CheckAch==='function')v12CheckAch();
- if(typeof v13CheckAch==='function')v13CheckAch();}
+ if(typeof v13CheckAch==='function')v13CheckAch();
+ if(typeof v14CheckAch==='function')v14CheckAch();}
 
 /* ===== صوت ===== */
 let AC=null;
@@ -561,15 +585,19 @@ function ensureSideQuests(){if(!S||S.done)return;S.sideQuests=S.sideQuests||[];
  while(S.sideQuests.length<3){const used=S.sideQuests.map(q=>q.kind);
   const pool=SIDE_QUEST_TYPES.filter(t=>!used.includes(t.kind));if(!pool.length)break;
   const t=pick(pool);S.sideQuests.push({kind:t.kind,progress:0,target:t.target,deadline:absDay()+2})}}
-function questProgress(kind){if(!S||!kind)return;ensureSideQuests();
+function questProgress(kind){if(!S||!kind)return;
+ if(typeof apptProgress==='function')apptProgress(kind);
+ ensureSideQuests();
  const q=S.sideQuests.find(x=>x.kind===kind);if(!q)return;q.progress++;
  const t=SIDE_QUEST_TYPES.find(x=>x.kind===kind);
  if(q.progress>=q.target){S.sideQuests=S.sideQuests.filter(x=>x!==q);S.sideDone++;
+  if(typeof recordQuestMem==='function')recordQuestMem(kind,'done','side');
   const rew=t.reward+(S.year-1)*20;S.money+=rew;gainXP(18);ensureSideQuests();
   setTimeout(()=>{toast('📌 مهمة جانبية اكتملت: '+t.icon+' '+t.title+' (+'+rew+' جنيه)');sfx(990)},950)}
  updateHUD();save()}
 function checkSideExpiry(){if(!S)return;ensureSideQuests();const now=absDay();let changed=false;
  for(const q of[...S.sideQuests])if(now>q.deadline){S.sideQuests=S.sideQuests.filter(x=>x!==q);S.sideFailed++;
+  if(typeof recordQuestMem==='function')recordQuestMem(q.kind,'missed','side');
   S.mood=clamp(S.mood-5,0,100);S.friends=clamp(S.friends-2,0,100);changed=true;
   const t=SIDE_QUEST_TYPES.find(x=>x.kind===q.kind);
   setTimeout(()=>toast('⌛ انتهت مهلة مهمة «'+t.title+'» وخسرت شوية مزاج وصداقة'),600)}
@@ -631,17 +659,19 @@ function legacy(){calcGPA();const cum=S.cumulative||S.gpa;
   Math.min((S.season&&S.season.done)||0,4)*2+Math.min(typeof endingsCount==='function'?endingsCount():0,16)*.75+
   Math.min((S.alt&&S.alt.ch)||0,4)*2+((S.decade&&S.decade.done)?6:0)+
   Math.min((S.fest&&S.fest.ch)||0,4)*2+Math.min((S.reunion&&S.reunion.step)||0,4)*2+
-  Math.min((S.adapt&&S.adapt.doneCount)||0,6)*1);
- const grade=score>=250?'S':score>=120?'A':score>=90?'B':score>=55?'C':'D';
+  Math.min((S.adapt&&S.adapt.doneCount)||0,6)*1+
+  Math.min((S.green&&S.green.ch)||0,4)*2+Math.min((S.lemmah&&S.lemmah.step)||0,4)*2+
+  Math.min(S.apptDone||0,6)*1);
+ const grade=score>=276?'S':score>=120?'A':score>=90?'B':score>=55?'C':'D';
  return{score,grade}}
 function legacyHTML(){const L=legacy(),cf=closestFriend();
  return `<br>👑 إرثك الجامعي: <b>${L.grade}</b> (${L.score} نقطة) · مهام جانبية: ${S.sideDone} · قرارات: ${Object.keys(S.decisions).length} · ذكريات: ${memCount()}`+
   (cf?`<br>💚 أقرب صديق لقلبك: ${esc(cf.name)} ❤ ${cf.rel}`:'')+`<br>🌟 أقواس مكتملة: ${typeof arcsDone==='function'?arcsDone():0}/16 · 🏛️ مهام كلية: ${S.facQuestDone||0}`+
-  `<br>🧭 مرافقات: ${S.escortDone||0} · 📜 أقواس أساتذة: ${typeof profArcsDone==='function'?profArcsDone():0}/3 · 🕊️ خصومات أصلحتها: ${S.healed||0} · 🎊 حفل التخرج: ${S.ceremony&&S.ceremony.done?'اكتمل':'لسه'}`+(typeof v12LegacyLine==='function'?v12LegacyLine():'')+(typeof v13LegacyLine==='function'?v13LegacyLine():'')}
+  `<br>🧭 مرافقات: ${S.escortDone||0} · 📜 أقواس أساتذة: ${typeof profArcsDone==='function'?profArcsDone():0}/3 · 🕊️ خصومات أصلحتها: ${S.healed||0} · 🎊 حفل التخرج: ${S.ceremony&&S.ceremony.done?'اكتمل':'لسه'}`+(typeof v12LegacyLine==='function'?v12LegacyLine():'')+(typeof v13LegacyLine==='function'?v13LegacyLine():'')+(typeof v14LegacyLine==='function'?v14LegacyLine():'')}
 function checksum(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)}
-function exportCode(){const j=JSON.stringify(S);return 'UNI9.'+btoa(unescape(encodeURIComponent(j)))+'.'+checksum(j)}
+function exportCode(){const j=JSON.stringify(S);return 'UNI10.'+btoa(unescape(encodeURIComponent(j)))+'.'+checksum(j)}
 function importCode(code){try{const p=String(code||'').trim().split('.');
-  if(p.length!==3||!['UNI2','UNI3','UNI4','UNI5','UNI6','UNI7','UNI8','UNI9'].includes(p[0]))return null;
+  if(p.length!==3||!['UNI2','UNI3','UNI4','UNI5','UNI6','UNI7','UNI8','UNI9','UNI10'].includes(p[0]))return null;
   const j=decodeURIComponent(escape(atob(p[1])));
   if(checksum(j)!==p[2])return null;
   return normalizeSave(JSON.parse(j))}catch(e){return null}}
@@ -1989,10 +2019,11 @@ requestAnimationFrame(loop);
 
 /* ===== واجهة ===== */
 let toastTimer=null;
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');
+function toast(msg){if(typeof announce==='function')announce(msg);
+ const t=$('toast');t.textContent=msg;t.classList.remove('hidden');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3400)}
 const BARS=[['energy','⚡ طاقة','#ffd166'],['hunger','🍽️ شبع','#ff9f6e'],['mood','😊 مزاج','#7be0a3'],['knowledge','🧠 معرفة','#6ec6ff'],['skill','🛠️ مهارة','#c39bff'],['friends','🤝 صداقة','#ff8fab']];
-function updateHUD(){if(!S)return;calcGPA();
+function updateHUD(){if(!S)return;if(typeof applyCalm==='function')applyCalm();calcGPA();
  $('dayPill').textContent='السنة '+S.year+' · الترم '+S.term+' · الأسبوع '+S.week+' · يوم '+S.day+(S.week===4?' · امتحان نصفي':S.week===8?' · امتحانات نهائية':'');
  $('weatherPill').textContent=weather().icon+' '+weather().name;
  $('clock').textContent=String(S.hour).padStart(2,'0')+':00';
@@ -2046,6 +2077,7 @@ function bindActs(fn){document.querySelectorAll('[data-act]').forEach(b=>b.oncli
 
 /* تقدم الوقت */
 function advance(hours,eff){S.hour+=hours;
+ if(typeof apptTick==='function')apptTick();
  for(const k in eff){if(k==='money')S.money=Math.max(0,S.money+eff[k]);
   else S[k]=clamp(S[k]+eff[k],0,100)}
  S.hunger=clamp(S.hunger-hours*3.2,0,100);
@@ -2054,7 +2086,7 @@ function advance(hours,eff){S.hour+=hours;
  if(S.hour>=22){toast('🌙 انتهى اليوم، رجعت تنام في السكن');sleepDay();return}
  updateHUD();save();
 }
-function sleepDay(){S.day++;S.hour=8;S.energy=clamp(S.energy+55,0,100);S.hunger=clamp(S.hunger-12,0,100);
+function sleepDay(){if(typeof apptDayEnd==='function')apptDayEnd();S.day++;S.hour=8;S.energy=clamp(S.energy+55,0,100);S.hunger=clamp(S.hunger-12,0,100);
  S.attendedToday=false;
  if(S.day>5){S.day=1;S.week++;
   if(S.week===5&&S.midterm==null){S.midterm=0;toast('⚠️ فاتك امتحان منتصف الترم! درجته صفر')}
@@ -2444,9 +2476,10 @@ $('btnStats').onclick=()=>{calcGPA();
  ${typeof v9StatsHTML==='function'?v9StatsHTML():''}
  ${typeof v12StatsHTML==='function'?v12StatsHTML():''}
  ${typeof v13StatsHTML==='function'?v13StatsHTML():''}
+ ${typeof v14StatsHTML==='function'?v14StatsHTML():''}
  <h3>💾 نسخة احتياطية من حفظك</h3>
  <p class="desc">انسخ الكود واحفظه بره اللعبة، والصقه هنا لاسترجاعه على أي جهاز. الكود التالف بيترفض من غير ما يمس حفظك الحالي.</p>
- <textarea class="code" id="saveCode" aria-label="كود الحفظ" placeholder="UNI9.… (يقبل UNI8/UNI7/UNI6/UNI5/UNI4/UNI3/UNI2 القديم)"></textarea>
+ <textarea class="code" id="saveCode" aria-label="كود الحفظ" placeholder="UNI10.… (يقبل UNI9/UNI8/UNI7/UNI6/UNI5/UNI4/UNI3/UNI2 القديم)"></textarea>
  <div class="row" style="margin-top:8px"><button class="btn btn2" id="exportBtn">📤 اعرض كود حفظي</button>
  <button class="btn" id="importBtn">📥 استرجع من الكود</button></div>
  ${slotsHTML()}
@@ -2463,7 +2496,7 @@ $('btnStats').onclick=()=>{calcGPA();
  $('importBtn').onclick=()=>{const st=importCode($('saveCode').value);
   if(!st){toast('⛔ الكود تالف أو مش كود حياة جامعية — حفظك الحالي زي ما هو');sfx(200);return}
   closePanel(true);startGame(st);toast('📥 استرجعنا حفظك بنجاح: سنة '+S.year+' ترم '+S.term+' أسبوع '+S.week)};};
-$('btnAch').onclick=()=>{openPanel(`<h2>🏆 الإنجازات (${S.ach.length}/${ACHS.length})</h2><p class="desc">اجمعها كلها قبل التخرج</p>`
+$('btnAch').onclick=()=>{if(typeof v14AchPanel==='function')return v14AchPanel();openPanel(`<h2>🏆 الإنجازات (${S.ach.length}/${ACHS.length})</h2><p class="desc">اجمعها كلها قبل التخرج</p>`
  +searchBoxHTML('🔎 ابحث في الإنجازات (جرّب: مرافقة، صلح، حفل)…')
  +ACHS.map(a=>`<div class="ach ${S.ach.includes(a.id)?'':'locked'}" data-search="${esc(a.name+' '+a.desc)}"><span style="font-size:28px">${a.icon}</span><span><b>${a.name}</b><br><small>${a.desc}</small></span><span style="margin-right:auto">${S.ach.includes(a.id)?'✅':'🔒'}</span></div>`).join('')
  +`<button class="btn btn2" style="width:100%" onclick="closePanel()">إغلاق</button>`);
@@ -3141,6 +3174,231 @@ setInterval(()=>{if(!S)return;ensureV13UI();if(!v13Chips)return;
  v13Chips.adapt.classList.toggle('hidden',!(inGame&&adaptReady()))},700);
 
 
+/* ===== v14: فرع رابع «الحرم الأخضر» + ما بعد الألبوم «يوم اللمّة الكبيرة» + مواعيد داخل اليوم + ذاكرة مهام + وصول أعمق + تبويبات إنجازات ===== */
+ACHS.push(
+ {id:'green14',icon:'🌿',name:'حارس الحرم الأخضر',desc:'أكمل فصول فرع «الحرم الأخضر» الأربعة'},
+ {id:'lemmah14',icon:'🧺',name:'يوم اللمّة الكبيرة',desc:'أكمل محطات ما بعد الألبوم الأربع'},
+ {id:'appt14',icon:'⏰',name:'رجل المواعيد',desc:'أنجز 6 مواعيد داخل اليوم في وقتها'},
+ {id:'questmem14',icon:'🧾',name:'ذاكرة لا تنسى',desc:'اجمع 8 نتائج مهام في ذاكرة مهامك'});
+function v14CheckAch(){if(S.green&&S.green.ch>=4)unlock('green14');
+ if(S.lemmah&&S.lemmah.done)unlock('lemmah14');
+ if((S.apptDone||0)>=6)unlock('appt14');
+ if(S.questMem&&S.questMem.length>=8)unlock('questmem14')}
+/* فرع رابع: الحرم الأخضر — قرار كل فصل يغيّر نص الفصل التالي فعليًا */
+const GREEN=[
+ {day:40,t:'الفصل الأول — شجرة النافورة',b:'إدارة الجامعة قررت تقطع شجرة النافورة العتيقة لتوسيع الممر، ويوسف جمع توقيعات الطلاب وطلب منك تقود حملة إنقاذها. الشجرة ظلّلت أجيالًا من الطلاب.',opts:[
+  ['أقود الحملة علنًا بملصقات وخطاب',s=>{s.friends=clamp(s.friends+7,0,100);s.mood=clamp(s.mood+6,0,100);s.npcRel['يوسف']=clamp((s.npcRel['يوسف']||0)+8,0,100);return 'ملصقاتك غطت الحرم، والإدارة أجلت القطع شهرًا.'}],
+  ['أدرس بديلًا هندسيًا للممر بهدوء',s=>{s.skill=clamp(s.skill+7,0,100);s.knowledge=clamp(s.knowledge+5,0,100);return 'رسمك البديل وصل مكتب العميد، وطلب يقابلك بنفسه.'}]]},
+ {day:90,t:'الفصل الثاني — حديقة الكليات',
+  tA:'لأنك قدت الحملة علنًا، صرت وجه «الحرم الأخضر»، والإدارة عرضت عليك تشرف على حديقة مشتركة بين الكليات بدل القطع، بشرط تجمع متطوعين من كل كلية.',
+  tB:'لأنك درست البديل الهندسي بهدوء، اعتمدت الإدارة رسمك رسميًا، ويوسف قال: «إنت أنقذت الشجرة من غير ما تصرخ». وعرضوا عليك تصمم حديقة الكليات.',
+  opts:[
+  ['أجمع متطوعين من كل كلية',s=>{s.friends=clamp(s.friends+9,0,100);s.mood=clamp(s.mood+7,0,100);return 'ثماني كليات زرعت معًا في يوم واحد.'}],
+  ['أصمم الحديقة بنفسي ركنًا ركنًا',s=>{s.skill=clamp(s.skill+8,0,100);s.project=clamp(s.project+6,0,100);return 'تصميمك صار لوحة في مدخل الحديقة.'}]]},
+ {day:135,t:'الفصل الثالث — جفاف الصيف',
+  tA:'لأنك جمعت المتطوعين، صارت الحديقة مشروع الدفعة كلها، لكن موجة حر وجفاف تهدد الشتلات قبل مهرجان الحصاد بأسبوع.',
+  tB:'لأنك صممت الحديقة ركنًا ركنًا، تعرف كل شتلة باسمها، وموجة الحر تهددها قبل مهرجان الحصاد، والمياه مقطوعة عن الحرم يومين.',
+  opts:[
+  ['أنظم ورديات سقي ليلية بالدفعة',s=>{s.friends=clamp(s.friends+8,0,100);s.energy=clamp(s.energy-6,0,100);return 'الورديات الليلية أنقذت الحديقة، وصارت حكاية الدفعة.'}],
+  ['أبني نظام ري بالتنقيط من خامات بسيطة',s=>{s.skill=clamp(s.skill+9,0,100);s.knowledge=clamp(s.knowledge+4,0,100);return 'نظامك وفّر المياه، والجامعة عممته على كل الحدائق.'}]]},
+ {day:175,t:'الفصل الرابع — ظل الشجرة',
+  tA:'لأنك نظمت ورديات السقي، صارت شجرة النافورة رمزًا للدفعة، والإدارة دعتك تزرع شجرة التخرج جنبها في حفل الوداع.',
+  tB:'لأنك بنيت نظام الري، صارت حديقتك نموذجًا يُدرَّس، والإدارة دعتك تزرع شجرة التخرج جنب شجرة النافورة في حفل الوداع.',
+  opts:[
+  ['أزرع شجرة التخرج باسم الدفعة',s=>{s.friends=clamp(s.friends+8,0,100);s.mood=clamp(s.mood+9,0,100);return 'شجرتان جنب بعض: واحدة ظللتكم، وواحدة هتظلل اللي بعدكم.'}],
+  ['أكتب دليل الحرم الأخضر للطلاب الجدد',s=>{s.knowledge=clamp(s.knowledge+6,0,100);s.skill=clamp(s.skill+6,0,100);return 'دليلك صار أول ما يقرأه الطالب الجديد في الحرم.'}]]}];
+function greenAvail(){return S&&S.green&&S.green.ch<4&&absDay()>=GREEN[S.green.ch].day}
+function greenEnding(){const c=S.green?S.green.choices:'';const a=[...c].filter(x=>x==='0').length;
+ return a>=3?'🌿 نهاية الفرع: روح الحرم الأخضر — الحرم يعرفك بحملاتك وناسك':
+  a<=1?'🌿 نهاية الفرع: عقل الحرم الأخضر — الحرم يعرفك بتصميمك وحلولك':
+  '🌿 نهاية الفرع: توازن الحرم الأخضر — جمعت الناس والحلول معًا'}
+function openGreen(){if(!S.green)S.green={ch:0,choices:''};
+ if(S.green.ch>=4){toast(greenEnding());return}
+ if(!greenAvail()){toast('🌿 فصل «الحرم الأخضر» القادم يفتح في اليوم '+GREEN[S.green.ch].day+' من الجامعة');return}
+ const ch=GREEN[S.green.ch];
+ const body=S.green.ch===0?ch.b:(S.green.choices[S.green.ch-1]==='0'?ch.tA:ch.tB);
+ openPanel('<h2>🌿 '+ch.t+'</h2><p class="desc" style="font-size:16px">'+body+'</p>'
+  +'<p class="desc">فصل '+(S.green.ch+1)+' من 4 · قرارك يغيّر نص الفصل الجاي فعليًا</p>'
+  +ch.opts.map((o,i)=>'<button class="act" data-green="'+i+'"><span><b>'+o[0]+'</b></span></button>').join('')
+  +'<button class="btn btn2" onclick="closePanel()">لاحقًا</button>');
+ document.querySelectorAll('[data-green]').forEach(b=>b.onclick=()=>{const i=+b.dataset.green;
+  const msg=ch.opts[i][1](S);S.green.ch++;S.green.choices+=String(i);
+  remember('يوسف',ch.t+' — '+msg);
+  if(S.green.ch>=4)unlock('green14');
+  sfx(840);save();updateHUD();checkAch();
+  openPanel('<h2>🌿 '+ch.t+'</h2><p class="desc">'+msg+'</p><p class="desc">تقدم الحرم الأخضر: '+S.green.ch+'/4 فصول</p>'
+   +(S.green.ch>=4?'<p class="desc">'+greenEnding()+'</p>':'')
+   +'<button class="btn" onclick="closePanel()">أكمل</button>')});}
+/* ما بعد الألبوم: يوم اللمّة الكبيرة — محطات جديدة لا تكرار، نصها يتفرع حسب قرارك السابق */
+const LEMMAH=[
+ {t:'المحطة الأولى — صندوق الدفعة',b:'بعد اكتمال الألبوم، الدفعة قررت تعمل «صندوق الدفعة»: صندوق خشب يتحط في مكتبة الجامعة، وكل واحد يحط فيه حاجة تتحكي بعد عشر سنين تانية. مريم سألتك: «تحط إيه؟»',opts:[
+  ['أحط صورتي مع الدفعة عند النافورة',s=>{s.friends=clamp(s.friends+8,0,100);s.mood=clamp(s.mood+7,0,100);return 'الصورة اتحطت في قلب الصندوق، والكل وقّع وراها.'}],
+  ['أحط رسالة لطالب لسه ما اتولدش',s=>{s.knowledge=clamp(s.knowledge+5,0,100);s.mood=clamp(s.mood+8,0,100);return 'رسالتك بدأت بـ«إلى من سيجلس في مقعدي…»'}]]},
+ {t:'المحطة الثانية — مائدة اللمّة',
+  tA:'لأنك حطيت الصورة في الصندوق، صارت المائدة حولها: كل واحد بيحكي ذكرى من الصورة، والضحك وصل لآخر الحديقة. يوسف اقترح: «نعمل اللمّة دي كل سنة؟»',
+  tB:'لأنك كتبت رسالة للمستقبل، صارت المائدة هادية وملهمة: كل واحد كتب سطرًا في دفتر اللمّة، ونور قالت: «إحنا بنكتب تاريخنا بنفسنا».',
+  opts:[
+  ['أتعهد أنظم اللمّة كل سنة',s=>{s.friends=clamp(s.friends+9,0,100);return 'التعهد اتكتب واتوقع من الدفعة كلها.'}],
+  ['أقترح صندوق منح لطالب محتاج',s=>{s.skill=clamp(s.skill+6,0,100);s.mood=clamp(s.mood+8,0,100);return 'أول منحة اتجمعت على المائدة نفسها.'}]]},
+ {t:'المحطة الثالثة — جولة الحرم الجديد',
+  tA:'لأنك تعهدت بتنظيم اللمّة، عميد الكلية دعاك تقود جولة الدفعة في مباني الجامعة الجديدة، وطالب سنة أولى سألك: «إيه أهم حاجة اتعلمتها هنا؟»',
+  tB:'لأنك اقترحت صندوق المنح، إدارة الجامعة دعمت الفكرة ودعتك تقود جولة الدفعة في المباني الجديدة، وطالبة سنة أولى سألتك: «إيه أهم حاجة اتعلمتها هنا؟»',
+  opts:[
+  ['أقول: الناس قبل الدرجات',s=>{s.friends=clamp(s.friends+8,0,100);s.mood=clamp(s.mood+7,0,100);return 'الطالب كتب جملتك في أول صفحة من كراسته.'}],
+  ['أقول: الوقت أغلى ما تملك',s=>{s.knowledge=clamp(s.knowledge+6,0,100);s.skill=clamp(s.skill+5,0,100);return 'الطالبة وعدت نفسها ترجع بعد عشر سنين تحكي لك.'}]]},
+ {t:'المحطة الرابعة — إغلاق الصندوق',
+  tA:'لأنك قلت «الناس قبل الدرجات»، الدفعة أغلقت الصندوق وهي بتغني أغنية المهرجان القديمة، واتفقوا يفتحوه في لمّة العشرين سنة.',
+  tB:'لأنك قلت «الوقت أغلى ما تملك»، الدفعة أغلقت الصندوق في صمت مهيب، وكل واحد بص لساعته وابتسم، واتفقوا يفتحوه في لمّة العشرين سنة.',
+  opts:[
+  ['أختم الصندوق بختم الدفعة',s=>{s.friends=clamp(s.friends+10,0,100);s.mood=clamp(s.mood+9,0,100);return 'الختم نزل، والحكاية اتقفلت على وعد.'}],
+  ['أزرع بذرة جنب الصندوق للمستقبل',s=>{s.mood=clamp(s.mood+10,0,100);s.knowledge=clamp(s.knowledge+4,0,100);return 'بذرة صغيرة… وشجرة هتكبر مع الحكاية.'}]]}];
+function lemmahAvail(){return S&&S.reunion&&S.reunion.done&&S.lemmah&&!S.lemmah.done}
+function lemmahEnding(){const c=S.lemmah?S.lemmah.choices:'';const a=[...c].filter(x=>x==='0').length;
+ return a>=3?'🧺 نهاية ما بعد الألبوم: قلب اللمّة — الدفعة تتجمع حولك':
+  a<=1?'🧺 نهاية ما بعد الألبوم: باني اللمّة — الدفعة تتجمع حول ما بنيته':
+  '🧺 نهاية ما بعد الألبوم: توازن اللمّة — جمعت القلب والبناء'}
+function openLemmah(){if(!S.lemmah)S.lemmah={step:0,done:false,choices:''};
+ if(S.lemmah.done){toast(lemmahEnding());return}
+ if(!lemmahAvail()){toast('🧺 «يوم اللمّة الكبيرة» يفتح بعد إكمال ألبوم العشر سنوات');return}
+ const st=LEMMAH[S.lemmah.step];
+ const body=S.lemmah.step===0?st.b:(S.lemmah.choices[S.lemmah.step-1]==='0'?st.tA:st.tB);
+ openPanel('<h2>🧺 '+st.t+'</h2><p class="desc" style="font-size:16px">'+body+'</p>'
+  +'<p class="desc">محطة '+(S.lemmah.step+1)+' من 4 · قرارك يغيّر نص المحطة الجاية فعليًا</p>'
+  +st.opts.map((o,i)=>'<button class="act" data-lem="'+i+'"><span><b>'+o[0]+'</b></span></button>').join('')
+  +'<button class="btn btn2" onclick="closePanel()">لاحقًا</button>');
+ document.querySelectorAll('[data-lem]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lem;
+  const msg=st.opts[i][1](S);S.lemmah.step++;S.lemmah.choices+=String(i);
+  if(S.lemmah.step>=4){S.lemmah.done=true;unlock('lemmah14')}
+  sfx(960);save();updateHUD();checkAch();
+  openPanel('<h2>🧺 '+st.t+'</h2><p class="desc">'+msg+'</p>'
+   +(S.lemmah.done?'<p class="desc">'+lemmahEnding()+'</p><p class="desc">🎓 إرثك النهائي '+legacy().grade+' ('+legacy().score+' نقطة).</p><button class="btn" onclick="closePanel()">النهاية… وبداية جديدة</button>'
+    :'<button class="btn" id="lemNext">المحطة التالية</button> <button class="btn btn2" onclick="closePanel()">لاحقًا</button>'));
+  const nb=$('lemNext');if(nb)nb.onclick=openLemmah;});}
+/* مواعيد داخل اليوم: موعدان بمواقيت حقيقية داخل يوم اللعب، نافذة ساعة قبل وساعتين بعد */
+const APPT_HOURS=[10,13,16,19];
+function apptSeed(day){let x=(day*2654435761)>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function apptGenerate(day){const rnd=apptSeed(day);
+ const kinds=SIDE_QUEST_TYPES.map(t=>t.kind);
+ const i1=Math.floor(rnd()*kinds.length);let i2=Math.floor(rnd()*kinds.length);
+ if(i2===i1)i2=(i2+1)%kinds.length;
+ const h1=APPT_HOURS[Math.floor(rnd()*APPT_HOURS.length)];
+ let h2=APPT_HOURS[Math.floor(rnd()*APPT_HOURS.length)];
+ if(h2===h1)h2=APPT_HOURS[(APPT_HOURS.indexOf(h1)+1)%APPT_HOURS.length];
+ return [{kind:kinds[i1],hour:Math.min(h1,h2),status:'pending'},
+         {kind:kinds[i2],hour:Math.max(h1,h2),status:'pending'}]}
+function apptEnsure(){if(!S||S.done)return null;const today=absDay();
+ if(!S.appt||S.appt.day!==today){
+  if(S.appt&&S.appt.day<today)for(const a of S.appt.list)
+   if(a.status==='pending'){a.status='missed';recordQuestMem(a.kind,'missed','appt')}
+  S.appt={day:today,list:apptGenerate(today)};save()}
+ return S.appt}
+function apptTitle(kind){const t=SIDE_QUEST_TYPES.find(x=>x.kind===kind);
+ return t?t.icon+' '+t.title:kind}
+function recordQuestMem(kind,result,src){if(!S)return;
+ if(!Array.isArray(S.questMem))S.questMem=[];
+ S.questMem.push({kind,result,day:absDay(),src:src||'side'});
+ if(S.questMem.length>12)S.questMem=S.questMem.slice(-12);
+ if(S.questMem.length>=8)unlock('questmem14');save()}
+function apptProgress(kind){if(!S||S.done||!kind)return;const ap=apptEnsure();if(!ap)return;
+ const a=ap.list.find(x=>x.kind===kind&&x.status==='pending'
+  &&S.hour>=x.hour-1&&S.hour<=x.hour+2);
+ if(!a)return;a.status='done';S.apptDone=(S.apptDone||0)+1;
+ const prevMissed=S.questMem&&S.questMem.some(m=>m.kind===kind&&m.result==='missed');
+ recordQuestMem(kind,'done','appt');
+ const rew=60+S.year*10;S.money+=rew;gainXP(12);
+ if(S.apptDone>=6)unlock('appt14');
+ setTimeout(()=>{toast('⏰ موعد في وقته: '+apptTitle(kind)+' الساعة '+a.hour+':00 (+'+rew+' جنيه)'
+  +(prevMissed?' — عوّضت اللي فاتك قبل كده!':''));sfx(1040)},700);
+ save();updateHUD()}
+function apptTick(){if(!S||S.done)return;const ap=S.appt;if(!ap||ap.day!==absDay())return;
+ let changed=false;
+ for(const a of ap.list)if(a.status==='pending'&&S.hour>a.hour+2){
+  a.status='missed';changed=true;recordQuestMem(a.kind,'missed','appt');
+  setTimeout(()=>toast('⌛ فاتك موعد '+apptTitle(a.kind)+' الساعة '+a.hour+':00 — ذاكرة مهامك سجلته'),600)}
+ if(changed)save()}
+function apptDayEnd(){if(!S||!S.appt)return;
+ for(const a of S.appt.list)if(a.status==='pending'){
+  a.status='missed';recordQuestMem(a.kind,'missed','appt')}save()}
+function apptSoon(){const ap=S&&apptEnsure();if(!ap)return null;
+ return ap.list.find(a=>a.status==='pending'&&S.hour>=a.hour-2&&S.hour<=a.hour+2)||null}
+/* وصول أعمق: إعلان حي لقارئ الشاشة + حركة هادية محفوظة */
+let srLiveEl=null;
+function announce(msg){try{
+ if(!srLiveEl){srLiveEl=document.createElement('div');srLiveEl.id='srLive';
+  srLiveEl.className='srOnly';srLiveEl.setAttribute('aria-live','assertive');
+  srLiveEl.setAttribute('role','status');document.body.appendChild(srLiveEl)}
+ srLiveEl.textContent='';setTimeout(()=>{if(srLiveEl)srLiveEl.textContent=String(msg)},30);
+ }catch(e){}}
+function applyCalm(){try{document.body.classList.toggle('calm-motion',!!(S&&S.calmMotion))}catch(e){}}
+function toggleCalm(){S.calmMotion=!S.calmMotion;applyCalm();save();
+ toast(S.calmMotion?'🕊️ الحركة الهادية تعمل — بلا اهتزاز بصري':'🕊️ الحركة الهادية مطفية');
+ const b=$('btnStats');if(b&&!$('panelWrap').classList.contains('hidden'))b.click()}
+/* تبويبات لوحة الإنجازات الطويلة */
+let v14AchTab='all';
+function v14AchPanel(tab){if(tab)v14AchTab=tab;
+ const tabs=[['all','🏆 الكل'],['open','✅ المفتوحة'],['locked','🔒 المقفولة']];
+ const list=ACHS.filter(a=>v14AchTab==='all'?true
+  :v14AchTab==='open'?S.ach.includes(a.id):!S.ach.includes(a.id));
+ openPanel('<h2>🏆 الإنجازات ('+S.ach.length+'/'+ACHS.length+')</h2>'
+  +'<p class="desc">اجمعها كلها قبل التخرج · المعروض الآن: '+list.length+'</p>'
+  +'<div class="tabRow" role="tablist" aria-label="تبويبات الإنجازات">'
+  +tabs.map(t=>'<button class="tabBtn'+(t[0]===v14AchTab?' on':'')
+    +'" data-achtab="'+t[0]+'" role="tab" aria-selected="'+(t[0]===v14AchTab)+'">'+t[1]+'</button>').join('')
+  +'</div>'
+  +searchBoxHTML('🔎 ابحث في الإنجازات (جرّب: مرافقة، صلح، حفل)…')
+  +(list.map(a=>'<div class="ach '+(S.ach.includes(a.id)?'':'locked')
+    +'" data-search="'+esc(a.name+' '+a.desc)+'"><span style="font-size:28px">'+a.icon
+    +'</span><span><b>'+a.name+'</b><br><small>'+a.desc+'</small></span>'
+    +'<span style="margin-right:auto">'+(S.ach.includes(a.id)?'✅':'🔒')+'</span></div>').join('')
+    ||'<div class="mem">لا إنجازات في التبويب ده لسه.</div>')
+  +'<button class="btn btn2" style="width:100%" onclick="closePanel()">إغلاق</button>');
+ document.querySelectorAll('[data-achtab]').forEach(b=>b.onclick=()=>v14AchPanel(b.dataset.achtab));
+ bindSearch(document.getElementById('panel'))}
+function v14LegacyLine(){return '<br>🌿 الحرم الأخضر: '+((S.green&&S.green.ch)||0)+'/4'
+ +' · 🧺 يوم اللمّة الكبيرة: '+(S.lemmah&&S.lemmah.done?'اكتمل':((S.lemmah&&S.lemmah.step)||0)+'/4')
+ +' · ⏰ مواعيد في وقتها: '+(S.apptDone||0)
+ +' · 🧾 ذاكرة مهام: '+((S.questMem&&S.questMem.length)||0)}
+function v14StatsHTML(){const ap=apptEnsure();
+ const apptRows=ap?ap.list.map(a=>'<tr><td>⏰ موعد '+apptTitle(a.kind)+'</td><td>الساعة '
+   +a.hour+':00 (نافذة '+(a.hour-1)+':00–'+(a.hour+2)+':00) · '
+   +(a.status==='done'?'أُنجز في وقته ✅':a.status==='missed'?'فاتك ⌛'
+     :S.hour<a.hour-1?'لسه جاي':'النافذة مفتوحة دلوقتي!')+'</td></tr>').join(''):'';
+ const mem=(S.questMem||[]).slice().reverse();
+ return '<h3>🌿 الحرم الأخضر واللمّة ومواعيد اليوم</h3><table>'
+  +'<tr><td>🌿 الفرع الرابع «الحرم الأخضر»</td><td>'+S.green.ch+'/4 فصول'
+  +(greenAvail()?' — فصل جديد متاح الآن!':S.green.ch>=4?' — '+greenEnding():' — الفصل القادم في اليوم '+GREEN[S.green.ch].day)+'</td></tr>'
+  +'<tr><td>🧺 ما بعد الألبوم «يوم اللمّة الكبيرة»</td><td>'
+  +(S.lemmah.done?lemmahEnding():lemmahAvail()?'متاح الآن — محطة '+(S.lemmah.step+1)+'/4':'يفتح بعد ألبوم العشر سنوات')+'</td></tr>'
+  +apptRows
+  +'<tr><td>⏰ مواعيد أُنجزت في وقتها</td><td>'+(S.apptDone||0)+' موعدًا</td></tr></table>'
+  +'<div class="v14row"><button class="btn btn2" onclick="openGreen()">🌿 الحرم الأخضر</button>'
+  +'<button class="btn btn2" onclick="openLemmah()">🧺 يوم اللمّة الكبيرة</button></div>'
+  +'<h3>🧾 ذاكرة مهامك</h3>'
+  +(mem.length?mem.map(m=>'<div class="mem">'+(m.result==='done'?'✅':'⌛')+' يوم '+m.day+': '
+    +apptTitle(m.kind)+' — '+(m.result==='done'?'اكتملت':'فاتتك')
+    +' ('+(m.src==='appt'?'موعد داخل اليوم':'مهمة جانبية')+')</div>').join('')
+   :'<p class="desc">لسه مفيش نتائج مهام مسجلة — أنجز مهمة أو موعدًا وهتتذكرها اللعبة هنا.</p>')
+  +'<h3>♿ وصول أعمق</h3>'
+  +'<div class="v14row"><button class="btn btn2" id="calmBtn" aria-pressed="'+!!S.calmMotion
+  +'" onclick="toggleCalm()">'+(S.calmMotion?'🕊️ الحركة الهادية: تعمل':'🕊️ الحركة الهادية: مطفية')
+  +'</button></div>'
+  +'<p class="desc">إعلانات اللعبة المهمة تُقرأ لقارئ الشاشة عبر منطقة إعلان حية، والحركة الهادية توقف الاهتزاز البصري وتُحفظ مع تقدمك.</p>'}
+let v14Chips=null;
+function ensureV14UI(){if(v14Chips)return;const row=$('chipsRow');if(!row)return;
+ const mk=(id,label,fn)=>{const b=document.createElement('button');
+  b.className='chipBtn hidden';b.id=id;b.textContent=label;b.onclick=fn;row.appendChild(b);return b};
+ v14Chips={green:mk('greenChip','🌿 فصل الحرم الأخضر',openGreen),
+  lemmah:mk('lemmahChip','🧺 يوم اللمّة الكبيرة',openLemmah),
+  appt:mk('apptChip','⏰ موعد قريب',()=>{const b=$('btnStats');if(b)b.click()})}}
+setInterval(()=>{if(!S)return;ensureV14UI();if(!v14Chips)return;
+ const inGame=!$('hud').classList.contains('hidden');
+ v14Chips.green.classList.toggle('hidden',!(inGame&&greenAvail()));
+ v14Chips.lemmah.classList.toggle('hidden',!(inGame&&lemmahAvail()));
+ const soon=apptSoon();
+ if(soon)v14Chips.appt.textContent='⏰ موعد '+apptTitle(soon.kind)+' '+soon.hour+':00';
+ v14Chips.appt.classList.toggle('hidden',!(inGame&&soon))},700);
+
+
 window.GAME={get S(){return S},player,npcs,PROFESSORS,ZONES,doAction,zonePanel,professorPanel,npcPanel,startExam,graduate,termEnd,nextTerm,normalizeSave,sleepDay,advance,closePanel,
  ensureSideQuests,questProgress,checkSideExpiry,openDecision,pendingDecision,checkConsequences,DECISIONS,SIDE_QUEST_TYPES,
  exportCode,importCode,legacy,remember,rememberProf,memCount,absDay,termDay,closestFriend,startMusic,
@@ -3155,7 +3413,7 @@ window.GAME={get S(){return S},player,npcs,PROFESSORS,ZONES,doAction,zonePanel,p
  CEREMONY,ceremonyTarget,startCeremony,objectiveInfo,openSchedule,cleanSlotName,slotName,
  get ambOn(){return !!ambNodes},shareResult,currentZone,get curPlaceId(){return curPlaceId},ZONE_AMB,drawZoneSign,
  get panelLocked(){return panelLocked},
- teleport:(x,y)=>{player.x=x;player.y=y;updateInteract()},SEASONS,ensureSeason,seasonCur,seasonProgress,seasonReady,claimSeason,realSeasonIdx,ENDINGS16,endingsCount,ALT_CH,altAvail,openAlt,DECADE,decadeAvail,openDecade,v12ZoneTabs,v12StatsHTML,get v12ZoneTab(){return v12ZoneTab},setV12ZoneTab:v=>{v12ZoneTab=v},FEST,festAvail,openFest,festEnding,REUNION,reunionAvail,openReunion,adaptEnsure,adaptProgress,adaptReady,claimAdapt,setVolChan,toggleHaptics,setQuality,qualityMode,qualityEffective,qualityDprCap,qualityPixelRatio,qualityParticles,applyQuality,v13ProfPanel,get v13ProfTab(){return v13ProfTab},setV13ProfTab:v=>{v13ProfTab=v},v13StatsHTML,openLian,lianAvail,openRival,rivalAvail,rivalChallenge,rivalMemory,recordRivalMemory,openEpilogue,epilogueAvail,drawMinimap,volF,LIAN_CH,EPILOGUE};
+ teleport:(x,y)=>{player.x=x;player.y=y;updateInteract()},SEASONS,ensureSeason,seasonCur,seasonProgress,seasonReady,claimSeason,realSeasonIdx,ENDINGS16,endingsCount,ALT_CH,altAvail,openAlt,DECADE,decadeAvail,openDecade,v12ZoneTabs,v12StatsHTML,get v12ZoneTab(){return v12ZoneTab},setV12ZoneTab:v=>{v12ZoneTab=v},GREEN,greenAvail,openGreen,greenEnding,LEMMAH,lemmahAvail,openLemmah,lemmahEnding,apptEnsure,apptGenerate,apptProgress,apptTick,apptDayEnd,apptSoon,apptTitle,recordQuestMem,announce,applyCalm,toggleCalm,v14AchPanel,get v14AchTab(){return v14AchTab},v14StatsHTML,FEST,festAvail,openFest,festEnding,REUNION,reunionAvail,openReunion,adaptEnsure,adaptProgress,adaptReady,claimAdapt,setVolChan,toggleHaptics,setQuality,qualityMode,qualityEffective,qualityDprCap,qualityPixelRatio,qualityParticles,applyQuality,v13ProfPanel,get v13ProfTab(){return v13ProfTab},setV13ProfTab:v=>{v13ProfTab=v},v13StatsHTML,openLian,lianAvail,openRival,rivalAvail,rivalChallenge,rivalMemory,recordRivalMemory,openEpilogue,epilogueAvail,drawMinimap,volF,LIAN_CH,EPILOGUE};
 </script>
 
 <script>
