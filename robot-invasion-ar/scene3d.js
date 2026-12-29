@@ -10,7 +10,7 @@ btn.id='btn3d';btn.textContent='🧊 3D';
 btn.style.cssText='position:fixed;z-index:99990;top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;min-width:56px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(10,16,40,.82);color:#fff;font-weight:900;font-size:15px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45)';
 document.body.appendChild(btn);
 var renderer,scene,camera,hero,heroActor,robotPool=[],allyPool=[],bulletPool=[],cityGroup=null,cityKey='',t0=performance.now(),frames=0,lastNow=0;
-var qualityLite=false,frameMsAvg=16,slowFrames=0,degraded=false;
+var qualityLite=false,frameMsAvg=16,slowFrames=0,degraded=false,stars=null;
 function readQuality(){try{qualityLite=localStorage.getItem('robotInvasionQuality')==='lite'||((navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4));}catch(e){}return qualityLite;}
 var SC=0.05; // world 2400 -> 120
 function X(x){return (x-1200)*SC} function Z(y){return (y-1200)*SC}
@@ -197,7 +197,7 @@ function buildCity(){
 function init(){
  readQuality();
  renderer=new THREE.WebGLRenderer({antialias:!qualityLite,powerPreference:qualityLite?'low-power':'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,qualityLite?1:1.5));
+ renderer.setPixelRatio(qualityLite?0.75:Math.min(devicePixelRatio||1,1.5));
  renderer.setSize(innerWidth,innerHeight);
  renderer.shadowMap.enabled=!qualityLite;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
@@ -221,7 +221,7 @@ function init(){
  for(var i=0;i<280;i++){var th=Math.random()*6.28,ph=Math.random()*.9+.15,r=140;
    pts.push(Math.cos(th)*r*Math.sin(ph),Math.cos(ph)*r*.6+8,Math.sin(th)*r*Math.sin(ph))}
  starGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
- scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xcfe4ff,size:.55})));
+ stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xcfe4ff,size:.55}));stars.visible=!qualityLite;scene.add(stars);
  charCredits();
  heroActor=makeActor('Casual',{height:2.05,tint:{Shirt:0x0e7c86,Pants:0x24304d},
    anims:{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',cheer:'Victory'}},makeFigure(0x0f7a5c,0xffd166,false));
@@ -346,6 +346,18 @@ function tick(now){
  }
  renderer.render(scene,camera);
 }
+function applyQuality3D(){
+  if(!renderer)return;
+  var lite=false;
+  try{lite=localStorage.getItem('robotInvasionQuality')==='lite';}catch(e){}
+  qualityLite=lite;
+  renderer.setPixelRatio(lite?0.75:Math.min(devicePixelRatio||1,1.5));
+  renderer.shadowMap.enabled=!lite;
+  if(scene&&scene.userData.moon)scene.userData.moon.castShadow=!lite;
+  if(stars)stars.visible=!lite;
+  if(scene)scene.traverse(function(o){if(o.material)o.material.needsUpdate=true});
+}
+setInterval(applyQuality3D,700);
 function apply(){
  btn.textContent=on?'🧊 3D':'🖼 2D';
  btn.setAttribute('aria-pressed',on?'true':'false');
@@ -357,5 +369,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length}}};
+window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get pixelRatio(){return renderer?renderer.getPixelRatio():null},get shadows(){return renderer?renderer.shadowMap.enabled:null},get stars(){return stars?stars.visible:null},applyQuality3D:applyQuality3D,get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length}}};
 })();
