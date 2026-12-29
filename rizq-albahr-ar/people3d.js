@@ -94,7 +94,7 @@ function material(charIdx,tint,skin){
     " && (sampledDiffuseColor.r - sampledDiffuseColor.g) > 0.008"+
     " && (sampledDiffuseColor.r - sampledDiffuseColor.g) < 0.38 && mx < 0.92;"+
     "if(isSkin) sampledDiffuseColor.rgb = uSkin * clamp(lum * 2.35, 0.32, 1.3);"+
-    "else if(mx - mn > 0.07 && mx > 0.05) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);"+
+    "else if(mx - mn > 0.07 && mx > 0.17) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);"+
     "diffuseColor *= sampledDiffuseColor;")};
   m.customProgramCacheKey=function(){return "people-recolor"};
   matCache[key]=m}
