@@ -1,4 +1,4 @@
-const CACHE='virus-spread-ar-v8';
+const CACHE='virus-spread-ar-v9';
 const ASSETS=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','fonts/virus-arabic-Regular.woff2','fonts/virus-arabic-Bold.woff2','fonts/virus-arabic-ExtraBold.woff2'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
