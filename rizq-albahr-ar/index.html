@@ -53,7 +53,7 @@ button{font-family:inherit;border:0;cursor:pointer;font-weight:800}button:active
 
 <div class="overlay" id="startOv"><div class="card">
 <h1>🌊 رزق البحر</h1><p><b>عيش إسكندرية من الصفر:</b> شاب سكندري بيشتغل على الكورنيش بين محطة الرمل والمنشية وستانلي. وصّل أكل سخن، لمّ زباين بالتوك توك والتاكسي، وسوق الباص بمحطات وفكة — واكبر مستوى ورا مستوى.</p>
-<p>🛵 توصيل &nbsp;🛺 توك توك &nbsp;🚕 تاكسي &nbsp;🚌 باص &nbsp;🏁 سباق كورنيش &nbsp;🔧 ورشة &nbsp;🌧️ نوة &nbsp;👮 شرطة مخالفات</p>
+<p>🛵 توصيل &nbsp;🛺 توك توك &nbsp;🚕 تاكسي &nbsp;🚌 وردية ١٤ راكب ودرج فكة &nbsp;🚋 ترام رمل ومدينة &nbsp;🚆 قطار أبو قير &nbsp;🗺️ خطوط ومحطات &nbsp;🏠 حي وقهوة وفرن &nbsp;📻 راديو &nbsp;🌧️ نوة</p>
 <p id="saveInfo"></p>
 <button class="main" id="playBtn">▶ ابدأ الشغل</button>
 <button class="ghost" id="howBtn">إزاي ألعب؟</button>
@@ -71,6 +71,52 @@ button{font-family:inherit;border:0;cursor:pointer;font-weight:800}button:active
 <p><b>لون المركبة — ١٥٠ج</b></p><div id="colors"></div>
 <button class="job" id="engineBtn"><span class="ic">⚙️</span><span><b>تطوير الموتور</b><small id="engineInfo"></small></span><span class="go">طوّر</span></button>
 <button class="ghost" data-close="shopOv">رجوع</button></div></div>
+
+<style>
+#wheel{position:absolute;bottom:96px;inset-inline-start:14px;z-index:6;width:104px;height:104px;border-radius:50%;border:13px solid #22303a;outline:3px solid #ffd16688;background:radial-gradient(circle,#3c4a55 0 26%,transparent 27%);touch-action:none;display:none;box-shadow:0 8px 22px #0009}
+#wheel:before,#wheel:after{content:"";position:absolute;background:#22303a;left:50%;top:50%}
+#wheel:before{width:88px;height:13px;transform:translate(-50%,-50%)}
+#wheel:after{width:13px;height:52px;transform:translate(-50%,-8%)}
+#wheel span{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;z-index:1}
+#reqBtn{position:absolute;bottom:190px;left:50%;transform:translateX(-50%);z-index:8;background:#ef476f;color:#fff;border-radius:999px;padding:11px 18px;font-size:15px;display:none;box-shadow:0 8px 24px #000a}
+#nearChip{position:absolute;bottom:150px;inset-inline-end:8px;z-index:6;background:#04222bd9;border:1px solid #06d6a088;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800}
+#drawerOv .card{padding:12px}#drawerOv .drawer button{padding:10px 2px}#drawerOv .main{padding:10px;margin-top:6px}
+#top .chip{font-size:12px;padding:3px 8px}#top .ib{width:34px;height:33px;font-size:15px}
+#fullMap{width:100%;height:300px;border-radius:14px;background:#0a4d66}
+.routeRow{display:flex;gap:8px;align-items:center;background:#ffffff14;border:1px solid #ffffff2b;border-radius:14px;padding:9px;margin:7px 0;width:100%;color:#fff;text-align:right}
+.routeRow small{display:block;opacity:.88;line-height:1.6;font-weight:600}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid #fff}
+.drawer{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.drawer button{background:#ffd166;color:#4a2f00;border-radius:13px;padding:14px 2px;font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 .job{margin:0}
+.bar{height:12px;background:#ffffff26;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#06d6a0,#ffd166)}
+@media(max-width:560px){#wheel{width:88px;height:88px;bottom:118px}#nearChip{bottom:132px;font-size:12px}#fullMap{height:240px}}
+</style>
+<button id="reqBtn">📲 طلب راكب حي</button>
+<div id="nearChip">🚏 أقرب موقف: —</div>
+<div id="wheel" title="دركسيون"><span>🚌</span></div>
+
+<div class="overlay hidden" id="mapOv"><div class="card"><h2>🗺️ خريطة إسكندرية الكاملة</h2>
+<canvas id="fullMap" width="1000" height="560"></canvas>
+<p id="nearInfo"></p><div id="routeList"></div>
+<button class="ghost" data-close="mapOv">اقفل الخريطة</button></div></div>
+
+<div class="overlay hidden" id="hubOv"><div class="card"><h2>🏠 حيّك وخدماتك</h2><div id="hubInfo"></div>
+<div class="grid2" id="hubBtns"></div>
+<h2 style="margin-top:14px">🏆 التحديات والسمعة</h2><div id="chalList"></div>
+<h2 style="margin-top:14px">🎨 تخصيص</h2><div id="customBtns" class="grid2"></div>
+<button class="ghost" data-close="hubOv">اقفل وكمل</button></div></div>
+
+<div class="overlay hidden" id="drawerOv"><div class="card"><h2>🧾 درج الكمسري — الفكة</h2>
+<p id="drawerTxt"></p><div class="drawer" id="drawerBtns"></div>
+<p id="drawerSum"></p>
+<button class="main" id="drawerGive">سلّم الفكة</button>
+<button class="ghost" id="drawerClear">صفّر الدرج</button></div></div>
+
+<div class="overlay hidden" id="talkOv"><div class="card"><h2 id="talkName">💬</h2><p id="talkTxt" style="font-size:18px"></p>
+<button class="main" data-close="talkOv">تمام يا عم الحاج</button></div></div>
 
 <div class="overlay hidden" id="fakaOv"><div class="card"><h2>💵 الفكة</h2><p id="fakaTxt"></p><div class="faka" id="fakaBtns"></div></div></div>
 </div>
@@ -91,7 +137,7 @@ let AC=null,sndOn=true,engOsc=null,engGain=null;
 function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();engOsc=AC.createOscillator();engGain=AC.createGain();engOsc.type="sawtooth";engOsc.frequency.value=55;engGain.gain.value=0;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;engOsc.connect(f);f.connect(engGain);engGain.connect(AC.destination);engOsc.start()}catch(e){}}
 function beep(fr,d=.12,type="sine",g=.12){if(!AC||!sndOn)return;const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=fr;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
 const coin=()=>{beep(950,.09,"square",.07);setTimeout(()=>beep(1420,.14,"square",.07),80)};
-const hornS=()=>{beep(370,.35,"square",.09);beep(466,.35,"square",.07)};
+let hornS=()=>{beep(370,.35,"square",.09);beep(466,.35,"square",.07)};
 /* ---------- three ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$("cv"),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -455,7 +501,7 @@ for(let i=0;i<900;i++){rainPos[i*3]=rnd(-70,70);rainPos[i*3+1]=rnd(0,45);rainPos
 rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
 const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfe3ff,size:.32,transparent:true,opacity:.8}));rain.visible=false;scene.add(rain);
 /* ---------- game state ---------- */
-const PLACES=[["محطة الرمل",-62,-11],["المنشية",62,-11],["مكتبة إسكندرية",-145,-11],["كازينو الشاطبي",92,10],["كوبري ستانلي",160,10],["قلعة قايتباي",-212,11],["المنتزه",221,-11],["سوق المنشية",52,-17],["مكتب العمل",0,-11],["سبورتنج",120,-11],["الشاطبي",40,10],["بحري",-185,-11]];
+const PLACES=[["محطة الرمل",-104,-11],["المنشية",-148,-11],["مكتبة إسكندرية",-58,-11],["كازينو الشاطبي",-52,10],["كوبري ستانلي",112,10],["قلعة قايتباي",-234,11],["المنتزه",228,-11],["سوق المنشية",-148,-17],["مكتب العمل",0,-11],["سبورتنج",16,-11],["الشاطبي",-52,10],["بحري",-198,-11],["سيدي جابر",25,-28],["سموحة",10,-28],["محطة مصر",-95,-28],["أبو قير",248,-28]];
 const S={playing:false,mode:"walk",veh:null,heading:0,speed:0,job:null,race:null,wanted:0,time:9,weather:"clear",cam:0,keys:{},joy:{x:0,y:0},dmg:0,cool:0};
 let msgT;function msg(t,ms=2600){$("msg").textContent=t;$("msg").classList.add("show");clearTimeout(msgT);msgT=setTimeout(()=>$("msg").classList.remove("show"),ms)}
 function hud(){$("money").textContent="💰 "+ar(save.money)+"ج";$("lvl").textContent="⭐ مستوى "+ar(save.level)+" · خبرة "+ar(save.xp);
@@ -595,7 +641,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.1,(now-l
    if(o.material.userData.envBase===undefined)o.material.userData.envBase=o.material.envMapIntensity;
    o.material.envMapIntensity=o.material.userData.envBase*(.22+dayF*.78)}});
  /* player */
- const gas=held.gas||S.keys.w||S.keys.arrowup,brake=held.brake||S.keys.s||S.keys.arrowdown;
+ const gas=(held.gas||S.keys.w||S.keys.arrowup)&&(S.rail||save.fuel>0),brake=held.brake||S.keys.s||S.keys.arrowdown;
  const left=held.left||S.keys.a||S.keys.arrowleft,right=held.right||S.keys.d||S.keys.arrowright;
  let px,pz,heading=S.heading;
  if(S.mode==="walk"){let mx=S.joy.x,mz=S.joy.y;
@@ -619,7 +665,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.1,(now-l
    if(gas)S.speed+=v.acc*dt;else if(brake)S.speed-=22*dt;else S.speed-=S.speed*.55*dt;
    if(S.weather==="nawwa")S.speed-=S.speed*.18*dt;
    S.speed=clamp(S.speed,-8,max);
-   const steer=(left?1:0)-(right?1:0)+(-S.joy.x);
+   const steer=(left?1:0)-(right?1:0)+(-S.joy.x)+(S.wheelSteer||0)+(S.tiltSteer||0);
    if(Math.abs(S.speed)>.4)S.heading+=clamp(steer,-1,1)*1.55*dt*Math.sign(S.speed)*clamp(Math.abs(S.speed)/9,.35,1);
    v.obj.position.x+=Math.cos(S.heading)*S.speed*dt;v.obj.position.z-=Math.sin(S.heading)*S.speed*dt;
    v.obj.position.x=clamp(v.obj.position.x,-252,252);v.obj.position.z=clamp(v.obj.position.z,-34,13);
@@ -674,10 +720,345 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.1,(now-l
  if(Math.floor(tGlob)!==Math.floor(tGlob-dt))hud();
  seaUniforms.uTime.value=tGlob;
  camera.updateMatrixWorld();
- if(frameCount%3===0)try{updateReflection()}catch(e){}
+ if(frameCount%3===0&&S.quality!=="low")try{updateReflection()}catch(e){}
  if(frameCount%2===0)renderer.shadowMap.needsUpdate=true;
  renderer.render(scene,camera);
 }
+/* ===== سكه وفكه expansion — original identity, no copied assets/text ===== */
+for(const [k,v] of Object.entries({fuel:80,wear:10,energy:90,hunger:70,licBus:0,licTram:0,licTrain:0,shiftDone:0,tramTrips:0,radio:0,hornTone:0,sticker:0,chal:{},talked:{},quality:"high"}))if(save[k]===undefined)save[k]=v;
+const STOPS=[
+ ["المنشية",-148,-11],["محطة الرمل",-104,-11],["الشاطبي",-52,-11],["سبورتنج",16,-11],["سيدي جابر",25,-28],["ستانلي",112,-11],["سيدي بشر",152,-11],["ميامي",182,-11],["المنتزه",228,-11],["أبو قير",248,-28],
+ ["محطة مصر",-95,-28],["سموحة",10,-28],["جرين بلازا",30,-28],["كارفور",85,-28],
+ ["العوايد",140,-28],["أبيس",175,-28],["العامرية",-210,-28],["برج العرب",-246,-28],
+ ["بحري",-198,-11],["مكتب العمل",0,-11]];
+const ROUTES=[
+ {name:"كورنيش الشرق",color:"#ffd166",stops:["المنشية","محطة الرمل","الشاطبي","سبورتنج","ستانلي","سيدي بشر","ميامي","المنتزه","أبو قير"],fare:8},
+ {name:"محطة مصر – كارفور",color:"#06d6a0",stops:["محطة مصر","سموحة","جرين بلازا","كارفور"],fare:10},
+ {name:"العوايد – أبيس",color:"#ef476f",stops:["سموحة","كارفور","العوايد","أبيس"],fare:7},
+ {name:"العامرية – برج العرب",color:"#9b5de5",stops:["محطة مصر","العامرية","برج العرب"],fare:12}];
+const stopByName=n=>STOPS.find(s=>s[0]===n);
+/* inland avenue + district signs + home quarter */
+flat(540,11,0,0,-28,.035,asphaltMat,90,1.8);
+for(let x=-260;x<265;x+=10)flat(4,.32,0xf5eeda,x,-28,.07);
+[["سموحة",10],["محطة مصر",-95],["العوايد",140],["أبيس",175],["العامرية",-210],["برج العرب",-246],["أبو قير",248],["سيدي جابر",25],["جرين بلازا",30],["كارفور",85]].forEach(([nm,x])=>{
+ building(x,-40,rnd(12,17),rnd(14,26),11,true);colliders.push({x,z:-40,hw:8,hd:6.2});landmark(x,-21,nm);
+ const st=sign("🚏 "+nm,7,1.7,"#073b4c","#06d6a0");st.position.set(x,4.4,-22.5);scene.add(st);cyl(.1,.1,4,0x37424a,x,2,-22.5)});
+const HOME=[["🏠 بيتك",-38,0xffe9a8],["☕ قهوة الحي",-30,0xbfe3c8],["🥖 فرن بلدي",-22,0xffd9a0],["🧺 سوق الحي",-14,0x9fd8e8],["🔧 ورشة عم رجب",-6,0xf2c4ce]];
+HOME.forEach(([nm,x,c])=>{box(7,5.5,6,c,x,2.75,-36);box(7.6,.6,6.6,0x073b4c,x,5.8,-36);
+ const s=sign(nm,6.6,1.6);s.position.set(x,7,-36);scene.add(s);colliders.push({x,z:-36,hw:3.9,hd:3.4})});
+landmark(-22,-21,"حيّك السكني");
+/* Abu Qir rail line */
+flat(540,3.6,0,0,-32.5,.05,asphaltMat,90,.6);
+for(const dz of[-.85,.85])box(540,.09,.13,0,0,.14,-32.5+dz,scene,railMat);
+for(let x=-255;x<260;x+=5)box(.5,.07,2.4,0x6b4a2f,x,.1,-32.5);
+/* fixed named characters */
+const FOLKS=[
+ {name:"عم رجب الميكانيكي",x:-6,z:-31,shirt:0xef476f,line:"يا بطل، العربية اللي بتتصان تعيش. عدّي عليّا قبل ما الموتور يزعق."},
+ {name:"الحاجة أم سامح",x:-30,z:-31,shirt:0x9b5de5,line:"القهوة على حسابي النهاردة، بس اوعى تنام وانت سايق يا ضنايا."},
+ {name:"الأسطى حسن الكمسري",x:2,z:-12,shirt:0x06d6a0,line:"الفكة الصح بتكسب قلوب الركاب قبل جيوبهم. الدرج أمانة."},
+ {name:"نورا بتاعة الفرن",x:-22,z:-31,shirt:0xffd166,line:"العيش سخن طالع دلوقتي. كل واشبع قبل الوردية الطويلة."},
+ {name:"كابتن سامي الترام",x:-58,z:-12,shirt:0x118ab2,line:"الترام ما بيستعجلش، بس عمره ما بيخلف معاده."}];
+FOLKS.forEach(f=>{const p=person(f.shirt,0xc98d64,{anim:"Wave"});p.position.set(f.x,0,f.z);p.rotation.y=Math.PI;scene.add(p);f.obj=p});
+/* rail vehicles: Raml tram, city tram, Abu Qir train */
+function railVehicle(kind,color,label){const g=new THREE.Group();
+ const bodyM=new THREE.MeshStandardMaterial({color,roughness:.3,metalness:.25,envMapIntensity:.9});
+ const B=(w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||bodyM);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+ const cars=kind==="train"?3:2;
+ for(let c=0;c<cars;c++){const ox=-c*(kind==="train"?11:9);
+  B(kind==="train"?10.4:8.4,2.7,2.6,ox,2,0);B(kind==="train"?10.44:8.44,1.05,2.64,ox,2.55,0,M(0x9fd8e8));
+  B(kind==="train"?10.44:8.44,.5,2.64,ox,.95,0,M(0xf4f1de));
+  wheel(.55,ox+3,1.15,g);wheel(.55,ox+3,-1.15,g);wheel(.55,ox-3,1.15,g);wheel(.55,ox-3,-1.15,g)}
+ const s=sign(label,6,1.1,"#073b4c","#ffd166");s.position.set(0,4,0);g.add(s);
+ g.userData.bodyM=bodyM;g.userData.wheels=[];return g}
+Object.assign(VEH,{
+ tramR:{name:"ترام الرمل",icon:"🚋",lvl:3,max:20,acc:7,x:-58,z:-15,color:0x2a9d8f,rail:-15},
+ tramC:{name:"ترام المدينة",icon:"🚃",lvl:3,max:17,acc:7,x:58,z:-15,color:0x118ab2,rail:-15},
+ train:{name:"قطار أبو قير",icon:"🚆",lvl:5,max:34,acc:6,x:-95,z:-32.5,color:0x3a6ea5,rail:-32.5}});
+for(const k of["tramR","tramC","train"]){const v=VEH[k];
+ v.obj=railVehicle(k==="train"?"train":"tram",v.color,v.name);
+ v.obj.position.set(v.x,0,v.z);v.heading=0;v.speed=0;scene.add(v.obj)}
+JOBS.tramR={title:"ترام الرمل",desc:"محطات على قضبان الرمل وفكة ركاب",base:150};
+JOBS.tramC={title:"ترام المدينة",desc:"لفة هادية في قلب البلد",base:130};
+JOBS.train={title:"قطار أبو قير",desc:"محطة مصر لأبو قير بسرعة ومسؤولية",base:320};
+/* top buttons */
+const topBar=$("top");
+function topBtn(id,txt,title){const b=document.createElement("button");b.className="ib";b.id=id;b.textContent=txt;b.title=title;
+ topBar.insertBefore(b,$("apkBtn"));return b}
+topBtn("mapBtn","🗺️","الخريطة الكاملة");topBtn("hubBtn","🏠","حيّك والتحديات");
+topBtn("radioBtn","📻","راديو إسكندرية");topBtn("qualBtn","⚙️","الجودة والأداء");topBtn("tiltBtn","📱","تحكم بالإمالة");
+/* stats chip */
+const statChip=document.createElement("span");statChip.className="chip";statChip.id="statChip";topBar.insertBefore(statChip,topBar.children[4]);
+function stats(){statChip.textContent=`⛽ ${ar(save.fuel)}٪ · 🔧 ${ar(100-save.wear)}٪ · ⚡ ${ar(save.energy)} · 🍞 ${ar(save.hunger)}`}
+stats();
+/* nearest stop */
+function playerPos(){return S.mode==="drive"&&S.veh?VEH[S.veh].obj.position:hero.position}
+function nearestStop(){const p=playerPos();let best=null,bd=1e9;
+ for(const s of STOPS){const d=Math.hypot(p.x-s[1],p.z-s[2]);if(d<bd){bd=d;best=s}}return{stop:best,dist:bd}}
+$("nearChip").onclick=()=>{const n=nearestStop();setMarker(n.stop);msg("🚏 أقرب موقف: "+n.stop[0]+" على بعد "+ar(n.dist*10)+"م")};
+/* full map */
+function drawFullMap(){const c=$("fullMap"),g=c.getContext("2d");g.clearRect(0,0,1000,560);
+ g.fillStyle="#0e7fa8";g.fillRect(0,0,1000,150);g.fillStyle="#cbb58e";g.fillRect(0,150,1000,410);
+ g.fillStyle="#fff";g.font="900 30px Tahoma";g.textAlign="center";g.fillText("🌊 البحر المتوسط — كورنيش إسكندرية",500,70);
+ const X=x=>(x+265)/530*1000,Z=z=>300-z*6.0;
+ g.strokeStyle="#3c4148";g.lineWidth=13;g.beginPath();g.moveTo(0,Z(0));g.lineTo(1000,Z(0));g.stroke();
+ g.beginPath();g.moveTo(0,Z(-28));g.lineTo(1000,Z(-28));g.stroke();
+ g.strokeStyle="#2a9d8f";g.lineWidth=6;g.beginPath();g.moveTo(0,Z(-15));g.lineTo(1000,Z(-15));g.stroke();
+ g.strokeStyle="#3a6ea5";g.beginPath();g.moveTo(0,Z(-32.5));g.lineTo(1000,Z(-32.5));g.stroke();
+ ROUTES.forEach(r=>{g.strokeStyle=r.color;g.lineWidth=5;g.beginPath();
+  r.stops.forEach((n,i)=>{const s=stopByName(n);i?g.lineTo(X(s[1]),Z(s[2])):g.moveTo(X(s[1]),Z(s[2]))});g.stroke()});
+ g.font="800 19px Tahoma";STOPS.forEach(s=>{g.fillStyle="#fff";g.beginPath();g.arc(X(s[1]),Z(s[2]),7,0,7);g.fill();
+  g.strokeStyle="#073b4c";g.lineWidth=2;g.stroke();g.fillStyle="#073b4c";g.fillText(s[0],X(s[1]),Z(s[2])-13)});
+ const p=playerPos();g.fillStyle="#ef476f";g.beginPath();g.arc(X(p.x),Z(p.z),11,0,7);g.fill();
+ g.strokeStyle="#fff";g.lineWidth=3;g.stroke();g.fillStyle="#ef476f";g.font="900 22px Tahoma";g.fillText("أنت هنا",X(p.x),Z(p.z)+34);
+ g.fillStyle="#073b4c";g.font="800 20px Tahoma";g.textAlign="right";
+ g.fillText("🚋 ترام الرمل والمدينة",985,Z(-15)-12);g.fillText("🚆 قطار أبو قير",985,Z(-32.5)+30);g.fillText("🏠 حيّك",X(-22),Z(-36)+8)}
+function openMap(){drawFullMap();const n=nearestStop();
+ $("nearInfo").innerHTML=`🚏 أقرب موقف ليك: <b>${n.stop[0]}</b> على بعد ${ar(n.dist*10)}م — دوس عليه في القايمة أو على الشريحة تحت عشان السهم يوديك.`;
+ $("routeList").innerHTML="";ROUTES.forEach((r,i)=>{const b=document.createElement("button");b.className="routeRow";
+  b.innerHTML=`<span class="dot" style="background:${r.color}"></span><span><b>خط ${r.name}</b> · تذكرة ${ar(r.fare)}ج<small>${r.stops.join(" ← ")}</small></span><span class="go" style="margin-inline-start:auto;background:#06d6a0;color:#03362a;border-radius:999px;padding:8px 14px">وردية</span>`;
+  b.onclick=()=>{$("mapOv").classList.add("hidden");startShift(i)};$("routeList").appendChild(b)});
+ $("mapOv").classList.remove("hidden")}
+$("mapBtn").onclick=()=>{audio();openMap()};
+$("map").onclick=()=>{audio();openMap()};
+/* licenses + economy */
+function needLicense(kind){const map={bus:["licBus","رخصة باص",400],tramR:["licTram","رخصة ترام",300],tramC:["licTram","رخصة ترام",300],train:["licTrain","رخصة قطار",700]};
+ const m=map[kind];if(!m||save[m[0]])return true;
+ if(save.money<m[2]){msg(`🪪 ${m[1]} بـ${ar(m[2])}ج — فلوسك ما تكفيش`);return false}
+ save.money-=m[2];save[m[0]]=1;persist();hud();msg(`🪪 اشتريت ${m[1]} بـ${ar(m[2])}ج — مبروك يا أسطى`);coin();return true}
+const _startJob=startJob;
+startJob=function(kind){if(!needLicense(kind))return;_startJob(kind);
+ if(kind.startsWith("tram")||kind==="train"){const v=VEH[kind];S.heading=0;v.obj.position.z=v.rail;S.rail=v.rail;
+  if(kind==="train"&&S.job){S.job.stops=[stopByName("محطة مصر"),stopByName("أبو قير")];setMarker(S.job.stops[0]);
+   objective("🚆 قطار أبو قير — من محطة مصر","اقف في المحطة الصفرا وخد الركاب")}}
+ else S.rail=null};
+/* shift: 14 passengers + cash drawer */
+let shift=null,drawer={need:0,sum:0,pay:0};
+function startShift(routeIdx){if(!needLicense("bus"))return;audio();
+ const r=ROUTES[routeIdx];S.veh="bus";S.mode="drive";hero.visible=false;S.rail=null;
+ VEH.bus.obj.position.set(stopByName(r.stops[0])[1],0,stopByName(r.stops[0])[2]>-20?-4:-24);
+ S.heading=stopByName(r.stops[1])[1]>stopByName(r.stops[0])[1]?0:Math.PI;S.speed=0;S.job=null;S.race=null;
+ const total=14;let left=total;const plan=r.stops.map((n,i)=>{
+  const board=i<r.stops.length-1?Math.min(left,Math.ceil(total/(r.stops.length-1))+ (i===0?2:0)):0;
+  left-=board;return{stop:n,board:Math.max(0,board),alight:0}});
+ let aboard=0;plan.forEach((p,i)=>{p.alight=i===plan.length-1?aboard:Math.floor(aboard/2);aboard+=p.board-p.alight});
+ shift={route:r,plan,idx:0,aboard:0,earned:0,served:0,timer:420};
+ setMarker(stopByName(r.stops[0]));
+ objective("🚌 وردية خط "+r.name,"١٤ راكب مستنيينك على المحطات — اقف في المحطة الصفرا");
+ msg("🚌 الوردية بدأت يا أسطى — الدرج جاهز والفكة أمانة",4200);beep(740,.15,"square",.08)}
+function shiftArrive(){const p=shift.plan[shift.idx];
+ shift.aboard=Math.max(0,shift.aboard-p.alight);shift.served+=p.alight;
+ if(p.board>0){const fare=shift.route.fare*p.board;const bill=[20,50,100,200].find(b=>b>fare)||200;
+  drawer={need:bill-fare,sum:0,pay:fare,board:p.board};
+  $("drawerTxt").innerHTML=`🚏 محطة <b>${p.stop}</b>: نزل ${ar(p.alight)} وركب <b>${ar(p.board)}</b>.<br>التذاكر <b>${ar(fare)}ج</b> ودفعوا <b>${ar(bill)}ج</b> — رجّع فكة <b>${ar(drawer.need)}ج</b> من الدرج:`;
+  $("drawerSum").textContent="جمعت: ٠ج";$("drawerOv").classList.remove("hidden");return}
+ shiftNext()}
+function shiftNext(){shift.idx++;
+ if(shift.idx>=shift.plan.length){const bonus=120+Math.round(shift.timer*.5);
+  gain(shift.earned+bonus,60,8);save.shiftDone++;save.jobs++;persist();coin();
+  msg(`🏁 الوردية خلصت! خدمت ${ar(shift.served)} راكب وكسبت ${ar(shift.earned+bonus)}ج`,5200);
+  objective("✅ وردية كاملة","ارجع مكتب العمل أو افتح الخريطة لخط جديد");shift=null;marker.visible=false;arrow.visible=false;return}
+ const s=stopByName(shift.plan[shift.idx].stop);setMarker(s);
+ objective("🚏 المحطة الجاية: "+s[0],`على متنك ${ar(shift.aboard)} راكب · الوقت ${ar(shift.timer)}ث`)}
+[1,5,10,20,50].forEach(d=>{const b=document.createElement("button");b.textContent=ar(d)+"ج";
+ b.onclick=()=>{drawer.sum+=d;$("drawerSum").textContent="جمعت: "+ar(drawer.sum)+"ج من "+ar(drawer.need)+"ج";beep(1200,.06,"square",.05)};
+ $("drawerBtns").appendChild(b)});
+$("drawerClear").onclick=()=>{drawer.sum=0;$("drawerSum").textContent="جمعت: ٠ج"};
+$("drawerGive").onclick=()=>{$("drawerOv").classList.add("hidden");
+ if(drawer.sum===drawer.need){shift.earned+=drawer.pay+15;gain(0,6,2);coin();msg("🧾 فكة مظبوطة وبقشيش ١٥ج — الأسطى حسن فخور بيك")}
+ else{shift.earned+=drawer.pay;gain(0,2,-4);msg("😬 الفكة غلط، الركاب زعلوا والسمعة نزلت")}
+ shift.aboard+=drawer.board;shiftNext()};
+/* live passenger requests */
+let liveReq=null,reqTimer=18;
+function spawnRequest(){if(liveReq||!S.playing)return;const from=pick(STOPS);let to=pick(STOPS);if(to===from)return;
+ liveReq={from,to,pay:60+Math.round(Math.hypot(from[1]-to[1],from[2]-to[2])*1.4),t:45};
+ const b=$("reqBtn");b.textContent=`📲 راكب في ${from[0]} عايز ${to[0]} — ${ar(liveReq.pay)}ج (دوس لقبول)`;b.style.display="block";beep(1040,.12,"square",.07)}
+$("reqBtn").onclick=()=>{if(!liveReq)return;audio();
+ if(S.mode!=="drive"){msg("🚕 اركب التاكسي أو أي مركبة الأول وبعدين اقبل الطلب");return}
+ S.job={kind:"taxi",stage:0,stops:[liveReq.from,liveReq.to],timer:120,hot:100,fare:liveReq.pay};
+ setMarker(liveReq.from);objective("📲 طلب حي: خد الراكب من "+liveReq.from[0],"هيروح "+liveReq.to[0]+" مقابل "+ar(liveReq.pay)+"ج");
+ liveReq=null;$("reqBtn").style.display="none";msg("✅ قبلت الطلب — السهم بيوديك")};
+/* radio */
+let radioTimer=null;const RADIO_LINES=["راديو إسكندرية بيصبح عليكم من الكورنيش","النوة جاية على آخر النهار، خلوا بالكم في السواقة","ترام الرمل ماشي في معاده يا جماعة","أحلى فطار فول وطعمية من بحري","اللي رايح أبو قير القطر بيتحرك من محطة مصر"];
+function radioToggle(){audio();save.radio=!save.radio;persist();
+ $("radioBtn").textContent=save.radio?"📻":"🔇";
+ if(save.radio){msg("📻 "+pick(RADIO_LINES),4200);
+  try{const u=new SpeechSynthesisUtterance(pick(RADIO_LINES));u.lang="ar-EG";u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  let step=0;const notes=[392,440,494,587,494,440,392,330];
+  radioTimer=setInterval(()=>{if(!save.radio)return;beep(notes[step++%notes.length],.32,"triangle",.045);
+   if(step%16===0)msg("📻 "+pick(RADIO_LINES),3600)},460)}
+ else{clearInterval(radioTimer);try{speechSynthesis.cancel()}catch(e){}msg("🔇 الراديو سكت")}}
+$("radioBtn").onclick=radioToggle;
+/* quality / performance */
+S.quality=save.quality||"high";
+function applyQuality(){const q=S.quality;
+ renderer.setPixelRatio(q==="high"?Math.min(devicePixelRatio,1.6):q==="med"?Math.min(devicePixelRatio,1.2):1);
+ renderer.shadowMap.enabled=q!=="low";scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});
+ msg("⚙️ الجودة: "+(q==="high"?"عالية":q==="med"?"متوسطة — أداء أسرع":"خفيفة — أسرع أداء لأضعف موبايل"))}
+$("qualBtn").onclick=()=>{S.quality=S.quality==="high"?"med":S.quality==="med"?"low":"high";save.quality=S.quality;persist();applyQuality()};
+/* steering wheel + tilt */
+S.wheelSteer=0;S.tiltSteer=0;let wheelDrag=null;
+const wheelEl=$("wheel");
+wheelEl.addEventListener("pointerdown",e=>{wheelDrag={x:e.clientX};wheelEl.setPointerCapture(e.pointerId);audio()});
+wheelEl.addEventListener("pointermove",e=>{if(!wheelDrag)return;
+ S.wheelSteer=clamp((wheelDrag.x-e.clientX)/70,-1,1);
+ wheelEl.style.transform=`rotate(${-S.wheelSteer*115}deg)`});
+const wheelEnd=()=>{wheelDrag=null;S.wheelSteer=0;wheelEl.style.transform=""};
+wheelEl.addEventListener("pointerup",wheelEnd);wheelEl.addEventListener("pointercancel",wheelEnd);
+let tiltOn=false;
+$("tiltBtn").onclick=async()=>{audio();
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){
+   const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){msg("📱 الإمالة اترفضت من الموبايل");return}}
+  tiltOn=!tiltOn;msg(tiltOn?"📱 تحكم بالإمالة شغال — ميّل الموبايل يمين وشمال":"📱 الإمالة وقفت")}catch(e){msg("📱 الموبايل ده ما بيدعمش الإمالة هنا")}};
+addEventListener("deviceorientation",e=>{if(tiltOn&&e.gamma!=null)S.tiltSteer=clamp(-e.gamma/28,-1,1)});
+/* home hub: sleep/eat/services/challenges/customize */
+const CHALS=[
+ {id:"jobs10",name:"خلّص ١٠ مشاوير",goal:10,get:()=>save.jobs,reward:300},
+ {id:"shift3",name:"٣ ورديات باص كاملة",goal:3,get:()=>save.shiftDone,reward:500},
+ {id:"rep80",name:"سمعة ٨٠",goal:80,get:()=>save.rep,reward:400},
+ {id:"lvl5",name:"اوصل مستوى ٥",goal:5,get:()=>save.level,reward:600}];
+function hubAction(id){audio();
+ if(id==="sleep"){save.energy=100;S.time=7;S.weather="clear";applyWeather();msg("😴 نمت في بيتك وصحيت فايق ٧ الصبح");gain(0,5,1)}
+ else if(id==="eat"){if(save.money<40){msg("💸 الأكلة بـ٤٠ج");return}save.money-=40;save.hunger=100;msg("🥖 فطرت فول وطعمية وعيش سخن من الفرن");coin()}
+ else if(id==="coffee"){if(save.money<20){msg("💸 القهوة بـ٢٠ج");return}save.money-=20;save.energy=clamp(save.energy+35,0,100);msg("☕ قهوة الحي ظبطت دماغك");coin()}
+ else if(id==="fuel"){const cost=Math.round((100-save.fuel)*2);if(save.money<cost){msg("💸 البنزين الكامل بـ"+ar(cost)+"ج");return}
+  save.money-=cost;save.fuel=100;msg("⛽ فوّلت التنك بـ"+ar(cost)+"ج");coin()}
+ else if(id==="repair"){const cost=Math.round(save.wear*4);if(save.money<cost){msg("💸 الصيانة بـ"+ar(cost)+"ج");return}
+  save.money-=cost;save.wear=0;msg("🔧 عم رجب صلّح كل حاجة بـ"+ar(cost)+"ج");coin()}
+ else if(id==="market"){if(save.money<60){msg("💸 سلة السوق بـ٦٠ج");return}save.money-=60;save.hunger=clamp(save.hunger+50,0,100);save.energy=clamp(save.energy+15,0,100);msg("🧺 اشتريت خضار وفاكهة من سوق الحي");coin()}
+ else if(id.startsWith("talk")){const f=FOLKS[+id.slice(4)];$("talkName").textContent="💬 "+f.name;$("talkTxt").textContent=f.line;
+  $("hubOv").classList.add("hidden");$("talkOv").classList.remove("hidden");
+  if(!save.talked[f.name]){save.talked[f.name]=1;gain(20,8,2);msg("❤️ كلام الناس الطيبة بيفتح أبواب رزق (+٢٠ج)")}return}
+ persist();hud();stats();openHub()}
+function openHub(){$("hubInfo").innerHTML=
+ `💰 ${ar(save.money)}ج · ⭐ مستوى ${ar(save.level)} · ❤️ سمعة ${ar(save.rep)}<br>
+  ⛽ بنزين<div class="bar"><i style="width:${save.fuel}%"></i></div>
+  🔧 حالة المركبة<div class="bar"><i style="width:${100-save.wear}%"></i></div>
+  ⚡ طاقة ${ar(save.energy)} · 🍞 شبع ${ar(save.hunger)} · 🪪 رخص: باص ${save.licBus?"✅":"❌"} ترام ${save.licTram?"✅":"❌"} قطار ${save.licTrain?"✅":"❌"}`;
+ const acts=[["sleep","😴 نام في البيت","طاقة كاملة وصباح جديد"],["eat","🥖 كل من الفرن","٤٠ج وشبع كامل"],
+  ["coffee","☕ قهوة الحي","٢٠ج وطاقة +٣٥"],["market","🧺 سوق الحي","٦٠ج أكل وطاقة"],
+  ["fuel","⛽ فوّل بنزين","حسب الناقص"],["repair","🔧 صيانة عم رجب","حسب التآكل"]];
+ $("hubBtns").innerHTML="";acts.forEach(([id,t,d])=>{const b=document.createElement("button");b.className="job";
+  b.innerHTML=`<span><b>${t}</b><small>${d}</small></span>`;b.onclick=()=>hubAction(id);$("hubBtns").appendChild(b)});
+ FOLKS.forEach((f,i)=>{const b=document.createElement("button");b.className="job";
+  b.innerHTML=`<span><b>💬 ${f.name}</b><small>شخصية ثابتة في الحي — كلمها</small></span>`;b.onclick=()=>hubAction("talk"+i);$("hubBtns").appendChild(b)});
+ $("chalList").innerHTML="";CHALS.forEach(c=>{const cur=Math.min(c.get(),c.goal),done=cur>=c.goal,claimed=save.chal[c.id];
+  const b=document.createElement("button");b.className="job";b.disabled=!done||claimed;
+  b.innerHTML=`<span><b>🏆 ${c.name}</b><small>${ar(cur)} / ${ar(c.goal)} · جايزة ${ar(c.reward)}ج</small></span><span class="go">${claimed?"اتاخدت":done?"استلم":"لسه"}</span>`;
+  b.onclick=()=>{save.chal[c.id]=1;gain(c.reward,20,5);coin();msg("🏆 تحدي خلص! +"+ar(c.reward)+"ج");openHub()};$("chalList").appendChild(b)});
+ $("customBtns").innerHTML="";
+ const hornB=document.createElement("button");hornB.className="job";
+ hornB.innerHTML=`<span><b>📣 نغمة الكلاكس</b><small>الحالية ${ar(save.hornTone+1)} من ٣ — دوس للتبديل</small></span>`;
+ hornB.onclick=()=>{save.hornTone=(save.hornTone+1)%3;persist();hornS();openHub()};$("customBtns").appendChild(hornB);
+ const stB=document.createElement("button");stB.className="job";
+ stB.innerHTML=`<span><b>🎨 ملصق المركبة</b><small>${["من غير ملصق","🌊 موجة البحر","⭐ نجمة الكورنيش","🦀 كابوريا"][save.sticker]} — ١٠٠ج للتبديل</small></span>`;
+ stB.onclick=()=>{if(save.money<100){msg("💸 الملصق بـ١٠٠ج");return}save.money-=100;save.sticker=(save.sticker+1)%4;persist();hud();coin();openHub()};
+ $("customBtns").appendChild(stB);
+ $("hubOv").classList.remove("hidden")}
+$("hubBtn").onclick=()=>{audio();openHub()};
+/* office extras */
+const _openOffice=openOffice;
+openOffice=function(){_openOffice();
+ const extra=[["🚌","وردية باص ١٤ راكب","خط كامل ودرج فكة — اختار الخط من الخريطة",()=>{$("officeOv").classList.add("hidden");openMap()}],
+  ["🏠","حيّك وخدماتك","نوم وأكل وقهوة وبنزين وصيانة وتحديات",()=>{$("officeOv").classList.add("hidden");openHub()}],
+  ["🗺️","الخريطة والخطوط","كل الخطوط والمحطات وأقرب موقف",()=>{$("officeOv").classList.add("hidden");openMap()}]];
+ extra.forEach(([ic,t,d,fn])=>{const b=document.createElement("button");b.className="job";
+  b.innerHTML=`<span class="ic">${ic}</span><span><b>${t}</b><small>${d}</small></span><span class="go">افتح</span>`;
+  b.onclick=fn;$("jobs").appendChild(b)})};
+/* horn tone */
+const _hornS=hornS;
+hornS=function(){const base=[370,311,440][save.hornTone||0];beep(base,.35,"square",.09);beep(base*1.26,.35,"square",.07)};
+/* per-second systems */
+let sekkaLast=performance.now();
+setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-sekkaLast)/1000);sekkaLast=now;
+ if(!S.playing)return;
+ wheelEl.style.display=S.mode==="drive"?"block":"none";
+ const n=nearestStop();$("nearChip").textContent="🚏 "+n.stop[0]+" · "+ar(n.dist*10)+"م";
+ if(S.mode==="drive"&&Math.abs(S.speed)>2&&!S.rail){save.fuel=clamp(save.fuel-dt*Math.abs(S.speed)*.045,0,100);
+  save.wear=clamp(save.wear+dt*Math.abs(S.speed)*.02,0,100);
+  if(save.fuel<=0&&Math.floor(now/4000)!==Math.floor((now-dt*1000)/4000))msg("⛽ البنزين خلص! روح حيّك فوّل من 🏠")}
+ save.energy=clamp(save.energy-dt*.25,0,100);save.hunger=clamp(save.hunger-dt*.35,0,100);
+ if(save.energy<15&&Math.floor(now/9000)!==Math.floor((now-dt*1000)/9000))msg("🥱 تعبان قوي — نام في بيتك أو اشرب قهوة");
+ if(S.rail&&S.mode==="drive"&&S.veh&&VEH[S.veh].rail){const v=VEH[S.veh];
+  v.obj.position.z=v.rail;S.heading=Math.cos(S.heading)>=0?0:Math.PI;v.obj.rotation.y=S.heading;
+  if(Math.abs(v.obj.position.x)>246)S.speed=0}
+ if(shift){shift.timer-=dt;const s=stopByName(shift.plan[shift.idx].stop);const p=playerPos();
+  if(shift.timer<=0){msg("⏰ الوردية فاتت، الركاب مشيوا",4000);gain(shift.earned,10,-6);shift=null;marker.visible=false;arrow.visible=false}
+  else if(Math.hypot(p.x-s[1],p.z-s[2])<8.5&&Math.abs(S.speed)<3&&$("drawerOv").classList.contains("hidden"))shiftArrive();
+  else objective("🚏 "+s[0],`على متنك ${ar(shift.aboard)} · خدمت ${ar(shift.served)} · الوقت ${ar(shift.timer)}ث · سرعة ${ar(Math.abs(S.speed)*3.6)}كم/س`)}
+ reqTimer-=dt;if(reqTimer<=0){reqTimer=rnd(24,40);spawnRequest()}
+ if(liveReq){liveReq.t-=dt;if(liveReq.t<=0){liveReq=null;$("reqBtn").style.display="none";msg("📲 الراكب لغى الطلب")}}
+ stats();persist();
+},500);
+applyQualitySilent();
+function applyQualitySilent(){const q=S.quality;
+ renderer.setPixelRatio(q==="high"?Math.min(devicePixelRatio,1.6):q==="med"?Math.min(devicePixelRatio,1.2):1);
+ renderer.shadowMap.enabled=q!=="low"}
+window.__sekka={STOPS,ROUTES,FOLKS,startShift,openMap,openHub,nearestStop,spawnRequest,radioToggle,
+ get shift(){return shift},get liveReq(){return liveReq}};
+
+/* ===== جغرافيا إسكندرية الحقيقية: شرقًا أبو قير ← غربًا برج العرب ===== */
+/* ترتيب الكورنيش الفعلي من الشرق للغرب، والمناطق الداخلية جنوبًا */
+const GEO_COAST=[["أبو قير",250],["المنتزه",228],["المعمورة",208],["ميامي",182],["سيدي بشر",152],["ستانلي",112],
+ ["سان ستيفانو",82],["جليم",56],["سبورتنج",16],["الإبراهيمية",-18],["الشاطبي",-52],["الأزاريطة",-78],
+ ["محطة الرمل",-104],["المنشية",-148],["بحري",-198],["قلعة قايتباي",-234]];
+GEO_COAST.forEach(([nm,x],i)=>{
+ const s=sign(nm,9.5,2.1,i%2?"#0b5563":"#073b4c","#ffffff");s.position.set(x,6.4,11.9);scene.add(s);
+ cyl(.09,.09,5.4,0x37424a,x-3.6,2.7,11.9);cyl(.09,.09,5.4,0x37424a,x+3.6,2.7,11.9)});
+/* بحيرة مريوط جنوبًا + ملاحات أبو قير شرقًا */
+const lake=flat(560,46,0x2e7d9b,0,-62,-.06);lake.material=new THREE.MeshStandardMaterial({color:0x2e7d9b,roughness:.15,metalness:.1,envMapIntensity:1.2});
+const lakeSign=sign("بحيرة مريوط",16,3,"#0b5563","#ffffff");lakeSign.position.set(-40,5,-44);scene.add(lakeSign);
+for(let i=0;i<6;i++)flat(16,7,0xf4f1de,196+i*10,-46,.02);
+const saltSign=sign("ملاحات أبو قير",13,2.6,"#0b5563","#ffffff");saltSign.position.set(222,5,-42);scene.add(saltSign);
+/* معالم بشكلها المعروف */
+lib.position.x=-58; /* المكتبة عند الشاطبي فعلًا */
+for(let i=colliders.length-1;i>=0;i--)if(colliders[i].x===-145&&colliders[i].z===-24)colliders.splice(i,1);
+colliders.push({x:-58,z:-24,hw:14,hd:9});
+/* قصر المنتزه وحدائقه */
+const palace=new THREE.Group();palace.position.set(228,0,-24);scene.add(palace);
+box(20,9,10,0,0,4.5,0,palace,wallMat(0xfff2d8));box(22,1,12,0x8a3324,0,9.6,0,palace);
+box(5,15,5,0,-8,7.5,0,palace,wallMat(0xfff6e2));const pDome=new THREE.Mesh(new THREE.SphereGeometry(3.4,16,10,0,Math.PI*2,0,Math.PI/2),M(0x2a9d8f));
+pDome.position.set(-8,15,0);pDome.castShadow=true;palace.add(pDome);
+for(let i=0;i<8;i++){const tr=new THREE.Mesh(new THREE.SphereGeometry(rnd(1.6,2.4),10,8),M(0x2e7d32));
+ tr.position.set(-14+i*4,2.6,8);tr.castShadow=true;palace.add(tr);cyl(.18,.24,2.4,0x6b4a2f,-14+i*4,1.2,8,palace)}
+colliders.push({x:228,z:-24,hw:11,hd:6});
+/* برج سان ستيفانو */
+building(82,-26,13,44,13,true);colliders.push({x:82,z:-26,hw:7.2,hd:7.2});
+/* عمود السواري + المسرح الروماني + حدائق أنطونيادس (داخلي) */
+cyl(1.1,1.4,17,0xd8cdb2,-128,8.5,-38);box(4,2.4,4,0,-128,1.2,-38,scene,landMat);
+landmark(-128,-30,"عمود السواري");
+for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(4+i*1.5,.5,6,22,Math.PI),M(0xe8e0cc));
+ ring.rotation.x=Math.PI/2;ring.position.set(-112,.6+i*.55,-36);scene.add(ring)}
+landmark(-112,-29,"المسرح الروماني");
+for(let i=0;i<10;i++){const tr=new THREE.Mesh(new THREE.SphereGeometry(rnd(1.8,2.8),10,8),M(0x2e7d32));
+ tr.position.set(-52+i*5,3,-40);tr.castShadow=true;scene.add(tr);cyl(.2,.26,3,0x6b4a2f,-52+i*5,1.5,-40)}
+landmark(-30,-31,"حدائق أنطونيادس");
+/* فنار رأس التين غربًا */
+cyl(1.6,2.4,15,0xf4f1de,-222,7.5,16);cyl(1.9,1.9,2,0xce1126,-222,14,16);
+const beacon=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffc46b,emissiveIntensity:2}));
+beacon.position.set(-222,16,16);scene.add(beacon);landmark(-222,11,"فنار رأس التين");
+/* عربيات بألوان إسكندرية الحقيقية وتفاصيلها */
+function repaint(kind,color){const v=VEH[kind];if(v&&v.obj.userData.bodyM)v.obj.userData.bodyM.color.setHex(color)}
+repaint("bus",0x1f6fb2);      /* باص النقل العام الأزرق */
+repaint("tramR",0x2a6db0);    /* ترام الرمل الأزرق */
+repaint("tramC",0xf2c230);    /* ترام المدينة الأصفر */
+repaint("train",0x3a6ea5);    /* قطار أبو قير الأزرق */
+repaint("taxi",0xffc300);     /* تاكسي أصفر في أسود */
+function detailVehicle(kind,label,stripe){const v=VEH[kind];if(!v)return;
+ const s=sign(label,4.6,.95,"#073b4c","#ffd166");s.position.set(0,3.55,1.32);v.obj.add(s);
+ const st=box(kind==="bus"?8.64:8.44,.34,.06,stripe,0,1.32,1.29,v.obj);st.castShadow=false;
+ if(kind.startsWith("tram")||kind==="train"){ /* بنتوجراف */
+  const p1=box(2.6,.12,.12,0x222831,0,4.15,0,v.obj);p1.rotation.z=.5;
+  const p2=box(2.6,.12,.12,0x222831,0,4.15,0,v.obj);p2.rotation.z=-.5;
+  box(2.2,.1,.5,0x222831,0,4.75,0,v.obj)}}
+detailVehicle("bus","نقل عام إسكندرية",0xffffff);
+detailVehicle("tramR","ترام الرمل — فيكتوريا",0xffffff);
+detailVehicle("tramC","ترام المدينة",0x073b4c);
+detailVehicle("train","محطة مصر — أبو قير",0xffd166);
+/* ركاب ظاهرون في محطات الخطوط */
+STOPS.forEach((s,i)=>{if(i%2)return;const p=person(pick([0xef476f,0xffd166,0x06d6a0,0x118ab2]),0xc98d64,{anim:i%4?"Idle":"Wave"});
+ p.position.set(s[1]+2.2,0,s[2]+1.6);p.rotation.y=Math.PI;scene.add(p)});
+window.__geo={GEO_COAST};
+
 hud();applyWeather();requestAnimationFrame(animate);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 window.__rizq={S,save,VEH,startJob,openOffice,gain,hero,marker,assetsReady:()=>assetsPending<=0,assetsPending:()=>assetsPending,drawCalls:()=>renderer.info.render.calls,scene,camera};
