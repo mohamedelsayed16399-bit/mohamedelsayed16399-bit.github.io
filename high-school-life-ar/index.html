@@ -21,6 +21,7 @@ body.bigfont{font-size:18px}body.bigfont button{font-size:17px}body.bigfont .sub
 #chips .chip{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:800;min-height:44px;display:inline-flex;align-items:center}
 #chips button.chip{background:#fef3c7;border-color:var(--amber);color:#92400e}
 textarea.saveCode{width:100%;min-height:74px;border:2px solid #bfdbfe;border-radius:14px;padding:10px;font-family:monospace;font-size:12px;direction:ltr;text-align:left}
+.pArmL{transform-origin:28px 84px;animation:pWaveL 2.6s ease-in-out infinite}.pArmR{transform-origin:72px 84px;animation:pWaveR 2.6s ease-in-out infinite}@keyframes pWaveL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-14deg)}}@keyframes pWaveR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(14deg)}}.pEyes{transform-origin:50px 47px;animation:pBlink 4.4s ease-in-out infinite}@keyframes pBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 button:active{transform:scale(.97)} button:disabled{opacity:.45;cursor:default}
 .btn-primary{background:var(--blue);color:#fff}.btn-green{background:var(--green);color:#fff}.btn-amber{background:var(--amber);color:#fff}.btn-pink{background:var(--pink);color:#fff}
@@ -218,7 +219,7 @@ input[type=range].volRange{width:100%;height:48px;accent-color:#2563eb}
 <div id="startScreen">
  <div class="startWrap">
   <div class="schoolArt">🏫</div>
-  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v14</div>
+  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v15</div>
   <h1>أيام المدرسة</h1>
   <p class="tagline">ترم كامل مضغوط في مدرسة ثانوية: ٤ أسابيع وحصص وبطولات ورحلات وصداقات تتذكرك!</p>
   <div id="firstGoal">🎯 <b>هدفك الأول:</b> ابدأ يومك الأول، اختر قرارك في حدث الصباح، ثم ادخل حصتك الأولى وتعرّف على زملائك.</div>
@@ -651,7 +652,11 @@ const ACHIEVEMENTS=[
  {id:"altDone",icon:"🌸",name:"مهرجان الربيع",desc:"أكمل الفرع القصصي البديل «مهرجان الربيع» بفصوله الأربعة"},
  {id:"calSeason1",icon:"🗓️",name:"ابن التقويم الحقيقي",desc:"استلم مكافأة مهمة موسم بتقويم تاريخك الفعلي"},
  {id:"afterDone",icon:"📔",name:"ألبوم العشر سنوات",desc:"أكمل محطات ما بعد لمّ الشمل الأربع بقراراتها"},
- {id:"adapt3",icon:"🧭",name:"توازن الأسلوب",desc:"أكمل ٣ تحديات يومية مكيفة حسب أسلوب لعبك"}
+ {id:"adapt3",icon:"🧭",name:"توازن الأسلوب",desc:"أكمل ٣ تحديات يومية مكيفة حسب أسلوب لعبك"},
+ {id:"starDone",icon:"🔭",name:"ليلة المرصد",desc:"أكمل الفرع الثالث «ليلة المرصد» مع آدم بفصوله الأربعة"},
+ {id:"coop2",icon:"🤝",name:"شريك المشاريع",desc:"أكمل مشروعين تعاونيين مع شريكين"},
+ {id:"examAdapt3",icon:"🧠",name:"عقل التحدي",desc:"أجب عن ٣ أسئلة تحدي مكيفة صحيحة في الاختبارات"},
+ {id:"councilDone",icon:"🏛️",name:"مجلس الخريجين",desc:"أكمل محطات مجلس الخريجين الثلاث بعد الألبوم"}
 ];
 /* أسرار الزملاء: تُفتح عند صداقة ٤٥ ثم ٧٠ */
 const SECRETS={
@@ -1079,6 +1084,98 @@ const AFTER_STATIONS=[
   text:"آخر محطة: موقف الرحلات حيث بدأت كل مغامراتكم. الحافلة القديمة ما زالت هناك، والسائق يلوّح لكم من بعيد.",
   choices:[{t:"رحلة أخيرة قصيرة معًا",fx:{xp:40,mood:16,pop:10},msg:"ركبتم الحافلة في جولة أخيرة حول الحي، تغنون أغاني الرحلات القديمة. الألبوم اكتمل… والصداقة لا تنتهي. 🚌"},
            {t:"نختم الألبوم بصورة عند الحافلة",fx:{xp:45,mood:14},msg:"آخر صورة في الألبوم: أنتم أمام الحافلة، أكبر وأحكم، لكن بقلوب الطلاب نفسها. خُتم الألبوم بحب. 📔"}]}];
+
+/* --- v15: فرع ثالث ومشاريع تعاونية وصعوبة اختبارات مكيفة ومجلس خريجين --- */
+const STAR_STAGES=[
+ {trigger:3,icon:"🔭",title:"ليلة المرصد — الفصل الأول: تلسكوب قديم",
+  t:"وجد آدم في مخزن المعمل تلسكوبًا قديمًا مغطى بالغبار، وعدسته متشققة قليلًا. يقول بحماس: «لو أصلحناه، سنرى زحل من سطح المدرسة! لكن الإدارة لا تعرف أنه هنا أصلًا».",
+  tA:"بعد إخبار الإدارة، صار التلسكوب مشروعًا رسميًا، لكن موعد «ليلة النجوم» صار قريبًا جدًا والضغط كبيرًا.",
+  tB:"بعد إصلاح العدسة سرًا مع آدم، صار التلسكوب يعمل، لكنكما تخفيانه كل مساء كأنه كنز ممنوع.",
+  choices:[{t:"نخبر الإدارة ونطلب ليلة نجوم رسمية",fx:{xp:20,pop:8},msg:"وافقت المديرة بشرط: عرض علمي يقدمه الطلاب بأنفسهم. آدم يبتسم: «الآن صرنا مسؤولين عن السماء كلها!»"},
+           {t:"نصلح العدسة سرًا أولًا ثم نفاجئهم",fx:{xp:18,mood:8},msg:"عملتما ثلاثة أيام بعد الحصص على العدسة حتى صارت صافية. أول ما رأيتماه: القمر بفوهاته، فشهقتما معًا."}]},
+ {trigger:7,icon:"☁️",title:"ليلة المرصد — الفصل الثاني: غيوم وموعد",
+  tA:"ليلة النجوم الرسمية أُعلنت في لوحة الإعلانات، لكن نشرة الطقس تقول: غيوم كثيفة تلك الليلة. آدم قلق: «إن لم نرَ شيئًا، سيضحك الجميع».",
+  tB:"التلسكوب السري جاهز، لكن الغيوم تهدد الليلة التي خططتما لها، وآدم يخشى أن يضيع تعبكما.",
+  t:"الغيوم قادمة في الموعد المحدد. هل تؤجلان الليلة وتخاطران بحماس الفصل، أم تجهزان خطة بديلة داخل القاعة؟",
+  choices:[{t:"نجهز قبة سماوية مصغرة داخل القاعة",fx:{xp:22,mood:6},msg:"بنيتما مع مريم قبة من كرتون أسود ونقاط مضيئة على شكل كوكبات حقيقية. إن حجبت الغيوم السماء، فعندكما سماء أخرى."},
+           {t:"نؤجل الليلة أسبوعًا ونراهن على صفاء السماء",fx:{xp:20,pop:10},msg:"أقنعتما الفصل أن الانتظار جزء من العلم. كتبت ليلى على اللوحة: «النجوم لا تستعجل، ونحن أيضًا»."}]},
+ {trigger:12,icon:"🪐",title:"ليلة المرصد — الفصل الثالث: حلقات زحل",
+  tA:"القبة المصغرة صارت حديث المدرسة، والليلة السماء صافية أخيرًا فوق السطح، والتلسكوب موجه نحو نقطة ذهبية صغيرة.",
+  tB:"بعد أسبوع من الانتظار، السماء صافية كالزجاج، والتلسكوب على السطح ينتظر أول عين تنظر فيه.",
+  t:"آدم يضبط العدسة بيد مرتجفة: «هذا زحل… أرى حلقاته!». خلفكما طابور من الزملاء، والوقت قبل إغلاق المدرسة قصير. من ينظر أولًا؟",
+  choices:[{t:"كل زميل ينظر دقيقة واحدة بالترتيب",fx:{xp:24,pop:12,mood:8},msg:"مرّ الفصل كله على العدسة، وكل واحد يهمس: «رأيت الحلقات!». صارت الليلة ذكرى مشتركة لا تُنسى."},
+           {t:"آدم ينظر طويلًا أولًا، فهو صاحب الحلم",fx:{xp:24,mood:12},msg:"نظر آدم خمس دقائق صامتًا، ثم قال بصوت مبحوح: «كنت أقرأ عنها… الآن هي حقيقية». لم يزاحمه أحد."}]},
+ {trigger:16,icon:"🌠",title:"ليلة المرصد — الفصل الأخير: شهاب الأمنيات",
+  tA:"بعد أن رأى الجميع حلقات زحل، ظهر شهاب ساطع قطع السماء، فصرخ الفصل كله في وقت واحد.",
+  tB:"بعد لحظة آدم الصامتة مع زحل، ظهر شهاب ساطع، فرفع الجميع رؤوسهم وأمنياتهم معًا.",
+  t:"الشهاب يمر الآن. آدم يغمض عينيه ويتمنى، ثم يسألك: «وأنت؟ ما أمنيتك؟». الليلة توشك أن تنتهي، لكن أثرها سيبقى.",
+  choices:[{t:"أتمنى أن نبقى أصدقاء بعد التخرج",fx:{xp:40,pop:14,mood:14},msg:"قال آدم: «أمنية قابلة للتحقيق علميًا». ووقّع الفصل كله على ورقة: «نلتقي كل سنة تحت النجوم نفسها». 🔭"},
+           {t:"أتمنى أن أدرس الفضاء يومًا ما",fx:{xp:45,mood:16},msg:"أهداك آدم خريطة نجوم رسمها بيده وكتب عليها: «لمن رأى زحل معي أول مرة». بعض الأحلام تبدأ من سطح مدرسة. 🪐"}]}
+];
+const STAR_ENDINGS={
+ bold:"🔭 نهاية الفرع الثالث «راصد النجوم»: جرأتك جعلت ليلة المرصد حدثًا رسميًا للمدرسة، وصار التلسكوب القديم معلمًا في المعمل.",
+ calm:"🪐 نهاية الفرع الثالث «حارس الحلقات»: صبرك الهادئ منح آدم لحظته مع زحل، وصارت خريطة النجوم أغلى ما تملك من الترم.",
+ blend:"🌠 نهاية الفرع الثالث «أمنية الشهاب»: توازنك بين الجرأة والصبر جعل ليلة المرصد ذكرى الفصل كله، بوعد لقاء سنوي تحت النجوم."};
+const COOP_PROJECTS=[
+ {id:"research",icon:"🔬",title:"بحث مشترك",desc:"بحث علمي يقدمه اثنان أمام الفصل",
+  stages:[
+   {title:"اختيار الموضوع",text:"أنت و{partner} أمام قائمة مواضيع البحث، والوقت يضيق. اقتراح {partner} موضوع جريء، والمعلم يفضل موضوعًا آمنًا.",
+    choices:[{t:"نختار الموضوع الجريء معًا",fx:{xp:18,mood:6},msg:"اخترتما الموضوع الجريء. ابتسامة {partner} تقول كل شيء: «معك لا أخاف الأسئلة الصعبة»."},
+             {t:"نختار موضوعًا آمنًا ونتقنه",fx:{xp:16,mood:8},msg:"موضوع آمن لكن بإتقان نادر. {partner} يرتب المصادر بعناية مدهشة."}]},
+   {title:"جمع الأدلة",text:"الأدلة متناقضة، وتجربة {partner} الأولى لم تنجح. الإحباط واضح على وجه {partner} قبل موعد التسليم.",
+    choices:[{t:"نعيد التجربة معًا خطوة بخطوة",fx:{xp:20,mood:8},msg:"في المحاولة الثانية نجحت التجربة، وصفق {partner} حتى احمرت يداه/ها."},
+             {t:"نوثق الفشل نفسه كنتيجة علمية",fx:{xp:22,pop:6},msg:"حوّلتما الفشل إلى درس: المعلم قال إن توثيق الخطأ شجاعة علمية حقيقية."}]},
+   {title:"يوم العرض",text:"الفصل كله ينظر إليكما، وتوتر {partner} واضح قبل أول جملة. الشرائح جاهزة، لكن الصوت يرتجف.",
+    choices:[{t:"أبدأ أنا ثم أكمل معًا بالتناوب",fx:{xp:26,pop:10,mood:8},msg:"تناوبتما بسلاسة كفريق واحد، وانتهى العرض بتصفيق طويل."},
+             {t:"أترك {partner} يقود وأدعمه/ها بالأسئلة",fx:{xp:24,mood:12},msg:"قاد {partner} العرض بثقة متزايدة، وشكرك أمام الفصل كله."}]}]},
+ {id:"mural",icon:"🎨",title:"جدارية الفصل",desc:"لوحة جماعية على جدار الفصل",
+  stages:[
+   {title:"الفكرة الأولى",text:"الجدار الأبيض ينتظر، وأنت و{partner} تختلفان: ألوان صاخبة أم هادئة؟ الفصل يراقب النقاش.",
+    choices:[{t:"نمزج الأسلوبين في لوحة واحدة",fx:{xp:18,mood:8},msg:"نصف صاخب ونصف هادئ، فصارت الجدارية تحكي عن اختلافكما نفسه."},
+             {t:"نصوّت في الفصل ونلتزم بالنتيجة",fx:{xp:16,pop:8},msg:"فازت الألوان الهادئة بصوت واحد، والتزمتما بها بروح رياضية."}]},
+   {title:"نقص الألوان",text:"نفد اللون الأزرق في منتصف العمل، واقتراح {partner} خلط ألوان غريبة قد تفسد اللوحة.",
+    choices:[{t:"نجرب الخلط على ورقة صغيرة أولًا",fx:{xp:20,mood:6},msg:"الخلطة نجحت وأعطت درجة لم يرها أحد من قبل. واسمها عند {partner} «أزرقنا»."},
+             {t:"نعيد تصميم الجزء المتبقي بلا أزرق",fx:{xp:18,mood:8},msg:"غيّرتما التصميم بذكاء، فبدا النقص كأنه مقصود منذ البداية."}]},
+   {title:"التوقيع",text:"اكتملت الجدارية، وبقي التوقيع في الزاوية. الفرشاة في يد {partner} والنظرة إليك.",
+    choices:[{t:"نوقع باسمينا معًا كبيرًا",fx:{xp:24,pop:10,mood:8},msg:"اسمان كبيران في الزاوية، والفصل يلتقط الصور أمام الجدارية."},
+             {t:"نوقع باسم الفصل كله",fx:{xp:26,mood:12},msg:"كتبتما «صنعها فصلنا» فصفق الجميع، وهمس {partner}: «هذا أجمل توقيع»."}]}]},
+ {id:"tournament",icon:"🏆",title:"بطولة ثنائية",desc:"مسابقة فريق من اثنين في الملعب",
+  stages:[
+   {title:"التدريب الأول",text:"أنت و{partner} فريق واحد في بطولة المدرسة الثنائية، لكن إيقاعكما مختلف تمامًا في التدريب.",
+    choices:[{t:"نتدرب على إشارة سرية بيننا",fx:{xp:18,mood:8},msg:"إشارة بالإبهام صارت لغتكما في الملعب، و{partner} يضحك كلما نجحت."},
+             {t:"نتدرب كلٌّ على نقطة ضعفه",fx:{xp:20,mood:6},msg:"تحسنتما ببطء لكن بثبات، وصار كل منكما يغطي ضعف الآخر."}]},
+   {title:"المباراة الصعبة",text:"الخصم أقوى، والنتيجة متعادلة، وأخطأ {partner} مرتين متتاليتين وبدأ يفقد ثقته.",
+    choices:[{t:"أطلب وقتًا مستقطعًا وأشجعه/ها",fx:{xp:20,mood:10},msg:"كلماتك أعادت ثقته/ها، فعاد إلى الملعب بعينين مختلفتين."},
+             {t:"أغير الخطة لأتحمل العبء مؤقتًا",fx:{xp:22,pop:6},msg:"تحملت العبء دقائق، فاستعاد {partner} أنفاسه/ها وعاد بقوة."}]},
+   {title:"النقطة الأخيرة",text:"نقطة واحدة تفصلكما عن الكأس، والكرة في يد {partner}، والجمهور صامت تمامًا.",
+    choices:[{t:"أثق بـ{partner} وأترك له/ها الحسم",fx:{xp:28,pop:12,mood:10},msg:"حسمها {partner} ببراعة! ركض إليك أولًا قبل أي أحد. الكأس لكما معًا."},
+             {t:"نلعبها بخطة مشتركة متفق عليها",fx:{xp:26,mood:12},msg:"الخطة المشتركة نجحت كالساعة، والكأس ارتفع بأربع أيدٍ معًا."}]}]},
+ {id:"play",icon:"🎭",title:"مشهد مسرحي",desc:"مشهد قصير من تأليفكما وتمثيلكما",
+  stages:[
+   {title:"كتابة النص",text:"أنت و{partner} تكتبان مشهدًا من خمس دقائق. {partner} مع نهاية مضحكة، وأنت تميل لنهاية مؤثرة.",
+    choices:[{t:"نهاية مضحكة بلمسة مؤثرة",fx:{xp:18,mood:8},msg:"ضحك وبكاء في مشهد واحد. {partner} يقول: «هذا نحن تمامًا»."},
+             {t:"نكتب نهايتين ونختار في البروفة",fx:{xp:20,mood:6},msg:"نهايتان جاهزتان، والاختيار سيكون لحظة صدق في البروفة الأخيرة."}]},
+   {title:"البروفة المحرجة",text:"نُسي سطر {partner} أمام الجميع، واحمرّ الوجه خجلًا. المعلم ينظر إليك منتظرًا تصرفك.",
+    choices:[{t:"أرتجل سطرًا ينقذ المشهد",fx:{xp:22,pop:8,mood:6},msg:"ارتجالك أنقذ المشهد وأضحك الجميع، و{partner} أكمل بثقة."},
+             {t:"أطلب استراحة قصيرة وأطمئنه/ها",fx:{xp:18,mood:12},msg:"خمس دقائق من الطمأنينة غيّرت كل شيء في البروفة التالية."}]},
+   {title:"ليلة العرض",text:"الستارة تُفتح، والأضواء عليكما. {partner} يهمس: «جاهز؟» وقلبك يدق بسرعة.",
+    choices:[{t:"نبدأ بثقة ونستمتع بكل لحظة",fx:{xp:28,pop:12,mood:10},msg:"مشهد لا يُنسى، والتصفيق استمر طويلًا. {partner} يعانقك خلف الستارة."},
+             {t:"نهدي العرض لزملائنا قبل البدء",fx:{xp:26,mood:14},msg:"إهداء بسيط جعل الفصل كله شريكًا في المشهد قبل أن يبدأ."}]}]}
+];
+const COUNCIL_STATIONS=[
+ {place:"library",icon:"📚",title:"مجلس الخريجين: منحة المكتبة",
+  text:"اجتمع مجلس الخريجين لأول مرة بعد الألبوم. التبرعات تكفي مشروعًا واحدًا: منحة كتب لطالب مجتهد، أو ترميم ركن القراءة القديم الذي أحببتموه.",
+  choices:[{t:"منحة كتب لطالب مجتهد كل سنة",fx:{xp:50,pop:12,mood:10},msg:"أُنشئت منحة باسم دفعتكم، وأول طالب حصل عليها كتب لكم رسالة شكر بخط يده."},
+           {t:"ترميم ركن القراءة بأسمائكم",fx:{xp:45,mood:14},msg:"صار ركن القراءة أجمل مكان في المكتبة، ولوحة صغيرة تحمل أسماء دفعتكم."}]},
+ {place:"playground",icon:"⚽",title:"مجلس الخريجين: بطولة الأجيال",
+  text:"اقترح المجلس بطولة سنوية تجمع الخريجين والطلاب الحاليين. الخلاف: مباراة تنافسية جادة أم يوم لعب مفتوح للجميع؟",
+  choices:[{t:"بطولة جادة بكأس متنقل",fx:{xp:50,pop:14,mood:8},msg:"الكأس المتنقل صار أسطورة المدرسة، وكل دفعة تحلم بنقش اسمها عليه."},
+           {t:"يوم لعب مفتوح لكل الأجيال",fx:{xp:45,mood:16},msg:"أطفال وخريجون ومعلمون في ملعب واحد، والضحك كان النتيجة الوحيدة."}]},
+ {place:"theater",icon:"🏛️",title:"مجلس الخريجين: حفل الوفاء",
+  text:"المحطة الأخيرة للمجلس: حفل تكريم للمعلمين الذين صنعوا سنواتكم. من يتكلم باسم الدفعة على المسرح؟",
+  choices:[{t:"أتكلم أنا باسم الدفعة كلها",fx:{xp:60,pop:16,mood:14},msg:"كلمتك أبكت المعلمين والخريجين معًا. قال مدير المدرسة: «هذه الدفعة لا تُنسى». 🏛️"},
+           {t:"كل زميل يقول جملة واحدة",fx:{xp:60,mood:18},msg:"عشر جمل من عشر قلوب، ثم صمت طويل وتصفيق أطول. هكذا تُختم السنوات. 🏛️"}]}
+];
 const SAVE_KEY="hsl_save_v1", SOUND_KEY="hsl_sound_v1";
 
 /* ---------- منطق اللعبة ---------- */
@@ -1112,7 +1209,8 @@ const HSL={
    stories:{},escort:null,escortToday:{},escortCount:0,escortMates:[],initiative:null,initiativesDone:0,
    tour:null,tourToday:{},toursDone:0,tourIds:[],grad:null,gradDone:0,gradTitle:null,jealousResolved:0,
    arc:{stage:0,path:"",lastDay:-1,done:false},seasons:{claimed:[],progress:{},postCycle:0},grudges:{},grudgeResolved:0,reunion:{step:0,done:false},
-   alt:{stage:0,path:"",lastDay:-1,done:false,ending:null},cal:{claimed:[],progress:{}},after:{step:0,path:"",done:false},adapt:{day:-1,have:0,done:0}
+   alt:{stage:0,path:"",lastDay:-1,done:false,ending:null},cal:{claimed:[],progress:{}},after:{step:0,path:"",done:false},adapt:{day:-1,have:0,done:0},
+   star:{stage:0,path:"",lastDay:-1,done:false,ending:null},coop:{partner:null,project:null,stage:0,lastDay:-1,path:""},coopDone:0,coopPartners:[],examAdapt:{level:1,hardCorrect:0,hardTotal:0,best:1,lastPct:-1},council:{step:0,path:"",done:false}
   };
   Object.keys(SUBJECTS).forEach(k=>s.grades[k]={correct:0,total:0});
   CLASSMATES.forEach(c=>{s.friendship[c.id]=10;s.quests[c.id]="none"});
@@ -1614,6 +1712,126 @@ const HSL={
   this._log("أكملت تحدي الأسلوب اليومي: "+v.label+" بأسلوب "+v.style.label+".");
   this._achieve();
   return{ok:true,msg:"🧭 تحدي الأسلوب اكتمل! أسلوبك «"+v.style.label+"» ووازنت أضعف جوانبك ("+v.label+")."}},
+
+ /* --- v15: فرع ثالث ومشاريع تعاونية وصعوبة مكيفة ومجلس خريجين --- */
+ starView(){const s=this.state;if(!s.star)s.star={stage:0,path:"",lastDay:-1,done:false,ending:null};
+  const a=s.star,stage=Math.min(a.stage,STAR_STAGES.length-1),def=STAR_STAGES[stage];
+  const prev=a.path.slice(-1);
+  return{def:def,stage:a.stage,done:!!a.done,path:a.path,ending:a.ending||null,
+   endingText:a.done?(STAR_ENDINGS[a.ending]||STAR_ENDINGS.blend):"",
+   text:a.done?(STAR_ENDINGS[a.ending]||STAR_ENDINGS.blend):(a.stage===0?def.t:(prev==="a"?def.tA:def.tB)+" "+def.t),
+   ready:!a.done&&this.absDay()>=def.trigger&&a.lastDay<this.absDay(),
+   waitDay:a.done?-1:Math.max(def.trigger,a.lastDay+1)}},
+ starChoose(idx){const s=this.state,v=this.starView();
+  if(v.done)return{ok:false,msg:"فرع «ليلة المرصد» اكتمل بالفعل. 🔭"};
+  if(!v.ready)return{ok:false,msg:"الفصل التالي من «ليلة المرصد» يفتح في يوم لاحق من الترم (من لوحة الترم)."};
+  const ch=v.def.choices[idx];if(!ch)return{ok:false,msg:"اختيار غير صحيح."};
+  s.star.stage++;s.star.path+=idx===0?"a":"b";s.star.lastDay=this.absDay();
+  this._fx(ch.fx);
+  s.friendship.adam=clamp((s.friendship.adam||10)+6,0,100);
+  this._remember("adam","«ليلة المرصد» فصل "+s.star.stage+": "+ch.t);
+  this._log(v.def.title+": "+ch.msg);
+  let done=false;
+  if(s.star.stage>=STAR_STAGES.length){s.star.done=true;done=true;
+   const aCount=s.star.path.split("").filter(c=>c==="a").length;
+   s.star.ending=aCount>=3?"bold":aCount<=1?"calm":"blend";
+   (s.news=s.news||[]).push("🔭 اكتملت ليلة المرصد: "+STAR_ENDINGS[s.star.ending]);
+   this._remember("adam","رأينا حلقات زحل معًا، وصارت السماء أقرب منذ تلك الليلة.")}
+  this._achieve();
+  return{ok:true,msg:ch.msg,title:v.def.title,done:done,stage:s.star.stage,ending:s.star.ending}},
+ coopView(){const s=this.state;
+  if(!s.coop)s.coop={partner:null,project:null,stage:0,lastDay:-1,path:""};
+  const c=s.coop;
+  const partner=c.partner?CLASSMATES.find(m=>m.id===c.partner)||null:null;
+  const project=c.project?COOP_PROJECTS.find(p=>p.id===c.project)||null:null;
+  const active=!!(partner&&project);
+  const stageDef=active?project.stages[Math.min(c.stage,project.stages.length-1)]:null;
+  const fill=t=>partner?t.split("{partner}").join(partner.name):t;
+  return{active:active,partner:partner,project:project,stage:c.stage,path:c.path||"",
+   stageDef:stageDef?{title:stageDef.title,text:fill(stageDef.text),
+     choices:stageDef.choices.map(ch=>({t:fill(ch.t),fx:ch.fx,msg:fill(ch.msg)}))}:null,
+   ready:active&&c.lastDay<this.absDay(),
+   synergy:partner?(s.friendship[partner.id]||0):0,
+   doneCount:s.coopDone||0,partners:(s.coopPartners||[]).slice(),
+   projects:COOP_PROJECTS}},
+ coopStart(partnerId,projectId){const s=this.state;
+  if(s.phase==="ended")return{ok:false,msg:"المشاريع التعاونية خلال الترم فقط."};
+  const v=this.coopView();
+  if(v.active)return{ok:false,msg:"لديك مشروع تعاوني جارٍ مع "+v.partner.name+" — أكمله أو اتركه أولًا."};
+  const partner=CLASSMATES.find(m=>m.id===partnerId);
+  const project=COOP_PROJECTS.find(p=>p.id===projectId);
+  if(!partner||!project)return{ok:false,msg:"اختيار الشريك أو المشروع غير صحيح."};
+  s.coop={partner:partnerId,project:projectId,stage:0,lastDay:this.absDay()-1,path:""};
+  this._log("بدأت مشروعًا تعاونيًا «"+project.title+"» مع "+partner.name+".");
+  return{ok:true,msg:project.icon+" بدأ «"+project.title+"» مع "+partner.name+" — المرحلة الأولى جاهزة الآن من لوحة الترم."}},
+ coopAbandon(){const s=this.state,v=this.coopView();
+  if(!v.active)return{ok:false,msg:"لا مشروع تعاوني جارٍ."};
+  const name=v.partner.name;
+  s.coop={partner:null,project:null,stage:0,lastDay:-1,path:""};
+  return{ok:true,msg:"تركت المشروع التعاوني مع "+name+" دون عقوبة. يمكنك بدء مشروع جديد."}},
+ coopChoose(idx){const s=this.state,v=this.coopView();
+  if(!v.active)return{ok:false,msg:"ابدأ مشروعًا تعاونيًا أولًا من لوحة الترم."};
+  if(!v.ready)return{ok:false,msg:"المرحلة التالية من مشروعك مع "+v.partner.name+" تفتح غدًا — مرحلة واحدة كل يوم."};
+  const ch=v.stageDef.choices[idx];if(!ch)return{ok:false,msg:"اختيار غير صحيح."};
+  const syn=v.synergy>=50?{xp:15,mood:6}:v.synergy>=30?{xp:7}:null;
+  s.coop.stage++;s.coop.path+=(idx===0?"a":"b");s.coop.lastDay=this.absDay();
+  this._fx(ch.fx);if(syn)this._fx(syn);
+  s.friendship[v.partner.id]=clamp((s.friendship[v.partner.id]||10)+5,0,100);
+  this._remember(v.partner.id,"مشروعنا «"+v.project.title+"» مرحلة "+s.coop.stage+": "+ch.t);
+  this._log(v.project.title+" مع "+v.partner.name+": "+ch.msg);
+  let done=false;
+  if(s.coop.stage>=v.project.stages.length){done=true;
+   s.coopDone=(s.coopDone||0)+1;
+   if(!(s.coopPartners=s.coopPartners||[]).includes(v.partner.id))s.coopPartners.push(v.partner.id);
+   this._fx({xp:50,mood:14,pop:10});
+   (s.news=s.news||[]).push("🤝 اكتمل مشروع «"+v.project.title+"» مع "+v.partner.name+"! مشاريع تعاونية مكتملة: "+s.coopDone);
+   this._remember(v.partner.id,"أنهينا «"+v.project.title+"» معًا، وأثبتنا أن اثنين أقوى من واحد.");
+   s.coop={partner:null,project:null,stage:0,lastDay:-1,path:""}}
+  this._achieve();
+  return{ok:true,msg:ch.msg+(syn?" (تآزر الصداقة منحكما مكافأة إضافية 🤝)":""),
+   title:v.project.icon+" "+v.project.title+" — "+v.stageDef.title,done:done,
+   stage:done?3:s.coop.stage,synergy:!!syn}},
+ examAdaptView(){const s=this.state;
+  if(!s.examAdapt)s.examAdapt={level:1,hardCorrect:0,hardTotal:0,best:1,lastPct:-1};
+  const e=s.examAdapt;
+  return{level:clamp(e.level===undefined?1:e.level,0,3),hardCorrect:e.hardCorrect||0,
+   hardTotal:e.hardTotal||0,best:e.best||1,lastPct:e.lastPct===undefined?-1:e.lastPct,
+   nextChallenge:clamp(e.level===undefined?1:e.level,0,3)}},
+ _challengeQuestions(n){const out=[];
+  const mk=(q,ans,why)=>{const ds=new Set([ans]);
+   while(ds.size<4){const d=ans+[1,-1,2,-2,10,-10,5,-5][Math.floor(rng()*8)];if(d>=0)ds.add(d)}
+   const c=shuffle([...ds].map(String));
+   out.push({subject:"math",q:"🧠 سؤال تحدي: "+q,c:c,a:c.indexOf(String(ans)),why:why,challenge:true})};
+  for(let i=0;i<n;i++){const kind=Math.floor(rng()*4);
+   if(kind===0){const a=6+Math.floor(rng()*14),b=4+Math.floor(rng()*9),c=3+Math.floor(rng()*20);
+    mk(a+" × "+b+" + "+c+" = ؟",a*b+c,"الضرب أولًا: "+a+"×"+b+"="+(a*b)+" ثم +"+c)}
+   else if(kind===1){const a=3+Math.floor(rng()*20),d=3+Math.floor(rng()*9);
+    mk("أكمل المتتالية: "+a+"، "+(a+d)+"، "+(a+2*d)+"، "+(a+3*d)+"، ؟",a+4*d,"كل خطوة تزيد "+d)}
+   else if(kind===2){const p=[10,20,25,50][Math.floor(rng()*4)],y=(4+Math.floor(rng()*16))*10;
+    mk(p+"٪ من "+y+" = ؟",y*p/100,p+"٪ تعني "+p+" من كل ١٠٠")}
+   else{const a=5+Math.floor(rng()*11);
+    mk(a+"² − "+(a-1)+"² = ؟",a*a-(a-1)*(a-1),"الفرق بين مربعين متتاليين يساوي مجموعهما")}}
+  return out},
+ councilView(){const s=this.state;if(!s.council)s.council={step:0,path:"",done:false};
+  const c=s.council;
+  return{step:c.step,done:!!c.done,path:c.path,
+   station:c.done?null:COUNCIL_STATIONS[Math.min(c.step,COUNCIL_STATIONS.length-1)],
+   unlocked:!!(s.after&&s.after.done)}},
+ councilChoose(idx){const s=this.state,v=this.councilView();
+  if(!v.unlocked)return{ok:false,msg:"«مجلس الخريجين» يفتح بعد إكمال ألبوم العشر سنوات."};
+  if(v.done)return{ok:false,msg:"مجلس الخريجين اكتمل وخُتم بوفاء. 🏛️"};
+  if(s.place!==v.station.place)
+   return{ok:false,msg:"المحطة التالية في "+PLACES[v.station.place].name+" — اذهب إليها ثم عد للوحة الترم."};
+  const ch=v.station.choices[idx];if(!ch)return{ok:false,msg:"اختيار غير صحيح."};
+  s.council.step++;s.council.path+=idx===0?"a":"b";
+  this._fx(ch.fx);
+  this._log(v.station.title+": "+ch.msg);
+  let done=false;
+  if(s.council.step>=COUNCIL_STATIONS.length){s.council.done=true;done=true;
+   this._fx({xp:80,mood:18,pop:14});
+   (s.news=s.news||[]).push("🏛️ اكتمل مجلس الخريجين: ثلاث محطات وفاء بعد الألبوم، ودفعتكم صارت قدوة!")}
+  this._achieve();
+  return{ok:true,msg:ch.msg,title:v.station.title,done:done,step:s.council.step}},
  secretProgress(){const s=this.state;
   const stories=this.storiesDone();
   const tours=(s.tourIds||[]).length;
@@ -2052,7 +2270,9 @@ const HSL={
   const subs=Object.keys(SUBJECTS);const out=[];
   subs.forEach(sub=>{const q=shuffle(QUESTIONS[sub])[0];out.push({subject:sub,q:q.q,c:q.c,a:q.a,why:q.why})});
   shuffle(subs).slice(0,3).forEach(sub=>{const q=shuffle(QUESTIONS[sub])[1];out.push({subject:sub,q:q.q,c:q.c,a:q.a,why:q.why})});
-  return shuffle(out); /* ١٢ سؤالًا: ٩ مواد + ٣ إضافية */
+  const ea=this.examAdaptView();
+  this._challengeQuestions(ea.nextChallenge).forEach(q=>out.push(q));
+  return shuffle(out); /* ١٢ سؤالًا + أسئلة تحدي مكيفة حسب مستواك */
  },
  submitExam(answers,questions){
   const s=this.state;if(s.phase!=="exam")return{ok:false,msg:"الاختبار في نهاية الأسبوع."};
@@ -2061,7 +2281,15 @@ const HSL={
   s.exam={done:true,score:correct,total:questions.length};
   s.exams.push({week:s.week,score:correct,total:questions.length});
   questions.forEach((q,i)=>{s.grades[q.subject].total++;if(answers[i]===q.a)s.grades[q.subject].correct++});
+  const hardQ=questions.filter(q=>q.challenge);
+  const hardCorrect=questions.filter((q,i)=>q.challenge&&answers[i]===q.a).length;
+  const ea=this.examAdaptView();
+  const pct=questions.length?Math.round(100*correct/questions.length):0;
+  this.state.examAdapt={level:pct>=75?Math.min(3,ea.level+1):pct<40?Math.max(0,ea.level-1):ea.level,
+   hardCorrect:ea.hardCorrect+hardCorrect,hardTotal:ea.hardTotal+hardQ.length,
+   best:Math.max(ea.best,pct>=75?Math.min(3,ea.level+1):ea.level),lastPct:pct};
   this._fx({mood:correct>=8?15:5,xp:correct*15});
+  if(hardCorrect)this._fx({xp:hardCorrect*20,mood:hardCorrect*3});
   this._log("اختبار نهاية الأسبوع "+(s.week+1)+": "+correct+" من "+questions.length+".");
   if(s.week<TERM_WEEKS-1){
    s.week++;s.day=0;s.step=0;s.period=0;s.phase="event";s.freeActions=0;s.talkedToday={};s.deepToday={};
@@ -2074,12 +2302,12 @@ const HSL={
    this._genHomework(0);
    this._log("بدأ الأسبوع "+(s.week+1)+" من الترم، ومكافأة ٥٠ جنيهًا!");
    this._achieve();
-   return{ok:true,correct,total:questions.length,detail,nextWeek:s.week};
+   return{ok:true,correct,total:questions.length,detail,nextWeek:s.week,hardCorrect:hardCorrect,hardTotal:hardQ.length,examLevel:s.examAdapt.level};
   }
   s.termDone=true;s.phase="ended";this._initPost();s.ending=this.computeEnding();
   this._log("انتهى الترم! النهاية: "+s.ending.title);
   this._achieve();
-  return{ok:true,correct,total:questions.length,detail,ending:s.ending};
+  return{ok:true,correct,total:questions.length,detail,ending:s.ending,hardCorrect:hardCorrect,hardTotal:hardQ.length,examLevel:s.examAdapt.level};
  },
  scores(){
   const s=this.state;
@@ -2119,19 +2347,23 @@ const HSL={
    alt:Math.min(8,((s.alt&&s.alt.stage)||0)*2),
    cal:Math.min(6,((s.cal&&s.cal.claimed)||[]).length*3),
    after:Math.min(8,((s.after&&s.after.step)||0)*2),
-   adapt:Math.min(6,((s.adapt&&s.adapt.done)||0)*2)};
+   adapt:Math.min(6,((s.adapt&&s.adapt.done)||0)*2),
+   star:Math.min(8,((s.star&&s.star.stage)||0)*2),
+   coop:Math.min(8,(s.coopDone||0)*2),
+   examAdapt:Math.min(6,(s.examAdapt&&s.examAdapt.hardCorrect)||0),
+   council:Math.min(6,((s.council&&s.council.step)||0)*2)};
   const points=Object.values(parts).reduce((a,b)=>a+b,0);
-  const grade=points>=285?"S":points>=165?"A":points>=120?"B":points>=75?"C":"D";
+  const grade=points>=310?"S":points>=165?"A":points>=120?"B":points>=75?"C":"D";
   return{points:points,grade:grade,closest:closest?closest.name:"—",
    closestFriendship:closest?(s.friendship[closest.id]||0):0,
    sideDone:s.sideDone||0,decisions:Object.keys(s.decisions||{}).length,
    memories:this.memoryCount(),achievements:s.achievements.length,bondAvg:this.bondAvg(),chainDone:s.chainDone||0,teacherDone:s.teacherDone||0,deepCount:s.deepCount||0,
    storiesDone:this.storiesDone(),escortCount:s.escortCount||0,initiativesDone:s.initiativesDone||0,
-   toursDone:s.toursDone||0,tourIds:(s.tourIds||[]).length,gradDone:s.gradDone||0,arcStage:(s.arc&&s.arc.stage)||0,friendEnds:this.friendEndings().length,seasonsClaimed:((s.seasons&&s.seasons.claimed)||[]).length,grudgeResolved:s.grudgeResolved||0,reunionDone:!!(s.reunion&&s.reunion.done),altStage:(s.alt&&s.alt.stage)||0,altEnding:(s.alt&&s.alt.ending)||null,calClaimed:((s.cal&&s.cal.claimed)||[]).length,afterStep:(s.after&&s.after.step)||0,afterDone:!!(s.after&&s.after.done),adaptDone:(s.adapt&&s.adapt.done)||0,parts:parts};
+   toursDone:s.toursDone||0,tourIds:(s.tourIds||[]).length,gradDone:s.gradDone||0,arcStage:(s.arc&&s.arc.stage)||0,friendEnds:this.friendEndings().length,seasonsClaimed:((s.seasons&&s.seasons.claimed)||[]).length,grudgeResolved:s.grudgeResolved||0,reunionDone:!!(s.reunion&&s.reunion.done),altStage:(s.alt&&s.alt.stage)||0,altEnding:(s.alt&&s.alt.ending)||null,calClaimed:((s.cal&&s.cal.claimed)||[]).length,afterStep:(s.after&&s.after.step)||0,afterDone:!!(s.after&&s.after.done),adaptDone:(s.adapt&&s.adapt.done)||0,starStage:(s.star&&s.star.stage)||0,starEnding:(s.star&&s.star.ending)||null,coopDone:s.coopDone||0,hardCorrect:(s.examAdapt&&s.examAdapt.hardCorrect)||0,councilStep:(s.council&&s.council.step)||0,councilDone:!!(s.council&&s.council.done),parts:parts};
  },
  computeEnding(){
   const sc=this.scores();const legacy=this.legacy(sc);const branch=this.endingBranch();
-  const wrap=e=>{e.branch=branch;if(s.alt&&s.alt.done)e.altEnding=ALT_ENDINGS[s.alt.ending]||ALT_ENDINGS.blend;return e};
+  const wrap=e=>{e.branch=branch;if(s.alt&&s.alt.done)e.altEnding=ALT_ENDINGS[s.alt.ending]||ALT_ENDINGS.blend;if(s.star&&s.star.done)e.starEnding=STAR_ENDINGS[s.star.ending]||STAR_ENDINGS.blend;return e};
   const vals=[["academic",sc.academic],["social",sc.social],["activities",sc.activities]];
   const sorted=vals.slice().sort((a,b)=>b[1]-a[1]);
   const s=this.state;
@@ -2202,6 +2434,10 @@ const HSL={
   if(((s.cal&&s.cal.claimed)||[]).length>=1)give("calSeason1");
   if(s.after&&s.after.done)give("afterDone");
   if(((s.adapt&&s.adapt.done)||0)>=3)give("adapt3");
+  if(s.star&&s.star.done)give("starDone");
+  if((s.coopDone||0)>=2)give("coop2");
+  if(((s.examAdapt&&s.examAdapt.hardCorrect)||0)>=3)give("examAdapt3");
+  if(s.council&&s.council.done)give("councilDone");
   if(got.length&&typeof HSL.onAchievement==="function")got.forEach(a=>HSL.onAchievement(a));
   return got;
  },
@@ -2213,7 +2449,7 @@ const HSL={
    case "break":return "🥪 فسحة! تبقّى "+s.freeActions+" أنشطة: كافتيريا، أصدقاء، أو مذاكرة";
    case "club":return "🎯 وقت النوادي: تبقّى "+s.freeActions+" أنشطة"+(s.club.id?" في "+CLUBS[s.club.id].name:" — انضم لنادٍ من قائمة النوادي");
    case "evening":return "🌆 المساء: أنجز واجباتك ومشروعك (تبقّى "+s.freeActions+") ثم اضغط «التالي» للنوم";
-   case "exam":return "🎓 "+(s.week>=TERM_WEEKS-1?"اختبار نهاية الترم":"اختبار نهاية الأسبوع "+(s.week+1))+" (١٢ سؤالًا) — اضغط «التالي» عندما تكون جاهزًا";
+   case "exam":return "🎓 "+(s.week>=TERM_WEEKS-1?"اختبار نهاية الترم":"اختبار نهاية الأسبوع "+(s.week+1))+" (١٢ سؤالًا + أسئلة تحدي مكيفة) — اضغط «التالي» عندما تكون جاهزًا";
    case "ended":return s.ending?s.ending.icon+" "+s.ending.title:"انتهى الترم";
    default:return "";
   }
@@ -2226,12 +2462,12 @@ const HSL={
   const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let b64="";
   for(let i=0;i<bytes.length;i+=3){const a=bytes.charCodeAt(i),b=i+1<bytes.length?bytes.charCodeAt(i+1):0,c=i+2<bytes.length?bytes.charCodeAt(i+2):0;
    b64+=ABC[a>>2]+ABC[((a&3)<<4)|(b>>4)]+(i+1<bytes.length?ABC[((b&15)<<2)|(c>>6)]:"=")+(i+2<bytes.length?ABC[c&63]:"=")}
-  return "HS8."+b64+"."+sum.toString(36);
+  return "HS9."+b64+"."+sum.toString(36);
  },
  importSave(code){
   try{
    const parts=String(code||"").trim().split(".");
-   if(parts.length!==3||(parts[0]!=="HS8"&&parts[0]!=="HS7"&&parts[0]!=="HS6"&&parts[0]!=="HS5"&&parts[0]!=="HS4"&&parts[0]!=="HS3"))return{ok:false,msg:"كود الحفظ غير صالح."};
+   if(parts.length!==3||(parts[0]!=="HS9"&&parts[0]!=="HS8"&&parts[0]!=="HS7"&&parts[0]!=="HS6"&&parts[0]!=="HS5"&&parts[0]!=="HS4"&&parts[0]!=="HS3"))return{ok:false,msg:"كود الحفظ غير صالح."};
    const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let bin="";
    const clean=parts[1].replace(/=+$/,"");
    for(let i=0;i<clean.length;i+=4){const v=[0,1,2,3].map(k=>ABC.indexOf(clean[i+k]||"A"));
@@ -2431,6 +2667,46 @@ const HSL={
    s.adapt={day:clamp(ad0.day===undefined?-1:ad0.day,-1,30),
      have:clamp(ad0.have||0,0,99),done:clamp(ad0.done||0,0,999),
      claimedDay:clamp(ad0.claimedDay===undefined?-1:ad0.claimedDay,-1,30)};
+
+   /* ترحيل v14→v15 + تطهير حقول v15 */
+   const star0=s.star;
+   s.star=(star0&&typeof star0==="object")
+     ?{stage:clamp(star0.stage||0,0,4),
+       path:(typeof star0.path==="string"&&/^[ab]{0,4}$/.test(star0.path))?star0.path:"",
+       lastDay:clamp(star0.lastDay===undefined?-1:star0.lastDay,-1,30),
+       done:clamp(star0.stage||0,0,4)>=4,
+       ending:["bold","calm","blend"].includes(star0.ending)?star0.ending:null}
+     :{stage:0,path:"",lastDay:-1,done:false,ending:null};
+   if(s.star.path.length>s.star.stage)s.star.path=s.star.path.slice(0,s.star.stage);
+   if(s.star.done&&!s.star.ending){const sc2=s.star.path.split("").filter(c=>c==="a").length;
+     s.star.ending=sc2>=3?"bold":sc2<=1?"calm":"blend"}
+   if(!s.star.done)s.star.ending=null;
+   const coop0=(s.coop&&typeof s.coop==="object")?s.coop:{};
+   const coopPartnerOk=CLASSMATES.some(c=>c.id===coop0.partner);
+   const coopProjectOk=COOP_PROJECTS.some(p=>p.id===coop0.project);
+   s.coop=(coopPartnerOk&&coopProjectOk&&clamp(coop0.stage||0,0,3)<3)
+     ?{partner:coop0.partner,project:coop0.project,stage:clamp(coop0.stage||0,0,2),
+       lastDay:clamp(coop0.lastDay===undefined?-1:coop0.lastDay,-1,30),
+       path:(typeof coop0.path==="string"&&/^[ab]{0,2}$/.test(coop0.path))?coop0.path:""}
+     :{partner:null,project:null,stage:0,lastDay:-1,path:""};
+   if(s.coop.path.length>s.coop.stage)s.coop.path=s.coop.path.slice(0,s.coop.stage);
+   s.coopDone=clamp(s.coopDone||0,0,99);
+   s.coopPartners=[...new Set((Array.isArray(s.coopPartners)?s.coopPartners:[])
+     .filter(id=>CLASSMATES.some(c=>c.id===id)))].slice(0,10);
+   const ea0=(s.examAdapt&&typeof s.examAdapt==="object")?s.examAdapt:{};
+   s.examAdapt={level:clamp(ea0.level===undefined?1:ea0.level,0,3),
+     hardCorrect:clamp(ea0.hardCorrect||0,0,99),hardTotal:clamp(ea0.hardTotal||0,0,99),
+     best:clamp(ea0.best===undefined?1:ea0.best,0,3),
+     lastPct:clamp(ea0.lastPct===undefined?-1:ea0.lastPct,-1,100)};
+   if(s.examAdapt.hardCorrect>s.examAdapt.hardTotal)s.examAdapt.hardCorrect=s.examAdapt.hardTotal;
+   const cou0=s.council;
+   s.council=(cou0&&typeof cou0==="object")
+     ?{step:clamp(cou0.step||0,0,3),
+       path:(typeof cou0.path==="string"&&/^[ab]{0,3}$/.test(cou0.path))?cou0.path:"",
+       done:clamp(cou0.step||0,0,3)>=3}
+     :{step:0,path:"",done:false};
+   if(s.council.path.length>s.council.step)s.council.path=s.council.path.slice(0,s.council.step);
+   if(!(s.after&&s.after.done))s.council={step:0,path:"",done:false};
    if(s.slotName!==undefined)s.slotName=cleanSlotName(s.slotName);
    this.state=s;
    if(!s.initiative||s.initiative.day!==this.absDay())this._genInitiative();
@@ -2537,8 +2813,10 @@ function portraitSVG(person,moodVal,size){
  const role=person.role?'<rect x="30" y="86" width="40" height="10" rx="5" fill="#f59e0b"/><text x="50" y="94" font-size="8" text-anchor="middle" fill="#fff" font-weight="bold">معلم</text>':"";
  return '<svg viewBox="0 0 100 100" width="'+(size||84)+'" height="'+(size||84)+'" role="img" aria-label="بورتريه '+esc(person.name||"")+'">'
   +'<rect width="100" height="100" fill="#e0f2fe"/><circle cx="50" cy="42" r="38" fill="#fef9c3"/>'
-  +hair+eyes+'<circle cx="32" cy="57" r="5" fill="rgba(236,72,153,.45)"/><circle cx="68" cy="57" r="5" fill="rgba(236,72,153,.45)"/>'
+  +hair+'<g class="pEyes">'+eyes+'</g>'+'<circle cx="32" cy="57" r="5" fill="rgba(236,72,153,.45)"/><circle cx="68" cy="57" r="5" fill="rgba(236,72,153,.45)"/>'
   +mouth+acc
+  +'<g class="pArmL"><path d="M28 84 Q14 88 10 74" stroke="'+uni+'" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="10" cy="72" r="5" fill="'+skin+'"/></g>'
+  +'<g class="pArmR"><path d="M72 84 Q86 88 90 74" stroke="'+uni+'" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="90" cy="72" r="5" fill="'+skin+'"/></g>'
   +'<path d="M24 100 Q28 78 50 78 Q72 78 76 100Z" fill="'+uni+'"/><path d="M42 79 L58 79 L50 90Z" fill="#fff"/>'
   +'<circle cx="63" cy="88" r="3.4" fill="#f59e0b"/>'+role+'</svg>';
 }
@@ -2610,6 +2888,31 @@ function ambientKind(){const s=HSL.state;if(!s)return"courtyard";
  if(s.place==="playground"||s.place==="courtyard"||s.place==="garden")return"yard";
  if(s.phase==="evening")return"evening";
  return"indoor"}
+let chatterTimer=null;
+function stopChatter(){if(chatterTimer){clearInterval(chatterTimer);chatterTimer=null}}
+function startChatter(){
+ stopChatter();
+ chatterTimer=setInterval(()=>{
+  try{
+   if(!ambientOn||!soundOn||!audioCtx||audioCtx.state!=="running")return;
+   if(ambKind!=="yard"&&ambKind!=="cafeteria")return;
+   const n=2+Math.floor(Math.random()*3);
+   for(let i=0;i<n;i++){
+    const t0=audioCtx.currentTime+i*(0.16+Math.random()*0.14);
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+    const base=280+Math.random()*420;
+    o.type="sawtooth";o.frequency.setValueAtTime(base,t0);
+    o.frequency.linearRampToValueAtTime(base*(0.85+Math.random()*0.4),t0+0.12);
+    f.type="bandpass";f.frequency.value=900+Math.random()*900;f.Q.value=2.2;
+    const vol=0.012*(vols.amb/100);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+0.03);
+    g.gain.linearRampToValueAtTime(0,t0+0.14);
+    o.connect(f);f.connect(g);g.connect(audioCtx.destination);
+    o.start(t0);o.stop(t0+0.16);
+   }
+  }catch(e){}
+ },2600);
+}
 function updateAmbient(){
  if(!ambientOn||!soundOn||!HSL.state){if(ambNodes){try{ambNodes.gain.gain.value=0}catch(e){}}return}
  const kind=ambientKind();if(kind===ambKind&&ambNodes)return;ambKind=kind;
@@ -2626,12 +2929,13 @@ function updateAmbient(){
   gain.gain.value=baseGain*(vols.amb/100);
   src.connect(filt);filt.connect(gain);gain.connect(audioCtx.destination);src.start();
   ambNodes={src:src,gain:gain,filt:filt,baseGain:baseGain};
+  if(kind==="yard"||kind==="cafeteria")startChatter();else stopChatter();
  }catch(e){}
 }
 function bell(){beep(1175,.5,"sine");beep(1568,.65,"sine",.16)}
 function toggleAmbient(){ambientOn=!ambientOn;ambKind="";
  try{localStorage.setItem("hsl_ambient",ambientOn?"1":"0")}catch(e){}
- if(!ambientOn&&ambNodes){try{ambNodes.gain.gain.value=0}catch(e){}}
+ if(!ambientOn){stopChatter();if(ambNodes){try{ambNodes.gain.gain.value=0}catch(e){}}}
  updateAmbient();toast(ambientOn?"🌿 أصوات البيئة تعمل":"🔇 أصوات البيئة صامتة")}
 function autosave(){if(HSL.state)HSL.save()}
 function afterAction(res){if(res&&res.msg)toast(res.msg);if(res&&res.ok){sfx.good();buzz(18)}else if(res)sfx.bad();render();autosave();return res}
@@ -3123,7 +3427,7 @@ function panelAchieve(){
  showPanel("achieve",h);applySearch("achieve");
 }
 function panelHelp(){
- showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v14</b></p>"+
+ showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v15</b></p>"+
  "<p>🎯 <b>الهدف:</b> عِش ترمًا مضغوطًا من ٤ أسابيع (الأحد–الخميس كل أسبوع) بجدول متغير وطقس ورحلات وبطولات، واجتز اختبارات الأسابيع واختبار الترم، واحصل على واحدة من ٧ نهايات.</p>"+
  "<p>🕹️ <b>التحكم:</b> جويستيك اللمس أو الأسهم/WASD للحركة، وزر «تفاعل» أو حرف E للحديث واستخدام الأماكن. زر «التالي» يبدأ الحصة/الحدث أو ينتقل للفترة التالية.</p>"+
  "<p>📅 <b>يومك:</b> حدث صباحي ← حصتان (٤ أسئلة) ← فسحة ← حصتان ← نوادٍ وبطولات ← مساء للواجبات والمشروع ← نوم ومصروف جديد (٣٠ جنيهًا). كل أسبوع مشروع واختبار ورحلة، والمتجر المدرسي يبيع أدوات تنفعك طوال الترم.</p>"+
@@ -3160,7 +3464,8 @@ function panelHelp(){
    "</div></div></div>"}).join("")+
  "<p>📖 <b>قصص وجولات ومبادرات:</b> الزملاء العشرة كلهم لهم قصص متفرعة عبر ٣ أيام من تبويب «قصة ومرافقة» في حوارهم، و٣ جولات جماعية × ٣ محطات يمشي فيها زميلان خلفك من تبويب «قصص ومرافقة»، ورافق أي زميل مشيًا لوجهته بسهم ذهبي، وكل يوم يأتيك زميل بمبادرة من تلقائه. أسلوب لعبك يتشكل من إحصائياتك ويعلق عليه الزملاء، والغيرة بينهم تصلحها بحوار عميق. إرث S يحتاج عملًا شاملًا في كل الأنظمة.</p>"+
  "<p>🌌 <b>النهاية السرية (شروط معلنة):</b> أكمل قصص الزملاء العشرة + الجولات الجماعية الثلاث + صداقة ٥ زملاء ٧٠ فأكثر، ثم اختم الترم لترى مشهدها الخاص. وبعد النهاية: 🎓 <b>حفل تخرج</b> من ٤ محطات مع أقرب زميلين ولقب حسب قراراتك. 🔎 البحث في الأصدقاء والإنجازات والذكريات يفهم الهمزات والتاء المربوطة والأرقام العربية.</p>"+
- "<p>🌸 <b>جديد v14:</b> فرع قصصي بديل كامل «مهرجان الربيع» مع مريم (٤ فصول قراراتها تغيّر النصوص التالية ونهاية حسب مسارك، من لوحة الترم)، مهام موسمية بتقويم تاريخك الحقيقي فوق مواسم الأسابيع، «ألبوم العشر سنوات» بعد لمّ الشمل (٤ محطات بقرارات)، تحدي أسلوب يومي مكيف يوازن أضعف جوانبك، منزلقات صوت منفصلة (موسيقى/مؤثرات/بيئة) واهتزاز لمسي وجودة أداء محفوظة، تبويبات للإنجازات، وكود حفظ HS8 يقبل HS3–HS7.</p>"+
+ "<p>🔭 <b>جديد v15:</b> فرع ثالث كامل «ليلة المرصد» مع آدم (٤ فصول ونهاية حسب مسارك)، مشاريع تعاونية تختار فيها شريكك ومشروعك (بحث/جدارية/بطولة/مشهد مسرحي — ٣ مراحل ومكافأة تآزر حسب صداقتكما)، صعوبة اختبارات مكيفة: أسئلة تحدي مولّدة تزيد مع تفوقك وتمنح نقاطًا إضافية، «مجلس الخريجين» بعد ألبوم العشر سنوات (٣ محطات وفاء)، بورتريهات بأذرع متحركة وعيون ترمش، أصوات فناء بشرية ناعمة بقناة البيئة، وكود حفظ HS9 يقبل HS3–HS8.</p>"+
+ "<p>🌸 <b>v14:</b> فرع «مهرجان الربيع» مع مريم، مهام موسمية بتقويمك الحقيقي، ألبوم العشر سنوات، تحدي أسلوب يومي مكيف، منزلقات صوت منفصلة واهتزاز لمسي وجودة أداء محفوظة، تبويبات للإنجازات.</p>"+
  "<p>🗝️ <b>v13:</b> قوس «سرّ لوحة الشرف»، نهاية فردية لكل زميل عند صداقة ٧٠، مواسم أسبوعية، خصومة بذاكرة، تبويبات أماكن، لمّ شمل خريجين، تباين عالٍ محفوظ.</p>"+
  "<p>💞 <b>روابط وحوار عميق:</b> الزملاء مرتبطون ببعضهم ويتحركون بجداول يومية؛ تحدّث بعمق مرة يوميًا مع كل زميل (نصيحة/انفراد/تشجيع). 🎯 <b>مهام متسلسلة</b> لناديك ولمعلميك وتحديات في الأسبوعين ٣-٤، وفروع نهايات حسب قراراتك وخاتمة بعد الترم.</p>"+
  "<button class='btn-primary bigBtn' data-act='closePanel'>فهمت، هيّا نلعب!</button>"+
@@ -3232,6 +3537,68 @@ function openAfter(){
  h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
  showPanel("after",h);
 }
+
+let coopPick=null;
+function openStar(){
+ const v=HSL.starView();
+ let h="<h2>"+v.def.icon+" "+esc(v.def.title)+"</h2>"+
+  "<p class='sub'>فرع ثالث مع آدم وتلسكوب المعمل — فصل "+Math.min(v.stage+1,4)+" من ٤ • قرارك يغيّر النص التالي والنهاية</p>"+
+  "<div style='width:120px;margin:6px auto'>"+portraitSVG(CLASSMATES.find(c=>c.id==="adam"),HSL.state.friendship.adam,110)+"</div>"+
+  "<p style='font-size:16px'>"+esc(v.text)+"</p>";
+ if(v.done)h+="<p style='text-align:center'><span class='tag done'>🔭 اكتملت ليلة المرصد</span></p>";
+ else if(!v.ready)h+="<p class='sub'>هذا الفصل يفتح لاحقًا في الترم — مرحلة واحدة كل يوم على الأقل. عد من لوحة الترم.</p>";
+ else v.def.choices.forEach((c,i)=>{h+="<button class='choice' data-act='starChoose:"+i+"'>"+esc(c.t)+"</button>"});
+ h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
+ showPanel("star",h);
+}
+function openCoop(){
+ const v=HSL.coopView();
+ let h="<h2>🤝 المشاريع التعاونية</h2>";
+ if(v.active){
+  h+="<p class='sub'>"+v.project.icon+" «"+esc(v.project.title)+"» مع "+esc(v.partner.name)+
+   " — المرحلة "+(v.stage+1)+" من ٣ • صداقتكما "+v.synergy+
+   (v.synergy>=50?" (تآزر قوي: مكافأة إضافية كل مرحلة)":v.synergy>=30?" (تآزر جيد)":"")+
+   " • مشاريع مكتملة: "+v.doneCount+"</p>"+
+   "<div style='width:120px;margin:6px auto'>"+portraitSVG(v.partner,HSL.state.friendship[v.partner.id],110)+"</div>"+
+   "<h3>"+esc(v.stageDef.title)+"</h3><p style='font-size:16px'>"+esc(v.stageDef.text)+"</p>";
+  if(!v.ready)h+="<p class='sub'>المرحلة التالية تفتح غدًا — مرحلة واحدة كل يوم. عد من لوحة الترم.</p>";
+  else v.stageDef.choices.forEach((c,i)=>{h+="<button class='choice' data-act='coopChoose:"+i+"'>"+esc(c.t)+"</button>"});
+  h+="<button class='btn-amber bigBtn' data-act='coopAbandon'>ترك المشروع دون عقوبة</button>";
+ }else{
+  h+="<p class='sub'>اختر مشروعًا ثم شريكك: ٣ مراحل (مرحلة كل يوم)، وكلما قويت صداقتكما زادت مكافأة التآزر. مشاريع مكتملة: "+v.doneCount+
+   (v.partners.length?" • شركاء سابقون: "+v.partners.map(id=>{const m=CLASSMATES.find(c=>c.id===id);return m?esc(m.name):""}).join("، "):"")+"</p>";
+  v.projects.forEach(pr=>{
+   h+="<button class='choice' data-act='coopProject:"+pr.id+"'"+(coopPick===pr.id?" style='outline:3px solid #2563eb'":"")+">"+
+    pr.icon+" <b>"+esc(pr.title)+"</b> — "+esc(pr.desc)+(coopPick===pr.id?" ✔ مختار":"")+"</button>"});
+  if(coopPick){
+   h+="<h3>اختر شريكك:</h3>";
+   CLASSMATES.forEach(m=>{
+    h+="<button class='choice' data-act='coopStart:"+m.id+"'>🤝 "+esc(m.name)+" — "+esc(m.trait)+
+     " (صداقة "+(HSL.state.friendship[m.id]||0)+")</button>"});
+  }else h+="<p class='sub'>اختر المشروع أولًا لتظهر قائمة الشركاء.</p>";
+ }
+ h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
+ showPanel("coop",h);
+}
+function openCouncil(){
+ const v=HSL.councilView();
+ let h="<h2>🏛️ مجلس الخريجين — ما بعد الألبوم</h2>";
+ if(!v.unlocked)h+="<p class='sub'>يفتح بعد إكمال ألبوم العشر سنوات (٤ محطات).</p>";
+ else if(v.done)h+="<p style='font-size:16px'>اكتمل مجلس الخريجين بثلاث محطات وفاء، وصارت دفعتكم قدوة للمدرسة. 🏛️</p>"+
+  "<p style='text-align:center'><span class='tag done'>🏛️ المجلس مكتمل</span></p>";
+ else{
+  const st=v.station;
+  h+="<p class='sub'>المحطة "+(v.step+1)+" من ٣: "+st.icon+" "+esc(st.title)+"</p>"+
+   "<div class='placeScene'>"+placeSVG(st.place)+"</div>"+
+   "<p style='font-size:16px'>"+esc(st.text)+"</p>";
+  if(HSL.state.place!==st.place)
+   h+="<p class='sub'>اذهب إلى "+PLACES[st.place].name+" أولًا، ثم عد واختر قرارك في هذه المحطة.</p>"+
+    "<button class='btn-primary bigBtn' data-act='travel:"+st.place+"'>اذهب إلى "+PLACES[st.place].name+"</button>";
+  else st.choices.forEach((c,i)=>{h+="<button class='choice' data-act='councilChoose:"+i+"'>"+esc(c.t)+"</button>"});
+ }
+ h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
+ showPanel("council",h);
+}
 function panelTerm(){
  const s=HSL.state,w=HSL.weather();
  let h="<h2>🌦️ الترم والطقس والرحلات</h2><p class='sub'>الأسبوع "+(s.week+1)+" من "+TERM_WEEKS+" • "+DAYS[s.day]+" • "+w.icon+" "+w.name+": "+w.desc+"</p>";
@@ -3284,6 +3651,31 @@ function panelTerm(){
     " — اذهب إلى "+PLACES[afv.station.place].name+" واختر قرارك.")+"</p>"+
    (afv.done?"":"<button class='btn-amber bigBtn' data-act='afterOpen'>📔 افتح محطة الألبوم "+(afv.step+1)+"</button>");
  }
+
+ const stv=HSL.starView(),cpv=HSL.coopView(),eav=HSL.examAdaptView(),couv=HSL.councilView();
+ h+="<h3>🔭 الفرع الثالث: ليلة المرصد</h3><p class='sub'>"+
+  (stv.done?esc(stv.endingText):
+   "آدم وتلسكوب المعمل وحلقات زحل: الفصل "+(stv.stage+1)+" من ٤"+
+   (stv.ready?" — جاهز الآن!":" — يفتح لاحقًا في الترم (مرحلة كل يوم على الأقل)."))+"</p>"+
+  (stv.done?"":"<button class='btn-primary bigBtn' data-act='starOpen'>🔭 افتح فصل ليلة المرصد "+(stv.stage+1)+"</button>");
+ h+="<h3>🤝 المشاريع التعاونية</h3><p class='sub'>"+
+  (cpv.active?cpv.project.icon+" «"+esc(cpv.project.title)+"» مع "+esc(cpv.partner.name)+
+    " — المرحلة "+(cpv.stage+1)+" من ٣"+(cpv.ready?" جاهزة الآن!":" تفتح غدًا.")+" • صداقتكما "+cpv.synergy:
+   "اختر شريكًا ومشروعًا (بحث/جدارية/بطولة/مشهد مسرحي): ٣ مراحل ومكافأة تآزر حسب الصداقة.")+
+  " • مشاريع مكتملة: "+cpv.doneCount+"</p>"+
+  "<button class='btn-green bigBtn' data-act='coopOpen'>🤝 "+(cpv.active?"أكمل مشروعك التعاوني":"ابدأ مشروعًا تعاونيًا")+"</button>";
+ h+="<h3>🧠 صعوبة الاختبارات المكيفة</h3><p class='sub'>مستوى التحدي "+eav.level+" من ٣ — "+
+  "اختبارك القادم فيه "+eav.nextChallenge+" سؤال تحدي مولّد يمنح نقاطًا إضافية عند صوابه. "+
+  "أسئلة تحدي صحيحة حتى الآن: "+eav.hardCorrect+"/"+eav.hardTotal+
+  (eav.lastPct>=0?" • آخر اختبار: "+eav.lastPct+"٪":"")+
+  ". تفوقك (٧٥٪+) يرفع المستوى، والتعثر يخففه.</p>";
+ if(couv.unlocked){
+  h+="<h3>🏛️ مجلس الخريجين — ما بعد الألبوم</h3><p class='sub'>"+
+   (couv.done?"اكتملت محطات الوفاء الثلاث وصارت دفعتكم قدوة. 🏛️":
+    "المحطة "+(couv.step+1)+" من ٣: "+couv.station.icon+" "+esc(couv.station.title)+
+    " — اذهب إلى "+PLACES[couv.station.place].name+" واختر قرارك.")+"</p>"+
+   (couv.done?"":"<button class='btn-amber bigBtn' data-act='councilOpen'>🏛️ افتح محطة المجلس "+(couv.step+1)+"</button>");
+ }
  showPanel("term",h);
 }
 const PANELS={schedule:panelSchedule,places:panelPlaces,homework:panelHomework,clubs:panelClubs,friends:panelFriends,achieve:panelAchieve,term:panelTerm,help:panelHelp};
@@ -3295,7 +3687,7 @@ $("navFriends").onclick=()=>{sfx.click();panelFriends()};
 $("navAchieve").onclick=()=>{sfx.click();panelAchieve()};
 $("navTerm").onclick=()=>{sfx.click();panelTerm()};
 $("navHelp").onclick=()=>{sfx.click();panelHelp()};
-window.__hsBridge={showPanel,closePanel,toast,autosave,render,HSL,CLASSMATES,openPlaceMenu,panelTerm,panelFriends,panelHelp,panelAchieve,showEnding,openArc,openAlt,openAfter}; /* v14 bridge */
+window.__hsBridge={showPanel,closePanel,toast,autosave,render,HSL,CLASSMATES,openPlaceMenu,panelTerm,panelFriends,panelHelp,panelAchieve,showEnding,openArc,openAlt,openAfter,openStar,openCoop,openCouncil,getQuiz:()=>quiz,chatterState:()=>({timer:!!chatterTimer,kind:ambKind})}; /* v15 bridge */
 
 document.addEventListener("input",e=>{
  const map={volMusic:"music",volSfx:"sfx",volAmb:"amb"};
@@ -3343,6 +3735,19 @@ document.addEventListener("click",e=>{
  else if(act==="calClaim"){res=HSL.claimCal();if(res.ok)sfx.fanfare();toast(res.msg);autosave();render();panelTerm();return}
  else if(act==="adaptClaim"){res=HSL.claimAdapt();if(res.ok)sfx.fanfare();toast(res.msg);autosave();render();panelTerm();return}
  else if(act==="afterOpen"){openAfter();return}
+ else if(act==="starOpen"){openStar();return}
+ else if(act==="starChoose"){res=HSL.starChoose(parseInt(arg,10));
+  if(res.ok){sfx.fanfare();buzz(24);toast(res.title+" ✔");openStar()}else toast(res.msg);autosave();render();return}
+ else if(act==="coopOpen"){openCoop();return}
+ else if(act==="coopProject"){coopPick=arg;openCoop();return}
+ else if(act==="coopStart"){res=HSL.coopStart(arg,coopPick);coopPick=null;
+  if(res.ok){sfx.fanfare();buzz(24);openCoop()}toast(res.msg);autosave();render();return}
+ else if(act==="coopChoose"){res=HSL.coopChoose(parseInt(arg,10));
+  if(res.ok){sfx.fanfare();buzz(24);toast(res.title+" ✔");openCoop()}else toast(res.msg);autosave();render();return}
+ else if(act==="coopAbandon"){res=HSL.coopAbandon();toast(res.msg);autosave();render();openCoop();return}
+ else if(act==="councilOpen"){openCouncil();return}
+ else if(act==="councilChoose"){res=HSL.councilChoose(parseInt(arg,10));
+  if(res.ok){sfx.fanfare();buzz(24);toast(res.title+" ✔");openCouncil()}else toast(res.msg);autosave();render();return}
  else if(act==="afterChoose"){res=HSL.afterChoose(parseInt(arg,10));
   if(res.ok){sfx.fanfare();buzz(24);toast(res.title+" ✔");openAfter()}else toast(res.msg);autosave();render();return}
  else if(act==="achTab"){achTab=arg;try{localStorage.setItem("hsl_achtab",arg)}catch(e){}panelAchieve();return}
@@ -3604,7 +4009,8 @@ function openQuiz(kind){
 function renderQuiz(){
  const q=quiz.questions[quiz.idx],sub=SUBJECTS[q.subject];
  const title=quiz.kind==="exam"?("🎓 "+(HSL.state.week>=TERM_WEEKS-1?"اختبار نهاية الترم":"اختبار نهاية الأسبوع "+(HSL.state.week+1))):sub.icon+" حصة "+sub.name+" مع "+TEACHERS[q.subject].name;
- let h="<p class='sub'>"+title+" • سؤال "+(quiz.idx+1)+" من "+quiz.questions.length+"</p>"+
+ let h="<p class='sub'>"+title+" • سؤال "+(quiz.idx+1)+" من "+quiz.questions.length+
+  (q.challenge?" • <b>🧠 سؤال تحدي مكيف — نقاط إضافية!</b>":"")+"</p>"+
   "<div class='bar' style='height:10px'><i style='width:"+(100*quiz.idx/quiz.questions.length)+"%;background:"+sub.color+"'></i></div>"+
   "<h2 style='margin-top:12px'>"+esc(q.q)+"</h2><div id='quizChoices'>";
  q.c.forEach((ch,i)=>{h+="<button class='choice' data-q='"+i+"'>"+esc(ch)+"</button>"});
@@ -3641,7 +4047,9 @@ function finishQuiz(){
   const res=HSL.submitExam(answers,questions);render();autosave();sfx.fanfare();
   if(res.nextWeek!==undefined){
    showModal("<div class='endingArt'>🎉</div><h2 style='text-align:center'>أنهيت الأسبوع "+res.nextWeek+"!</h2>"+
-    "<p style='text-align:center;font-size:17px'>🎓 الاختبار: <b>"+res.correct+" من "+res.total+"</b><br>أهلًا بك في الأسبوع "+(res.nextWeek+1)+" من الترم، جدول جديد ومشروع جديد ومكافأة ٥٠ جنيهًا!</p>"+
+    "<p style='text-align:center;font-size:17px'>🎓 الاختبار: <b>"+res.correct+" من "+res.total+"</b>"+
+    (res.hardTotal?"<br>🧠 أسئلة التحدي المكيفة: <b>"+res.hardCorrect+" من "+res.hardTotal+"</b> — مستوى التحدي الآن "+res.examLevel+" من ٣":"")+
+    "<br>أهلًا بك في الأسبوع "+(res.nextWeek+1)+" من الترم، جدول جديد ومشروع جديد ومكافأة ٥٠ جنيهًا!</p>"+
     "<button class='btn-primary bigBtn' onclick='document.getElementById(\"modal\").classList.remove(\"open\")'>هيّا للأسبوع الجديد 🌅</button>");
   }else showEnding(res);
  }
@@ -3664,6 +4072,7 @@ function showEnding(examRes){
   "<p style='text-align:center'><span class='tag'>"+branch.icon+" "+esc(branch.title)+"</span></p><p style='font-size:15.5px'>"+esc(branch.text)+"</p>";
  if(examRes)h+="<p style='text-align:center;font-size:17px'>🎓 اختبار نهاية الترم: <b>"+examRes.correct+" من "+examRes.total+"</b></p>";
  if(e.altEnding)h+="<p style='font-size:15.5px'>"+esc(e.altEnding)+"</p>";
+ if(e.starEnding)h+="<p style='font-size:15.5px'>"+esc(e.starEnding)+"</p>";
  h+="<p style='font-size:16px'>"+esc(e.text)+"</p>"+
   "<p style='text-align:center'><span class='tag'>🎓 تفوق "+sc.academic+"٪</span><span class='tag'>💛 صداقة "+sc.social+"٪</span><span class='tag'>🏅 أنشطة "+sc.activities+"٪</span></p>";
  const lg=lg0;
