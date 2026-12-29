@@ -1,6 +1,6 @@
 // Service Worker — ألعاب الحارة: أوفلاين فعلي + تحديث فوري عند وجود نت (2026-12-29)
-const CACHE='egypt-games-dev20261229-v3';
-const CORE=["./","./index.html","./sw.js","./manifest.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png",
+const CACHE='egypt-games-dev20261229-v3-3d';
+const CORE=["./","./index.html","./sw.js","./manifest.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./three.min.js","./scene3d.js",
 "./car/","./car/index.html","./roof/","./roof/index.html","./fight/","./fight/index.html","./nile/","./nile/index.html","./tomb/","./tomb/index.html","./football/","./football/index.html",
 "./shots/car.jpg","./shots/roof.jpg","./shots/fight.jpg","./shots/nile.jpg","./shots/tomb.jpg","./shots/football.jpg","./shots/sotouh.jpg","./shots/foul.jpg","./shots/balcony.jpg","./shots/taxi.jpg"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
