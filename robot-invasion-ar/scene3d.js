@@ -9,7 +9,7 @@ var btn=document.createElement('button');
 btn.id='btn3d';btn.textContent='🧊 3D';
 btn.style.cssText='position:fixed;z-index:99990;top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;min-width:56px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(10,16,40,.82);color:#fff;font-weight:900;font-size:15px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45)';
 document.body.appendChild(btn);
-var renderer,scene,camera,hero,robotPool=[],bulletPool=[],cityGroup=null,cityKey='',t0=performance.now(),frames=0;
+var renderer,scene,camera,hero,heroActor,robotPool=[],allyPool=[],bulletPool=[],cityGroup=null,cityKey='',t0=performance.now(),frames=0,lastNow=0;
 var SC=0.05; // world 2400 -> 120
 function X(x){return (x-1200)*SC} function Z(y){return (y-1200)*SC}
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:m==null?.15:m})}
@@ -46,9 +46,103 @@ function makeFigure(bodyC,accentC,robot){
  g.userData={legs:legs,arms:arms,head:head};
  return g;
 }
+/* ===== شخصيات 3D حقيقية مجسمة متحركة — أصول CC0 مرخصة =====
+   KayKit Adventurers (Kay Lousberg) CC0 + Quaternius CC0 + RobotExpressive (Tomás Laulhé/Quaternius) CC0.
+   النسب في chars/CREDITS.txt وزر «© أصول CC0». تحميل كسول + بديل إجرائي حتى يصل النموذج. */
+var __charCache={},__charQueue={};
+function __cloneSkinned(src){
+  var clone=src.clone(true),srcBones={},cloneBones={},srcSkinned=[],cloneSkinned=[];
+  src.traverse(function(o){if(o.isBone)srcBones[o.name]=o;if(o.isSkinnedMesh)srcSkinned.push(o)});
+  clone.traverse(function(o){if(o.isBone)cloneBones[o.name]=o;if(o.isSkinnedMesh)cloneSkinned.push(o)});
+  for(var i=0;i<srcSkinned.length;i++){
+    var sm=srcSkinned[i],cm=cloneSkinned[i];if(!cm)continue;
+    var bones=sm.skeleton.bones.map(function(b){return cloneBones[b.name]||b});
+    cm.bind(new THREE.Skeleton(bones,sm.skeleton.boneInverses),cm.matrixWorld);
+  }
+  return clone;
+}
+function __loadChar(name,cb){
+  if(__charCache[name]){cb(__charCache[name]);return}
+  if(__charQueue[name]){__charQueue[name].push(cb);return}
+  __charQueue[name]=[cb];
+  if(!window.GLTFLoader){
+    if(!window.__packLoading){window.__packLoading=true;
+      var sc=document.createElement('script');sc.src='../shared3d/pack.js';
+      sc.onload=function(){Object.keys(__charQueue).forEach(function(n){var q=__charQueue[n];delete __charQueue[n];q.forEach(function(f){__loadChar(n,f)})})};
+      document.body.appendChild(sc);}
+    return;
+  }
+  new GLTFLoader().load('chars/'+name+'.glb',function(g){
+    __charCache[name]=g;var q=__charQueue[name]||[];delete __charQueue[name];
+    q.forEach(function(f){f(g)});
+  },undefined,function(){delete __charQueue[name]});
+}
+/* actor: group جاهز فورًا (بديل اختياري)، يُستبدل بالنموذج الحقيقي عند التحميل.
+   opts: {height, tint:{MaterialName:color|*:color}, anims:{idle,walk,run,attack,hit,cheer}} */
+function makeActor(name,opts,fallback){
+  opts=opts||{};
+  var g=new THREE.Group();
+  var actor={g:g,mixer:null,actions:{},cur:null,ready:false,name:name,
+    anims:opts.anims||{idle:'Idle',walk:'Walking_A',run:'Running_A',attack:'Spellcast_Shoot',hit:'Hit_A',cheer:'Cheer'}};
+  if(fallback){actor.fallback=fallback;g.add(fallback)}
+  actor.setAnim=function(state,once){
+    if(!actor.mixer)return;
+    var clip=actor.anims[state]||actor.anims.idle;
+    var a=actor.actions[clip];if(!a||actor.cur===a)return;
+    a.reset();a.enabled=true;
+    if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}
+    else a.setLoop(THREE.LoopRepeat,Infinity);
+    a.fadeIn(0.22);a.play();
+    if(actor.cur)actor.cur.fadeOut(0.22);
+    actor.cur=a;
+  };
+  actor.update=function(dt){if(actor.mixer)actor.mixer.update(dt)};
+  __loadChar(name,function(gltf){
+    try{
+      var model=__cloneSkinned(gltf.scene);
+      var bb=new THREE.Box3().setFromObject(model);
+      var h=Math.max(0.01,bb.max.y-bb.min.y);
+      var target=opts.height||1.95;
+      model.scale.setScalar(target/h);
+      model.position.y=-bb.min.y*(target/h);
+      model.traverse(function(o){
+        if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false;
+          if(o.material){
+            var t=opts.tint&&(opts.tint[o.material.name]!=null?opts.tint[o.material.name]:opts.tint['*']);
+            if(t!=null){o.material=o.material.clone();if(o.material.color)o.material.color.set(t)}
+            o.material.envMapIntensity=0.55;
+          }
+        }
+      });
+      if(actor.fallback){g.remove(actor.fallback);actor.fallback=null}
+      g.add(model);actor.model=model;
+      actor.mixer=new THREE.AnimationMixer(model);
+      (gltf.animations||[]).forEach(function(c){actor.actions[c.name]=actor.mixer.clipAction(c)});
+      actor.ready=true;
+      actor.setAnim(actor.want||'idle');
+    }catch(e){}
+  });
+  actor.want='idle';
+  var _set=actor.setAnim;
+  actor.setAnim=function(s,once){actor.want=s;_set(s,once)};
+  return actor;
+}
+window.__chars={cache:__charCache,load:__loadChar,make:makeActor};
+
+function charCredits(){
+ if(document.getElementById('charCredits'))return;
+ var b=document.createElement('button');b.id='charCredits';b.textContent='© شخصيات CC0';
+ b.style.cssText='position:fixed;z-index:99990;bottom:calc(54px + env(safe-area-inset-bottom));inset-inline-start:10px;min-height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(8,12,24,.8);color:#fff;font-weight:800;font-size:12px;padding:4px 10px';
+ b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
+  d=document.createElement('div');d.id='charCreditsBox';
+  d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,12,24,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
+  d.innerHTML='<b>شخصيات ثلاثية الأبعاد مرخصة CC0 (ملك عام)</b><br>روبوتات: RobotExpressive — Tomás Laulhé (Quaternius) CC0.<br>البطل والرفقاء: Quaternius (Ultimate Animated Character Pack) CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  document.body.appendChild(d)});
+ document.body.appendChild(b);
+}
 function buildCity(){
  if(cityGroup){scene.remove(cityGroup)}
- cityGroup=new THREE.Group();scene.add(cityGroup);
+ cityGroup=new THREE.Group();scene.add(cityGroup);cityGroup.userData.occluders=[];
  pbrMats();var ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),M.ground||mat(0x3a4c78,.95,0));
  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;cityGroup.add(ground);
  // roads grid
@@ -58,21 +152,18 @@ function buildCity(){
  var bs=(typeof buildings!=='undefined'&&buildings)||[];
  var winMat=new THREE.MeshBasicMaterial({color:0xffd98a});
  bs.slice(0,130).forEach(function(b,bi){
-   var h=Math.min(3.4,Math.max(1.0,(b.ht||40)*SC*.9)),w=Math.max(.7,b.w*SC*.58),d=Math.max(.7,b.h*SC*.58);
+   var h=Math.min(6.2,Math.max(1.6,(b.ht||40)*SC*1.55)),w=b.w*SC,d=b.h*SC; /* بصمة بصرية = بصمة التصادم بالضبط: لا شخصية تحت مبنى */
    var col=new THREE.Color(b.c||'#3a4a6b');col.multiplyScalar(2.1);
    var wallMat=(M.brick&&bs.indexOf(b)%2===0)?M.brick.clone():(M.plaster?M.plaster.clone():null);
    if(wallMat)wallMat.color.copy(col).lerp(new THREE.Color(0xffffff),.45);
    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat||mat(col.getHex(),.85,.05));
-   m.position.set(X(b.x+b.w/2),h/2,Z(b.y+b.h/2));m.castShadow=true;m.receiveShadow=true;cityGroup.add(m);
+   m.position.set(X(b.x+b.w/2),h/2,Z(b.y+b.h/2));m.castShadow=true;m.receiveShadow=true;cityGroup.add(m);cityGroup.userData.occluders.push(m);
    box(w*1.04,.14,d*1.04,M.roof||0x2a3a63,m.position.x,h+.07,m.position.z,cityGroup);
-   if(bi%3===0&&window.Shared3D){(function(mx,mz,mw,mh,md,idx){
-     var names=['building-a','building-b','building-c','skyscraper-a'];
-     Shared3D.model(names[idx%4],function(g){g.position.set(mx,0,mz);
-       g.scale.set(Math.max(1.6,mw*1.9),Math.max(2.2,mh*1.9),Math.max(1.6,md*1.9));
-       g.rotation.y=(idx%4)*Math.PI/2;cityGroup.add(g)});})(m.position.x,m.position.z,w,h,d,bi);}
    // lit windows facing street (cheap emissive strips)
-   for(var k=0;k<2;k++){var win=new THREE.Mesh(new THREE.BoxGeometry(w*.7,.12,.03),winMat);
-     win.position.set(m.position.x,h*(.3+.22*k),m.position.z+d/2+.02);cityGroup.add(win)}
+   for(var k=0;k<3;k++){var win=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.14,.03),winMat);
+     win.position.set(m.position.x,h*(.28+.22*k),m.position.z+d/2+.02);cityGroup.add(win);
+     var win2=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.14,.03),winMat);
+     win2.position.set(m.position.x,h*(.28+.22*k),m.position.z-d/2-.02);cityGroup.add(win2)}
  });
  var ts=(typeof trees!=='undefined'&&trees)||[];
  ts.slice(0,40).forEach(function(tr,ti){
@@ -90,11 +181,16 @@ function buildCity(){
    cyl(.05,.05,2.2,0x39435a,a*12+1,1.1,b2*12+1,cityGroup);
    var lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:0xffe2a0}));
    lamp.position.set(a*12+1,2.3,b2*12+1);cityGroup.add(lamp)}
- // Kenney CC0 parked cars + planters along streets
+ // Kenney CC0: مواقف محيطية خارج نطاق اللعب + أفق مبانٍ خلفي يملأ الشاشة (لا تداخل مع مسار الشخصيات)
  var carNames=['sedan','taxi','suv'];
- for(var ci=0;ci<9;ci++){var cx2=-48+ci*12,cz2=(ci%2?12:-12)+2.2;
-   decor(carNames[ci%3],cx2,cz2,.95,ci%2?Math.PI/2:-Math.PI/2,cityGroup);
-   decor('planter',cx2+3,cz2-2.4,2.6,0,cityGroup);decor('bush',cx2-3,cz2-2.4,2.2,ci,cityGroup);}
+ for(var ci=0;ci<10;ci++){var cx2=-54+ci*12;
+   decor(carNames[ci%3],cx2,63.5,.95,Math.PI/2,cityGroup);
+   decor(carNames[(ci+1)%3],cx2,-63.5,.95,-Math.PI/2,cityGroup);}
+ var skyNames=['building-a','building-b','building-c','skyscraper-a','low-building-a','low-building-b'];
+ for(var si=0;si<22;si++){var sa=si/22*Math.PI*2,sr=82+((si*13)%17);
+   decor(skyNames[si%6],Math.cos(sa)*sr,Math.sin(sa)*sr,7+((si*7)%5),-sa+Math.PI/2,cityGroup);}
+ for(var pi2=0;pi2<12;pi2++){var pa2=pi2/12*Math.PI*2;
+   decor('planter',Math.cos(pa2)*61.5,Math.sin(pa2)*61.5,2.6,pa2,cityGroup);}
 }
 function init(){
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -123,8 +219,22 @@ function init(){
    pts.push(Math.cos(th)*r*Math.sin(ph),Math.cos(ph)*r*.6+8,Math.sin(th)*r*Math.sin(ph))}
  starGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
  scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xcfe4ff,size:.55})));
- hero=makeFigure(0x0f7a5c,0xffd166,false);hero.scale.set(1.15,1.15,1.15);scene.add(hero);
- for(var k=0;k<26;k++){var r=makeFigure(0x4a5872,0xff4455,true);r.visible=false;scene.add(r);robotPool.push(r)}
+ charCredits();
+ heroActor=makeActor('Casual',{height:2.05,tint:{Shirt:0x0e7c86,Pants:0x24304d},
+   anims:{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',cheer:'Victory'}},makeFigure(0x0f7a5c,0xffd166,false));
+ hero=heroActor.g;scene.add(hero);
+ var robotTints=[0xd84a4a,0x8a94a8,0x4a6ad8,0xd88a2e,0x7a4ad8,0x3aa88a];
+ for(var k=0;k<16;k++){
+   var ra=makeActor('Robot',{height:2.0,tint:{Main:robotTints[k%6]},
+     anims:{idle:'Idle',walk:'Walking',run:'Running',attack:'Punch',hit:'Death',cheer:'Wave'}},
+     makeFigure(0x4a5872,0xff4455,true));
+   ra.g.visible=false;scene.add(ra.g);robotPool.push(ra)}
+ var allyShirts=[0xe23b3b,0x2f7fd0,0xf2b134,0x7a4fd0];
+ for(var ai=0;ai<4;ai++){
+   var aa=makeActor('Casual',{height:1.95,tint:{Shirt:allyShirts[ai],Pants:0x2e3a52},
+     anims:{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',cheer:'Victory'}},
+     makeFigure(allyShirts[ai],0xffffff,false));
+   aa.g.visible=false;scene.add(aa.g);allyPool.push(aa)}
  for(var q=0;q<40;q++){var b=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),new THREE.MeshBasicMaterial({color:0xffe27a}));
    b.visible=false;scene.add(b);bulletPool.push(b)}
  buildCity();
@@ -142,7 +252,7 @@ function tick(now){
  requestAnimationFrame(tick);
  if(!on)return;
  frames++;
- var t=(now-t0)/1000;
+ var t=(now-t0)/1000;var dt=Math.min(.05,lastNow?(now-lastNow)/1000:.016);lastNow=now;
  var bs=(typeof buildings!=='undefined'&&buildings)||[];
  var key=bs.length+':'+((typeof S!=='undefined'&&S&&S.chapter)||0);
  if(key!==cityKey&&bs.length){cityKey=key;buildCity()}
@@ -154,23 +264,52 @@ function tick(now){
  if(inGame&&!menuOpen){
    var px=X(P.x),pz=Z(P.y);
    var spd=Math.min(1,Math.hypot(P.x-lastPx,P.y-lastPy)*2.2);lastPx=P.x;lastPy=P.y;
-   hero.visible=true;hero.position.x=px;hero.position.z=pz;
+   hero.visible=true;hero.position.x=px;hero.position.z=pz;hero.position.y=0;
    hero.rotation.y=Math.atan2(Math.cos(P.ang||0),Math.sin(P.ang||0));
-   animateFigure(hero,t,Math.max(spd,.12));
-   var back=15,up=12;
-   var tx=px-Math.cos(P.ang||0)*back*.55,tz=pz-Math.sin(P.ang||0)*back*.55;
-   camera.position.lerp(new THREE.Vector3(tx,up,tz+back*.72),.06);
-   camera.lookAt(px,1.0,pz-2.2);
+   if(heroActor.fallback)animateFigure(heroActor.fallback,t,Math.max(spd,.12));
+   heroActor.setAnim(spd>.55?'run':(spd>.08?'walk':'idle'));heroActor.update(dt);
+   var back=14,up=11.5;
+   var tx=px-Math.cos(P.ang||0)*back*.5,tz=pz-Math.sin(P.ang||0)*back*.5;
+   var want=new THREE.Vector3(tx,up,tz+back*.78);
+   if(camera.position.distanceTo(want)>34)camera.position.copy(want);
+   else camera.position.lerp(want,1-Math.pow(0.001,dt));
+   camera.lookAt(px,1.0,pz-2.0);
+   /* تلاشي أي مبنى بين الكاميرا والبطل: لا شخصية مختفية تحت/خلف مبنى */
+   if(cityGroup&&cityGroup.userData.occluders){
+     var dir=new THREE.Vector3(px-camera.position.x,1.2-camera.position.y,pz-camera.position.z);
+     var dist=dir.length();dir.normalize();
+     var ray=new THREE.Raycaster(camera.position,dir,0.5,dist-0.6);
+     var hits=ray.intersectObjects(cityGroup.userData.occluders,false);
+     var hitSet={};hits.forEach(function(h){hitSet[h.object.uuid]=1});
+     cityGroup.userData.occluders.forEach(function(m){
+       var fade=!!hitSet[m.uuid];
+       if(m.userData.faded!==fade){m.userData.faded=fade;
+         m.material.transparent=fade;m.material.opacity=fade?0.22:1;m.material.needsUpdate=true;
+         m.castShadow=!fade;}
+     });
+   }
    if(scene.userData.moon){scene.userData.moon.position.set(px+28,42,pz+18);scene.userData.moon.target.position.set(px,0,pz);scene.userData.moon.target.updateMatrixWorld()}
    var rs=(typeof robots!=='undefined'&&robots)||[];
-   robotPool.forEach(function(g,i){
-     var r=rs[i];
+   robotPool.forEach(function(ra,i){
+     var r=rs[i],g=ra.g;
      if(!r){g.visible=false;return}
      g.visible=true;g.position.x=X(r.x);g.position.z=Z(r.y);
-     var s=Math.max(.75,(r.r||18)/18);g.scale.set(s,s,s);
+     var s=Math.max(.8,(r.r||18)/17);g.scale.set(s,s,s);
      g.rotation.y=Math.atan2(Math.cos(r.ang||0),Math.sin(r.ang||0));
-     animateFigure(g,t+i*.7,.8);
+     if(ra.fallback)animateFigure(ra.fallback,t+i*.7,.8);
+     ra.setAnim(r.stun>0?'idle':((r.atkT>0)?'attack':(r.type==='drone'?'walk':'run')));
+     ra.update(dt);
+     g.position.y=r.type==='drone'?1.15+Math.sin(t*3+i)*.18:0;
      if(r.stun>0)g.rotation.z=Math.sin(t*22)*.08;else g.rotation.z=0;
+   });
+   var als=(typeof allies!=='undefined'&&allies)||[];
+   allyPool.forEach(function(aa,i){
+     var al=als[i],g=aa.g;
+     if(!al){g.visible=false;return}
+     g.visible=true;g.position.set(X(al.x),0,Z(al.y));
+     g.rotation.y=Math.atan2(Math.cos(al.ang||0),Math.sin(al.ang||0));
+     if(aa.fallback)animateFigure(aa.fallback,t+i,.8);
+     aa.setAnim('run');aa.update(dt);
    });
    var bl=(typeof bullets!=='undefined'&&bullets)||[];
    bulletPool.forEach(function(m,i){var b=bl[i];if(!b){m.visible=false;return}
@@ -183,14 +322,19 @@ function tick(now){
    camera.lookAt(0,3.5,0);
    hero.visible=true;
    var hx=Math.cos(t*.5)*7,hz=Math.sin(t*.5)*7;
-   hero.position.x=hx;hero.position.z=hz;hero.rotation.y=Math.atan2(-Math.sin(t*.5),Math.cos(t*.5))+Math.PI/2;
-   animateFigure(hero,t,.9);
-   robotPool.forEach(function(g,i){
+   hero.position.set(hx,0,hz);hero.rotation.y=Math.atan2(-Math.sin(t*.5),Math.cos(t*.5))+Math.PI/2;
+   if(heroActor.fallback)animateFigure(heroActor.fallback,t,.9);
+   heroActor.setAnim('run');heroActor.update(dt);
+   robotPool.forEach(function(ra,i){
+     var g=ra.g;
      if(i>7){g.visible=false;return}
      g.visible=true;var a=t*.34+i*.785,r=11+(i%3)*2.4;
-     g.position.x=Math.cos(a)*r;g.position.z=Math.sin(a)*r;
-     g.rotation.y=-a;animateFigure(g,t+i,.85);
+     g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+     g.rotation.y=-a;
+     if(ra.fallback)animateFigure(ra.fallback,t+i,.85);
+     ra.setAnim(i%3===0?'attack':'run');ra.update(dt);
    });
+   allyPool.forEach(function(aa){aa.g.visible=false});
    bulletPool.forEach(function(m){m.visible=false});
  }
  renderer.render(scene,camera);
@@ -206,5 +350,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null}}};
+window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length}}};
 })();
