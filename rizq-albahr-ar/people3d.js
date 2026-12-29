@@ -87,16 +87,23 @@ function material(charIdx,tint,skin,full){
       their painted texture erased to flat skin, so the model's original
       eyes/brows/beard/hair can never show under the built face. The
       protruding painted-beard geometry is flattened back to the jaw. */
-   sh.vertexShader="varying float vHeadBlank;\n"+sh.vertexShader.replace(
-    "#include <begin_vertex>",
-    "#include <begin_vertex>\n"+
-    "float hw=0.0;"+
-    "if(abs(skinIndex.x-7.0)<0.5)hw=max(hw,skinWeight.x);"+
-    "if(abs(skinIndex.y-7.0)<0.5)hw=max(hw,skinWeight.y);"+
-    "if(abs(skinIndex.z-7.0)<0.5)hw=max(hw,skinWeight.z);"+
-    "if(abs(skinIndex.w-7.0)<0.5)hw=max(hw,skinWeight.w);"+
-    "vHeadBlank=step(0.45,hw);"+
-    "if(vHeadBlank>0.5&&transformed.z>0.17&&transformed.y<1.30)transformed.z=0.12;");
+   sh.vertexShader="varying float vHeadBlank;\n"+sh.vertexShader
+    .replace("#include <beginnormal_vertex>",
+     "#include <beginnormal_vertex>\n"+
+     "float hw=0.0;"+
+     "if(abs(skinIndex.x-7.0)<0.5)hw=max(hw,skinWeight.x);"+
+     "if(abs(skinIndex.y-7.0)<0.5)hw=max(hw,skinWeight.y);"+
+     "if(abs(skinIndex.z-7.0)<0.5)hw=max(hw,skinWeight.z);"+
+     "if(abs(skinIndex.w-7.0)<0.5)hw=max(hw,skinWeight.w);"+
+     "vHeadBlank=step(0.02,hw);"+
+     /* smooth the sculpted original face: one ellipsoid normal, so its
+        cheek/nose/mouth facet lines cannot read as a second face */
+     "if(vHeadBlank>0.5&&position.z>0.0&&position.y>1.02&&position.y<1.46)"+
+     "objectNormal=normalize(vec3(position.x*1.35,(position.y-1.27)*0.55,1.0));")
+    .replace("#include <begin_vertex>",
+     "#include <begin_vertex>\n"+
+     "if(vHeadBlank>0.5&&transformed.y>1.02&&transformed.y<1.46)"+
+     "transformed.z=min(transformed.z,0.118-transformed.x*transformed.x*0.55);");
    sh.fragmentShader="uniform vec3 uSkin;uniform vec3 uTint;varying float vHeadBlank;\n"+sh.fragmentShader.replace(
     "#include <map_fragment>",
     "vec4 sampledDiffuseColor = texture2D( map, vMapUv );"+
@@ -113,7 +120,7 @@ function material(charIdx,tint,skin,full){
     (full?"else if(mx - mn > 0.06 && mx > 0.24) sampledDiffuseColor.rgb = uTint * clamp(lum * 1.9, 0.28, 1.2);":
      "else if(mx - mn > 0.07 && mx > 0.17 && sampledDiffuseColor.b >= sampledDiffuseColor.r) sampledDiffuseColor.rgb = uTint * clamp(lum * 2.1, 0.3, 1.25);")+
     "diffuseColor *= sampledDiffuseColor;")};
-  m.customProgramCacheKey=function(){return full?"people-oneface-full":"people-oneface"};
+  m.customProgramCacheKey=function(){return full?"people-oneface11-full":"people-oneface11"};
   matCache[key]=m}
  return matCache[key]}
 var _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion();
