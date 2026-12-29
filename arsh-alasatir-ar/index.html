@@ -1,0 +1,552 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>عرش الأساطير — حرب الكائنات العالمية</title>
+<meta name="theme-color" content="#0b1026"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0b1026;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;color:#f5eeda}
+#c{position:fixed;inset:0;touch-action:none}
+.panel{background:rgba(10,14,34,.88);border:1px solid rgba(255,205,110,.45);border-radius:16px;backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#hud{position:fixed;top:calc(6px + env(safe-area-inset-top));right:6px;left:6px;display:flex;gap:6px;align-items:center;padding:7px 10px;z-index:5;font-size:13px;font-weight:700}
+#hud .sp{flex:1}.chip{background:rgba(255,255,255,.08);border-radius:999px;padding:3px 9px;white-space:nowrap}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 14px;background:linear-gradient(180deg,#ffd97a,#e8a93c);color:#3a2403;cursor:pointer;box-shadow:0 3px 0 #9a6a17}
+button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.45}
+button.alt{background:rgba(255,255,255,.12);color:#f5eeda;box-shadow:none;border:1px solid rgba(255,205,110,.4)}
+button.danger{background:linear-gradient(180deg,#ff8a7a,#d64533);color:#fff;box-shadow:0 3px 0 #7c2114}
+#panel{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));right:6px;left:6px;z-index:5;padding:10px 12px;display:none}
+#panel h2{margin:0 0 2px;font-size:18px}#panel p{margin:2px 0 8px;font-size:13px;line-height:1.55;color:#e8dfc8}
+#acts{display:flex;gap:6px;flex-wrap:wrap}#acts button{flex:1;min-width:96px;padding:11px 6px;font-size:14px}
+#toast{position:fixed;top:58px;right:50%;transform:translateX(50%);z-index:8;padding:8px 16px;border-radius:999px;background:rgba(10,14,34,.92);border:1px solid #ffcd6e;font-weight:800;font-size:14px;display:none;max-width:92vw;text-align:center}
+#log{position:fixed;top:100px;right:6px;z-index:4;width:min(300px,62vw);padding:8px 10px;font-size:12px;line-height:1.6;display:none;max-height:34vh;overflow:auto}
+.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(ellipse at 50% 30%,rgba(40,30,90,.55),rgba(5,7,20,.88))}
+.card{width:min(680px,96vw);max-height:94dvh;overflow:auto;padding:18px;text-align:center}
+.card h1{margin:0;font-size:34px;color:#ffd97a;text-shadow:0 3px 14px rgba(255,170,0,.45)}
+.card h3{margin:4px 0 10px;color:#cfc4ff;font-size:15px}
+#countries{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:12px 0;text-align:right}
+.country{padding:9px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid transparent;cursor:pointer}
+.country.sel{border-color:#ffd97a;background:rgba(255,205,110,.16)}
+.country b{display:block;font-size:15px}.country span{font-size:12px;color:#d9d0b8;line-height:1.45;display:block}
+.hidden{display:none!important}
+#battleBar{position:fixed;top:56px;right:6px;left:6px;z-index:6;padding:10px 12px;display:none}
+.hp{height:14px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;margin:4px 0}
+.hp i{display:block;height:100%;border-radius:999px;transition:width .35s}
+#eventCard p{font-size:15px;line-height:1.7}
+.small{font-size:12px;color:#bfb69c;line-height:1.6}
+@media(max-width:520px){.card h1{font-size:27px}#hud{font-size:11px;flex-wrap:wrap}.chip{padding:2px 6px}#hCountry{max-width:38vw;overflow:hidden;text-overflow:ellipsis}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" class="panel">
+ <span class="chip" id="hCountry">اختر دولتك</span><span class="chip" id="hEss">✨ 0</span><span class="chip" id="hGold">🪙 0</span>
+ <span class="chip" id="hLand">🗺 0/36</span><span class="sp"></span><span class="chip" id="hPhase">☀️ نهار</span>
+ <button class="alt" id="soundBtn" style="padding:5px 10px">🔊</button>
+ <button id="endBtn" style="padding:6px 12px">إنهاء الجولة ▶</button>
+</div>
+<div id="toast"></div><div id="log" class="panel"></div>
+<div id="battleBar" class="panel"><b id="bTitle"></b>
+ <div style="font-size:12px" id="bAName"></div><div class="hp"><i id="bA" style="background:#5ad06e"></i></div>
+ <div style="font-size:12px" id="bDName"></div><div class="hp"><i id="bD" style="background:#ff6a55"></i></div>
+ <div class="small" id="bNote"></div></div>
+<div id="panel" class="panel"><h2 id="pTitle"></h2><p id="pDesc"></p><div id="acts"></div></div>
+
+<div class="overlay" id="start"><div class="card panel">
+ <h1>👑 عرش الأساطير</h1><h3>حرب الكائنات الأسطورية العالمية — كل دولة وكائنها من تراثها</h3>
+ <p class="small">اختر دولتك وقُد كائنها الأسطوري: وسّع واغزُ على خريطة عالم 3D، استغل الليل والقمر والشمس،
+ فالقدرات مضادة حقيقية — مصاص الدماء ينهار نهارًا، والغورغون تحجّر، والفينيق يبعث أقوى.
+ اعقد تحالفات، واجه قرارات، وسيطر على ٧٠٪ من العالم لتنهي الحرب.</p>
+ <div id="countries"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+  <button id="playBtn" style="font-size:18px;padding:13px 30px">⚔️ ابدأ الحرب</button>
+  <button class="alt hidden" id="continueBtn">▶ أكمل المحفوظة</button>
+  <button class="alt" id="apkBtn">⬇ نزّل APK وثبّته</button>
+  <button class="alt" id="howBtn">؟ كيف تلعب</button>
+ </div>
+ <p class="small" id="howText" style="display:none;text-align:right">
+ 🖱 اسحب لتدوير الخريطة، عجلة/قرص للتكبير، واضغط أي إقليم. جنّد بالجوهر ✨، وهاجم الجيران فقط.
+ كل جولة: نهار ثم ليل بقمر يكتمل تدريجيًا — خطط هجومك على طور القمر. التحالف يمنع الهجوم المتبادل ويمنح جوهرًا.
+ القدرات المضادة: نار تذيب ثلج، ماء يطفئ نار، نور يحرق ظلام، تحجير يجمّد، تلبّس يقلب جيش العدو، بعث يعيد الكائن أقوى.</p>
+ <p class="small">أصول: خامة رمل وسماء CC0 من Poly Haven، Three.js MIT، وباقي المجسمات أصلية للمشروع. التفاصيل في CREDITS.md</p>
+</div></div>
+
+<div class="overlay hidden" id="eventOv"><div class="card panel" id="eventCard">
+ <h1 style="font-size:24px" id="evTitle"></h1><p id="evText"></p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center" id="evBtns"></div>
+</div></div>
+
+<div class="overlay hidden" id="endOv"><div class="card panel">
+ <h1 id="endTitle"></h1><p id="endText" style="line-height:1.8"></p>
+ <button id="againBtn" style="font-size:17px;padding:12px 28px">🔁 حرب جديدة</button>
+</div></div>
+
+<script src="three.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+/* ===== البيانات: 36 دولة/إقليمًا بكائنات تراثية =====
+   النوع: fire/ice/water/nature/dark/light/dead/stone/spirit
+   القدرة: night/moon/petrify/regen/charge/aoe/blizzard/crush/possess/curse/rebirth/fly/heal/poison/steal/shield/roar/web */
+const T=[
+['مصر','مومياء الفرعون','dead','curse',31,14,9,'لعنة الرمال وبعث الجند'],
+['اليونان','الغورغون','stone','petrify',23,13,8,'نظرة تحجّر الجيوش'],
+['إيطاليا','المينوتور','nature','charge',17,14,8,'اندفاع يدهس الصفوف'],
+['رومانيا','مصاص الدماء','dark','night',25,19,9,'ملك الليل، يذبل نهارًا'],
+['ألمانيا','المستذئب','dark','moon',14,20,9,'وحش يكتمل مع القمر'],
+['بريطانيا','تنين ويلز','fire','aoe',6,22,8,'لهب يغطي الميدان'],
+['أيرلندا','البانشي','spirit','roar',2,23,7,'صرخة تمزق المعنويات'],
+['النرويج','الكراكن','water','crush',12,27,8,'أذرع تحطم الأساطيل'],
+['آيسلندا','عملاق اليوتن','ice','crush',-2,29,8,'جبل يمشي على قدمين'],
+['روسيا','بابا ياغا','spirit','steal',48,26,8,'ساحرة تسرق الجوهر'],
+['أوكرانيا','فيي الجليد','ice','blizzard',36,21,7,'عاصفة تجمّد الهجوم'],
+['تركيا','شاه ماران','nature','poison',36,12,7,'ملكة الثعابين والسم'],
+['الشام','الغول','dead','steal',38,10,7,'يأكل مؤن العدو ليلًا'],
+['السعودية','جنّي الصحراء','fire','fly',42,7,8,'عاصفة رملية طائرة'],
+['العراق','اللاماسو','stone','shield',43,11,8,'حارس مجنّح لا ينكسر'],
+['إيران','السيمورغ','light','heal',49,11,8,'طائر يشفي الجرحى'],
+['أفغانستان','ديو الجبال','stone','crush',55,12,7,'عملاق يقذف الصخور'],
+['الهند','الناغا','water','poison',63,7,9,'أفعى ملكية سامة'],
+['نيبال','اليتي','ice','blizzard',66,13,8,'وحش الثلج الأبيض'],
+['منغوليا','تنين السهوب','fire','charge',70,17,7,'اندفاع فرسان النار'],
+['الصين','التنين الإمبراطوري','water','aoe',78,14,10,'مطر وبرق من السماء'],
+['اليابان','الكيتسوني','spirit','possess',88,15,8,'ثعلب يتلبّس القادة'],
+['كوريا','الكوميهو','spirit','night',84,16,7,'تسعة ذيول في الظلام'],
+['إندونيسيا','البارانغ','dark','fly',82,-3,7,'رأس طائر يطارد ليلًا'],
+['أستراليا','البونييب','water','crush',92,-16,8,'وحش المستنقعات'],
+['نيوزيلندا','التانيوا','water','shield',102,-24,7,'حارس الأنهار العظيم'],
+['المغرب','عفريت الأطلس','fire','aoe',-6,12,7,'نار الجبل الغاضبة'],
+['نيجيريا','مامي واتا','water','heal',4,2,7,'روح الماء الشافية'],
+['إثيوبيا','أسد يهوذا الحارس','light','roar',38,0,8,'زئير يهز الجبال'],
+['كينيا','الناميليس','nature','charge',40,-4,7,'فهد بلا وجه يطارد'],
+['جنوب أفريقيا','التوكولوشي','dark','night',28,-18,7,'قزم الليل المخادع'],
+['مدغشقر','الليمور الملكي','nature','heal',50,-18,6,'روح الغابة الشافية'],
+['البرازيل','الكوروبيرا','nature','web',-52,-8,8,'حارس الأمازون المضلّل'],
+['المكسيك','كيتزالكواتل','light','fly',-102,10,9,'الأفعى المريّشة الطائرة'],
+['بيرو','أمارو','water','regen',-72,-14,7,'أفعى بحيرة تتجدد'],
+['أمريكا','الوينديغو','ice','night',-98,20,9,'روح الجوع والبرد'],
+['كندا','أوغوبوغو','water','shield',-110,26,7,'وحش البحيرة الحارس'],
+['البرتغال','كوكا التنين','fire','aoe',-9,17,7,'تنين الأنهار الناري'],
+];
+const TYPE={fire:'نار 🔥',ice:'ثلج ❄️',water:'ماء 🌊',nature:'طبيعة 🌿',dark:'ظلام 🌑',light:'نور ☀️',dead:'موتى 💀',stone:'حجر 🗿',spirit:'روح 👻'};
+const BEATS={fire:'ice',ice:'nature',nature:'water',water:'fire',light:'dark',dark:'spirit',spirit:'dead',dead:'stone',stone:'nature'};
+const ABIL={night:'قوة الليل',moon:'اكتمال القمر',petrify:'التحجير',regen:'التجدد',charge:'الاندفاع',aoe:'ضربة شاملة',blizzard:'العاصفة الثلجية',crush:'السحق',possess:'التلبّس',curse:'اللعنة والبعث',rebirth:'البعث الأقوى',fly:'الطيران',heal:'الشفاء',poison:'السم',steal:'النهب',shield:'الدرع الحجري',roar:'الصرخة',web:'التضليل'};
+// فينيق خاص: نضيفه كقدرة لمصر؟ لا — الفينيق لليونان بديل؟ نبقيه حدث بعث عام + كائن البرتغال نار. أضف فينيق كترقية بطل.
+const COL=[0xffd23f,0xef476f,0x06d6a0,0x118ab2,0xf78c6b,0x9b5de5,0x00bbf9,0xf15bb5,0x8ac926,0xff9f1c,0x6a4c93,0x1982c4,0xd62828,0x2a9d8f,0xe76f51,0x4361ee,0x7209b7,0x3a86ff,0xfb5607,0xff006e,0x8338ec,0x06ffa5,0xffbe0b,0x5f0f40,0x0f4c5c,0x9a3412,0x166534,0x7c2d12,0x1e40af,0x86198f,0x155e75,0xa16207,0x9f1239,0x365314,0x4c1d95,0x0e7490,0xb45309,0xbe185d];
+let S=null; // حالة اللعبة
+function newState(player){
+ const terr=T.map((t,i)=>({i,name:t[0],creature:t[1],type:t[2],abil:t[3],x:t[4],z:t[5],base:t[6],desc:t[7],
+   owner:i,army:ri(14,26)+(i===player?14:0),level:1,reborn:false}));
+ // الجيران: أقرب 4 ضمن مسافة
+ terr.forEach(a=>{a.nb=terr.filter(b=>b!==a).map(b=>[Math.hypot(a.x-b.x,a.z-b.z),b.i]).sort((p,q)=>p[0]-q[0]).slice(0,4).map(p=>p[1])});
+ terr.forEach(a=>a.nb.forEach(j=>{if(!terr[j].nb.includes(a.i))terr[j].nb.push(a.i)}));
+ return {player,terr,ess:60,gold:40,round:1,phase:'day',moon:0,allies:[],rel:{},over:false,log:[],heroLvl:1};
+}
+const owned=()=>S.terr.filter(t=>t.owner===S.player);
+const save=()=>{try{localStorage.setItem('arshSaveV1',JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem('arshSaveV1'))}catch(e){return null}};
+/* ===== الصوت المولد ===== */
+let AC=null,soundOn=true;
+function tone(f,d=.18,type='sine',g=.12,slide=0){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),AC.currentTime+d);
+ v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+ o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={click:()=>tone(660,.07,'triangle',.06),coin:()=>{tone(990,.1,'square',.05);setTimeout(()=>tone(1320,.14,'square',.05),80)},
+ hit:()=>tone(140,.22,'sawtooth',.14,-90),boom:()=>tone(70,.5,'sawtooth',.18,-40),
+ win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.28,'triangle',.12),i*130)),
+ lose:()=>[400,320,240,160].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.1),i*150)),
+ roar:()=>tone(90,.7,'sawtooth',.16,120),magic:()=>tone(880,.4,'sine',.1,660)};
+/* ===== Three.js ===== */
+const canvas=$('c'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b1026,160,340);
+const camera=new THREE.PerspectiveCamera(50,1,.1,600);
+let cam={tx:10,tz:6,dist:95,ang:.0,tilt:.92};
+function applyCam(){const y=Math.sin(cam.tilt)*cam.dist,h=Math.cos(cam.tilt)*cam.dist;
+ camera.position.set(cam.tx+Math.sin(cam.ang)*h,y,cam.tz+Math.cos(cam.ang)*h);camera.lookAt(cam.tx,0,cam.tz)}
+const sun=new THREE.DirectionalLight(0xffe6b0,2.4);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;
+scene.add(sun);scene.add(new THREE.HemisphereLight(0xbcd7ff,0x2a2118,.75));
+const moonLight=new THREE.DirectionalLight(0x9db8ff,.0);scene.add(moonLight);
+const sunBall=new THREE.Mesh(new THREE.SphereGeometry(4,20,20),new THREE.MeshBasicMaterial({color:0xffd76a}));scene.add(sunBall);
+const moonBall=new THREE.Mesh(new THREE.SphereGeometry(3,20,20),new THREE.MeshBasicMaterial({color:0xe8eeff}));scene.add(moonBall);
+// نجوم
+{const g=new THREE.BufferGeometry(),p=[];for(let i=0;i<900;i++){const a=rnd(0,6.28),e=rnd(.15,1.4),r=260;
+ p.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
+ g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+ scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.1,sizeAttenuation:false,transparent:true,opacity:.85})))}
+// محيط
+const oceanMat=new THREE.MeshStandardMaterial({color:0x0d3b66,roughness:.25,metalness:.55});
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(340,220,48,32),oceanMat);
+ocean.rotation.x=-Math.PI/2;ocean.position.y=-.55;ocean.receiveShadow=true;scene.add(ocean);
+// قارات مبسطة (مضلعات أصلية تقريبية)
+const LAND=[
+ [[-168,66],[-140,70],[-120,72],[-95,70],[-80,73],[-65,62],[-55,52],[-65,45],[-70,42],[-74,38],[-76,34],[-81,31],[-81,26],[-84,30],[-90,29],[-97,26],[-97,22],[-94,18],[-87,16],[-83,9],[-79,9],[-83,15],[-90,14],[-97,16],[-105,20],[-110,24],[-114,30],[-117,33],[-122,37],[-124,46],[-130,55],[-150,60],[-165,60]],
+ [[-79,9],[-72,12],[-64,10],[-52,5],[-44,-3],[-35,-8],[-39,-15],[-40,-22],[-48,-26],[-53,-33],[-58,-39],[-65,-41],[-65,-47],[-69,-52],[-71,-54],[-74,-50],[-73,-40],[-72,-30],[-70,-20],[-70,-15],[-75,-10],[-80,-5],[-80,1],[-77,4]],
+ [[-17,15],[-10,31],[0,36],[10,37],[20,32],[30,31],[35,28],[38,22],[43,12],[48,11],[51,12],[48,5],[42,-2],[40,-10],[36,-18],[33,-26],[28,-33],[20,-35],[17,-29],[14,-22],[12,-15],[13,-8],[9,-1],[9,4],[3,6],[-3,5],[-8,5],[-13,8],[-17,12]],
+ [[-9,37],[-9,43],[-2,49],[0,51],[5,53],[8,55],[8,57],[12,56],[18,56],[21,60],[25,66],[30,70],[45,68],[60,69],[80,73],[105,77],[130,72],[155,70],[178,66],[178,62],[162,60],[156,52],[142,50],[140,40],[129,33],[122,31],[120,25],[110,20],[108,12],[104,6],[100,7],[98,13],[94,17],[91,22],[88,22],[85,19],[80,15],[77,8],[72,20],[66,25],[61,25],[57,27],[52,26],[50,29],[48,30],[44,29],[42,36],[36,36],[30,36],[27,37],[23,36],[19,40],[15,38],[12,44],[7,44],[3,43],[0,39],[-2,37]],
+ [[113,-22],[114,-28],[115,-34],[118,-35],[124,-33],[130,-32],[135,-35],[138,-36],[140,-38],[145,-38],[150,-37],[153,-30],[153,-25],[151,-20],[149,-18],[146,-19],[143,-14],[142,-11],[140,-17],[136,-15],[135,-12],[132,-11],[129,-14],[125,-16],[121,-18],[117,-20]],
+ [[130,31],[133,34],[137,35],[140,36],[141,40],[142,44],[140,43],[139,38],[136,34],[132,33],[130,32]],
+ [[-58,64],[-52,60],[-44,60],[-40,63],[-32,68],[-22,70],[-20,76],[-30,80],[-50,80],[-58,76]],
+ [[43,-12],[49,-13],[50,-16],[47,-24],[45,-25],[44,-20],[43,-17]],
+ [[95,5],[100,0],[105,-5],[110,-7],[115,-8],[120,-9],[125,-9],[130,-3],[135,-2],[140,-3],[145,-5],[150,-9],[147,-9],[140,-8],[133,-4],[126,-2],[119,-1],[112,1],[105,3],[98,5]],
+];
+const landTex=new THREE.TextureLoader().load('assets/sand_diff.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.08,.08)});
+LAND.forEach(poly=>{const sh=new THREE.Shape();poly.forEach((p,i)=>i?sh.lineTo(p[0],-p[1]):sh.moveTo(p[0],-p[1]));
+ const g=new THREE.ExtrudeGeometry(sh,{depth:1.1,bevelEnabled:true,bevelThickness:.35,bevelSize:.5,bevelSegments:1});
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:landTex,color:0xc4d68a,roughness:.95}));
+ m.rotation.x=Math.PI/2;m.position.y=1.15;m.castShadow=m.receiveShadow=true;scene.add(m)});
+// شبكة حدود أقاليم تقريبية: دوائر ملونة
+const terrGroup=new THREE.Group();scene.add(terrGroup);
+const markers=[],creatures=[],rings=[];
+function mat(c,r=.6,m=.15){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m})}
+function box(w,h,d,c){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.castShadow=true;return o}
+function sph(r,c){const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat(c,.55,.2));o.castShadow=true;return o}
+function cone(r,h,c){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(c));o.castShadow=true;return o}
+function cyl(rt,rb,h,c){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat(c));o.castShadow=true;return o}
+/* مجسم كائن مفصّل حسب النوع/القدرة */
+function makeCreature(t,scale=1){
+ const g=new THREE.Group();const c=COL[t.i%COL.length];
+ const dark=new THREE.Color(c).multiplyScalar(.55).getHex(),lite=new THREE.Color(c).lerp(new THREE.Color(0xffffff),.45).getHex();
+ const body=sph(1.05,c);body.scale.set(1,.92,1.25);body.position.y=1.25;g.add(body);
+ const head=sph(.72,lite);head.position.set(0,2.15,1.05);g.add(head);
+ [-.28,.28].forEach(x=>{const e=sph(.13,0x111111);e.position.set(x,2.3,1.68);g.add(e);
+   const gl=sph(.05,0xffe27a);gl.position.set(x,2.34,1.79);g.add(gl)});
+ const jaw=box(.8,.22,.7,dark);jaw.position.set(0,1.82,1.35);g.add(jaw);
+ for(let i=-2;i<=2;i++){const f=cone(.07,.3,0xffffff);f.rotation.x=Math.PI;f.position.set(i*.17,1.62,1.62);g.add(f)}
+ // أرجل/مخالب
+ [[-.62,.62],[.62,.62],[-.62,-.72],[.62,-.72]].forEach(p=>{const l=cyl(.2,.3,1.15,dark);l.position.set(p[0],.58,p[1]);g.add(l);
+   const cl=cone(.16,.5,lite);cl.rotation.x=Math.PI/2.3;cl.position.set(p[0],.12,p[1]+.35);g.add(cl)});
+ const tail=cyl(.09,.3,1.9,dark);tail.rotation.x=1.15;tail.position.set(0,1.25,-1.55);g.add(tail);
+ const tailTip=cone(.32,.8,c);tailTip.rotation.x=-1.9;tailTip.position.set(0,1.95,-2.35);g.add(tailTip);
+ // أجنحة للطائرين/التنانين
+ if(['fly','aoe'].includes(t.abil)||['fire','light'].includes(t.type)){
+  [-1,1].forEach(s=>{const w=new THREE.Group();
+   for(let i=0;i<3;i++){const f=box(1.7-i*.35,.07,.75-i*.14,i?dark:c);
+     f.position.set(s*(.95+i*.55),i*.16,-.25-i*.3);f.rotation.z=s*(.35+i*.22);w.add(f)}
+   w.position.set(s*.55,1.95,-.2);w.name='wing'+s;g.add(w)})}
+ // قرون/أذن/تاج حسب القدرة
+ if(['charge','crush'].includes(t.abil)){[-1,1].forEach(s=>{const h=cone(.18,1.15,0xf3e5c3);
+   h.rotation.z=s*1.25;h.position.set(s*.85,2.45,1.0);g.add(h)})}
+ else if(t.abil==='petrify'){for(let i=0;i<7;i++){const a=i/7*6.28,sn=cyl(.06,.1,.85,0x3f9e4d);
+   sn.position.set(Math.cos(a)*.45,2.85,1.05+Math.sin(a)*.4);sn.rotation.z=Math.cos(a)*.6;sn.rotation.x=-Math.sin(a)*.6;g.add(sn);
+   const hd=sph(.15,0x57c96b);hd.position.set(Math.cos(a)*.72,3.28,1.05+Math.sin(a)*.62);g.add(hd)}}
+ else if(t.type==='dead'){const crown=cyl(.55,.62,.4,0xffc93c);crown.position.set(0,2.92,1.05);g.add(crown);
+   for(let i=0;i<5;i++){const a=i/5*6.28,sp=cone(.11,.45,0xffc93c);sp.position.set(Math.cos(a)*.5,3.3,1.05+Math.sin(a)*.5);g.add(sp)}
+   [-1,1].forEach(s=>{const band=box(.34,1.5,.12,0xf5ecd7);band.rotation.z=s*.5;band.position.set(s*.95,1.2,.4);g.add(band)})}
+ else if(t.type==='ice'||t.abil==='blizzard'){for(let i=0;i<5;i++){const ic=cone(.2,1.0-i*.12,0xbfe9ff);
+   ic.position.set(0,2.25,-.9+i*.55);ic.rotation.x=-.35;g.add(ic)}}
+ else if(t.type==='water'){[-1,1].forEach(s=>{const fin=cone(.42,1.25,0x37b6ff);
+   fin.scale.z=.28;fin.rotation.z=s*1.1;fin.position.set(s*1.05,1.7,-.1);g.add(fin)});
+   for(let i=0;i<4;i++){const tn=cyl(.08,.16,1.3,c);tn.position.set(-.6+i*.4,.55,-1.35);tn.rotation.x=.7;g.add(tn)}}
+ else if(t.type==='dark'){[-1,1].forEach(s=>{const ear=cone(.2,.85,dark);ear.position.set(s*.42,2.95,1.0);ear.rotation.z=s*-.25;g.add(ear)});
+   const cape=box(1.7,2.0,.1,0x1a1033);cape.position.set(0,1.45,-1.05);cape.rotation.x=.25;g.add(cape)}
+ else if(t.type==='spirit'){body.material.transparent=true;body.material.opacity=.78;head.material.transparent=true;head.material.opacity=.85;
+   const orb=sph(.3,0xaef3ff);orb.position.set(1.25,2.3,.8);orb.name='orb';g.add(orb)}
+ else if(t.type==='nature'){for(let i=0;i<6;i++){const lf=cone(.24,.8,0x2e7d32);
+   lf.position.set(rnd(-.7,.7),2.15,rnd(-.9,.7));lf.rotation.set(rnd(-.5,.5),0,rnd(-.5,.5));g.add(lf)}}
+ else if(t.type==='stone'){for(let i=0;i<5;i++){const rk=box(rnd(.35,.6),rnd(.35,.7),rnd(.35,.6),0x8d8d99);
+   rk.position.set(rnd(-.8,.8),rnd(1.7,2.3),rnd(-1,.6));rk.rotation.set(rnd(0,3),rnd(0,3),0);g.add(rk)}}
+ else if(t.type==='light'){const halo=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,10,28),
+   new THREE.MeshBasicMaterial({color:0xffe27a}));halo.rotation.x=Math.PI/2.4;halo.position.set(0,3.15,1.05);g.add(halo)}
+ // هالة نوع
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(1.55,.06,8,40),
+  new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75}));
+ aura.rotation.x=Math.PI/2;aura.position.y=.18;g.add(aura);g.userData.aura=aura;
+ g.scale.setScalar(scale);g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+ return g;
+}
+function buildMarkers(){
+ terrGroup.clear();markers.length=0;creatures.length=0;rings.length=0;
+ S.terr.forEach(t=>{
+  const col=COL[t.owner%COL.length];
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(2.55,2.85,.5,28),mat(col,.5,.3));
+  disc.position.set(t.x,1.35,-t.z);disc.receiveShadow=true;disc.userData.i=t.i;terrGroup.add(disc);markers.push(disc);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.8,.13,8,40),
+   new THREE.MeshBasicMaterial({color:t.owner===S.player?0xffd23f:0xffffff,transparent:true,opacity:t.owner===S.player?.95:.28}));
+  ring.rotation.x=Math.PI/2;ring.position.set(t.x,1.66,-t.z);terrGroup.add(ring);rings.push(ring);
+  const cr=makeCreature(t,.98);cr.position.set(t.x,1.6,-t.z);cr.rotation.y=rnd(0,6.28);
+  cr.userData={i:t.i,phase:rnd(0,6.28),baseY:1.6};terrGroup.add(cr);creatures.push(cr);
+  // برج عاصمة
+  const tw=cyl(.42,.6,2.6,0xe8dcc0);tw.position.set(t.x+2.35,2.7,-t.z+1.9);terrGroup.add(tw);
+  const roof=cone(.75,1.0,col);roof.position.set(t.x+2.35,4.5,-t.z+1.9);terrGroup.add(roof);
+ });
+}
+function refreshColors(){S.terr.forEach((t,i)=>{markers[i].material.color.setHex(COL[t.owner%COL.length]);
+ rings[i].material.color.setHex(t.owner===S.player?0xffd23f:(S.allies.includes(t.owner)?0x5ad06e:0xffffff));
+ rings[i].material.opacity=t.owner===S.player?.95:(S.allies.includes(t.owner)?.8:.28)})}
+/* جسيمات */
+const parts=[];
+function burst(x,y,z,color,n=26,sp=7){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(rnd(.09,.24),8,6),
+ new THREE.MeshBasicMaterial({color}));m.position.set(x,y,z);
+ m.userData.v=new THREE.Vector3(rnd(-sp,sp),rnd(2,sp),rnd(-sp,sp));scene.add(m);parts.push(m)}}
+/* خطوط هجوم متحركة */
+const arcs=[];
+function arc(a,b,color){const pts=[];for(let i=0;i<=24;i++){const u=i/24;
+ pts.push(new THREE.Vector3(a.x+(b.x-a.x)*u,2.2+Math.sin(u*Math.PI)*7,-(a.z+(b.z-a.z)*u)))}
+ const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+  new THREE.LineBasicMaterial({color,transparent:true,opacity:.95}));scene.add(l);arcs.push({l,t:0});return l}
+/* ===== واجهة ومنطق ===== */
+let sel=null,chosen=0,busy=false,dayT=.32; // dayT 0..1 دورة شمس
+function toast(m,ms=2600){const e=$('toast');e.textContent=m;e.style.display='block';
+ clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms)}
+function log(m){S.log.unshift('ج'+S.round+' '+(S.phase==='day'?'☀️':'🌙')+' '+m);S.log=S.log.slice(0,14);
+ $('log').style.display='block';$('log').innerHTML=S.log.join('<br>')}
+function phaseName(){return S.phase==='day'?'☀️ نهار':'🌙 ليل '+['🌑','🌒','🌓','🌔','🌕'][S.moon]}
+function hud(){$('hCountry').textContent=T[S.player][0]+' • '+T[S.player][1];
+ $('hEss').textContent='✨ '+S.ess;$('hGold').textContent='🪙 '+S.gold;
+ $('hLand').textContent='🗺 '+owned().length+'/'+S.terr.length;$('hPhase').textContent=phaseName()+' • جولة '+S.round}
+function powerMul(t,foe){
+ let m=1,notes=[];
+ if(BEATS[t.type]===foe.type){m*=1.45;notes.push(TYPE[t.type]+' يضاد '+TYPE[foe.type]+' +٤٥٪')}
+ if(BEATS[foe.type]===t.type){m*=.7;notes.push(TYPE[foe.type]+' يضادك −٣٠٪')}
+ if(t.abil==='night'){if(S.phase==='night'){m*=1.6;notes.push('قوة الليل +٦٠٪')}else{m*=.55;notes.push('يذبل نهارًا −٤٥٪')}}
+ if(t.abil==='moon'){if(S.phase==='night'){const b=.7+S.moon*.35;m*=b;notes.push('القمر ×'+b.toFixed(2))}else{m*=.7;notes.push('بلا قمر −٣٠٪')}}
+ if(t.abil==='curse'&&S.phase==='night'){m*=1.25;notes.push('لعنة الليل +٢٥٪')}
+ if(t.reborn){m*=1.5;notes.push('بعث أقوى +٥٠٪')}
+ return{m,notes};
+}
+function select(i){sel=i;const t=S.terr[i],mine=t.owner===S.player,ally=S.allies.includes(t.owner);
+ $('panel').style.display='block';
+ $('pTitle').textContent=(mine?'👑 ':ally?'🤝 ':'')+t.name+' — '+t.creature;
+ $('pDesc').innerHTML=TYPE[t.type]+' • '+ABIL[t.abil]+': '+t.desc+'<br>⚔️ جيش '+t.army+' • مستوى '+t.level+
+  ' • الحاكم: '+T[t.owner][0]+(ally?' (حليف)':'')+'<br>الجيران: '+t.nb.map(j=>S.terr[j].name).join('، ');
+ const A=$('acts');A.innerHTML='';
+ const btn=(label,fn,cls='',dis=false)=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.disabled=dis;
+  b.onclick=()=>{sfx.click();fn()};A.appendChild(b);return b};
+ if(mine){
+  btn('➕ جنّد +١٢ (✨٢٠)',()=>{if(S.ess<20)return toast('جوهر غير كافٍ');S.ess-=20;t.army+=12;sfx.coin();
+    burst(t.x,4,-t.z,0xffd23f,18,4);hud();select(i);save()});
+  btn('⬆️ طوّر الكائن (🪙٣٠)',()=>{if(S.gold<30)return toast('ذهب غير كافٍ');S.gold-=30;t.level++;t.army+=8;sfx.magic();
+    toast(t.creature+' صار مستوى '+t.level);hud();select(i);save()});
+  const foes=t.nb.map(j=>S.terr[j]).filter(n=>n.owner!==S.player&&!S.allies.includes(n.owner));
+  if(foes.length)btn('⚔️ اهجم على جار…',()=>showTargets(t,foes),'danger');
+  else btn('🕊 لا عدو مجاور',()=>{},'alt',true);
+ }else if(ally){
+  btn('💔 انقض التحالف',()=>{S.allies=S.allies.filter(a=>a!==t.owner);log('نقضت تحالف '+T[t.owner][0]);
+    refreshColors();select(i);save()},'danger');
+  btn('🎁 هدية ✨١٥ (+علاقة)',()=>{if(S.ess<15)return toast('جوهر غير كافٍ');S.ess-=15;
+    S.rel[t.owner]=(S.rel[t.owner]||0)+2;sfx.coin();toast('ازدادت ثقة '+T[t.owner][0]);hud();save()},'alt');
+ }else{
+  const from=owned().filter(o=>o.nb.includes(i));
+  if(from.length)btn('⚔️ اغزُ من '+from[0].name,()=>battle(from[0],t),'danger');
+  else btn('🧭 لا حدود مشتركة',()=>toast('اغزُ الأقاليم المجاورة أولًا'),'alt');
+  btn('🤝 اعرض تحالفًا',()=>proposeAlly(t.owner),'alt');
+  btn('🕵️ تجسس (🪙١٠)',()=>{if(S.gold<10)return toast('ذهب غير كافٍ');S.gold-=10;
+    toast(t.name+': جيش '+t.army+'، أضعف '+(S.phase==='day'&&t.abil==='night'?'الآن نهارًا!':'ليلًا'));hud();save()},'alt');
+ }
+ btn('✖ إغلاق',()=>{$('panel').style.display='none';sel=null},'alt');
+}
+function showTargets(t,foes){const A=$('acts');A.innerHTML='';
+ foes.forEach(f=>{const b=document.createElement('button');b.className='danger';
+  const pm=powerMul(t,f);b.textContent='⚔️ '+f.name+' ('+f.creature+' '+f.army+')';
+  b.title=pm.notes.join('، ');b.onclick=()=>battle(t,f);A.appendChild(b)});
+ const back=document.createElement('button');back.className='alt';back.textContent='رجوع';
+ back.onclick=()=>select(t.i);A.appendChild(back);
+ $('pDesc').innerHTML='اختر هدف الغزو من '+t.name+' (جيشك '+t.army+'). راعِ المضادات وطور القمر!'}
+function proposeAlly(owner){const rel=(S.rel[owner]||0)+rnd(-2,3)+(owned().length>8?1:0);
+ if(rel>=1){S.allies.push(owner);sfx.win();log('🤝 تحالف مع '+T[owner][0]);toast('قبلت '+T[owner][0]+' التحالف 🤝')}
+ else{S.rel[owner]=(S.rel[owner]||0)-1;sfx.lose();toast('رفضت '+T[owner][0]+' التحالف… قوِّ علاقتك بالهدايا')}
+ refreshColors();if(sel!=null)select(sel);save()}
+/* معركة متحركة */
+function battle(att,def,onDone){
+ if(busy)return;busy=true;$('panel').style.display='none';
+ const pmA=powerMul(att,def),pmD=powerMul(def,att);
+ let hpA=att.army*10*(1+att.level*.12),hpD=def.army*10*(1+def.level*.12);
+ const maxA=hpA,maxD=hpD;let petrified=0,possessed=false,rebornUsed=false,round=0;
+ arc(att,def,0xffd23f);sfx.roar();
+ cam.tx=(att.x+def.x)/2;cam.tz=-(att.z+def.z)/2;cam.dist=clamp(Math.hypot(att.x-def.x,att.z-def.z)*2.2,34,70);
+ // نسختا قتال كبيرتان
+ const A=makeCreature(att,1.9),D=makeCreature(def,1.9);
+ const mx=(att.x+def.x)/2,mz=-(att.z+def.z)/2;
+ A.position.set(mx-7,2.2,mz);A.rotation.y=Math.PI/2;D.position.set(mx+7,2.2,mz);D.rotation.y=-Math.PI/2;
+ scene.add(A,D);
+ $('battleBar').style.display='block';
+ $('bTitle').textContent='⚔️ '+att.name+' يغزو '+def.name;
+ $('bAName').textContent=att.creature+' ('+TYPE[att.type]+')';$('bDName').textContent=def.creature+' ('+TYPE[def.type]+')';
+ $('bNote').textContent=[...pmA.notes,...pmD.notes].join(' • ')||'قتال متكافئ';
+ const iv=setInterval(()=>{
+  round++;
+  const hit=(src,pm,abil)=>{
+   let dmg=rnd(45,95)*pm.m*(1+src.level*.1);
+   if(abil==='aoe')dmg*=1.35;if(abil==='charge'&&round===1)dmg*=1.8;
+   if(abil==='crush')dmg*=1.25;if(abil==='poison')dmg*=1.15;if(abil==='roar')dmg*=1.1;
+   return dmg};
+  // المهاجم يضرب
+  if(petrified>0){petrified--;$('bNote').textContent='🗿 '+att.creature+' متحجّر!'}
+  else{let d=hit(att,pmA,att.abil);
+   if(att.abil==='petrify'&&Math.random()<.4){$('bNote').textContent='🗿 نظرة الغورغون جمّدت '+def.creature;d*=1.5;def._stun=1}
+   if(att.abil==='possess'&&!possessed&&Math.random()<.35){possessed=true;d+=hpD*.18;
+     $('bNote').textContent='👻 تلبّس! جزء من جيش العدو انقلب عليه'}
+   if(def.abil==='shield')d*=.62;
+   if(def.abil==='blizzard'&&S.phase==='night')d*=.7;
+   hpD-=d;burst(mx+7,5,mz,0xff8a5c,16,6);sfx.hit();
+   A.position.x=mx-7+Math.sin(round*2.2)*1.6}
+  // المدافع يرد
+  if(hpD>0&&!def._stun){let d=hit(def,pmD,def.abil);
+   if(def.abil==='petrify'&&Math.random()<.35){petrified=1;$('bNote').textContent='🗿 تحجّرت قواتك!'}
+   if(att.abil==='shield')d*=.62;
+   hpA-=d;burst(mx-7,5,mz,0x7ac7ff,14,6);D.position.x=mx+7-Math.sin(round*2.2)*1.6}
+  def._stun=0;
+  if(att.abil==='regen'||att.abil==='heal')hpA=Math.min(maxA,hpA+maxA*.05);
+  if(def.abil==='regen'||def.abil==='heal')hpD=Math.min(maxD,hpD+maxD*.05);
+  if(att.abil==='curse')hpA=Math.min(maxA,hpA+maxA*.04);
+  // بعث الفينيق/المومياء: المدافع أو المهاجم يعود أقوى مرة
+  if(hpD<=0&&!rebornUsed&&(def.abil==='curse'||def.type==='fire')&&Math.random()<.65){
+    rebornUsed=true;hpD=maxD*.55;def.reborn=true;burst(mx+7,6,mz,0xffc93c,50,9);sfx.magic();
+    $('bNote').textContent='🔥 بعث '+def.creature+' من رماده أقوى!';}
+  if(hpA<=0&&!rebornUsed&&(att.abil==='curse'||att.type==='fire')&&Math.random()<.65){
+    rebornUsed=true;hpA=maxA*.55;att.reborn=true;burst(mx-7,6,mz,0xffc93c,50,9);sfx.magic();
+    $('bNote').textContent='🔥 بعث '+att.creature+' من رماده أقوى!';}
+  $('bA').style.width=clamp(hpA/maxA*100,0,100)+'%';$('bD').style.width=clamp(hpD/maxD*100,0,100)+'%';
+  if(hpA<=0||hpD<=0||round>14){
+   clearInterval(iv);scene.remove(A,D);$('battleBar').style.display='none';busy=false;
+   const win=hpD<=0||(round>14&&hpA/maxA>hpD/maxD);
+   att.army=Math.max(4,Math.round(att.army*clamp(hpA/maxA,.12,1)));
+   if(win){const loot=ri(18,40);def.owner=att.owner;def.army=Math.max(6,Math.round(att.army*.45));
+     att.army=Math.max(4,Math.round(att.army*.55));
+     if(att.owner===S.player){S.gold+=loot;S.ess+=12;sfx.win();log('🏆 غزوت '+def.name+' (+🪙'+loot+')');
+       toast('🏆 سقطت '+def.name+'! +🪙'+loot)}
+     else if(def.i===S.player||owned().length===0){/* خسارة عاصمة */}
+     burst(def.x,6,-def.z,0xffd23f,60,10);
+   }else{def.army=Math.max(4,Math.round(def.army*clamp(hpD/maxD,.15,1)));
+     if(att.owner===S.player){sfx.lose();log('💀 صُدّ هجومك على '+def.name);toast('💀 صمدت '+def.name)}
+     if(att.abil==='steal'){} }
+   if(att.abil==='steal'&&att.owner===S.player){S.ess+=10;log('🕵️ نهب كائنك ✨١٠')}
+   refreshColors();hud();save();checkEnd();
+   if(onDone)onDone(win);
+  }
+ },620);
+}
+/* ذكاء الخصوم */
+function aiTurn(){
+ const owners=[...new Set(S.terr.map(t=>t.owner))].filter(o=>o!==S.player);
+ owners.forEach(o=>{
+  const mine=S.terr.filter(t=>t.owner===o);if(!mine.length)return;
+  mine.forEach(t=>t.army+=ri(1,4));
+  if(Math.random()<.55){ // هجوم
+   const opts=[];
+   mine.forEach(t=>t.nb.forEach(j=>{const n=S.terr[j];
+     if(n.owner!==o&&!S.allies.includes(o)&&!(n.owner===S.player&&S.allies.includes(o)))
+       opts.push([t.army-n.army+rnd(-8,14)+(n.owner===S.player?-4:4),t,n])}));
+   opts.sort((a,b)=>b[0]-a[0]);
+   if(opts.length&&opts[0][0]>-2){const[,t,n]=opts[0];
+     if(n.owner===S.player)toast('⚠️ '+T[o][0]+' يهاجم '+n.name+'!');
+     battle(t,n);return}}
+ });
+ // دخل الحلفاء
+ if(S.allies.length){S.ess+=S.allies.length*4;log('🤝 الحلفاء أمدّوك ✨'+(S.allies.length*4))}
+}
+const EVENTS=[
+ ['🌕 اكتمال غريب','القمر يفيض بالجوهر. طقس لكائنك أم بيع للسوق؟',
+  [['طقس ✨+٣٥',()=>S.ess+=35],['بيع 🪙+٤٥',()=>S.gold+=45]]],
+ ['🧙 عرّافة متجولة','تعرض رؤية عن أضعف جيرانك مقابل ذهب.',
+  [['ادفع 🪙١٥',()=>{if(S.gold>=15){S.gold-=15;const f=owned().flatMap(o=>o.nb).map(j=>S.terr[j]).filter(t=>t.owner!==S.player).sort((a,b)=>a.army-b.army)[0];if(f)toast('أضعف جار: '+f.name+' جيشه '+f.army)}else toast('لا ذهب')}],['ارفض',()=>{}]]],
+ ['🔥 فينيق عابر','فينيق أسطوري يحوم فوق عاصمتك. إطعامه جوهرًا قد يمنح كائنك بعثًا أقوى.',
+  [['أطعم ✨٢٥',()=>{if(S.ess>=25){S.ess-=25;const c=S.terr[S.player];c.reborn=true;toast('🔥 نال '+c.creature+' نعمة البعث الأقوى')}else toast('جوهر غير كافٍ')}],['دعه يرحل',()=>{}]]],
+ ['⚖️ وفد سلام','دولة مجاورة تعرض هدنة وتبادلًا تجاريًا.',
+  [['اقبل 🪙+٣٠',()=>S.gold+=30],['ارفض وهدد',()=>{S.ess+=15;toast('خافوا وأرسلوا ✨١٥')}]]],
+ ['🌋 ثوران بركان','بركان قرب حدودك يهدد إقليمًا. إخلاء مكلف أو مخاطرة.',
+  [['إخلاء 🪙٢٠',()=>S.gold=Math.max(0,S.gold-20)],['خاطر',()=>{if(Math.random()<.5){const t=pick(owned());t.army=Math.max(4,t.army-10);toast('خسر '+t.name+' ١٠ جنود')}else toast('نجوت!')}]]],
+];
+function maybeEvent(){if(Math.random()<.45||S.over)return;const e=pick(EVENTS);
+ $('evTitle').textContent=e[0];$('evText').textContent=e[1];const B=$('evBtns');B.innerHTML='';
+ e[2].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;
+  b.onclick=()=>{fn();sfx.coin();$('eventOv').classList.add('hidden');hud();save()};B.appendChild(b)});
+ $('eventOv').classList.remove('hidden')}
+function endRound(){
+ if(busy||S.over)return;sfx.click();
+ // دخل
+ const inc=owned().length*3+8;S.ess+=inc;S.gold+=owned().length*2+5;
+ owned().forEach(t=>t.army+=2);
+ aiTurn();
+ if(S.phase==='day'){S.phase='night';dayT=.78;toast('🌙 حلّ الليل — كائنات الظلام في أوجها')}
+ else{S.phase='day';dayT=.3;S.round++;S.moon=(S.moon+1)%5;
+   toast('☀️ جولة '+S.round+' — القمر القادم '+['🌑','🌒','🌓','🌔','🌕'][S.moon])}
+ log('دخل ✨+'+inc);hud();save();checkEnd();setTimeout(maybeEvent,900);
+}
+function checkEnd(){
+ if(S.over)return;const n=owned().length;
+ if(n>=Math.ceil(S.terr.length*.7)){S.over=true;sfx.win();
+  $('endTitle').textContent='👑 سيطرة عالمية!';
+  $('endText').innerHTML='حكمت '+n+' من '+S.terr.length+' إقليمًا في '+S.round+' جولة.<br>جلس '+T[S.player][1]+' على عرش الأساطير، وخضعت كائنات العالم.';
+  $('endOv').classList.remove('hidden');localStorage.removeItem('arshSaveV1')}
+ else if(n===0){S.over=true;sfx.lose();
+  $('endTitle').textContent='💀 سقط عرشك';
+  $('endText').textContent='ابتلعت كائنات العالم دولتك في الجولة '+S.round+'. الأسطورة تُروى… وحرب جديدة تنتظر.';
+  $('endOv').classList.remove('hidden');localStorage.removeItem('arshSaveV1')}
+}
+$('endBtn').onclick=endRound;
+$('againBtn').onclick=()=>location.reload();
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇'};
+$('howBtn').onclick=()=>{const h=$('howText');h.style.display=h.style.display==='none'?'block':'none'};
+$('apkBtn').onclick=()=>{location.href='apk/arsh-alasatir-ar.apk'};
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('apkBtn').style.display='none';
+/* اختيار الدولة */
+const cg=$('countries');
+T.forEach((t,i)=>{const d=document.createElement('div');d.className='country'+(i===0?' sel':'');
+ d.innerHTML='<b>'+t[0]+'</b><span>'+t[1]+' • '+TYPE[t[2]]+'</span><span>'+t[7]+'</span>';
+ d.onclick=()=>{chosen=i;sfx.click();cg.querySelectorAll('.country').forEach(e=>e.classList.remove('sel'));d.classList.add('sel')};
+ cg.appendChild(d)});
+const saved=load();if(saved&&!saved.over)$('continueBtn').classList.remove('hidden');
+function startGame(state){S=state;buildMarkers();refreshColors();hud();
+ $('start').classList.add('hidden');
+ const cap=S.terr[S.player];cam.tx=cap.x;cam.tz=-cap.z;cam.dist=84;
+ log('بدأت حرب '+T[S.player][0]+' بكائن '+T[S.player][1]);
+ toast('اضغط إقليمك 👑 ثم اغزُ جارًا — أو أنهِ الجولة',4200);save()}
+$('playBtn').onclick=()=>{sfx.roar();startGame(newState(chosen))};
+$('continueBtn').onclick=()=>{const s=load();if(s)startGame(s)};
+/* تحكم: سحب/قرص/ضغط */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let drag=null,pinch=0,moved=0;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);
+ cam.ang-=dx*.005;cam.tilt=clamp(cam.tilt+dy*.003,.35,1.35);drag={x:e.clientX,y:e.clientY}});
+canvas.addEventListener('pointerup',e=>{drag=null;
+ if(moved>7||!S||busy)return;
+ ptr.x=(e.clientX/innerWidth)*2-1;ptr.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(ptr,camera);
+ const hit=ray.intersectObjects(markers)[0];
+ if(hit){sfx.click();select(hit.object.userData.i);
+   const t=S.terr[hit.object.userData.i];burst(t.x,4.5,-t.z,0xffffff,10,3)}});
+canvas.addEventListener('wheel',e=>{e.preventDefault();cam.dist=clamp(cam.dist*(e.deltaY>0?1.12:.89),26,150)},{passive:false});
+canvas.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();
+ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+ if(pinch)cam.dist=clamp(cam.dist*pinch/d,26,150);pinch=d}},{passive:false});
+canvas.addEventListener('touchend',()=>pinch=0);
+/* حلقة */
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+S=newState(0);buildMarkers(); // خلفية حية خلف شاشة البداية
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ const t=now/1000;
+ // دورة شمس/قمر بطيئة + طور مرحلة
+ dayT=(dayT+dt*.004)%1;
+ const sa=dayT*Math.PI*2-Math.PI/2;
+ sun.position.set(Math.cos(sa)*140,Math.max(8,Math.sin(sa)*120),60);
+ sunBall.position.copy(sun.position).multiplyScalar(1.7);
+ const night=S&&S.phase==='night';
+ sun.intensity+= ((night?.35:2.4)-sun.intensity)*dt*2;
+ moonLight.intensity+=((night?1.1:0)-moonLight.intensity)*dt*2;
+ moonLight.position.set(-70,90,-50);moonBall.position.set(-120,95,-90);
+ moonBall.material.color.setHSL(.62,.25,.55+(S?S.moon:0)*.1);
+ scene.background=new THREE.Color(night?0x070b1e:0x87b5d9);
+ scene.fog.color.copy(scene.background);
+ ocean.position.y=-.55+Math.sin(t*1.3)*.07;
+ creatures.forEach((c,i)=>{c.position.y=c.userData.baseY+Math.sin(t*2+c.userData.phase)*.22;
+   c.rotation.y+=dt*.25;
+   const w1=c.getObjectByName('wing-1'),w2=c.getObjectByName('wing1');
+   if(w1)w1.rotation.z=Math.sin(t*7+c.userData.phase)*.45;
+   if(w2)w2.rotation.z=-Math.sin(t*7+c.userData.phase)*.45;
+   if(c.userData.aura)c.userData.aura.rotation.z=t*1.4});
+ rings.forEach((r,i)=>{const s=1+Math.sin(t*2.4+i)*.045;r.scale.set(s,s,1)});
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.position.addScaledVector(p.userData.v,dt);
+   p.userData.v.y-=14*dt;if(p.position.y<.4){scene.remove(p);parts.splice(i,1)}}
+ for(let i=arcs.length-1;i>=0;i--){arcs[i].t+=dt;arcs[i].l.material.opacity=.95-arcs[i].t*.5;
+   if(arcs[i].t>2){scene.remove(arcs[i].l);arcs.splice(i,1)}}
+ applyCam();renderer.render(scene,camera)}
+requestAnimationFrame(loop);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__arsh={get S(){return S},select,battle,endRound,startGame,newState,powerMul,
+ territories:()=>S.terr.length,owned:()=>owned().length};
+</script>
+</body></html>
