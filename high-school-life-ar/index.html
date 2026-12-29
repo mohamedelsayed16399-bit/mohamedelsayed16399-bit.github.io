@@ -201,6 +201,14 @@ html.w3d-on #gameCanvas{visibility:hidden!important}
  box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation}
 #w3dCamBtn:active{transform:translateY(-50%) scale(.95)}
 @media (display-mode:standalone){#apkBtn{display:none!important}}
+body.contrast{--ink:#000}
+body.contrast .panel,body.contrast .modalCard,body.contrast .customCard{background:#fff!important;color:#000!important;border:3px solid #000}
+body.contrast .sub,body.contrast small{color:#111!important}
+body.contrast .tab{background:#fff;border:2.5px solid #000;color:#000}
+body.contrast .tab[aria-selected="true"]{background:#000;color:#fff}
+body.contrast .row{border:2px solid #000}
+body.contrast .tag{background:#000;color:#fff}
+input[type=range].volRange{width:100%;height:48px;accent-color:#2563eb}
 #startScreen{background:rgba(186,230,253,.42)!important}#startScreen .startWrap{background:rgba(255,255,255,.64);border-radius:24px;padding:14px}
 </style>
 </head>
@@ -210,7 +218,7 @@ html.w3d-on #gameCanvas{visibility:hidden!important}
 <div id="startScreen">
  <div class="startWrap">
   <div class="schoolArt">🏫</div>
-  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v9</div>
+  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v13</div>
   <h1>أيام المدرسة</h1>
   <p class="tagline">ترم كامل مضغوط في مدرسة ثانوية: ٤ أسابيع وحصص وبطولات ورحلات وصداقات تتذكرك!</p>
   <div id="firstGoal">🎯 <b>هدفك الأول:</b> ابدأ يومك الأول، اختر قرارك في حدث الصباح، ثم ادخل حصتك الأولى وتعرّف على زملائك.</div>
@@ -635,7 +643,11 @@ const ACHIEVEMENTS=[
  {id:"tour3",icon:"🗺️",name:"دليل المدرسة",desc:"أكمل الجولات الجماعية الثلاث"},
  {id:"secretEnd",icon:"🌌",name:"النهاية السرية",desc:"حقق شروط النهاية السرية المعلنة واختم الترم بها"},
  {id:"gradDone",icon:"🎓",name:"حفل التخرج",desc:"أكمل مشهد حفل التخرج بعد النهاية"},
- {id:"jealousFix",icon:"🕊️",name:"صانع السلام",desc:"صلح غيرة أو تنافسًا بين زميلين بحوار عميق"}
+ {id:"jealousFix",icon:"🕊️",name:"صانع السلام",desc:"صلح غيرة أو تنافسًا بين زميلين بحوار عميق"},
+ {id:"arcDone",icon:"🗝️",name:"سرّ لوحة الشرف",desc:"أكمل القوس السردي الوسطي مع سارة عبر فصوله الأربعة"},
+ {id:"friendEnd3",icon:"💌",name:"نهايات القلوب",desc:"اجعل ٣ زملاء يبلغون نهاياتهم الفردية (صداقة ٧٠+)"},
+ {id:"season2",icon:"🍂",name:"ابن المواسم",desc:"استلم مكافأة مهمتين موسميتين"},
+ {id:"reunionDone",icon:"🎓",name:"لمّ شمل الخريجين",desc:"أكمل محطات لمّ الشمل الثلاث بعد حفل التخرج"}
 ];
 /* أسرار الزملاء: تُفتح عند صداقة ٤٥ ثم ٧٠ */
 const SECRETS={
@@ -947,6 +959,57 @@ const MUSIC32={
 };
 const DAY_STEPS=["event","lesson","lesson","break","lesson","lesson","club","evening"];
 const STEP_LABEL={event:"حدث الصباح",lesson:"حصة دراسية",break:"فسحة حرة",club:"وقت النوادي والأنشطة",evening:"المساء: واجبات ومشروع ثم نوم",exam:"اختبار نهاية الأسبوع",ended:"انتهى الترم"};
+
+/* --- v13: قوس وسطي ونهايات زملاء ومهام موسمية وخصومة بذاكرة ولمّ شمل --- */
+const ARC_STAGES=[
+ {trigger:5,icon:"🗝️",title:"سرّ لوحة الشرف — الفصل الأول: اسم مفقود",
+  t:"في منتصف الترم لاحظت سارة، قلب الفصل، أن اسم طالبة متفوقة من العام الماضي اختفى من لوحة الشرف، وأن تامر يبتسم كلما مرّ بها. تهمس لك سارة: «شيء ما حدث، وأريد الحقيقة قبل حفل التخرج».",
+  tA:"تتبعتما أثر الاسم في سجلات المكتبة، فوجدتما صفحة ممزقة بخط يد تامر.",
+  tB:"سألتما المعلمين بهدوء، فترددت معلمة التاريخ ثم قالت: «اسألوا تامر… لكن بلطف».",
+  choices:[{t:"نبحث في سجلات المكتبة مع سارة",fx:{xp:20,mood:6},msg:"وجدتما صفحة ممزقة تحمل اسم الطالبة وخط يد تامر. سارة تشد يدك: «لن نتهم أحدًا قبل أن نفهم»."},
+           {t:"نسأل المعلمين بهدوء أولًا",fx:{xp:15,pop:6},msg:"معلمة التاريخ ترددت ثم قالت: «تامر يعرف… لكن اسألوه بلطف، فالحقيقة أثقل مما تظنون»."}]},
+ {trigger:8,icon:"💌",title:"سرّ لوحة الشرف — الفصل الثاني: رسالة لم تصل",
+  tA:"الصفحة الممزقة تحمل في ظهرها مسودة رسالة اعتذار لم تُرسل أبدًا. سارة تقرأها ودموعها تلمع: «كان يريد إصلاح كل شيء ولم يقدر».",
+  tB:"قابلتما تامر عند موقف الرحلات، فاعترف بصوت خافت: «أنا من أزال الاسم… خوفًا، لا حقدًا. كتبت رسالة اعتذار ولم أرسلها».",
+  t:"رسالة اعتذار لم تصل منذ عام، وطالبة غادرت المدرسة وهي تظن أن تفوقها نُسي. سارة تسألك: «كيف نعيد الحق دون أن نكسر تامر؟»",
+  choices:[{t:"نقنع تامر أن يرسل الرسالة بنفسه",fx:{xp:20,mood:10},msg:"ارتجفت يد تامر وهو يضع الرسالة في البريد، ثم تنفس كمن وضع حجرًا عن صدره."},
+           {t:"نطلب من الإدارة إعادة الاسم سرًا",fx:{xp:15,pop:8},msg:"وافقت الإدارة على إعادة الاسم في حفل التخرج، وطلبت أن يكون الاعتذار علنيًا ولطيفًا."}]},
+ {trigger:11,icon:"🌧️",title:"سرّ لوحة الشرف — الفصل الثالث: يوم المطر",
+  tA:"وصل رد الطالبة: «سامحت من زمان، فقط أردت أن يعرف أحد أنني كنت هنا». سارة تقرأ الرد ثلاث مرات وتبتسم.",
+  tB:"في يوم ممطر وقف تامر أمام لوحة الشرف طويلًا، ثم قال لسارة: «سأعتذر أمام الجميع في الحفل، مهما كان».",
+  t:"اقترب حفل التخرج، وصار السر أثقل من أن يُحمل وحده. الفصل كله يلاحظ تغير سارة وتامر، والأسئلة تنتشر في الفناء.",
+  choices:[{t:"نجهّز مفاجأة الحفل مع الفصل كله",fx:{xp:20,pop:10,mood:8},msg:"صار السر مشروع الفصل: كل زميل يضيف وردة أو كلمة، وتامر يكتب كلمة الاعتذار بنفسه."},
+           {t:"نحفظ السر حتى لحظة الحفل",fx:{xp:15,mood:10},msg:"حفظتما السر كأمانة، وصارت سارة تثق بك ثقة لا تهتز."}]},
+ {trigger:14,icon:"🏅",title:"سرّ لوحة الشرف — الفصل الأخير: الاسم يعود",
+  tA:"في حفل التخرج، وبين تصفيق الفصل كله، عاد الاسم إلى لوحة الشرف، ووقف تامر يعتذر بصوت ثابت، وسارة تمسك بيدك وتهمس: «هذا أجمل ما فعلناه في الترم».",
+  tB:"أُزيح الستار عن لوحة الشرف فلمع الاسم العائد، وبكت معلمة التاريخ فرحًا، وقال تامر: «شكرًا لأنكما لم تتركانا وحدنا مع الخوف».",
+  t:"اليوم يعود الاسم إلى مكانه، ويتعلم الفصل كله أن الحق لا يموت ما دام في المدرسة قلب مثل قلب سارة وصديق مثلك.",
+  choices:[{t:"نحتفل مع سارة وتامر والفصل كله",fx:{xp:40,mood:16,pop:14},msg:"صورة جماعية أمام لوحة الشرف، واسم عائد، وصداقة صارت أسطورة صغيرة في مدرستكم. 🏅"},
+           {t:"نكتب القصة في مجلة المدرسة",fx:{xp:45,pop:12},msg:"نُشرت قصتكما في مجلة المدرسة بعنوان «الاسم الذي عاد»، وصارت درسًا لكل ترم قادم. 📰"}]}
+];
+const FRIEND_ENDINGS={
+ layla:"📚 نهاية ليلى: نشرت قصتها الفائزة في مجلة المدرسة وأهدتك أول نسخة موقعة: «لمن آمن بحكاياتي».",
+ youssef:"⚽ نهاية يوسف: قاد فريق المدرسة لكأس المنطقة ورفعك على الأكتاف قائلًا: «شريك تدريبي… شريك الفوز».",
+ nour:"🎭 نهاية نور: أبهر عرضها المسرحي الجمهور، ووضعت اسمك في برنامج العرض: «شكر خاص لقلب شجعني».",
+ adam:"🤖 نهاية آدم: فاز روبوته الصغير بجائزة معرض العلوم، وبرمجه ليقول اسمك كلما لوّح له أحد.",
+ sara:"💛 نهاية سارة: صارت رئيسة مجلس الطلاب، وأول قراراتها لوحة «قلوب المدرسة» واسمك في أول سطر.",
+ omar:"🍳 نهاية عمر: فتح ركنًا صغيرًا لوصفاته في الكافتيريا، وسمّى أشهر أطباقه على اسمك.",
+ mariam:"🎨 نهاية مريم: علّقت لوحتها الكبرى في مدخل المدرسة، وفي ركنها رسمتك مبتسمًا بين الأصدقاء.",
+ karim2:"🌱 نهاية حسن: صارت شجرته الصغيرة حديقة الفصل كله، وعلّق عليها لوحة: «زرعناها معًا فكبرت».",
+ huda:"🎁 نهاية هدى: مفاجأتها الكبرى كانت حفلة وداع للفصل كله، وهديتك أنت كانت الأجمل: رسالة شكر طويلة.",
+ tamer:"🗺️ نهاية تامر: خريطته الكبرى للمدرسة صارت دليل الطلاب الجدد، وفي قلبها نجمة عند مكان لقائكما الأول."
+};
+const SEASONS=[
+ {icon:"🍂",name:"موسم الخريف: وجوه جديدة",type:"talk",need:6,desc:"تحدّث مع زملائك ٦ مرات",reward:{xp:50,mood:10,pop:8}},
+ {icon:"❄️",name:"موسم الشتاء: دفء المذاكرة",type:"study",need:4,desc:"ذاكر ٤ مرات في المكتبة/المعمل/الحاسوب",reward:{xp:60,mood:8}},
+ {icon:"🌸",name:"موسم الربيع: فسحة نشيطة",type:"play",need:3,desc:"العب مع الأصدقاء ٣ مرات",reward:{xp:50,mood:14,pop:8}},
+ {icon:"☀️",name:"موسم الصيف: واجبات بلا تأجيل",type:"homework",need:4,desc:"أنجز ٤ واجبات",reward:{xp:60,pop:8,money:20}}
+];
+const REUNION_STATIONS=[
+ {place:"library",icon:"📚",title:"محطة الذكريات: المكتبة",text:"في المكتبة وجدتم أسماءكم على بطاقات الاستعارة القديمة، وضحكتم على كتب كنتم تظنونها صعبة."},
+ {place:"playground",icon:"⚽",title:"محطة الضحك: الملعب",text:"مباراة ودية قصيرة بلا حكم ولا نتيجة، فقط ضحك يليق بخريجين عادوا أطفالًا لساعة."},
+ {place:"theater",icon:"🎭",title:"محطة الوداع: المسرح",text:"على المسرح قرأ كل واحد رسالته لنفسه بعد عشر سنوات، وختمتم لمّ الشمل بصورة جماعية."}
+];
 const SAVE_KEY="hsl_save_v1", SOUND_KEY="hsl_sound_v1";
 
 /* ---------- منطق اللعبة ---------- */
@@ -978,7 +1041,8 @@ const HSL={
    memory:{},sideQuests:[],sideDone:0,sideExpired:0,decisions:{},news:[],
    bonds:{},deepToday:{},deepCount:0,chain:{club:null,teachers:[],late:null,lateDone:[]},chainDone:0,teacherDone:0,post:null,
    stories:{},escort:null,escortToday:{},escortCount:0,escortMates:[],initiative:null,initiativesDone:0,
-   tour:null,tourToday:{},toursDone:0,tourIds:[],grad:null,gradDone:0,gradTitle:null,jealousResolved:0
+   tour:null,tourToday:{},toursDone:0,tourIds:[],grad:null,gradDone:0,gradTitle:null,jealousResolved:0,
+   arc:{stage:0,path:"",lastDay:-1,done:false},seasons:{claimed:[],progress:{},postCycle:0},grudges:{},grudgeResolved:0,reunion:{step:0,done:false}
   };
   Object.keys(SUBJECTS).forEach(k=>s.grades[k]={correct:0,total:0});
   CLASSMATES.forEach(c=>{s.friendship[c.id]=10;s.quests[c.id]="none"});
@@ -1086,6 +1150,11 @@ const HSL={
    const jb=BONDS.find(b=>(b.a===mate.id&&b.b===je0.partner)||(b.b===mate.id&&b.a===je0.partner));
    if(jb){const jk=bondKey(jb.a,jb.b);s.bonds[jk]=clamp(this.bondOf(jb.a,jb.b)+10,0,100);
     s.jealousResolved=(s.jealousResolved||0)+1;
+    const gr=this.grudgeOf(mate.id);
+    if(gr){const bonus=Math.min(10,2+(gr.days||0)*2);
+     s.friendship[mate.id]=clamp(s.friendship[mate.id]+bonus,0,100);
+     s.grudgeResolved=(s.grudgeResolved||0)+1;delete s.grudges[mate.id];
+     extra=(extra?extra+" ":"")+"🕊️ خصومة عمرها "+(gr.days||0)+" يوم انتهت أخيرًا: صداقة "+mate.name+" زادت "+bonus+" لأنك لم تنسَ ولم تستسلم."}
     const pm2=CLASSMATES.find(c=>c.id===je0.partner);
     extra=(extra?extra+" ":"")+"🕊️ صلحت غيرة "+mate.name+" من "+(pm2?pm2.name:je0.partner)+": رابطة «"+jb.label+"» صارت "+s.bonds[jk]+".";
     this._remember(mate.id,"صلحت غيرتي من "+(pm2?pm2.name:je0.partner)+" بكلامك الطيب.")}}
@@ -1295,6 +1364,88 @@ const HSL={
    if((s.friendship[partner]||0)>=65&&(s.friendship[id]||0)<=45&&bond<55)
     found={partner:partner,label:b.label,bond:bond}});
   return found},
+
+ /* --- v13: قوس وسطي ونهايات فردية ومواسم وخصومة ولمّ شمل --- */
+ arcView(){const s=this.state;if(!s.arc)s.arc={stage:0,path:"",lastDay:-1,done:false};
+  const a=s.arc,stage=Math.min(a.stage,ARC_STAGES.length-1),def=ARC_STAGES[stage];
+  const prev=a.path.slice(-1);
+  return{def:def,stage:a.stage,done:!!a.done,path:a.path,
+   text:a.done?"اكتمل قوس «سرّ لوحة الشرف»، وعاد الاسم إلى مكانه. 🏅":(a.stage===0?def.t:(prev==="a"?def.tA:def.tB)+" "+def.t),
+   ready:!a.done&&this.absDay()>=def.trigger&&a.lastDay<this.absDay(),
+   waitDay:a.done?-1:Math.max(def.trigger,a.lastDay+1)}},
+ arcChoose(idx){const s=this.state,v=this.arcView();
+  if(v.done)return{ok:false,msg:"قوس «سرّ لوحة الشرف» اكتمل بالفعل. 🏅"};
+  if(!v.ready)return{ok:false,msg:"الفصل التالي من «سرّ لوحة الشرف» يفتح في يوم لاحق من الترم (من لوحة الترم)."};
+  const ch=v.def.choices[idx];if(!ch)return{ok:false,msg:"اختيار غير صحيح."};
+  s.arc.stage++;s.arc.path+=idx===0?"a":"b";s.arc.lastDay=this.absDay();
+  this._fx(ch.fx);
+  s.friendship.sara=clamp((s.friendship.sara||10)+6,0,100);
+  if(s.arc.stage>=2)s.friendship.tamer=clamp((s.friendship.tamer||10)+5,0,100);
+  this._remember("sara","«سرّ لوحة الشرف» فصل "+s.arc.stage+": "+ch.t);
+  this._log(v.def.title+": "+ch.msg);
+  let done=false;
+  if(s.arc.stage>=ARC_STAGES.length){s.arc.done=true;done=true;
+   (s.news=s.news||[]).push("🏅 اكتمل قوس «سرّ لوحة الشرف»: عاد الاسم، وتصالحت القلوب!");
+   this._remember("tamer","عدنا معًا إلى لوحة الشرف، وسامحتني المدرسة كلها.")}
+  this._achieve();
+  return{ok:true,msg:ch.msg,title:v.def.title,done:done,stage:s.arc.stage}},
+ friendEndings(){const s=this.state;
+  return CLASSMATES.filter(m=>(s.friendship[m.id]||0)>=70&&FRIEND_ENDINGS[m.id])
+   .map(m=>({id:m.id,name:m.name,friendship:s.friendship[m.id],text:FRIEND_ENDINGS[m.id]}))},
+ seasonId(){const s=this.state;
+  return s.phase==="ended"?"post"+((s.seasons&&s.seasons.postCycle)||0):"w"+s.week},
+ seasonView(){const s=this.state;
+  if(!s.seasons)s.seasons={claimed:[],progress:{},postCycle:0};
+  const idx=s.phase==="ended"?(((s.seasons.postCycle||0)%4)+4)%4:s.week;
+  const def=SEASONS[idx],id=this.seasonId();
+  const have=Math.min(def.need,(s.seasons.progress&&s.seasons.progress[id])||0);
+  return{def:def,id:id,have:have,need:def.need,
+   claimed:(s.seasons.claimed||[]).includes(id),
+   canClaim:have>=def.need&&!(s.seasons.claimed||[]).includes(id),
+   claimedCount:(s.seasons.claimed||[]).length}},
+ _seasonTick(type){const s=this.state;if(!s.seasons)s.seasons={claimed:[],progress:{},postCycle:0};
+  const v=this.seasonView();
+  if(v.claimed||v.def.type!==type)return;
+  s.seasons.progress[v.id]=Math.min(v.need,((s.seasons.progress[v.id])||0)+1);
+  if(s.seasons.progress[v.id]>=v.need)
+   (s.news=s.news||[]).push(v.def.icon+" اكتملت مهمة الموسم «"+v.def.name+"» — استلم مكافأتك من لوحة الترم!")},
+ claimSeason(){const s=this.state,v=this.seasonView();
+  if(v.claimed)return{ok:false,msg:"استلمت مكافأة هذا الموسم بالفعل."};
+  if(!v.canClaim)return{ok:false,msg:"مهمة الموسم لم تكتمل بعد: "+v.have+"/"+v.need+"."};
+  s.seasons.claimed.push(v.id);this._fx(v.def.reward);
+  this._log("استلمت مكافأة "+v.def.name+".");
+  if(s.phase==="ended")s.seasons.postCycle=(s.seasons.postCycle||0)+1;
+  this._achieve();
+  return{ok:true,msg:v.def.icon+" مكافأة «"+v.def.name+"» وصلت! "+(s.phase==="ended"?"بدأ موسم جديد بعد التخرج.":"")}},
+ grudgeOf(id){const s=this.state;return (s.grudges&&s.grudges[id])||null},
+ _grudgeTick(){const s=this.state;if(!s.grudges)s.grudges={};
+  CLASSMATES.forEach(m=>{const je=this.jealousOf(m.id);
+   if(je){const g=s.grudges[m.id];
+    if(!g)s.grudges[m.id]={partner:je.partner,since:this.absDay(),days:0};
+    else if(g.partner===je.partner)g.days=Math.min(20,(g.days||0)+1);
+    else s.grudges[m.id]={partner:je.partner,since:this.absDay(),days:0};
+   }else if(s.grudges[m.id]&&!this.jealousOf(m.id)){
+    /* زالت الغيرة بلا صلح مباشر: تبقى الذاكرة يومين ثم تخف */
+    const g=s.grudges[m.id];g.days=(g.days||0)-1;
+    if(g.days<0)delete s.grudges[m.id];
+   }})},
+ reunionView(){const s=this.state;if(!s.reunion)s.reunion={step:0,done:false};
+  const r=s.reunion;
+  return{step:r.step,done:!!r.done,station:r.done?null:REUNION_STATIONS[Math.min(r.step,2)],
+   unlocked:(s.gradDone||0)>=1}},
+ reunionVisit(){const s=this.state,v=this.reunionView();
+  if(!v.unlocked)return{ok:false,msg:"لمّ الشمل يفتح بعد إكمال حفل التخرج."};
+  if(v.done)return{ok:false,msg:"لمّ شمل الخريجين اكتمل، وذكراه محفوظة. 🎓"};
+  if(s.place!==v.station.place)
+   return{ok:false,msg:"المحطة التالية في "+PLACES[v.station.place].name+" — اذهب إليها ثم عد للوحة الترم."};
+  s.reunion.step++;this._fx({xp:25,mood:12,pop:6});
+  this._log(v.station.title+": "+v.station.text);
+  let done=false;
+  if(s.reunion.step>=REUNION_STATIONS.length){s.reunion.done=true;done=true;
+   this._fx({xp:60,mood:16,pop:10});
+   (s.news=s.news||[]).push("🎓 اكتمل لمّ شمل الخريجين: ثلاث محطات وذكريات لا تُنسى!")}
+  this._achieve();
+  return{ok:true,msg:v.station.icon+" "+v.station.text,done:done,step:s.reunion.step}},
  secretProgress(){const s=this.state;
   const stories=this.storiesDone();
   const tours=(s.tourIds||[]).length;
@@ -1335,6 +1486,7 @@ const HSL={
     this._fx({xp:20,mood:6})}
   }},
  _hook(type,ctx){const s=this.state;ctx=ctx||{};if(!s.chain)return;
+  this._seasonTick(type);
   /* سلسلة النادي */
   const cc=s.chain.club;
   if(cc&&!cc.done&&CLUB_CHAINS[cc.clubId]){
@@ -1718,7 +1870,7 @@ const HSL={
   CLASSMATES.forEach(m=>{const je=this.jealousOf(m.id);if(!je)return;
    const jb=BONDS.find(b=>(b.a===m.id&&b.b===je.partner)||(b.b===m.id&&b.a===je.partner));
    if(jb){const jk=bondKey(jb.a,jb.b);s.bonds[jk]=Math.max(25,this.bondOf(jb.a,jb.b)-1)}});
-  s.escortToday={};this._genInitiative();
+  s.escortToday={};this._genInitiative();this._grudgeTick();
   BONDS.forEach(b=>{const k=bondKey(b.a,b.b);s.bonds[k]=clamp(this.bondOf(b.a,b.b)+(this.bondOf(b.a,b.b)>=50?1:0),0,100)});
   this._expireSideQuests();this._applyConsequences();this._expireChains();
   s.money+=30; /* مصروف يومي */
@@ -1790,15 +1942,20 @@ const HSL={
    tours:Math.min(12,(s.tourIds||[]).length*4),
    grad:(s.gradDone>0)?6:0,
    secret:this.secretProgress().met?8:0,
-   jealous:Math.min(4,(s.jealousResolved||0)*2)};
+   jealous:Math.min(4,(s.jealousResolved||0)*2),
+   arc:Math.min(8,((s.arc&&s.arc.stage)||0)*2),
+   friendEnds:Math.min(10,this.friendEndings().length),
+   seasons:Math.min(8,((s.seasons&&s.seasons.claimed)||[]).length*2),
+   grudge:Math.min(6,(s.grudgeResolved||0)*2),
+   reunion:(s.reunion&&s.reunion.done)?4:Math.min(3,(s.reunion&&s.reunion.step)||0)};
   const points=Object.values(parts).reduce((a,b)=>a+b,0);
-  const grade=points>=205?"S":points>=145?"A":points>=105?"B":points>=65?"C":"D";
+  const grade=points>=248?"S":points>=165?"A":points>=120?"B":points>=75?"C":"D";
   return{points:points,grade:grade,closest:closest?closest.name:"—",
    closestFriendship:closest?(s.friendship[closest.id]||0):0,
    sideDone:s.sideDone||0,decisions:Object.keys(s.decisions||{}).length,
    memories:this.memoryCount(),achievements:s.achievements.length,bondAvg:this.bondAvg(),chainDone:s.chainDone||0,teacherDone:s.teacherDone||0,deepCount:s.deepCount||0,
    storiesDone:this.storiesDone(),escortCount:s.escortCount||0,initiativesDone:s.initiativesDone||0,
-   toursDone:s.toursDone||0,tourIds:(s.tourIds||[]).length,gradDone:s.gradDone||0,parts:parts};
+   toursDone:s.toursDone||0,tourIds:(s.tourIds||[]).length,gradDone:s.gradDone||0,arcStage:(s.arc&&s.arc.stage)||0,friendEnds:this.friendEndings().length,seasonsClaimed:((s.seasons&&s.seasons.claimed)||[]).length,grudgeResolved:s.grudgeResolved||0,reunionDone:!!(s.reunion&&s.reunion.done),parts:parts};
  },
  computeEnding(){
   const sc=this.scores();const legacy=this.legacy(sc);const branch=this.endingBranch();
@@ -1865,6 +2022,10 @@ const HSL={
   if(s.termDone&&this.secretProgress().met)give("secretEnd");
   if((s.gradDone||0)>=1)give("gradDone");
   if((s.jealousResolved||0)>=1)give("jealousFix");
+  if(s.arc&&s.arc.done)give("arcDone");
+  if(this.friendEndings().length>=3)give("friendEnd3");
+  if(((s.seasons&&s.seasons.claimed)||[]).length>=2)give("season2");
+  if(s.reunion&&s.reunion.done)give("reunionDone");
   if(got.length&&typeof HSL.onAchievement==="function")got.forEach(a=>HSL.onAchievement(a));
   return got;
  },
@@ -1889,12 +2050,12 @@ const HSL={
   const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let b64="";
   for(let i=0;i<bytes.length;i+=3){const a=bytes.charCodeAt(i),b=i+1<bytes.length?bytes.charCodeAt(i+1):0,c=i+2<bytes.length?bytes.charCodeAt(i+2):0;
    b64+=ABC[a>>2]+ABC[((a&3)<<4)|(b>>4)]+(i+1<bytes.length?ABC[((b&15)<<2)|(c>>6)]:"=")+(i+2<bytes.length?ABC[c&63]:"=")}
-  return "HS6."+b64+"."+sum.toString(36);
+  return "HS7."+b64+"."+sum.toString(36);
  },
  importSave(code){
   try{
    const parts=String(code||"").trim().split(".");
-   if(parts.length!==3||(parts[0]!=="HS6"&&parts[0]!=="HS5"&&parts[0]!=="HS4"&&parts[0]!=="HS3"))return{ok:false,msg:"كود الحفظ غير صالح."};
+   if(parts.length!==3||(parts[0]!=="HS7"&&parts[0]!=="HS6"&&parts[0]!=="HS5"&&parts[0]!=="HS4"&&parts[0]!=="HS3"))return{ok:false,msg:"كود الحفظ غير صالح."};
    const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let bin="";
    const clean=parts[1].replace(/=+$/,"");
    for(let i=0;i<clean.length;i+=4){const v=[0,1,2,3].map(k=>ABC.indexOf(clean[i+k]||"A"));
@@ -2031,6 +2192,36 @@ const HSL={
    s.gradDone=clamp(s.gradDone||0,0,999);
    s.gradTitle=(typeof s.gradTitle==="string"&&s.gradTitle.length<=40&&!/[<>]/.test(s.gradTitle))?s.gradTitle:null;
    s.jealousResolved=clamp(s.jealousResolved||0,0,999);
+   /* ترحيل v1-v6→v7 + تطهير حقول v13 */
+   const arc0=s.arc;
+   s.arc=(arc0&&typeof arc0==="object")
+     ?{stage:clamp(arc0.stage||0,0,4),
+       path:(typeof arc0.path==="string"&&/^[ab]{0,4}$/.test(arc0.path))?arc0.path:"",
+       lastDay:clamp(arc0.lastDay===undefined?-1:arc0.lastDay,-1,30),
+       done:clamp(arc0.stage||0,0,4)>=4}
+     :{stage:0,path:"",lastDay:-1,done:false};
+   if(s.arc.path.length>s.arc.stage)s.arc.path=s.arc.path.slice(0,s.arc.stage);
+   const sea0=(s.seasons&&typeof s.seasons==="object")?s.seasons:{};
+   const cleanClaimed=[...new Set((Array.isArray(sea0.claimed)?sea0.claimed:[])
+     .filter(id=>typeof id==="string"&&/^(w[0-3]|post\d{1,3})$/.test(id)))].slice(0,40);
+   const cleanProgress={};
+   if(sea0.progress&&typeof sea0.progress==="object")
+     Object.keys(sea0.progress).forEach(k=>{
+       if(/^(w[0-3]|post\d{1,3})$/.test(k))cleanProgress[k]=clamp(sea0.progress[k]||0,0,99)});
+   s.seasons={claimed:cleanClaimed,progress:cleanProgress,
+     postCycle:clamp(sea0.postCycle||0,0,999)};
+   s.grudges=(s.grudges&&typeof s.grudges==="object")?s.grudges:{};
+   const cleanGrudges={};
+   Object.keys(s.grudges).forEach(k=>{const g=s.grudges[k];
+     if(CLASSMATES.some(c=>c.id===k)&&g&&typeof g==="object"&&CLASSMATES.some(c=>c.id===g.partner)&&g.partner!==k)
+       cleanGrudges[k]={partner:g.partner,since:clamp(g.since||0,0,30),days:clamp(g.days||0,0,20)}});
+   s.grudges=cleanGrudges;
+   s.grudgeResolved=clamp(s.grudgeResolved||0,0,999);
+   const reu0=s.reunion;
+   s.reunion=(reu0&&typeof reu0==="object")
+     ?{step:clamp(reu0.step||0,0,3),done:clamp(reu0.step||0,0,3)>=3}
+     :{step:0,done:false};
+   if(!(s.gradDone>0))s.reunion={step:0,done:false};
    if(s.slotName!==undefined)s.slotName=cleanSlotName(s.slotName);
    this.state=s;
    if(!s.initiative||s.initiative.day!==this.absDay())this._genInitiative();
@@ -2074,12 +2265,14 @@ const UNIFORMS=["#2563eb","#16a34a","#dc2626","#7c3aed","#f59e0b","#ec4899","#0f
 const HAIRCOLORS=["#111827","#451a03","#92400e","#d97706","#ec4899","#2563eb","#f8fafc"];
 let custom={name:"",gender:"girl",outfit:"skirt",uniform:"#2563eb",hair:"long",hairColor:"#111827",skin:"#f2c49b",accessory:"none"};
 let soundOn=true;try{soundOn=localStorage.getItem(SOUND_KEY)!=="0"}catch(e){}
+let volumeLevel=70;try{const _v=parseInt(localStorage.getItem("hsl_volume")||"70",10);if(isFinite(_v))volumeLevel=Math.max(0,Math.min(100,_v))}catch(e){}
+try{if(localStorage.getItem("hsl_contrast")==="1")document.body.classList.add("contrast")}catch(e){}
 try{if(localStorage.getItem("hsl_bigfont")==="1")document.body.classList.add("bigfont")}catch(e){}
 let audioCtx=null;
 function beep(f,d,type,delay,vol){if(!soundOn)return;try{
  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
  const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
- o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime((vol||.12)*(0.15+0.85*(volumeLevel/100)),t);g.gain.exponentialRampToValueAtTime(.001,t+d);
  o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+d);
 }catch(e){}}
 const sfx={click:()=>beep(620,.07,"triangle"),good:()=>{beep(660,.12,"sine");beep(880,.16,"sine",.1)},
@@ -2636,7 +2829,8 @@ function panelFriends(){
     (q==="done"?"✅ مهمة منجزة: "+m.quest.title:q==="active"?"📋 مهمة جارية: "+m.quest.desc:"💬 تحدث معه لعرض مهمته")+
     (sv?"<br>"+sv.def.icon+" قصته: "+(sv.done?"اكتملت ✔":"مرحلة "+(sv.stage+1)+"/٣"+(sv.canToday?" • مرحلة اليوم جاهزة":" • التالية غدًا")):"")+
     (s.escort&&s.escort.id===m.id?"<br>🧭 يرافقك الآن إلى "+PLACES[s.escort.dest].name:"")+
-    (mem?"<br>💛 آخر ذكرى: «"+esc(mem.t)+"»":"")+(f>=70?"<br>🤫 باح لك بسره الكبير":f>=45?"<br>🤫 باح لك بسر صغير":"")+"</small></div>"+
+    (mem?"<br>💛 آخر ذكرى: «"+esc(mem.t)+"»":"")+(f>=70?"<br>🤫 باح لك بسره الكبير":f>=45?"<br>🤫 باح لك بسر صغير":"")+
+    (f>=70?"<br>"+esc(FRIEND_ENDINGS[m.id]||""):"<br>💌 نهايته الفردية تُفتح عند صداقة ٧٠ (الآن "+f+")")+"</small></div>"+
     "<button class='btn-pink' data-act='talk:"+m.id+"'>تحدّث</button></div>";
   });
  }else if(friendTab==="bonds"){
@@ -2690,7 +2884,7 @@ function panelAchieve(){
  showPanel("achieve",h);applySearch("achieve");
 }
 function panelHelp(){
- showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v9</b></p>"+
+ showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v13</b></p>"+
  "<p>🎯 <b>الهدف:</b> عِش ترمًا مضغوطًا من ٤ أسابيع (الأحد–الخميس كل أسبوع) بجدول متغير وطقس ورحلات وبطولات، واجتز اختبارات الأسابيع واختبار الترم، واحصل على واحدة من ٧ نهايات.</p>"+
  "<p>🕹️ <b>التحكم:</b> جويستيك اللمس أو الأسهم/WASD للحركة، وزر «تفاعل» أو حرف E للحديث واستخدام الأماكن. زر «التالي» يبدأ الحصة/الحدث أو ينتقل للفترة التالية.</p>"+
  "<p>📅 <b>يومك:</b> حدث صباحي ← حصتان (٤ أسئلة) ← فسحة ← حصتان ← نوادٍ وبطولات ← مساء للواجبات والمشروع ← نوم ومصروف جديد (٣٠ جنيهًا). كل أسبوع مشروع واختبار ورحلة، والمتجر المدرسي يبيع أدوات تنفعك طوال الترم.</p>"+
@@ -2702,6 +2896,9 @@ function panelHelp(){
  "<textarea class='saveCode' id='saveCodeBox' aria-label='كود الحفظ' placeholder='كود الحفظ يظهر هنا، أو الصق كودًا للاستيراد'></textarea>"+
  "<button class='btn-green bigBtn' data-act='importSave'>📥 استيراد كود الحفظ</button>"+
  "<button class='bigBtn' data-act='bigFont'>🔠 خط كبير: "+(document.body.classList.contains("bigfont")?"يعمل":"متوقف")+"</button>"+
+ "<button class='bigBtn' data-act='contrast'>◐ تباين عالٍ: "+(document.body.classList.contains("contrast")?"يعمل":"متوقف")+"</button>"+
+ "<label for='volRange' style='font-weight:900'>🔊 مستوى الصوت: <span id='volVal'>"+volumeLevel+"</span>٪</label>"+
+ "<input type='range' class='volRange' id='volRange' min='0' max='100' step='5' value='"+volumeLevel+"' aria-label='مستوى الصوت'>"+
  "<button class='bigBtn' data-act='ambient'>🌿 أصوات البيئة (فناء/مطر/جرس/كافتيريا): "+(ambientOn?"تعمل":"صامتة")+"</button>"+
  "<h3>💾 فتحات حفظ مسماة (٣)</h3><p class='sub'>فتحات مستقلة عن الحفظ التلقائي: سمِّ كل فتحة (حتى ٢٤ حرفًا)، احفظ وحمّل، والحذف بتأكيد ضغطتين. التحميل يمر بالترحيل والتطهير، والفتحة التالفة تُرفض بلا مساس بلعبك.</p>"+
  [1,2,3].map(n=>{const info=HSL.slotInfo(n);
@@ -2716,6 +2913,7 @@ function panelHelp(){
    "</div></div></div>"}).join("")+
  "<p>📖 <b>قصص وجولات ومبادرات:</b> الزملاء العشرة كلهم لهم قصص متفرعة عبر ٣ أيام من تبويب «قصة ومرافقة» في حوارهم، و٣ جولات جماعية × ٣ محطات يمشي فيها زميلان خلفك من تبويب «قصص ومرافقة»، ورافق أي زميل مشيًا لوجهته بسهم ذهبي، وكل يوم يأتيك زميل بمبادرة من تلقائه. أسلوب لعبك يتشكل من إحصائياتك ويعلق عليه الزملاء، والغيرة بينهم تصلحها بحوار عميق. إرث S يحتاج عملًا شاملًا في كل الأنظمة.</p>"+
  "<p>🌌 <b>النهاية السرية (شروط معلنة):</b> أكمل قصص الزملاء العشرة + الجولات الجماعية الثلاث + صداقة ٥ زملاء ٧٠ فأكثر، ثم اختم الترم لترى مشهدها الخاص. وبعد النهاية: 🎓 <b>حفل تخرج</b> من ٤ محطات مع أقرب زميلين ولقب حسب قراراتك. 🔎 البحث في الأصدقاء والإنجازات والذكريات يفهم الهمزات والتاء المربوطة والأرقام العربية.</p>"+
+ "<p>🗝️ <b>جديد v13:</b> قوس وسطي «سرّ لوحة الشرف» مع سارة (٤ فصول متفرعة من منتصف الترم، من لوحة الترم)، نهاية فردية لكل زميل عند صداقة ٧٠، مهمة موسمية كل أسبوع تتجدد بعد التخرج، خصومة بذاكرة طويلة تنتهي بحديث عميق ومكافأة أكبر، تبويبات لكل مكان (أفعال/ناس/ذكرياتي هنا)، لمّ شمل خريجين بعد حفل التخرج، منزلق صوت وتباين عالٍ محفوظان، وكود حفظ HS7 يقبل HS3–HS6.</p>"+
  "<p>💞 <b>روابط وحوار عميق:</b> الزملاء مرتبطون ببعضهم ويتحركون بجداول يومية؛ تحدّث بعمق مرة يوميًا مع كل زميل (نصيحة/انفراد/تشجيع). 🎯 <b>مهام متسلسلة</b> لناديك ولمعلميك وتحديات في الأسبوعين ٣-٤، وفروع نهايات حسب قراراتك وخاتمة بعد الترم.</p>"+
  "<button class='btn-primary bigBtn' data-act='closePanel'>فهمت، هيّا نلعب!</button>"+
  "<button class='bigBtn' data-act='resetSave'>🗑️ حذف الحفظ وبدء ترم جديد</button>");
@@ -2742,6 +2940,18 @@ function toggleMusic(){
  toast("🎵 موسيقى المدرسة: لحن ٣٢ خطوة بهارموني وباس يتغير مع يومك وطقسك");
 }
 
+function openArc(){
+ const v=HSL.arcView();
+ let h="<h2>"+v.def.icon+" "+esc(v.def.title)+"</h2>"+
+  "<p class='sub'>قوس وسطي مع سارة، قلب الفصل — فصل "+Math.min(v.stage+1,4)+" من ٤ • قرارك يغيّر النص التالي</p>"+
+  "<div style='width:120px;margin:6px auto'>"+portraitSVG(CLASSMATES.find(c=>c.id==="sara"),HSL.state.friendship.sara,110)+"</div>"+
+  "<p style='font-size:16px'>"+esc(v.text)+"</p>";
+ if(v.done)h+="<p style='text-align:center'><span class='tag done'>🏅 اكتمل القوس وعاد الاسم</span></p>";
+ else if(!v.ready)h+="<p class='sub'>هذا الفصل يفتح لاحقًا في الترم — مرحلة واحدة كل يوم على الأقل، وابدأ من منتصف الترم. عد من لوحة الترم.</p>";
+ else v.def.choices.forEach((c,i)=>{h+="<button class='choice' data-act='arcChoose:"+i+"'>"+esc(c.t)+"</button>"});
+ h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
+ showPanel("arc",h);
+}
 function panelTerm(){
  const s=HSL.state,w=HSL.weather();
  let h="<h2>🌦️ الترم والطقس والرحلات</h2><p class='sub'>الأسبوع "+(s.week+1)+" من "+TERM_WEEKS+" • "+DAYS[s.day]+" • "+w.icon+" "+w.name+": "+w.desc+"</p>";
@@ -2754,6 +2964,23 @@ function panelTerm(){
  h+="<h3>🏆 بطولات النوادي</h3><p class='sub'>في وقت النوادي، اذهب لمكان ناديك واختر «بطولة» من تفاعل المكان. نقاط النادي والمزاج يرفعان فرص الفوز بالكأس.</p>";
  h+="<button class='btn-amber bigBtn' data-act='music'>🎵 تشغيل/إيقاف موسيقى المدرسة</button>";
  h+="<button class='bigBtn' data-act='ambient'>🌿 أصوات البيئة: "+(ambientOn?"تعمل":"صامتة")+"</button>";
+ const av=HSL.arcView(),sv2=HSL.seasonView(),rv=HSL.reunionView();
+ h+="<h3>🗝️ القوس الوسطي: سرّ لوحة الشرف</h3><p class='sub'>"+
+  (av.done?"اكتملت الفصول الأربعة وعاد الاسم إلى لوحة الشرف. 🏅":
+   "سارة وتامر وسرّ من العام الماضي: الفصل "+(av.stage+1)+" من ٤"+
+   (av.ready?" — جاهز الآن!":" — يفتح لاحقًا في الترم (مرحلة كل يوم على الأقل)."))+"</p>"+
+  (av.done?"":"<button class='btn-primary bigBtn' data-act='arcOpen'>🗝️ افتح فصل القوس "+(av.stage+1)+"</button>");
+ h+="<h3>"+sv2.def.icon+" مهمة الموسم: "+esc(sv2.def.name)+"</h3><p class='sub'>"+esc(sv2.def.desc)+
+  " — التقدم "+sv2.have+"/"+sv2.need+(sv2.claimed?" • استُلمت مكافأة هذا الموسم ✔":"")+
+  " • مواسم مستلمة: "+sv2.claimedCount+"</p>"+
+  (sv2.canClaim?"<button class='btn-green bigBtn' data-act='seasonClaim'>🎁 استلم مكافأة الموسم</button>":"");
+ if(rv.unlocked){
+  h+="<h3>🎓 لمّ شمل الخريجين</h3><p class='sub'>"+
+   (rv.done?"اكتملت المحطات الثلاث: مكتبة وملعب ومسرح. ذكرى لا تُنسى. 🎓":
+    "المحطة "+(rv.step+1)+" من ٣: "+rv.station.icon+" "+esc(rv.station.title)+
+    " — اذهب إلى "+PLACES[rv.station.place].name+" ثم اضغط الزر.")+"</p>"+
+   (rv.done?"":"<button class='btn-amber bigBtn' data-act='reunionVisit'>"+rv.station.icon+" زر محطة لمّ الشمل</button>");
+ }
  showPanel("term",h);
 }
 const PANELS={schedule:panelSchedule,places:panelPlaces,homework:panelHomework,clubs:panelClubs,friends:panelFriends,achieve:panelAchieve,term:panelTerm,help:panelHelp};
@@ -2765,8 +2992,14 @@ $("navFriends").onclick=()=>{sfx.click();panelFriends()};
 $("navAchieve").onclick=()=>{sfx.click();panelAchieve()};
 $("navTerm").onclick=()=>{sfx.click();panelTerm()};
 $("navHelp").onclick=()=>{sfx.click();panelHelp()};
-window.__hsBridge={showPanel,closePanel,toast,autosave,render,HSL,CLASSMATES}; /* v9 bridge */
+window.__hsBridge={showPanel,closePanel,toast,autosave,render,HSL,CLASSMATES,openPlaceMenu,panelTerm,panelFriends,panelHelp,showEnding,openArc}; /* v13 bridge */
 
+document.addEventListener("input",e=>{
+ if(e.target&&e.target.id==="volRange"){
+  volumeLevel=Math.max(0,Math.min(100,parseInt(e.target.value,10)||0));
+  try{localStorage.setItem("hsl_volume",String(volumeLevel))}catch(err){}
+  const vv=document.getElementById("volVal");if(vv)vv.textContent=volumeLevel;
+ }});
 /* تفويض أزرار اللوحات */
 document.addEventListener("click",e=>{
  const btn=e.target.closest("[data-act]");if(!btn)return;
@@ -2791,6 +3024,16 @@ document.addEventListener("click",e=>{
  else if(act==="compete")res=HSL.compete();
  else if(act==="trip")res=HSL.takeTrip();
  else if(act==="music"){toggleMusic();return}
+ else if(act==="arcOpen"){openArc();return}
+ else if(act==="arcChoose"){res=HSL.arcChoose(parseInt(arg,10));
+  if(res.ok){sfx.fanfare();toast(res.title+" ✔");openArc()}else toast(res.msg);autosave();render();return}
+ else if(act==="seasonClaim"){res=HSL.claimSeason();if(res.ok)sfx.fanfare();toast(res.msg);autosave();render();panelTerm();return}
+ else if(act==="reunionVisit"){res=HSL.reunionVisit();if(res.ok)sfx.fanfare();toast(res.msg);autosave();render();panelTerm();return}
+ else if(act==="placeTab"){placeTab=arg;try{localStorage.setItem("hsl_placetab",arg)}catch(e){}openPlaceMenu();return}
+ else if(act==="contrast"){
+  const on=document.body.classList.toggle("contrast");
+  try{localStorage.setItem("hsl_contrast",on?"1":"0")}catch(e){}
+  toast(on?"◐ التباين العالي يعمل":"◐ التباين العالي متوقف");panelHelp();return}
  else if(act==="openDecision"){closePanel();openDecision();return}
  else if(act==="exportSave"){
   const code=HSL.exportSave();const box=document.getElementById("saveCodeBox");
@@ -3101,6 +3344,10 @@ function showEnding(examRes){
  const lg=lg0;
  h+="<div class='row'><span style='font-size:34px'>🏅</span><div class='grow'><b>إرث ترمك: تصنيف "+lg.grade+" • "+lg.points+" نقطة إرث</b><small>💛 أقرب صديق لقلبك: "+esc(lg.closest)+" ("+lg.closestFriendship+") • 📌 مهام جانبية "+lg.sideDone+" • 🧭 قرارات "+lg.decisions+"/3 • 💛 ذكريات "+lg.memories+" • 📖 قصص "+lg.storiesDone+"/١٠ • 🧭 مرافقات "+lg.escortCount+" • 🚶 جولات "+lg.toursDone+" • 💌 مبادرات "+lg.initiativesDone+" • 🏆 إنجازات "+lg.achievements+"/"+ACHIEVEMENTS.length+"</small></div></div>";
  h+="<p class='sub' style='text-align:center'>المستوى "+HSL.level()+" • جرّب ترمًا جديدًا لنهاية وإرث مختلفين!</p>";
+ const fEnds=HSL.friendEndings();
+ h+="<h3>💌 نهايات زملائك الفردية ("+fEnds.length+"/١٠)</h3>"+
+  (fEnds.length?fEnds.map(x=>"<div class='row'><div class='grow'><b>"+esc(x.name)+"</b><small>"+esc(x.text)+"</small></div></div>").join("")
+   :"<p class='sub'>لا نهاية فردية بعد — ارفع صداقة أي زميل إلى ٧٠ لتُفتح نهايته الخاصة هنا.</p>");
  if(s.post&&!s.post.done)h+="<div class='row'><div class='grow'><b>🌅 خاتمة ما بعد الترم</b><small>ودّع ٣ زملاء، زر ٣ أماكن، واكتب رسالتك في المكتبة. تابعها من لوحة الواجبات.</small></div></div>";
  else if(s.post&&s.post.done)h+="<p style='text-align:center'><span class='tag done'>🌅 خاتمة ما بعد الترم اكتملت</span></p>";
  h+="<button class='btn-amber bigBtn' data-act='gradStart'>🎓 " +(s.gradDone?"أعد حفل التخرج (٤ محطات)":"ابدأ حفل التخرج: ٤ محطات مع أقرب زميلين")+"</button>"+
@@ -3108,13 +3355,40 @@ function showEnding(examRes){
   "<button class='bigBtn' onclick='document.getElementById(\"modal\").classList.remove(\"open\")'>تجول في المدرسة 🏫</button>";
  showModal(h,"ending");
 }
+let placeTab=null;
+try{placeTab=localStorage.getItem("hsl_placetab")}catch(e){}
+if(!["actions","people","memories"].includes(placeTab))placeTab="actions";
 function openPlaceMenu(){
  const s=HSL.state,p=PLACES[s.place];
  let h="<div class='placeScene'>"+placeSVG(s.place)+"</div><h2>"+p.icon+" "+p.name+"</h2><p class='sub'>"+p.desc+"</p>";
  const here=CLASSMATES.filter(m=>HSL.matePlace(m)===s.place||m.place===s.place);
  const teachersHere=Object.values(TEACHERS).filter(t=>t.place===s.place);
- here.forEach(m=>{h+="<div class='row'><div class='portrait'>"+portraitSVG(m,s.friendship[m.id],52)+"</div><div class='grow'><b>"+m.name+"</b><small>"+m.trait+" • صداقة "+s.friendship[m.id]+"</small></div><button class='btn-pink' data-act='talk:"+m.id+"'>💬 تحدّث</button></div>"});
- teachersHere.forEach(t=>{h+="<button class='choice' data-act='talk:"+t.id+"'>👋 سلّم على "+t.name+" — "+t.role+"</button>"});
+ const ptabs=[["actions","✨ أفعال المكان"],["people","💛 ناس المكان"],["memories","💭 ذكرياتي هنا"]];
+ h+="<div class='tabs' role='tablist' aria-label='أقسام المكان'>"+ptabs.map(t=>
+  "<button class='tab' role='tab' aria-selected='"+(placeTab===t[0])+"' data-act='placeTab:"+t[0]+"'>"+t[1]+"</button>").join("")+"</div>";
+ if(placeTab==="people"){
+  if(!here.length&&!teachersHere.length)h+="<p class='sub'>لا أحد هنا الآن — الزملاء يتحركون بجداولهم، عد في فترة أخرى.</p>";
+  here.forEach(m=>{const gr=HSL.grudgeOf(m.id);
+   h+="<div class='row'><div class='portrait'>"+portraitSVG(m,s.friendship[m.id],52)+"</div><div class='grow'><b>"+m.name+"</b><small>"+m.trait+" • صداقة "+s.friendship[m.id]+
+   (gr?"<br>💭 خصومة بذاكرة: منذ "+gr.days+" يوم — حديث عميق مشجع ينهيها بمكافأة أكبر":"")+
+   "</small></div><button class='btn-pink' data-act='talk:"+m.id+"'>💬 تحدّث</button></div>"});
+  teachersHere.forEach(t=>{h+="<button class='choice' data-act='talk:"+t.id+"'>👋 سلّم على "+t.name+" — "+t.role+"</button>"});
+  h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
+  showPanel("place",h);return;
+ }
+ if(placeTab==="memories"){
+  const logHere=(s.log||[]).filter(x=>x.includes(p.name)).slice(0,6);
+  const memHere=here.flatMap(m=>((s.memory||{})[m.id]||[]).slice(0,2).map(mm=>({m:m,t:mm.t})));
+  h+="<p><span class='tag'>"+(s.visited.includes(s.place)?"زرته من قبل ✔":"أول زيارة")+"</span>"+
+   "<span class='tag'>💛 زملاء هنا: "+here.length+"</span>"+
+   ((s.tourIds||[]).length?"<span class='tag'>🚶 جولات جماعية منجزة: "+s.tourIds.length+"</span>":"")+"</p>";
+  if(logHere.length){h+="<h3>📜 من سجل أيامي هنا</h3>";logHere.forEach(x=>{h+="<div class='row'><div class='grow'><small>"+esc(x)+"</small></div></div>"})}
+  if(memHere.length){h+="<h3>💛 ذكريات مع ناس المكان</h3>";
+   memHere.forEach(x=>{h+="<div class='row'><div class='portrait'>"+portraitSVG(x.m,s.friendship[x.m.id],44)+"</div><div class='grow'><b>"+x.m.name+"</b><small>«"+esc(x.t)+"»</small></div></div>"})}
+  if(!logHere.length&&!memHere.length)h+="<p class='sub'>لا ذكريات مسجلة هنا بعد — اصنع أول ذكرى بفعل أو حديث.</p>";
+  h+="<button class='btn-primary bigBtn' data-act='closePanel'>إغلاق</button>";
+  showPanel("place",h);return;
+ }
  if(s.place==="cafeteria"){
   h+="<h3>قائمة الكافتيريا 🪙 مصروفك: "+s.money+" جنيه</h3>";
   CAFETERIA.forEach(it=>{h+="<div class='row'><span style='font-size:28px'>"+it.icon+"</span><div class='grow'><b>"+it.name+"</b><small>"+it.desc+" • شبع +"+it.full+"</small></div><button class='btn-amber' data-act='buy:"+it.id+"'>"+it.price+" 🪙</button></div>"});
