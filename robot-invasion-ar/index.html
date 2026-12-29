@@ -296,7 +296,7 @@ function migrateState(raw){const base=freshState(),old=raw||{};const defUpg=Obje
  const num=(k,a,b,d)=>{out[k]=clamp(isFinite(+out[k])?+out[k]:d,a,b);};
  num('chapter',0,4,0);num('scrap',0,1e7,60);num('cores',0,1e6,0);num('kills',0,1e7,0);num('rescued',0,1e5,0);num('hacked',0,1e5,0);
  num('talkCount',0,1e6,0);num('escortDone',0,1e6,0);num('convoyDone',0,1e6,0);num('decoysHit',0,1e6,0);num('deepTalks',0,1e6,0);num('sectorDone',0,1e6,0);num('mindOut',0,1e6,0);num('sideDone',0,1e6,0);num('sideFailed',0,1e6,0);num('ambushes',0,1e6,0);num('miniBosses',0,1e6,0);num('chapterCores',0,99,0);
- num('diff',0,2,1);num('vol',0,1,.6);num('allies',0,3,0);num('weapon',0,2,0);num('playSec',0,1e9,0);
+ num('diff',0,2,1);num('vol',0,1,.6);num('allies',0,3,0);num('weapon',0,5,0);num('playSec',0,1e9,0);
  for(const k in out.upg)out.upg[k]=clamp(isFinite(+out.upg[k])?+out.upg[k]:0,0,5);
  for(const k in out.habits)out.habits[k]=clamp(isFinite(+out.habits[k])?+out.habits[k]:0,0,1e7);
  out.chain=(old.chain&&typeof old.chain==='object'&&['net','harbor','dawn'].includes(old.chain.id))?{id:old.chain.id,step:clamp(isFinite(+old.chain.step)?+old.chain.step:0,0,2),prog:clamp(isFinite(+old.chain.prog)?+old.chain.prog:0,0,999),left:clamp(isFinite(+old.chain.left)?+old.chain.left:900,0,3600)}:null;
@@ -1806,7 +1806,7 @@ function showPanel(id){
 function refreshMenu(){
  $('continueBtn').style.display=S.started&&(S.chapter>0||S.kills>0||S.ending)?'block':'none';
  $('continueBtn').textContent=S.ending?'▶ العب مجددًا بعد النهاية':'▶ أكمل المقاومة — '+(CHAPTERS[S.chapter]?CHAPTERS[S.chapter].t:'');
- $('menuInfo').textContent='النسخة المطورة v7: أقواس رفقاء ميدانية وجولات مرافقة بثلاث محطات، فرع فصل حسب قرارك المبكر، نهاية سرية «فجر نور»، عقل يتذكر أسلوبك عبر الجولات، تبويبات فرعية وبحث في المهام — روبوتات معطلة: '+S.kills+' — أهالٍ منقذون: '+S.rescued+' — رفقاء: '+(S.allies||0)+'/٣ — قطاعات: '+S.sectorsFree.filter(Boolean).length+'/٤ — الصعوبة: '+DIFF[S.diff].label;
+ $('menuInfo').textContent='النسخة المطورة v8: أزرار سياقية وتدريب باللعب ٦٠ ثانية و٦ أسلحة سلوكية وتحدي يومي ومشاركة نتيجة — وقبلها أقواس رفقاء ميدانية وجولات مرافقة بثلاث محطات، فرع فصل حسب قرارك المبكر، نهاية سرية «فجر نور»، عقل يتذكر أسلوبك عبر الجولات، تبويبات فرعية وبحث في المهام — روبوتات معطلة: '+S.kills+' — أهالٍ منقذون: '+S.rescued+' — رفقاء: '+(S.allies||0)+'/٣ — قطاعات: '+S.sectorsFree.filter(Boolean).length+'/٤ — الصعوبة: '+DIFF[S.diff].label;
  const installed=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://');
  $('apkBtn').style.display=installed?'none':'block';
 }
@@ -2335,6 +2335,170 @@ if(new URLSearchParams(location.search).has('autotest')){
  el.textContent=out.join('\n')+'\nRESULT '+(out.some(l=>l.startsWith('FAIL'))?'FAIL':'ALL PASS')+' '+out.filter(l=>l.startsWith('PASS')).length+'/'+out.length;
  document.title='AUTOTEST '+(out.some(l=>l.startsWith('FAIL'))?'FAIL':'PASS');
 }
+</script>
+<!-- v8: contextual controls, 60s learn-by-play, behavioral weapons, daily challenge, share (original) -->
+<style>
+#v8bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#v8bar button{flex:1 1 44%;min-height:52px;border-radius:14px;border:2px solid #22d3ee;background:linear-gradient(135deg,#082f3a,#0b1226);color:#e0faff;font-weight:900;font-size:15px;cursor:pointer}
+#v8bar button:active{transform:scale(.97)}
+#v8hero{border:2px solid #f59e0b;border-radius:18px;padding:12px;margin:10px 0;background:radial-gradient(circle at 85% 20%,#164e63,#0b1226 65%);color:#fef3c7}
+#v8hero b{font-size:18px;color:#fde68a}
+.v8chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.v8chip{border:1px solid #155e75;background:#082f3acc;border-radius:999px;padding:5px 10px;font-size:13px;color:#cffafe}
+#v8ctx{position:fixed;inset-inline-start:10px;bottom:318px;z-index:40;background:#082f3ae6;color:#a5f3fc;border:1px solid #22d3ee;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;pointer-events:none;max-width:62vw}
+#v8toggle{min-width:56px;min-height:56px;border-radius:50%;border:2px solid #f59e0b;background:#451a03;color:#fde68a;font-weight:900;font-size:13px;cursor:pointer}
+body.v8compact #hackBtn,body.v8compact #empBtn,body.v8compact #weaponBtn,body.v8compact #shieldBtn,body.v8compact #dashBtn{display:none!important}
+body.v8compact #hackBtn.v8primary,body.v8compact #empBtn.v8primary,body.v8compact #weaponBtn.v8primary,body.v8compact #shieldBtn.v8primary,body.v8compact #dashBtn.v8primary{display:block!important;outline:3px solid #f59e0b;transform:scale(1.12)}
+#v8train{position:fixed;inset-inline:10px;top:64px;z-index:60;background:#0b1226f2;border:2px solid #22d3ee;border-radius:16px;padding:12px;color:#e0faff;display:none}
+#v8train .bar{height:10px;background:#164e63;border-radius:99px;overflow:hidden;margin:8px 0}
+#v8train .fill{height:100%;background:linear-gradient(90deg,#22d3ee,#f59e0b);width:100%}
+#v8train button{min-height:48px;border-radius:12px;border:0;background:#f59e0b;color:#451a03;font-weight:900;padding:8px 16px;cursor:pointer}
+#v8panel{position:fixed;inset:0;z-index:80;background:#020617d9;display:none;overflow-y:auto;padding:14px}
+#v8panel.open{display:block}
+#v8panel .card{max-width:640px;margin:auto;background:#0b1226;color:#e0faff;border:2px solid #155e75;border-radius:20px;padding:18px;line-height:1.9}
+#v8panel button{min-height:48px;border-radius:12px;border:1px solid #22d3ee;background:#082f3a;color:#e0faff;font-weight:800;padding:8px 14px;margin:4px;cursor:pointer}
+</style>
+<div id="v8ctx" hidden></div>
+<div id="v8train" role="status"></div>
+<div id="v8panel" role="dialog" aria-modal="true" aria-label="لوحة غزو الروبوتات الإضافية"><div class="card" id="v8card"></div></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const G=()=>window.__game;
+const store={get(){try{return JSON.parse(localStorage.getItem('robotV8')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('robotV8',JSON.stringify(v))}catch(e){}}};
+/* --- behavioral weapons (original behaviors) --- */
+try{
+ if(typeof WEAPONS!=='undefined'&&WEAPONS.length===3){
+  WEAPONS.push(
+   {name:'قوس البرق المتسلسل',icon:'⛓️',rate:.55,en:14,dmg:12,spd:760,pellets:1,spread:0,behavior:'chain'},
+   {name:'مدفع الارتداد',icon:'🧲',rate:.7,en:12,dmg:20,spd:560,pellets:1,spread:0,behavior:'knock'},
+   {name:'رشاش التجميد',icon:'❄️',rate:.3,en:8,dmg:8,spd:640,pellets:2,spread:.12,behavior:'freeze'});
+ }
+}catch(e){}
+let lastFire=0;
+setInterval(()=>{
+ try{
+  const g=G();if(!g||!g.S||!g.P)return;
+  const f=g.S.habits?g.S.habits.fire||0:0;
+  if(f>lastFire){
+   const shots=f-lastFire;lastFire=f;
+   const w=(typeof WEAPONS!=='undefined')?WEAPONS[g.S.weapon||0]:null;
+   if(w&&w.behavior&&g.robots&&g.robots.length){
+    const P=g.P;
+    const sorted=[...g.robots].sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));
+    if(w.behavior==='chain'){sorted.slice(0,3).forEach((r,i)=>{r.hp-=14-i*4;r.stun=Math.max(r.stun||0,.5);r.hitT=.3;if(r.hp<=0)g.killRobot(r);});flash('⛓️ البرق قفز بين '+Math.min(3,sorted.length)+' روبوتات');}
+    if(w.behavior==='knock'){sorted.slice(0,4).forEach(r=>{const d=Math.max(40,Math.hypot(r.x-P.x,r.y-P.y));if(d<340){r.x+=(r.x-P.x)/d*90;r.y+=(r.y-P.y)/d*90;r.stun=Math.max(r.stun||0,.35);}});flash('🧲 موجة ارتداد دفعت الروبوتات');}
+    if(w.behavior==='freeze'){sorted.slice(0,3).forEach(r=>{r.stun=Math.max(r.stun||0,1.1);r.hitT=.4;});flash('❄️ تجميد مؤقت لأقرب الروبوتات');}
+   }
+  } else lastFire=f;
+ }catch(e){}
+},120);
+function flash(t){const c=$('v8ctx');if(c){c.textContent=t;c.hidden=false;clearTimeout(flash._t);flash._t=setTimeout(()=>{if(!document.body.classList.contains('v8compact'))c.hidden=true;},1600);}}
+/* --- menu hero + actions --- */
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function dailyDef(){
+ const seed=[...todayKey()].reduce((a,c)=>a+c.charCodeAt(0)*7,0);
+ const kinds=[{k:'kills',label:'عطّل ١٢ روبوتًا',need:12},{k:'rescued',label:'أنقذ ٢ من الأهالي',need:2},{k:'hacked',label:'اخترق محطتين',need:2},{k:'scrap',label:'اجمع ١٥٠ خردة',need:150}];
+ return kinds[seed%kinds.length];
+}
+function panel(html){$('v8card').innerHTML=html+'<div><button id="v8close">إغلاق</button></div>';$('v8panel').classList.add('open');$('v8close').onclick=()=>$('v8panel').classList.remove('open');}
+function shareResult(){
+ const g=G(),s=g?g.S:{},st=store.get();
+ const text='🤖 غزو الروبوتات — نتيجتي: الفصل '+(((s.chapter||0)+1))+' • عطّلت '+(s.kills||0)+' روبوتًا • أنقذت '+(s.rescued||0)+' • '+(s.ending?'النهاية: '+s.ending:'المقاومة مستمرة')+(st.dailyDone===todayKey()?' • أنجزت تحدي اليوم ✅':'')+'\nالعب مجانًا: https://mohamedelsayed16399-bit.github.io/robot-invasion-ar/';
+ if(navigator.share){navigator.share({title:'غزو الروبوتات',text}).catch(()=>{});}
+ else if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>panel('<h2>📋 اتنسخت نتيجتك</h2><p>'+text.replace(/\n/g,'<br>')+'</p>'));}
+ else panel('<h2>📤 نتيجتك</h2><p>'+text.replace(/\n/g,'<br>')+'</p>');
+}
+function startPlay(){const c=$('continueBtn');if(c&&getComputedStyle(c).display!=='none')c.click();else{const n=$('newBtn');if(n)n.click();}}
+/* training 60s learn-by-play */
+let train=null;
+function startTraining(){
+ startPlay();
+ const g=G();if(!g)return;
+ train={t0:Date.now(),step:0,x0:g.P?g.P.x:0,y0:g.P?g.P.y:0,fire0:g.S.habits.fire||0,dash0:g.S.habits.dash||0,emp0:g.S.habits.emp||0,wep0:g.S.weapon||0};
+ $('v8train').style.display='block';renderTrain();
+}
+const STEPS=['١) حرّك العصا وامشِ خطوات','٢) دوس «إطلاق» واضرب روبوتًا (التصويب تلقائي)','٣) دوس «اندفاع» للهروب السريع','٤) بدّل السلاح بزر «سلاح» — جرّب الأسلحة السلوكية الجديدة','٥) دوس «نبضة» لتعطيل الروبوتات القريبة'];
+function renderTrain(){
+ if(!train)return;
+ const left=Math.max(0,60-Math.floor((Date.now()-train.t0)/1000));
+ $('v8train').innerHTML='<b>🎓 تدريب باللعب — باقي '+left+' ثانية</b><div class="bar"><div class="fill" style="width:'+(left/60*100)+'%"></div></div><div>'+(STEPS[train.step]||'أحسنت!')+'</div><button id="v8skip">تخطي التدريب</button>';
+ $('v8skip').onclick=endTrain;
+}
+function endTrain(done){
+ const el=$('v8train');el.style.display='none';
+ if(done){const st=store.get();if(!st.trained){st.trained=1;store.set(st);const g=G();if(g&&g.S){g.S.scrap=(g.S.scrap||0)+40;}}panel('<h2>🏆 خلصت التدريب!</h2><p>اتعلمت الحركة والإطلاق والاندفاع وتبديل السلاح والنبضة باللعب نفسه. مكافأة أول مرة: +٤٠ خردة. دلوقتي حرّر مدينة نور.</p>');}
+ train=null;
+}
+setInterval(()=>{
+ if(!train)return;
+ const g=G();if(!g||!g.P){return;}
+ const left=60-(Date.now()-train.t0)/1000;
+ if(left<=0){endTrain(train.step>=3);return;}
+ let adv=false;
+ if(train.step===0&&Math.hypot(g.P.x-train.x0,g.P.y-train.y0)>60)adv=true;
+ if(train.step===1&&(g.S.habits.fire||0)>train.fire0)adv=true;
+ if(train.step===2&&(g.S.habits.dash||0)>train.dash0)adv=true;
+ if(train.step===3&&(g.S.weapon||0)!==train.wep0)adv=true;
+ if(train.step===4&&(g.S.habits.emp||0)>train.emp0)adv=true;
+ if(adv){train.step++;if(train.step>=STEPS.length){endTrain(true);return;}}
+ renderTrain();
+},400);
+/* daily challenge */
+let daily=null;
+function startDaily(){
+ const d=dailyDef(),st=store.get();
+ if(st.dailyDone===todayKey()){panel('<h2>📅 تحدي اليوم منجز ✅</h2><p>ارجع بكرة لتحدي جديد. تحدي اليوم كان: '+d.label+'</p>');return;}
+ startPlay();const g=G();if(!g)return;
+ daily={def:d,base:g.S[d.k]||0,t0:Date.now()};
+ panel('<h2>📅 تحدي اليوم</h2><p>'+d.label+' خلال ٣ دقائق. التقدم بيتحسب من دلوقتي، والمكافأة ١٠٠ خردة.</p>');
+}
+setInterval(()=>{
+ if(!daily)return;const g=G();if(!g)return;
+ const prog=(g.S[daily.def.k]||0)-daily.base;
+ if(prog>=daily.def.need){const st=store.get();st.dailyDone=todayKey();store.set(st);g.S.scrap=(g.S.scrap||0)+100;daily=null;panel('<h2>🏆 تحدي اليوم اكتمل!</h2><p>+١٠٠ خردة. شارك نتيجتك من القائمة.</p>');return;}
+ if(Date.now()-daily.t0>180000){daily=null;panel('<h2>⏱️ خلص وقت التحدي</h2><p>حاول تاني من القائمة — التحدي نفسه لسه متاح النهارده.</p>');}
+},800);
+function injectMenu(){
+ const apk=$('apkBtn');if(!apk||$('v8bar'))return;
+ const hero=document.createElement('div');hero.id='v8hero';
+ hero.innerHTML='<b>🤖 مدينة نور تحت الاحتلال — والعقل المركزي بيتعلم منك</b><div>أزرار سياقية أخف، تدريب باللعب ٦٠ ثانية، و٦ أسلحة منها برق متسلسل وارتداد وتجميد.</div><div class="v8chips"><span class="v8chip">🟡 كشاف سريع</span><span class="v8chip">🔴 جندي</span><span class="v8chip">🔵 درون</span><span class="v8chip">🟣 ثقيل</span><span class="v8chip">🟠 قناص</span><span class="v8chip">🟢 درع</span><span class="v8chip">🩵 مصلّح — اقتله أولًا</span><span class="v8chip">🩷 عنكبوت</span><span class="v8chip">👁️ حارس/زعيم</span></div>';
+ apk.parentNode.insertBefore(hero,apk.nextSibling);
+ const bar=document.createElement('div');bar.id='v8bar';
+ bar.innerHTML='<button id="v8trainBtn">🎓 تدريب باللعب ٦٠ ثانية</button><button id="v8dailyBtn">📅 تحدي اليوم</button><button id="v8wepBtn">⛓️ الأسلحة السلوكية</button><button id="v8shareBtn">📤 شارك نتيجتي</button>';
+ hero.parentNode.insertBefore(bar,hero.nextSibling);
+ $('v8trainBtn').onclick=startTraining;
+ $('v8dailyBtn').onclick=startDaily;
+ $('v8shareBtn').onclick=shareResult;
+ $('v8wepBtn').onclick=()=>panel('<h2>⛓️ ٦ أسلحة — بدّل بزر «سلاح»</h2><p>🔫 بندقية نبضية: متوازنة.<br>💥 مبعثر شظايا: قريب ومتعدد.<br>🎯 قناص طاقة: بعيد ويخترق.<br>⛓️ <b>قوس البرق المتسلسل</b>: البرق يقفز لحد ٣ روبوتات.<br>🧲 <b>مدفع الارتداد</b>: يدفع الروبوتات القريبة ويعطلها لحظة.<br>❄️ <b>رشاش التجميد</b>: يجمد أقرب الروبوتات ثانية كاملة.</p><p>الأزرار سياقية: بيظهر الزر الأهم حسب الموقف، وزر «قدرات» بيفتح الكل.</p>');
+}
+/* contextual controls */
+let expanded=false;
+function injectCtl(){
+ const ctl=$('ctl');if(!ctl||$('v8toggle'))return;
+ const b=document.createElement('button');b.id='v8toggle';b.type='button';b.textContent='⚡ قدرات';b.setAttribute('aria-label','إظهار كل القدرات');
+ b.onclick=()=>{expanded=!expanded;document.body.classList.toggle('v8compact',!expanded);b.textContent=expanded?'✕ إخفاء':'⚡ قدرات';};
+ ctl.appendChild(b);
+ document.body.classList.add('v8compact');
+}
+const NAMES={scout:'🟡 كشاف سريع — نبضة توقفه',soldier:'🔴 جندي — اضرب واتحرك',drone:'🔵 درون — سريع، قرّب واضرب',heavy:'🟣 ثقيل — جمّده أو ابعد',sniper:'🟠 قناص — اندفع جانبيًا',shieldbot:'🟢 حامل درع — اخترقه بعد النبضة',repair:'🩵 مصلّح — اقتله أولًا!',spider:'🩷 عنكبوت — ارتداد يبعده',warden:'👁️ حارس قطاع — دمّر مولداته',boss:'👁️ حارس النواة — المولدات أولًا'};
+setInterval(()=>{
+ injectMenu();injectCtl();
+ const g=G();if(!g||!g.P||expanded)return;
+ const menu=$('menu');const inMenu=menu&&!menu.classList.contains('hidden')&&getComputedStyle(menu).display!=='none';
+ const ctx=$('v8ctx');if(inMenu){ctx.hidden=true;return;}
+ const P=g.P;let primary='weaponBtn',label='🔁 بدّل السلاح حسب الموقف';
+ let near=null,nd=1e9;for(const r of (g.robots||[])){const d=Math.hypot(r.x-P.x,r.y-P.y);if(d<nd){nd=d;near=r;}}
+ if(P.hp<40){primary='shieldBtn';label='🛡 صحتك قليلة — فعّل الدرع';}
+ else if(near&&nd<190){primary='empBtn';label='⚡ روبوت قريب — النبضة تعطله';}
+ else if(near&&nd<420&&near.alert){primary='dashBtn';label='💨 مكشوف — اندفع لساتـر';}
+ else if(near){label=NAMES[near.type]||label;}
+ ['hackBtn','empBtn','weaponBtn','shieldBtn','dashBtn'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('v8primary',id===primary);});
+ ctx.textContent=label;ctx.hidden=false;
+},350);
+window.__v8={startTraining,startDaily,shareResult,dailyDef,weapons:()=>typeof WEAPONS!=='undefined'?WEAPONS.length:0};
+})();
 </script>
 </body>
 </html>
