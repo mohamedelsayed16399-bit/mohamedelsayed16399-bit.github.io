@@ -338,6 +338,13 @@ body.hicontrast #hudDetails{background:#fff!important;border:2px solid #000}
 .volRow input[type=range]{min-height:44px;flex:1}
 body.quality-light *{animation-duration:.01s!important;transition-duration:.01s!important}
 @media (display-mode:standalone){#apkBtn{display:none!important}.apkBtn{display:none!important}}
+
+/* v15: تبويبات قائمة + حركة هادية + ألبوم */
+.menuTabs{display:flex;gap:8px;margin:12px 0}
+.menuTabs button{flex:1;min-height:48px;border-radius:14px;border:2px solid #ffd3e0;background:#fff;font-weight:900;font-size:15px;color:#26324a;cursor:pointer;padding:10px 4px}
+.menuTabs button[aria-selected="true"]{background:linear-gradient(145deg,#ff5d8f,#ff3b6b);color:#fff;border-color:#ff5d8f}
+body.calm-motion *,body.calm-motion *::before,body.calm-motion *::after{animation-duration:.01s!important;transition-duration:.01s!important;scroll-behavior:auto!important}
+.albumCard{background:linear-gradient(145deg,#fff7e8,#ffeef4);border:2px solid #ffd9a8;border-radius:16px;padding:12px;margin:10px 0;line-height:1.9}
 </style>
 </head>
 <body>
@@ -552,12 +559,14 @@ body.quality-light *{animation-duration:.01s!important;transition-duration:.01s!
     <button class="menuBtn ghost" id="menuGentleBtn">🌈 أيام هادئة: مهمة لطيفة متجددة</button>
     <button class="menuBtn ghost" id="menuStarBtn">🌟 ليلة النجوم مع ريم ومنى (بعد الخاتمة)</button>
     <button class="menuBtn secondary" id="after14Btn">🌅 فصل ما بعد النهاية: أول أسبوع بعد العدّاد</button>
+    <button class="menuBtn secondary" id="album15Btn">📸 بعد سنة: ألبوم المدينة</button>
     <h3 class="sectionTitle">🎚️ الصوت واللمس والأداء على مقاسك</h3>
     <label class="volRow" for="volMusic">🎵 الموسيقى <input type="range" id="volMusic" min="0" max="100" step="5" value="80" aria-label="مستوى الموسيقى"></label>
     <label class="volRow" for="volSfx">🔊 المؤثرات <input type="range" id="volSfx" min="0" max="100" step="5" value="80" aria-label="مستوى المؤثرات"></label>
     <label class="volRow" for="volAmb">🌊 البيئة <input type="range" id="volAmb" min="0" max="100" step="5" value="80" aria-label="مستوى أصوات البيئة"></label>
     <button class="menuBtn ghost" id="hapticsBtn" aria-pressed="true">📳 الاهتزاز اللمسي: يعمل</button>
     <button class="menuBtn ghost" id="qualityBtn">⚡ جودة الأداء: تلقائية</button>
+    <button class="menuBtn ghost" id="calmBtn" aria-pressed="false">🕊️ الحركة الهادية: مطفأة</button>
     <h3 class="sectionTitle">💾 فتحات الحفظ الثلاث</h3>
     <div class="slotGrid" id="slotBox"></div>
     <button class="menuBtn ghost" id="menuAmbBtn">🌊 أصوات البيئة: تعمل</button>
@@ -1163,7 +1172,9 @@ const ACHIEVEMENTS=[
  {id:'refusalDone',icon:'🌿',name:'صداقة ناضجة',desc:'أكمل قوس رفض الاعتراف بثلاثة مشاهد',reward:26,test:()=>!!(S.refusal&&S.refusal.done)},
  {id:'styleEv3',icon:'🎭',name:'المدينة تعرفك',desc:'أكمل 3 أحداث أسلوب يومية',reward:24,test:()=>!!(S.styleEv&&S.styleEv.done>=3)},
  {id:'after14Mid',icon:'🌅',name:'أول أسبوع بعد العدّاد',desc:'تقدّم محطتين في فصل ما بعد النهاية',reward:18,test:()=>!!(S.after14&&S.after14.stage>=2)},
- {id:'after14Done',icon:'💗',name:'قلب بلا عدّاد',desc:'أكمل فصل ما بعد النهاية بأربع محطات',reward:36,test:()=>!!(S.after14&&S.after14.done)}
+ {id:'after14Done',icon:'💗',name:'قلب بلا عدّاد',desc:'أكمل فصل ما بعد النهاية بأربع محطات',reward:36,test:()=>!!(S.after14&&S.after14.done)},
+ {id:'album15Mid',icon:'📸',name:'ألبوم يتشكّل',desc:'تقدّم محطتين في ألبوم المدينة بعد سنة',reward:20,test:()=>!!(S.album15&&S.album15.stage>=2)},
+ {id:'album15Done',icon:'🖼️',name:'مدينة في ألبوم',desc:'أكمل ألبوم المدينة بأربع محطات',reward:40,test:()=>!!(S.album15&&S.album15.done)}
 ];
 /* أوزان الأدلة لكل مشتبهة + الخيوط المضللة */
 const DEDUCTION_WEIGHTS={
@@ -1224,7 +1235,8 @@ function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[
   refusal:{stage:0,done:false,accepted:false,choices:[]},
   styleEv:{done:0,lastDay:0,lastStyle:null},
   after14:{stage:0,done:false,choices:[]},
-  prefs14:{music:80,sfx:80,amb:80,haptics:true,quality:'auto'}};}
+  prefs14:{music:80,sfx:80,amb:80,haptics:true,quality:'auto'},
+  album15:{stage:0,done:false,choices:[]},calm15:false};}
 /* ترحيل آمن: يحافظ على day/step/clues وكل حقول الحفظ القديم كما هي،
    ويضيف الحقول الجديدة فقط إن غابت، دون كسر فهارس القصة. */
 function migrateState(sv){
@@ -1348,6 +1360,21 @@ function migrateState(sv){
     if(['auto','high','light'].includes(sv.prefs14.quality))
       out.prefs14.quality=sv.prefs14.quality;
   }
+  /* v15: تطهير ألبوم بعد سنة والحركة الهادية */
+  out.album15={stage:0,done:false,choices:[]};
+  if(sv.album15&&typeof sv.album15==='object'){
+    if(Array.isArray(sv.album15.choices))
+      out.album15.choices=sv.album15.choices.filter(c=>c===0||c===1).slice(0,4);
+    out.album15.stage=clamp(Math.round(sv.album15.stage)||0,0,4);
+    if(out.album15.stage>out.album15.choices.length)
+      out.album15.stage=out.album15.choices.length;
+    out.album15.done=!!sv.album15.done&&out.album15.choices.length>=4;
+    if(out.album15.done)out.album15.stage=4;
+    /* الألبوم لا يُحتسب منجزًا قبل فصل ما بعد النهاية */
+    if(out.album15.stage>0&&!(out.after14&&out.after14.done)){
+      out.album15={stage:0,done:false,choices:[]};}
+  }
+  out.calm15=sv.calm15===true;
   Object.keys(out.achievements).forEach(k=>{
     if(!['unlocked','claimed'].includes(out.achievements[k]))delete out.achievements[k];});
   ['catch','bouquet','memory'].forEach(k=>{
@@ -1655,7 +1682,7 @@ function applyConsequence(item){
 }
 
 /* ================= v3: إرث النهايات + تصدير/استيراد ================= */
-const S_THRESHOLD=512; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
+const S_THRESHOLD=524; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
 function computeLegacy(){
   const rels=Object.values(S.relations||{});
   const avgRel=rels.length?rels.reduce((a,b)=>a+b,0)/rels.length:0;
@@ -1672,9 +1699,10 @@ function computeLegacy(){
   const refusalDone=!!(S.refusal&&S.refusal.done);
   const styleEvDone=(S.styleEv&&S.styleEv.done)||0;
   const after14Stage=(S.after14&&S.after14.stage)||0;
+  const album15Stage=(S.album15&&S.album15.stage)||0;
   const systemsUsed=[arcStages>0,escortDone>0,initDone>0,gentleDone>0,chainDone>0,
     starDone,pqDone>0,((S.side&&S.side.done)||0)>0,caseSolved>0,
-    refusalDone,styleEvDone>0,after14Stage>0].filter(Boolean).length;
+    refusalDone,styleEvDone>0,after14Stage>0,album15Stage>0].filter(Boolean).length;
   /* سقوف لكل مكوّن جديد: القصة وحدها لا تصنع S أبدًا */
   const score=Math.round(S.clues.length*4+Math.min(24,(S.trust||0)*2)+Math.max(0,S.attempts)*5
     +Math.min(60,S.popularity||0)+avgRel/2+Math.min(60,((S.side&&S.side.done)||0)*6)
@@ -1683,15 +1711,15 @@ function computeLegacy(){
     +Math.min(24,arcStages*2)+Math.min(15,escortDone*3)
     +Math.min(10,initDone*2)+Math.min(10,gentleDone*2)
     +Math.min(20,chainUnique*2)+Math.min(10,branchCount*2)+Math.min(10,caseSolved*5)
-    +(refusalDone?6:0)+Math.min(6,styleEvDone*2)+Math.min(12,after14Stage*3)
-    +(starDone?8:0)+Math.min(12,systemsUsed));
-  const grade=score>=S_THRESHOLD?'S':score>=240?'A':score>=155?'B':'C';
+    +(refusalDone?6:0)+Math.min(6,styleEvDone*2)+Math.min(12,after14Stage*3)+Math.min(12,album15Stage*3)
+    +(starDone?8:0)+Math.min(13,systemsUsed));
+  const grade=(score>=S_THRESHOLD&&album15Stage>=4)?'S':score>=240?'A':score>=155?'B':'C'; /* v15: بوابة S تتطلب ألبومًا كاملًا */
   const title={S:'إرث ذهبي 🏅',A:'إرث لامع ✨',B:'إرث دافئ 💛',C:'إرث بداية 🌱'}[grade];
   const best=Object.entries(S.relations||{}).sort((a,b)=>b[1]-a[1])[0];
   return{score,grade,title,avgRel:Math.round(avgRel),
     bestFriend:best?NPCS[best[0]].name+' ('+best[1]+')':'—',
     sideDone:(S.side&&S.side.done)||0,pqDone,avgBond:Math.round(avgBond()),
-    chainUnique,refusalDone,styleEvDone,after14Stage,decisions:Object.keys(S.decisions||{}).length,
+    chainUnique,refusalDone,styleEvDone,after14Stage,album15Stage,decisions:Object.keys(S.decisions||{}).length,
     memories:totalMemories(),arcStages,escortDone,initDone,gentleDone,chainDone,branchCount,starDone,systemsUsed,caseSolved};
 }
 function legacyHtml(){
@@ -1707,7 +1735,8 @@ function legacyHtml(){
     ' • ليلة النجوم '+(lg.starDone?'✅':'⏳')+' • قضايا ثانية محلولة '+lg.caseSolved+
     '<br>جولات شخصيات فريدة '+lg.chainUnique+'/10 • قوس رفض الاعتراف '+(lg.refusalDone?'✅':'⏳')+
     ' • أحداث أسلوب '+lg.styleEvDone+' • فصل ما بعد النهاية '+lg.after14Stage+'/4 محطات'+
-    ' • أنظمة مستخدمة '+lg.systemsUsed+'/12</div>';
+    ' • ألبوم المدينة '+lg.album15Stage+'/4 محطات'+
+    ' • أنظمة مستخدمة '+lg.systemsUsed+'/13</div>';
 }
 function saveChecksum(str){
   let x=7;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;
@@ -1715,15 +1744,15 @@ function saveChecksum(str){
 }
 function exportSaveCode(){
   S.player={x:player.x,y:player.y};
-  const payload=JSON.stringify({v:14,save:S});
-  const code='HC14.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
+  const payload=JSON.stringify({v:15,save:S});
+  const code='HC15.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
   const el=$('saveCode');if(el)el.value=code;
   return code;
 }
 function importSaveCode(code){
   try{
     const parts=String(code||'').trim().split('.');
-    if(parts.length!==3||!/^HC(1[0-4]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
+    if(parts.length!==3||!/^HC(1[0-5]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
     const payload=decodeURIComponent(escape(atob(parts[1])));
     if(saveChecksum(payload)!==parts[2])return{ok:false,reason:'مجموع التحقق لا يطابق — الكود تالف'};
     const data=JSON.parse(payload);
@@ -4145,6 +4174,7 @@ function sideGoals(){
 }
 function renderJournal(){
   checkAchievements(true);
+  if(typeof renderAlbumCard==='function')renderAlbumCard();
   const w=weatherForDay(S.day),ev=DAILY_EVENTS[clamp(S.day,1,8)];
   const sty=playStyle();
   $('journalSummary').innerHTML='اليوم <b>'+Math.min(S.day,8)+'</b> • الطقس '+w.icon+' <b>'+w.name+'</b> — '+w.desc+
@@ -5408,6 +5438,121 @@ function buildJournalTabs(){
   setJrTab('quests');
 }
 buildJournalTabs();applyPrefs14();
+/* ================= v15: ألبوم المدينة بعد سنة + تبويبات قائمة + حركة هادية ================= */
+const ALBUM15=[
+ {place:'النافورة بعد سنة — نفس المكان، قلب أهدى',lines:[L('ريم','سنة كاملة يا سامي… ولسه بتيجي النافورة دي؟'),L('سامي','المكان اللي بدأ فيه كل حاجة، لازم يفضل في الألبوم.')],
+  choices:[
+   {t:'📸 صورة جماعية لكل من ساعدك في أسبوع العدّاد',reply:[L('ريم','دي مش صورة… دي خريطة قلوب.')],fx:()=>{gainRelation('reem',5);gainPop(3);}},
+   {t:'🌿 صورة هادية لك وريم بس عند الغروب',reply:[L('ريم','أحلى صفحة في الألبوم، وأقصرها كلامًا.')],fx:()=>{gainRelation('reem',7);S.trust+=1;}}]},
+ {place:'سوق الحي — منى تفتح ركن الورد',lines:[L('منى','سامي! ركني الجديد في السوق… أول زبون لازم يكون صاحب قلب معروف.'),L('عم فادي','الورد اختار صاحبته يا ابني، زي ما اختارك زمان.')],
+  choices:[
+   {t:'💐 اشترِ باقة الافتتاح ووزّع وردة على كل بائع',reply:[L('منى','السوق كله بقى شريك في الافتتاح!')],fx:()=>{gainRelation('mona',6);gainRelation('fadi',4);gainPop(3);}},
+   {t:'🌹 ساعد منى في ترتيب الركن بنفسك',reply:[L('منى','إيدك في الشغل أحلى من أي باقة.')],fx:()=>{gainRelation('mona',7);gainCoins(8);}}]},
+ {place:'بيت أمي — ألبوم العيلة القديم',lines:[L('أمي','تعالى يا سامي، أوريك صورك وانت صغير… كنت بتعدّ كل حاجة حتى النجوم.')],
+  choices:[
+   {t:'🍲 ضع صورة المدينة الجديدة جنب صور العيلة',reply:[L('أمي','العيلة كبرت يا سامي… والمدينة بقت منها.')],fx:()=>{gainRelation('mom',7);S.trust+=1;}},
+   {t:'💙 اسمع حكاية كل صورة قديمة على مهلك',reply:[L('أمي','اللي يسمع الحكايات، قلبه ما يضيعش.')],fx:()=>{gainRelation('mom',6);gainPop(2);}}]},
+ {place:'مقهى النجوم — آخر صفحة في الألبوم',lines:[L('سلمى','سنة عدّت يا سامي، والألبوم قرب يخلص… هتكتب إيه في آخر صفحة؟'),L('ريم','اختار جملة تعيش بعد الألبوم.')],
+  choices:[
+   {t:'🌟 «القلوب لا تُعدّ… القلوب تُختار»',reply:[L('ريم','دي الجملة اللي هتفضل فوق راسنا كلنا… من غير عدّاد.')],fx:()=>{gainRelation('reem',8);gainPop(4);}},
+   {t:'🌿 «مدينتي علّمتني أسمع قبل ما أحكم»',reply:[L('سلمى','حكمة سنة كاملة في سطر واحد.')],fx:()=>{gainRelation('salma',6);S.trust+=1;}}]}
+];
+function album15Unlocked(){return !!(S.after14&&S.after14.done);}
+function startAlbum15(){
+  if(!S.album15)S.album15={stage:0,done:false,choices:[]};
+  if(!album15Unlocked()){toast('📸 ألبوم المدينة يُفتح بعد إكمال فصل ما بعد النهاية',3400);
+    return{ok:false,reason:'locked'};}
+  if(S.album15.done){S.album15.stage=0;S.album15.choices=[];S.album15.done=false;}
+  saveGame(true);openAlbum15Stage(S.album15.stage);
+  return{ok:true,stage:S.album15.stage};
+}
+function openAlbum15Stage(n){
+  const sc=ALBUM15[n];if(!sc)return;
+  const prev=n>0?S.album15.choices[n-1]:null;
+  const intro=prev===0?[L('سامي','لسه فاكر اختياري اللي فات… والألبوم بيكمل بيه.')]
+    :prev===1?[L('سامي','اخترت على مهلي المرة اللي فاتت… ولسه ماشي على مهلي.')]:[];
+  const choices=sc.choices.map((ch,i)=>({t:ch.t,reply:ch.reply,then:()=>{
+    ch.fx();S.album15.choices[n]=i;S.album15.stage=n+1;haptic(20);
+    addJournal('📸','ألبوم المدينة — '+sc.place+': '+ch.t);
+    if(n<ALBUM15.length-1){saveGame(true);checkAchievements();applyAlbum15Btn();openAlbum15Stage(n+1);return;}
+    S.album15.done=true;saveGame(true);checkAchievements();applyAlbum15Btn();updateHUD();
+    openDialogue([L('ريم','خلص الألبوم يا سامي… بس المدينة لسه بتتصوّر كل يوم.'),
+      L('سامي','وأنا فيها، بقلبي مش بعدّادي.')],null,null);
+  }}));
+  openDialogue(intro.concat(sc.lines),choices,null);
+}
+function applyAlbum15Btn(){
+  const b=$('album15Btn');if(!b)return;
+  b.textContent=(S.album15&&S.album15.done)?'📸 ألبوم المدينة: مكتمل 🖼️ (أعد قراءته)':
+    '📸 بعد سنة: ألبوم المدينة'+((S.album15&&S.album15.stage)?' ('+S.album15.stage+'/4)':'');
+}
+if($('album15Btn'))$('album15Btn').onclick=()=>{AudioSys.click();
+  $('menuPanel').classList.add('hidden');startAlbum15();};
+/* بطاقة ألبوم في اليوميات: محطات منجزة بقراراتها، نص معقّم عبر textContent */
+function renderAlbumCard(){
+  const host=$('achievementsList');if(!host||!host.parentNode)return;
+  let card=$('album15Card');
+  if(!card){card=document.createElement('div');card.id='album15Card';card.className='albumCard';
+    host.parentNode.insertBefore(card,host);}
+  card.textContent='';
+  const h=document.createElement('b');h.textContent='📸 ألبوم المدينة بعد سنة — '+
+    ((S.album15&&S.album15.stage)||0)+'/4 محطات';card.appendChild(h);
+  const done=(S.album15&&S.album15.choices)||[];
+  if(!done.length){const p=document.createElement('div');
+    p.textContent=album15Unlocked()?'الألبوم مفتوح من القائمة — ابدأ أول محطة.'
+      :'يُفتح بعد إكمال فصل ما بعد النهاية.';card.appendChild(p);return;}
+  done.forEach((c,i)=>{const d=document.createElement('div');
+    d.textContent='• '+ALBUM15[i].place+': '+ALBUM15[i].choices[c].t;card.appendChild(d);});
+}
+/* حركة هادية يدوية محفوظة */
+function applyCalm15(){
+  document.body.classList.toggle('calm-motion',!!S.calm15);
+  const b=$('calmBtn');if(b){b.setAttribute('aria-pressed',String(!!S.calm15));
+    b.textContent=S.calm15?'🕊️ الحركة الهادية: تعمل':'🕊️ الحركة الهادية: مطفأة';}
+}
+if($('calmBtn'))$('calmBtn').onclick=()=>{S.calm15=!S.calm15;
+  applyCalm15();saveGame(true);AudioSys.click();
+  toast(S.calm15?'🕊️ الحركة الهادية تعمل':'🕊️ الحركة العادية',2000);};
+/* تبويبات لوحة القائمة الطويلة: لعب / صوت وأداء / حفظ */
+let menuTab15='play';
+function setMenuTab15(tab){
+  menuTab15=tab;
+  document.querySelectorAll('[data-menutab]').forEach(b=>
+    b.setAttribute('aria-selected',String(b.getAttribute('data-menutab')===tab)));
+  ['play','sound','save'].forEach(k=>{const el=$('menuSec-'+k);
+    if(el)el.classList.toggle('hidden',k!==tab);});
+}
+function buildMenuTabs15(){
+  const panel=$('menuPanel');if(!panel||$('menuTabs15'))return;
+  const card=panel.querySelector('.card');if(!card)return;
+  const groups={play:['saveBtn','hc9CaseBtn','hc9ShareBtn','menuRelationsBtn','menuJournalBtn',
+      'menuGamesBtn','menuEventBtn','styleEventBtn','menuPostBtn','menuEpiBtn','menuGentleBtn',
+      'menuStarBtn','after14Btn','album15Btn','menuHelpBtn','restartDayBtn','menuNewBtn'],
+    sound:['volMusic','volSfx','volAmb','hapticsBtn','qualityBtn','calmBtn','menuAmbBtn',
+      'menuFontBtn','menuContrastBtn','menuVol','menuSoundBtn','menuMusicBtn'],
+    save:['slotBox','saveCode','exportBtn','importBtn']};
+  const secs={};
+  Object.keys(groups).forEach(k=>{const d=document.createElement('div');d.id='menuSec-'+k;secs[k]=d;});
+  Object.entries(groups).forEach(([k,ids])=>ids.forEach(id=>{
+    let el=$(id);if(!el)return;
+    if(el.tagName==='INPUT'&&el.closest('label'))el=el.closest('label');
+    const head=el.previousElementSibling;
+    secs[k].appendChild(el);
+    if(head&&head.classList&&head.classList.contains('sectionTitle')&&
+       head.textContent.includes(k==='sound'?'الصوت':'الحفظ'))secs[k].insertBefore(head,el);}));
+  const bar=document.createElement('div');bar.className='menuTabs';bar.id='menuTabs15';
+  bar.setAttribute('role','tablist');bar.setAttribute('aria-label','أقسام القائمة');
+  [['play','🎮 لعب'],['sound','🎚️ صوت وأداء'],['save','💾 حفظ']].forEach(([k,label])=>{
+    const b=document.createElement('button');b.setAttribute('role','tab');
+    b.setAttribute('data-menutab',k);b.setAttribute('aria-selected',String(k==='play'));
+    b.textContent=label;b.onclick=()=>{AudioSys.click();setMenuTab15(k);};bar.appendChild(b);});
+  const apk=card.querySelector('.apkBtn');
+  if(apk&&apk.nextSibling)card.insertBefore(bar,apk.nextSibling);else card.appendChild(bar);
+  let last=bar;
+  ['play','sound','save'].forEach(k=>{last.after(secs[k]);last=secs[k];});
+  setMenuTab15('play');
+}
+buildMenuTabs15();applyCalm15();applyAlbum15Btn();
 </script>
 <script src="three.min.js"></script>
 <script src="../shared3d/pack.js"></script>
