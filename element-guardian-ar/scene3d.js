@@ -9,7 +9,7 @@ var btn=document.createElement('button');
 btn.id='btn3d';btn.textContent='🧊 3D';
 btn.style.cssText='position:fixed;z-index:99990;top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;min-width:56px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(8,30,34,.85);color:#fff;font-weight:900;font-size:15px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45)';
 document.body.appendChild(btn);
-var renderer,scene,camera,hero,enemyPool=[],projPool=[],clouds=[],waterfalls=[],flames=[],crystals=[],t0=performance.now(),frames=0;
+var renderer,scene,camera,hero,heroActor,enemyPool=[],compPool=[],projPool=[],clouds=[],waterfalls=[],flames=[],crystals=[],t0=performance.now(),frames=0,lastNow=0,heroOrb,heroGlow;
 var SC=0.045; // world 5600 -> 252 units along X
 function X(x){return x*SC}
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.8:r,metalness:m==null?.05:m})}
@@ -45,6 +45,100 @@ function makeFigure(robeC,accentC,enemy){
  g.userData={legs:legs,arms:arms,orb:orb};
  return g;
 }
+/* ===== شخصيات 3D حقيقية مجسمة متحركة — أصول CC0 مرخصة =====
+   KayKit Adventurers (Kay Lousberg) CC0 + Quaternius CC0 + RobotExpressive (Tomás Laulhé/Quaternius) CC0.
+   النسب في chars/CREDITS.txt وزر «© أصول CC0». تحميل كسول + بديل إجرائي حتى يصل النموذج. */
+var __charCache={},__charQueue={};
+function __cloneSkinned(src){
+  var clone=src.clone(true),srcBones={},cloneBones={},srcSkinned=[],cloneSkinned=[];
+  src.traverse(function(o){if(o.isBone)srcBones[o.name]=o;if(o.isSkinnedMesh)srcSkinned.push(o)});
+  clone.traverse(function(o){if(o.isBone)cloneBones[o.name]=o;if(o.isSkinnedMesh)cloneSkinned.push(o)});
+  for(var i=0;i<srcSkinned.length;i++){
+    var sm=srcSkinned[i],cm=cloneSkinned[i];if(!cm)continue;
+    var bones=sm.skeleton.bones.map(function(b){return cloneBones[b.name]||b});
+    cm.bind(new THREE.Skeleton(bones,sm.skeleton.boneInverses),cm.matrixWorld);
+  }
+  return clone;
+}
+function __loadChar(name,cb){
+  if(__charCache[name]){cb(__charCache[name]);return}
+  if(__charQueue[name]){__charQueue[name].push(cb);return}
+  __charQueue[name]=[cb];
+  if(!window.GLTFLoader){
+    if(!window.__packLoading){window.__packLoading=true;
+      var sc=document.createElement('script');sc.src='../shared3d/pack.js';
+      sc.onload=function(){Object.keys(__charQueue).forEach(function(n){var q=__charQueue[n];delete __charQueue[n];q.forEach(function(f){__loadChar(n,f)})})};
+      document.body.appendChild(sc);}
+    return;
+  }
+  new GLTFLoader().load('chars/'+name+'.glb',function(g){
+    __charCache[name]=g;var q=__charQueue[name]||[];delete __charQueue[name];
+    q.forEach(function(f){f(g)});
+  },undefined,function(){delete __charQueue[name]});
+}
+/* actor: group جاهز فورًا (بديل اختياري)، يُستبدل بالنموذج الحقيقي عند التحميل.
+   opts: {height, tint:{MaterialName:color|*:color}, anims:{idle,walk,run,attack,hit,cheer}} */
+function makeActor(name,opts,fallback){
+  opts=opts||{};
+  var g=new THREE.Group();
+  var actor={g:g,mixer:null,actions:{},cur:null,ready:false,name:name,
+    anims:opts.anims||{idle:'Idle',walk:'Walking_A',run:'Running_A',attack:'Spellcast_Shoot',hit:'Hit_A',cheer:'Cheer'}};
+  if(fallback){actor.fallback=fallback;g.add(fallback)}
+  actor.setAnim=function(state,once){
+    if(!actor.mixer)return;
+    var clip=actor.anims[state]||actor.anims.idle;
+    var a=actor.actions[clip];if(!a||actor.cur===a)return;
+    a.reset();a.enabled=true;
+    if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}
+    else a.setLoop(THREE.LoopRepeat,Infinity);
+    a.fadeIn(0.22);a.play();
+    if(actor.cur)actor.cur.fadeOut(0.22);
+    actor.cur=a;
+  };
+  actor.update=function(dt){if(actor.mixer)actor.mixer.update(dt)};
+  __loadChar(name,function(gltf){
+    try{
+      var model=__cloneSkinned(gltf.scene);
+      var bb=new THREE.Box3().setFromObject(model);
+      var h=Math.max(0.01,bb.max.y-bb.min.y);
+      var target=opts.height||1.95;
+      model.scale.setScalar(target/h);
+      model.position.y=-bb.min.y*(target/h);
+      model.traverse(function(o){
+        if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false;
+          if(o.material){
+            var t=opts.tint&&(opts.tint[o.material.name]!=null?opts.tint[o.material.name]:opts.tint['*']);
+            if(t!=null){o.material=o.material.clone();if(o.material.color)o.material.color.set(t)}
+            o.material.envMapIntensity=0.55;
+          }
+        }
+      });
+      if(actor.fallback){g.remove(actor.fallback);actor.fallback=null}
+      g.add(model);actor.model=model;
+      actor.mixer=new THREE.AnimationMixer(model);
+      (gltf.animations||[]).forEach(function(c){actor.actions[c.name]=actor.mixer.clipAction(c)});
+      actor.ready=true;
+      actor.setAnim(actor.want||'idle');
+    }catch(e){}
+  });
+  actor.want='idle';
+  var _set=actor.setAnim;
+  actor.setAnim=function(s,once){actor.want=s;_set(s,once)};
+  return actor;
+}
+window.__chars={cache:__charCache,load:__loadChar,make:makeActor};
+
+function charCredits(){
+ if(document.getElementById('charCredits'))return;
+ var b=document.createElement('button');b.id='charCredits';b.textContent='© شخصيات CC0';
+ b.style.cssText='position:fixed;z-index:99990;bottom:calc(54px + env(safe-area-inset-bottom));inset-inline-start:10px;min-height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(8,24,34,.8);color:#fff;font-weight:800;font-size:12px;padding:4px 10px';
+ b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
+  d=document.createElement('div');d.id='charCreditsBox';
+  d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,24,34,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
+  d.innerHTML='<b>شخصيات ثلاثية الأبعاد مرخصة CC0 (ملك عام)</b><br>البطل والأعداء والرفقاء: KayKit Adventurers — Kay Lousberg (kaylousberg.com) CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  document.body.appendChild(d)});
+ document.body.appendChild(b);
+}
 function tree(x,z,s,c){
  var g=new THREE.Group();g.position.set(x,0,z);g.scale.set(s,s,s);scene.add(g);
  var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,1.4,8),mat(0x5a3d22,.95,0));
@@ -73,11 +167,11 @@ function buildWorld(){
    // trees & rocks rows (depth layers)
    var treeNames=['pine','palm','tree','pine'];
    for(var j=0;j<10;j++){var tx=cx-28+j*6.1+((j*13+zi)%3)*.6;
-     decor(treeNames[zi],tx,0,-6.5-((j+zi)%3)*1.6,1.7+((j*7)%5)*.3,j*1.3+zi);
-     if(j%3===0)decor(treeNames[zi],tx+1.6,0,4.6,1.25,j);
-     if(j%4===1)decor('cliff',tx+1,0,-3.6,1.1+(j%3)*.35,j*2.1);
-     if(j%3===1)decor('bush',tx-1.2,0,3.4,1.8,j);
-     if(zi===2&&j%3===0)decor('flower',tx+.8,0,2.8,1.6,j);
+     decor(treeNames[zi],tx,0,-6.5-((j+zi)%3)*1.6,1.9+((j*7)%5)*.35,j*1.3+zi);
+     if(j%3===0)decor(treeNames[zi],tx+1.6,0,-4.4,1.5,j); /* خلف مسار اللعب دائمًا: لا شجرة تحجب شخصية */
+     if(j%4===1)decor('cliff',tx+1,0,-3.8,1.1+(j%3)*.35,j*2.1);
+     if(j%3===1)decor('bush',tx-1.2,0,3.6,1.1,j); /* نبات منخفض بالمقدمة فقط */
+     if(zi===2&&j%3===0)decor('flower',tx+.8,0,3.0,1.2,j);
      if(zi===1&&j%4===2)decor('mushroom',tx-.8,0,-4.2,1.7,j);}
    // nation shrine: pillars + floating crystal
    var sx=cx;
@@ -96,7 +190,7 @@ function buildWorld(){
  pool.position.set(94,.14,-6.4);scene.add(pool);
  // volcano + flames (fire nation)
  var vMat=M.rock?M.rock.clone():null;if(vMat)vMat.color.set(0xb08068);cone(9,13,vMat||0x4a2e28,232,5.4,-16,scene,9);
- decor('campfire',214,0,-4.4,3.2,0);decor('campfire',226,0,3.8,2.6,1);decor('bridge',94,.1,-4.6,3.4,Math.PI/2);
+ decor('campfire',214,0,-4.4,3.2,0);decor('campfire',226,0,-4.0,2.6,1);decor('bridge',94,.1,-4.6,3.4,Math.PI/2);
  var lava=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.4,.7,12),new THREE.MeshBasicMaterial({color:0xff5a1e}));
  lava.position.set(232,11.9,-16);scene.add(lava);flames.push(lava);
  for(var f=0;f<7;f++){var fl=cone(.5,1.7,0xff8a2e,205+f*7,.85,-5.5,scene,7);
@@ -135,8 +229,24 @@ function init(){
  sunL.shadow.camera.left=-30;sunL.shadow.camera.right=30;sunL.shadow.camera.top=26;sunL.shadow.camera.bottom=-14;
  scene.add(sunL);scene.userData.sunL=sunL;
  buildWorld();
- hero=makeFigure(0x1e6b7a,0xbfe8ff,false);hero.scale.set(1.3,1.3,1.3);scene.add(hero);
- for(var k=0;k<16;k++){var e=makeFigure(0x5a2e3a,0xff5566,true);e.visible=false;scene.add(e);enemyPool.push(e)}
+ charCredits();
+ heroActor=makeActor('Mage',{height:2.15},makeFigure(0x1e6b7a,0xbfe8ff,false));
+ hero=heroActor.g;scene.add(hero);
+ heroOrb=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),new THREE.MeshBasicMaterial({color:0xbfe8ff}));
+ heroOrb.position.set(.62,1.55,.25);hero.add(heroOrb);
+ heroGlow=new THREE.PointLight(0xbfe8ff,7,6);heroGlow.position.copy(heroOrb.position);hero.add(heroGlow);
+ var enemyKinds=['Barbarian','Knight','Rogue_Hooded'];
+ var enemyTints=[0xb88888,0x8888b8,0xb8a888];
+ for(var k=0;k<16;k++){
+   var ea=makeActor(enemyKinds[k%3],{height:2.05,tint:{'*':enemyTints[k%3]}},
+     makeFigure(0x5a2e3a,0xff5566,true));
+   ea.g.visible=false;scene.add(ea.g);enemyPool.push(ea)}
+ var compKinds=['Rogue','Casual'];
+ for(var ci=0;ci<2;ci++){
+   var ca=makeActor(compKinds[ci],{height:1.95,
+     anims:ci===1?{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',cheer:'Victory'}:undefined},
+     makeFigure(ci?0x7a4a2e:0x2e6b4a,0xffd166,false));
+   ca.g.visible=false;scene.add(ca.g);compPool.push(ca)}
  for(var q=0;q<24;q++){var p=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:0xbfe8ff}));
    p.visible=false;scene.add(p);projPool.push(p)}
  addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
@@ -153,7 +263,7 @@ function tick(now){
  requestAnimationFrame(tick);
  if(!on)return;
  frames++;
- var t=(now-t0)/1000;
+ var t=(now-t0)/1000;var dt=Math.min(.05,lastNow?(now-lastNow)/1000:.016);lastNow=now;
  clouds.forEach(function(c,i){c.position.x+=.008+((i%3)*.003);if(c.position.x>262)c.position.x=-8});
  crystals.forEach(function(c,i){c.rotation.y=t*1.2+i;c.position.y=4.1+Math.sin(t*1.6+i)*.35});
  flames.forEach(function(f,i){var s=1+Math.sin(t*7+i*1.7)*.22;f.scale.set(s,1+Math.sin(t*9+i)*.3,s)});
@@ -166,24 +276,38 @@ function tick(now){
    var p=Sref.p,spd=Math.min(1,Math.abs(p.x-lastX)*.35);lastX=p.x;
    hero.visible=true;
    hero.position.x=px;hero.position.z=0;
-   hero.position.y=Math.min(2.4,Math.max(0,-(p.y||0)*SC*.55))+Math.abs(Math.sin(t*9.5))*.06*Math.max(spd,.15);
-   animateFigure(hero,t,Math.max(spd,.18),p.face||1);
+   hero.position.y=Math.min(2.4,Math.max(0,-(p.y||0)*SC*.55));
+   hero.rotation.y=(p.face||1)>0?Math.PI/2:-Math.PI/2;
+   if(heroActor.fallback)animateFigure(heroActor.fallback,t,Math.max(spd,.18),p.face||1);
+   var casting=(Sref.projs&&Sref.projs.length>0);
+   heroActor.setAnim(casting&&spd<.25?'attack':(spd>.5?'run':(spd>.08?'walk':'idle')));
+   heroActor.update(dt);
    var ec=ELEM[Sref.elem]||0xbfe8ff;
-   hero.userData.orb.material.color.setHex(ec);
-   hero.userData.orb.scale.setScalar(Sref.avatarT>0?1.9:1+Math.sin(t*4)*.18);
-   var camTx=px+3.4;
-   camera.position.lerp(new THREE.Vector3(camTx,5.0,16.5),.07);
-   camera.lookAt(px+0.4,1.7,0);
+   heroOrb.material.color.setHex(ec);heroGlow.color.setHex(ec);
+   heroOrb.scale.setScalar(Sref.avatarT>0?2.1:1+Math.sin(t*4)*.2);
+   heroOrb.position.y=1.55+Math.sin(t*2.6)*.12;
+   compPool.forEach(function(ca,i){
+     ca.g.visible=true;
+     ca.g.position.set(px-(p.face||1)*(1.7+i*1.5),0,-1.1-i*.7);
+     ca.g.rotation.y=hero.rotation.y;
+     if(ca.fallback)animateFigure(ca.fallback,t+i,.7,p.face||1);
+     ca.setAnim(spd>.08?'run':'idle');ca.update(dt);
+   });
+   var camTx=px+2.6;
+   camera.position.lerp(new THREE.Vector3(camTx,3.9,11.4),.07);
+   camera.lookAt(px+0.3,1.6,0);
    if(scene.userData.sunL){scene.userData.sunL.position.set(px+18,30,16);scene.userData.sunL.target.position.set(px,0,0);scene.userData.sunL.target.updateMatrixWorld()}
    if(scene.userData.sun)scene.userData.sun.position.x=px+26;
-   enemyPool.forEach(function(g,i){
-     var e=Sref.enemies&&Sref.enemies[i];
+   enemyPool.forEach(function(ea,i){
+     var e=Sref.enemies&&Sref.enemies[i],g=ea.g;
      if(!e){g.visible=false;return}
      g.visible=true;g.position.x=X(e.x);g.position.z=0;
      g.position.y=Math.min(2.4,Math.max(0,-(e.y||0)*SC*.55));
-     var s=e.boss?1.85:1;g.scale.set(s,s,s);
-     animateFigure(g,t+i*.8,.85,e.face||-1);
-     if(e.hurtT>0)g.rotation.z=Math.sin(t*26)*.07;else g.rotation.z=0;
+     var s=e.boss?1.7:1;g.scale.set(s,s,s);
+     g.rotation.y=(e.face||-1)>0?Math.PI/2:-Math.PI/2;
+     if(ea.fallback)animateFigure(ea.fallback,t+i*.8,.85,e.face||-1);
+     ea.setAnim(e.hurtT>0?'hit':'run');ea.update(dt);
+     if(e.hurtT>0)g.rotation.z=Math.sin(t*26)*.05;else g.rotation.z=0;
    });
    projPool.forEach(function(m,i){
      var pr=Sref.projs&&Sref.projs[i];
@@ -194,18 +318,30 @@ function tick(now){
  }else{
    // menu attract: slow dolly across nations, hero + foes sparring from first second
    var cx=26+Math.sin(t*.11)*22;
-   camera.position.lerp(new THREE.Vector3(cx,5.2,15.5),.04);
+   camera.position.lerp(new THREE.Vector3(cx,4.0,11.8),.04);
    camera.lookAt(cx-2,2.2,-3);
    hero.visible=true;
    var hx=cx-3+Math.sin(t*.7)*2.2;
-   hero.position.set(hx,Math.abs(Math.sin(t*6))*.22,0);
-   animateFigure(hero,t,.9,Math.cos(t*.7)>0?1:-1);
-   hero.userData.orb.material.color.setHex([0xbfe8ff,0x2ea8ff,0x7ac74f,0xff7a2e][Math.floor(t/2.4)%4]);
-   enemyPool.forEach(function(g,i){
+   hero.position.set(hx,0,0);
+   hero.rotation.y=Math.cos(t*.7)>0?Math.PI/2:-Math.PI/2;
+   if(heroActor.fallback)animateFigure(heroActor.fallback,t,.9,Math.cos(t*.7)>0?1:-1);
+   heroActor.setAnim(Math.floor(t/2.4)%2?'attack':'run');heroActor.update(dt);
+   var mec=[0xbfe8ff,0x2ea8ff,0x7ac74f,0xff7a2e][Math.floor(t/2.4)%4];
+   heroOrb.material.color.setHex(mec);heroGlow.color.setHex(mec);
+   compPool.forEach(function(ca,i){
+     ca.g.visible=true;ca.g.position.set(hx-1.8-i*1.6,0,-1.2-i*.6);
+     ca.g.rotation.y=hero.rotation.y;
+     if(ca.fallback)animateFigure(ca.fallback,t+i,.7,1);
+     ca.setAnim('run');ca.update(dt);
+   });
+   enemyPool.forEach(function(ea,i){
+     var g=ea.g;
      if(i>2){g.visible=false;return}
      g.visible=true;g.scale.set(1,1,1);
-     g.position.set(cx+2.6+i*2.4+Math.sin(t*.9+i*2)*.8,Math.abs(Math.sin(t*5+i))*.16,-.6-i*.5);
-     animateFigure(g,t+i,.8,-1);
+     g.position.set(cx+2.6+i*2.4+Math.sin(t*.9+i*2)*.8,0,-.6-i*.5);
+     g.rotation.y=-Math.PI/2;
+     if(ea.fallback)animateFigure(ea.fallback,t+i,.8,-1);
+     ea.setAnim(i===0?'attack':'run');ea.update(dt);
    });
    projPool.forEach(function(m,i){
      if(i>3){m.visible=false;return}
@@ -227,5 +363,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null}}};
+window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),enemiesReady:enemyPool.filter(function(r){return r.ready}).length,compReady:compPool.filter(function(r){return r.ready}).length}}};
 })();
