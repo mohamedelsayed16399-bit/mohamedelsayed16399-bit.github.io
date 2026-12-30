@@ -52,9 +52,15 @@
   الأنيميشن الموحد، بترخيص **CC BY 4.0** — الإسناد: «Grandma character
   model generated with Meshy AI (meshy.ai), CC BY 4.0». حركات Idle/Walk
   بهيكل Mixamo. حلت محل جدة Blender المحذوفة من الجذر.
-- **الشخصيات الأربع** (`blender-people/farmer|woman|seller|keeper.glb`):
-  أصول أصلية من عندنا، نُحتت وهيكلت وحُركت (idle/walk/wave) في Blender
-  بلغة تصميم استوديو الأنيميشن الموحد — لا نسخ من أي منافس.
+- **الفلاح والست وعامل المزلقان** (`meshy-people/farmer|woman|keeper.glb` — v16):
+  مجسمات مولّدة بـ **Meshy AI** (https://www.meshy.ai) من صور أصلية من
+  عندنا بلغة تصميم استوديو الأنيميشن الموحد، بترخيص **CC BY 4.0** —
+  الإسناد: «Farmer, woman and crossing keeper character models generated
+  with Meshy AI (meshy.ai), CC BY 4.0». خُففت وهيكلت وحُركت
+  (Idle/Walk/Wave) محليًا عندنا. حلت محل نسخ Blender المحذوفة من الجذر.
+- **البائع** (`blender-people/seller.glb`): أصل أصلي من عندنا، نُحت وهيكل
+  وحُرك في Blender بلغة تصميم استوديو الأنيميشن الموحد — مؤقتًا حتى
+  يتوفر رصيد Meshy لتحويله بحل كلود.
 - **المباني الثلاثة والكشك والقطار** (`gate-assets/building-*.glb`,
   `kiosk.glb`, `train.glb`): أصول أصلية مولّدة محليًا بمصنع أصولنا
   (هندسة + خامات مرسومة بالكود)، لا نسخ من أي منافس.
