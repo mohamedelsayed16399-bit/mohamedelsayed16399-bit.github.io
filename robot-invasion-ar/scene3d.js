@@ -322,6 +322,18 @@ function tick(now){
      if(aa.fallback)animateFigure(aa.fallback,t+i,.8);
      aa.setAnim('run');aa.update(dt);
    });
+   var cd=(typeof compDrone!=='undefined'&&compDrone)||null;
+   if(cd){if(!scene.userData.compDrone){var cg=new THREE.Group();
+      var body=new THREE.Mesh(new THREE.OctahedronGeometry(.42),new THREE.MeshStandardMaterial({color:0x0f2748,emissive:0x38bdf8,emissiveIntensity:.55,roughness:.35,metalness:.6}));
+      cg.add(body);
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.05,8,28),new THREE.MeshBasicMaterial({color:0x7dd3fc}));
+      ring.rotation.x=Math.PI/2;cg.add(ring);cg.userData.ring=ring;
+      var eye=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),new THREE.MeshBasicMaterial({color:0xe0f2fe}));
+      eye.position.y=.1;cg.add(eye);scene.add(cg);scene.userData.compDrone=cg;}
+     var cm=scene.userData.compDrone;cm.visible=true;
+     cm.position.set(X(cd.x),1.55+Math.sin(t*3.2)*.14,Z(cd.y));
+     cm.rotation.y=t*1.4;if(cm.userData.ring)cm.userData.ring.rotation.z=t*5;}
+   else if(scene.userData.compDrone)scene.userData.compDrone.visible=false;
    var bl=(typeof bullets!=='undefined'&&bullets)||[];
    bulletPool.forEach(function(m,i){var b=bl[i];if(!b){m.visible=false;return}
      m.visible=true;m.position.set(X(b.x),1.15,Z(b.y))});
@@ -346,6 +358,7 @@ function tick(now){
      ra.setAnim(i%3===0?'attack':'run');ra.update(dt);
    });
    allyPool.forEach(function(aa){aa.g.visible=false});
+   if(scene.userData.compDrone)scene.userData.compDrone.visible=false;
    bulletPool.forEach(function(m){m.visible=false});
  }
  renderer.render(scene,camera);
