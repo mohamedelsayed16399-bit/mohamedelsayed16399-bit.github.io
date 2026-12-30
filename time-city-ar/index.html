@@ -291,7 +291,7 @@ html.w3d-on #cv{visibility:hidden!important}
   <h2>مدينة الوقت — كل شيء يُشترى بالوقت</h2>
   <p>لا نقود هنا: كل شيء يُدفع من <b style="color:#67e8f9">عدّاد عمرك</b>، والعمل والتجارة يكسبانك عمرًا. <span style="color:#fca5a5;font-weight:700">الصفر يعني الموت.</span> تبدأ بـ<b>٥ أيام</b> — عِش سنة وابنِ إرثًا!</p>
   <div class="goalCard" id="firstGoal">🎯 <b>هدفك: أول لقمة</b> — <span>امشِ إلى 🍽️ مطعم الشبعان واضغط «تفاعل» وكُل (المؤشر أعلى الشاشة يرشدك)</span></div>
-  <p style="font-size:13px;color:#a5f3fc">النسخة المطورة ١٦ — ستة مبانٍ تُدخل من الداخل (المستشفى والسوق ومركز العائلة والبنك والجامعة والمحطة) تمشي وتتحدث وتنجز مهامها، وبعد نهر الساعات مسار «دلتا المدينة» بأربع محطات تتفرع حسب نهاية نهرك. حفظك القديم يُرحَّل دون فقدان.</p>
+  <p style="font-size:13px;color:#a5f3fc">النسخة المطورة ١٧ — تسعة مبانٍ تُدخل من الداخل (أضيف المطعم والسينما والمحكمة) تمشي وتتحدث وتنجز مهامها، وبعد دلتا المدينة مسار «منارة المصب» بأربع محطات تتفرع حسب نهاية دلتاك، وحوار صوتي عربي بنطق جهازك. حفظك القديم يُرحَّل دون فقدان.</p>
   <button class="bigBtn" id="startBtn">▶ ابدأ الحياة</button>
   <button class="bigBtn hidden" id="contBtn">↩ أكمل من حيث توقفت</button>
   <button class="bigBtn" id="apkBtn">📲 ثبّت التطبيق على موبايلك</button>
@@ -456,7 +456,7 @@ function newState(){return{
   px:1300,py:1050,dir:1,walk:0,moving:false,running:false,
   inv:{},journal:[],questsDone:[],questIdx:0,loan:0,loanDue:0,deposit:0,
   fine:0,wanted:0,rentPaidDay:1,clothes:0,survived:0,earned:0,spent:0,given:0,
-  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:16,
+  helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:17,
   career:{title:'عامل حر',level:1,xp:0},skills:0,stockPrice:2*DAY,stocks:0,stockProfit:0,
   insuranceUntil:0,insuranceClaims:0,property:0,propertyIncome:0,car:0,carTrips:0,
   family:{partner:'',kids:0,happiness:55},relations:{},gangRep:0,gangJobs:0,courtCases:0,
@@ -478,7 +478,8 @@ function newState(){return{
   volMus:100,volSfx:100,volAmb:100,vibOn:true,quality:'auto',journalTab13:'log',
   covenant14:{stage:0,path:'',done:false,ending:'',run:null},fest14:{doneKeys:[],base:{}},altMem14:'',calmMotion:false,
   interiors15:{visited:[],tasks:[],talks:0,talkedIds:[]},river15:{stage:0,path:'',done:false,ending:'',run:null},streetAmb15:true,
-  delta16:{stage:0,path:'',done:false,ending:'',run:null}
+  delta16:{stage:0,path:'',done:false,ending:'',run:null},
+  estuary17:{stage:0,path:'',done:false,ending:'',run:null},voice17:false,voiceCount17:0
 };}
 let npcs=[];
 function spawnNPC(low){const rich=Math.random()<.16;
@@ -607,6 +608,10 @@ const ACH=[
  {id:'a_bank16',t:'داخل الخزنة',d:'دخلت بنك الوقت من الداخل وأنجزت مهمته',check:()=>!!(S.interiors15&&S.interiors15.tasks.includes('bank16'))},
  {id:'a_deltamid16',t:'قنوات الدلتا',d:'بلغت المحطة الثانية من دلتا المدينة',check:()=>!!(S.delta16&&S.delta16.stage>=2)},
  {id:'a_delta16',t:'عيد الدلتا',d:'أكملت ما بعد نهر الساعات: دلتا المدينة بمحطاتها الأربع',check:()=>!!(S.delta16&&S.delta16.done)},
+ {id:'a_interior9_17',t:'تسعة أبواب مفتوحة',d:'أنجزت مهام المباني التسعة من الداخل',check:()=>!!(S.interiors15&&S.interiors15.tasks.length>=9)},
+ {id:'a_court17',t:'داخل المحكمة',d:'دخلت محكمة العمر من الداخل وأنجزت مهمتها',check:()=>!!(S.interiors15&&S.interiors15.tasks.includes('court17'))},
+ {id:'a_estuary17',t:'منارة المصب',d:'أكملت ما بعد دلتا المدينة: منارة المصب بمحطاتها الأربع',check:()=>!!(S.estuary17&&S.estuary17.done)},
+ {id:'a_voice17',t:'صوت الحكاية',d:'سمعت حوار المدينة صوتيًا بنطق جهازك',check:()=>!!(S.voiceCount17>=1)},
 ];
 function tickAchievements(){for(const a of ACH){if(!S.achievements.includes(a.id)&&a.check()){
   S.achievements.push(a.id);toast('🏅 إنجاز جديد: '+a.t+' — '+a.d,4200);sfx.good();haptic(35);save();}}}
@@ -679,12 +684,13 @@ function legacyScore(){const cap=(v,m)=>Math.min(Math.max(0,v),m);
   +cap(((S.covenant14&&S.covenant14.stage)||0)*12,60)
   +cap(((S.fest14&&S.fest14.doneKeys.length)||0)*8,32)
   +cap(/^[ab]{4}$/.test(S.altMem14||'')?16:0,16)
-  +cap(((S.interiors15&&S.interiors15.visited.length)||0)*6+((S.interiors15&&S.interiors15.tasks.length)||0)*6+Math.min((S.interiors15&&S.interiors15.talks)||0,4),76)
+  +cap(((S.interiors15&&S.interiors15.visited.length)||0)*6+((S.interiors15&&S.interiors15.tasks.length)||0)*6+Math.min((S.interiors15&&S.interiors15.talks)||0,4),112)
   +cap(((S.river15&&S.river15.stage)||0)*12,72)
   +cap(((S.delta16&&S.delta16.stage)||0)*14,56)
+  +cap(((S.estuary17&&S.estuary17.stage)||0)*14,56)
   +cap(((S.moral9?S.moral9.mercy+S.moral9.justice:0)*2-(S.moral9?S.moral9.greed:0)),24)+(S.secretEnd?30:0);}
 function legacyGrade(){const sc=legacyScore();S.legacy=sc;
-  return{score:sc,grade:(sc>=1345&&S.river15&&S.river15.done&&S.delta16&&S.delta16.done&&S.interiors15&&S.interiors15.tasks.length>=6)?'S':sc>=280?'A':sc>=170?'B':sc>=80?'C':'D'};}
+  return{score:sc,grade:(sc>=1435&&S.river15&&S.river15.done&&S.delta16&&S.delta16.done&&S.estuary17&&S.estuary17.done&&S.interiors15&&S.interiors15.tasks.length>=9)?'S':sc>=280?'A':sc>=170?'B':sc>=80?'C':'D'};}
 function tickSystems(){ensureSeasonBase();ensureCalBase();ensureFestBase();tickSideQuests();tickPersonal();tickRival();tickAlly();tickAmbient();tickStreet15();tickAchievements();tickChapter();tickDecisions();}
 function log(txt,amt){S.journal.unshift({txt,amt,day:S.day});if(S.journal.length>80)S.journal.pop();}
 function earn(amt,txt){S.balance+=amt;S.earned+=amt;if(txt)log(txt,amt);}
@@ -1188,8 +1194,11 @@ function int15Dialogue(dlg){const box=$('int15Dlg');if(!box)return;
   if(!last){const ln=n.lines[dlg.line];
     box.innerHTML=`<div class="dlgRow15"><div class="dlgFaceWrap15">${dlgFace15(n,ln.mood)}</div>
      <div class="tt"><b>${esc(n.name)} — ${esc(n.role)}</b><small class="dlgTxt15">${esc(ln.txt)}</small></div></div>
+     <button class="buyBtn" id="int15Voice17" style="width:100%;min-height:52px;margin:6px 0">🔊 اسمع الحوار صوتيًا</button>
      <button class="buyBtn gold" id="int15Next" style="width:100%;min-height:48px">التالي ▶</button>`;
-    $('int15Next').onclick=()=>{dlg.line++;int15Dialogue(dlg);};
+    const vb17=$('int15Voice17');if(vb17)vb17.onclick=()=>{if(!speak17(n.name+' يقول: '+ln.txt))toast('🔇 النطق الصوتي غير متاح على هذا الجهاز — الحوار مكتوب أمامك');};
+    if(S.voice17)speak17(n.name+' يقول: '+ln.txt);
+    $('int15Next').onclick=()=>{stopSpeak17();dlg.line++;int15Dialogue(dlg);};
     announce(n.name+': '+ln.txt);return;}
   const st=interiorsState(),doneBefore=st.talkedIds.includes(n.id);
   box.innerHTML=`<div class="dlgRow15"><div class="dlgFaceWrap15">${dlgFace15(n,'smile')}</div>
@@ -1271,12 +1280,12 @@ function int15Loop(){if(!interior15)return;let last=performance.now();
     interior15.raf=requestAnimationFrame(frame);};
   interior15.raf=requestAnimationFrame(frame);}
 function interiorsRowHTML(){const st=interiorsState();
-  const names={hospital:'🏥 مستشفى الحياة',market:'🛒 سوبر ماركت الوقت',family:'👨‍👩‍👧 مركز العائلة',bank:'🏦 بنك الوقت',university:'🎓 جامعة الوقت',station:'🚇 محطة المترو'};
+  const names={hospital:'🏥 مستشفى الحياة',market:'🛒 سوبر ماركت الوقت',family:'👨‍👩‍👧 مركز العائلة',bank:'🏦 بنك الوقت',university:'🎓 جامعة الوقت',station:'🚇 محطة المترو',restaurant:'🍽️ مطعم الشبعان',cinema:'🎬 سينما النجوم',court:'⚖️ محكمة العمر'};
   return `<div class="row" style="border-color:#0e7490"><div class="ic">🚪</div>
   <div class="tt"><b>داخل المباني — امشِ وتفاعل من الداخل</b><small>${Object.keys(INTERIORS15).map(id=>
     (st.visited.includes(id)?'✅':'⬜')+' '+names[id]+(st.tasks.includes(INTERIORS15[id].task.id)?' (مهمة منجزة)':'')).join(' — ')}
     — حوارات داخلية ${st.talks} — ادخل من تبويب «🚪 داخل المبنى» في لوحة المكان أو من هنا إن كنت قربه</small>
-  <div class="bondBar"><i style="width:${Math.round(st.tasks.length/6*100)}%"></i></div></div>
+  <div class="bondBar"><i style="width:${Math.round(st.tasks.length/9*100)}%"></i></div></div>
   <div style="display:flex;flex-direction:column;gap:6px">${Object.keys(INTERIORS15).map(id=>
     `<button class="buyBtn" data-int15="${id}" style="min-height:48px">ادخل ${names[id].split(' ')[0]}</button>`).join('')}</div></div>`;}
 function wireInteriorsRow(){document.querySelectorAll('[data-int15]').forEach(b=>b.onclick=()=>{
@@ -1508,6 +1517,141 @@ function deltaRowHTML(){const r=deltaState();const ready=S.river15&&S.river15.do
   <div class="bondBar"><i style="width:${r.done?100:Math.round(r.stage/4*100)}%"></i></div></div>
   <button class="buyBtn gold" id="delta16Btn" style="min-height:48px" ${ready&&!r.done&&!r.run?'':'disabled'}>${r.done?'اكتملت ✓':r.run?'جارية الآن':'ابدأ الدلتا'}</button></div>`;}
 
+/* ---- v17: ثلاثة مبانٍ أخرى من الداخل (مطعم/سينما/محكمة) + ما بعد الدلتا «منارة المصب» + حوار صوتي ---- */
+Object.assign(INTERIORS15,{
+ restaurant:{place:'restaurant',t:'داخل مطعم الشبعان',floor:'#ffedd5',floor2:'#fed7aa',wall:'#b45309',rug:'#9a3412',
+  task:{id:'rest17',x:82,y:28,icon:'🍲',t:'مائدة العابرين',d:'جهّز وجبات ساخنة لعابرين نفد وقتهم عند الباب',reward:16*HOUR},
+  npcs:[{id:'r_chef',name:'الشيف أبو كرم',role:'طاهي المطعم',x:26,y:34,skin:'#c68642',shirt:'#b45309',hair:'#111827',
+    lines:[{mood:'smile',txt:'عندي قدر لا يفرغ أبدًا… من يأكل منه لا يدفع إلا إن استطاع، ومن لا يستطيع يأكل أولًا.'},
+           {mood:'hope',txt:'الوجبة عندي ليست طعامًا فقط؛ هي ساعة إضافية في عدّاد إنسان كان سيطفأ الليلة.'}],
+    help:'ساعدته في تقديم وجبات العابرين',listen:'سمعت سرّ قدره الذي لا يفرغ'},
+   {id:'r_waiter',name:'النادل يونس',role:'نادل الصالة',x:62,y:42,skin:'#e0ac69',shirt:'#7c2d12',hair:'#3b2314',
+    lines:[{mood:'think',txt:'أعرف الزبائن من عدّاداتهم: من يطلب أغلى طبق وهو خائف، ومن يطلب خبزًا وهو مطمئن.'},
+           {mood:'smile',txt:'أجمل لحظة عندي حين يدفع زبون عن طاولة غريبة ويمضي قبل أن يُشكر.'}],
+    help:'وزعت معه وجبات على الطاولات',listen:'سمعت حكاية الطاولة المجهولة'}],
+  furn:[{x:8,y:10,w:28,h:9,icon:'🍳',label:'مطبخ الشيف',c:'#fdba74'},{x:64,y:8,w:30,h:8,icon:'🪑',label:'طاولات الصالة',c:'#fca5a5'},
+        {x:10,y:46,w:24,h:8,icon:'🥖',label:'فرن الخبز',c:'#fbbf24'},{x:66,y:50,w:28,h:8,icon:'☕',label:'ركن الشاي',c:'#a7f3d0'}]},
+ cinema:{place:'cinema',t:'داخل سينما النجوم',floor:'#1e1b4b',floor2:'#312e81',wall:'#7c2d12',rug:'#991b1b',
+  task:{id:'cine17',x:16,y:16,icon:'🎞️',t:'عرض للمنسيين',d:'شغّل عرضًا مجانيًا لعمال الليل الذين لا يملكون ثمن تذكرة',reward:16*HOUR},
+  npcs:[{id:'c_proj',name:'عم فؤاد العارض',role:'مشغّل العرض',x:34,y:30,skin:'#8d5524',shirt:'#312e81',hair:'#9ca3af',
+    lines:[{mood:'think',txt:'أعرض الأفلام منذ أربعين سنة… الناس تشتري ساعتين من حياة غيرها لأن حياتها غالية.'},
+           {mood:'hope',txt:'حين يضحك الصف الأخير، أعرف أن العدّادات كلها نسيت نفسها دقيقة واحدة. هذه دقيقتي أنا.'}],
+    help:'ساعدته في تجهيز بكرة العرض',listen:'سمعت حكاية أول فيلم عرضه'},
+   {id:'c_usher',name:'سارة المرشدة',role:'مرشدة القاعة',x:68,y:38,skin:'#ffdbac',shirt:'#991b1b',hair:'#6b4423',
+    lines:[{mood:'sad',txt:'أرى من يقف عند الباب يحسب ثمن التذكرة من عمره… بعضهم يعود أدراجه كل ليلة.'},
+           {mood:'smile',txt:'أحتفظ بمقعدين في الصف الأخير لمن لا يملك، وأقول إن الحجز أُلغي. كذبة صغيرة تنقذ سهرة.'}],
+    help:'أجلست معها عابرين في الصف الأخير',listen:'سمعت سرّ المقعدين المحجوزين'}],
+  furn:[{x:40,y:8,w:34,h:9,icon:'🎬',label:'شاشة العرض',c:'#c7d2fe'},{x:8,y:42,w:28,h:9,icon:'🍿',label:'كشك الفشار',c:'#fde68a'},
+        {x:64,y:50,w:30,h:8,icon:'💺',label:'مقاعد القاعة',c:'#fca5a5'},{x:40,y:52,w:18,h:7,icon:'🎟️',label:'شباك التذاكر',c:'#a5b4fc'}]},
+ court:{place:'court',t:'داخل محكمة العمر',floor:'#e7e5e4',floor2:'#d6d3d1',wall:'#44403c',rug:'#78716c',
+  task:{id:'court17',x:80,y:50,icon:'⚖️',t:'ملفات العفو',d:'رتّب ملفات عفو عن مديونين بالوقت قبل جلسة الغد',reward:16*HOUR},
+  npcs:[{id:'k_judge',name:'القاضية منى',role:'قاضية المحكمة',x:28,y:32,skin:'#f1c27d',shirt:'#44403c',hair:'#111827',
+    lines:[{mood:'think',txt:'أحكم كل يوم في أعمار الناس… وأخاف أن يصير العدل عندي عادة لا ضميرًا.'},
+           {mood:'hope',txt:'حين أعفو عن مديون وقت، لا أنقذه وحده؛ أنقذ بيته كله من صفر كان قادمًا.'}],
+    help:'ساعدتها في مراجعة ملفات العفو',listen:'سمعت أصعب حكم نطقته'},
+   {id:'k_clerk',name:'كاتب الجلسة رضا',role:'كاتب المحكمة',x:64,y:40,skin:'#c68642',shirt:'#57534e',hair:'#3b2314',
+    lines:[{mood:'sad',txt:'أكتب أسماء المديونين كل صباح… بعضهم جيراني، وأتظاهر أنني لا أعرفهم.'},
+           {mood:'smile',txt:'أجمل سطر أكتبه: «سقط الدين». أضغط بالقلم أكثر كي يبقى واضحًا للأبد.'}],
+    help:'نسخت معه قوائم العفو للأسر',listen:'سمعت حكاية أول «سقط الدين»'}],
+  furn:[{x:8,y:10,w:30,h:9,icon:'🏛️',label:'منصة القضاء',c:'#d6d3d1'},{x:62,y:8,w:32,h:8,icon:'📜',label:'أرشيف الأحكام',c:'#fde68a'},
+        {x:12,y:48,w:26,h:8,icon:'🪑',label:'مقاعد الجمهور',c:'#a5b4fc'},{x:44,y:44,w:20,h:8,icon:'⏳',label:'ساعة المحكمة',c:'#fdba74'}]}});
+
+/* حوار صوتي عربي بنطق جهاز اللاعب — اختياري ومحفوظ، رجوع آمن للنص */
+function speak17(txt){try{
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(txt||'').slice(0,400));
+  u.lang='ar-EG';u.rate=.95;
+  const vs=window.speechSynthesis.getVoices?window.speechSynthesis.getVoices():[];
+  const ar=vs.find(v=>/^ar/i.test(v.lang||''));if(ar)u.voice=ar;
+  window.speechSynthesis.speak(u);
+  S.voiceCount17=Math.min((S.voiceCount17||0)+1,9999);save();tickAchievements();return true;
+ }catch(e){return false;}}
+function stopSpeak17(){try{if('speechSynthesis' in window)window.speechSynthesis.cancel();}catch(e){}}
+
+/* ما بعد دلتا المدينة: منارة المصب — ٤ محطات تتفرع حسب نهاية الدلتا فعليًا */
+const ESTUARY17=[
+ {place:'restaurant',t:'المحطة الأولى: مائدة المصب',who:'الشيف أبو كرم',
+  txtGuardian:'لأنك صرت «حارس دلتا المدينة» وفتحت القنوات كلها، صار ماء الدلتا يصل مطعم الشبعان، وأبو كرم يطبخ للعابرين من ماء لا يُشترى. يقول: «المصب بدأ من مائدتي يا حارس».',
+  txtEngineer:'لأنك صرت «مهندس قنوات عادلة»، رسمتَ قناة صغيرة إلى المطعم، وأبو كرم يوزع الماء مع الوجبات بالتساوي. يقول: «قنواتك وصلت قدري يا مهندس».',
+  txtOwner:'لأنك صرت «مالك مفتاح القناة» واحتفظت بالمفتاح، صارت مائدة المصب تُسقى بثمن، وأبو كرم ينظر إلى قدره: «المصب عطشان يا صاحب المفتاح».',
+  choices:[{t:'أفتح مائدة المصب لكل عابر',d:'وجبة وماء بلا عدّاد',rep:6,helped:2,msg:'فتحتَ مائدة المصب، فأكل العابرون وشربوا ولم يُسأل أحد عن عدّاده.'},
+           {t:'أبيع وجبات المصب بسعر خاص',d:'مائدة واحدة… وربح سريع',energy:10,rep:-3,msg:'بعتَ وجبات المصب، فامتلأ الصندوق وفرغت الطاولات الأخيرة.'}]},
+ {place:'cinema',t:'المحطة الثانية: فيلم المصب',who:'عم فؤاد وسارة',
+  txtA:'في السينما، لأنك فتحت مائدة المصب، صوّر عم فؤاد العابرين وهم يأكلون معًا، وسارة تعرض الفيلم مجانًا لعمال الليل: «المدينة ترى نفسها أخيرًا». لكن إدارة السينما تريد بيع حقوق الفيلم.',
+  txtB:'في السينما، لأنك بعت وجبات المصب، صارت الإدارة تعرض إعلان المائدة قبل كل فيلم، وسارة تهمس: «إن بعتَ صورة المصب، صارت ذاكرة المدينة سلعة».',
+  choices:[{t:'أجعل فيلم المصب ملكًا للمدينة',d:'الذاكرة حق لا سلعة',rep:6,helped:2,msg:'رفضتَ بيع الحقوق، فصار فيلم المصب يُعرض كل جمعة بلا تذكرة.'},
+           {t:'أبيع حقوق الفيلم مقابل عمر كبير',d:'صفقة الشاشة… حرفيًا',energy:14,rep:-4,msg:'وقّعتَ الصفقة، فامتلأ عدّادك وصارت ذاكرة المصب خلف شباك التذاكر.'}]},
+ {place:'court',t:'المحطة الثالثة: حكم المصب',who:'القاضية منى',
+  txtA:'في المحكمة، لأنك جعلت الفيلم ملكًا للمدينة، رفعت القاضية منى قضية «حق المصب»: هل ماء الدلتا حق عام أم ملك من يملك المفتاح؟ تدعوك للشهادة.',
+  txtB:'في المحكمة، لأنك بعت حقوق الفيلم، صارت قضية المصب أصعب: البنك يطالب بملكية القناة والفيلم معًا. القاضية منى تقول: «شهادتك قد تنقذ ما بعتَه… أو تثبّته».',
+  choices:[{t:'أشهد أن المصب حق عام للمدينة',d:'حكم يفتح القنوات للأبد',rep:7,helped:3,msg:'شهدتَ أمام المحكمة، فنطقت القاضية: «المصب حق عام» — وسقطت ديون ماء كثيرة.'},
+           {t:'أصمت وأترك الحكم للبنك',d:'لا وقت للمحاكم',energy:10,rep:-2,msg:'صمتَّ، فتأجل الحكم وبقي المصب معلقًا بين القناة والخزنة.'}]},
+ {place:'family',t:'المحطة الرابعة: منارة المصب',who:'أم ليلى ويوسف',
+  txtA:'عند مركز العائلة، لأنك شهدت أن المصب حق عام، بنت المدينة منارة عند المصب ترشد العابرين، وأم ليلى توقدها كل ليلة ويوسف يقود أطفال الضفاف إليها. حان قرار الإضاءة الأخير.',
+  txtB:'عند مركز العائلة، لأنك صمتَّ في المحكمة، وقفت المنارة مطفأة نصف إضاءة، وأم ليلى تحمل مصباحًا صغيرًا وتنظر إليك: «المنارة تنتظر قرارك».',
+  choices:[{t:'أضيء منارة المصب للمدينة كلها',d:'ختام المصب: نور لا يُشترى',rep:10,helped:3,msg:'أضأتَ المنارة، فصار نور المصب يهدي كل عابر ويُقال اسمك مع كل إضاءة.'},
+           {t:'أحتفظ بمفتاح المنارة لنفسي',d:'ختام المصب: نور أخير',energy:16,rep:-6,msg:'احتفظتَ بالمفتاح، فصارت المنارة بوابة نور واحدة… ومفتاحها في جيبك.'}]}];
+function estuaryState(){if(!S.estuary17||typeof S.estuary17!=='object')
+  S.estuary17={stage:0,path:'',done:false,ending:'',run:null};return S.estuary17;}
+function estuaryEndingOf(path){const gen=(String(path).match(/a/g)||[]).length;
+  return gen>=3?'حارس منارة المصب':gen>=2?'مهندس نور عادل':'مالك مفتاح المنارة';}
+function estuaryIntro17(st){const end=(S.delta16&&S.delta16.ending)||'';
+  if(end==='حارس دلتا المدينة'&&st.txtGuardian)return st.txtGuardian;
+  if(end==='مهندس قنوات عادلة'&&st.txtEngineer)return st.txtEngineer;
+  if(end==='مالك مفتاح القناة'&&st.txtOwner)return st.txtOwner;
+  return st.txtA||st.txtGuardian||'';}
+function startEstuary(){if(!(S.delta16&&S.delta16.done)){
+    toast('🗼 منارة المصب تفتح بعد إكمال «دلتا المدينة» بمحطاتها الأربع');return false;}
+  const r=estuaryState();
+  if(r.done){toast('🗼 أكملت منارة المصب — نهايتك: '+r.ending);return false;}
+  if(S.escort||S.tour||S.dawnRun||(S.dawnLife&&S.dawnLife.run)||(S.afterDawn13&&S.afterDawn13.run)||(S.covenant14&&S.covenant14.run)||(S.river15&&S.river15.run)||(S.delta16&&S.delta16.run)||r.run){
+    toast('🧭 عندك مرافقة أو جولة أو محطة جارية — أكملها أولًا');return false;}
+  r.run={idx:r.stage,day:S.day};
+  const st=ESTUARY17[r.stage],d=PLACES.find(x=>x.id===st.place);
+  toast('🗼 منارة المصب — '+st.t+' عند '+d.icon+' '+d.name+'، اتبع السهم الذهبي',6500);
+  sfx.good();save();updateEscortChip();closePanel();return true;}
+function estuaryPanel(){const r=estuaryState();if(!r.run)return;
+  const st=ESTUARY17[r.run.idx];if(!st){r.run=null;return;}
+  const last=r.path.slice(-1);
+  const txt=r.run.idx===0?estuaryIntro17(st):((last==='a'&&st.txtA)||(last==='b'&&st.txtB)||st.txtA||'');
+  const pl=PLACES.find(x=>x.id===st.place);
+  const faceNpc={name:st.who,skin:'#e0ac69',shirt:'#9a3412',hair:'#3b2314'};
+  openPanel(`<h3>🗼 منارة المصب (${r.run.idx+1}/٤)</h3>
+   <div class="sub">${esc(st.t)} — ما بعد دلتا المدينة: أربع محطات تتفرع حسب نهاية دلتاك (${esc(S.delta16.ending||'')}) وقراراتك${pl?' — مسرحها '+pl.icon+' '+pl.name:''}${r.path?' — مسار مصبك '+esc(r.path):''}</div>
+   <div class="dlgRow15"><div class="dlgFaceWrap15">${dlgFace15(faceNpc,r.run.idx%3===0?'hope':r.run.idx%3===1?'think':'smile')}</div>
+   <div class="tt"><b>${esc(st.who)}</b><small class="dlgTxt15">${esc(txt)}</small></div></div>
+   <button class="buyBtn" id="estVoice17" style="width:100%;min-height:52px;margin:6px 0">🔊 اسمع الحوار صوتيًا</button>
+   ${st.choices.map((ch,i)=>`<div class="row"><div class="ic">${i===0?'🗼':'🔑'}</div>
+     <div class="tt"><b>${esc(ch.t)}</b><small>${esc(ch.d)}</small></div>
+     <button class="buyBtn ${i===0?'sell':'gold'}" style="min-height:48px" data-est17="${i}">اختر</button></div>`).join('')}`);
+  const vb=$('estVoice17');if(vb)vb.onclick=()=>{if(!speak17(st.who+' يقول: '+txt))toast('🔇 النطق الصوتي غير متاح على هذا الجهاز — الحوار مكتوب أمامك');};
+  if(S.voice17)speak17(st.who+' يقول: '+txt);
+  $('panelBody').querySelectorAll('[data-est17]').forEach(b=>b.onclick=()=>chooseEstuary(+b.dataset.est17));}
+function chooseEstuary(i){const r=estuaryState();if(!r.run||i<0||i>1)return false;
+  const st=ESTUARY17[r.run.idx];if(!st)return false;const ch=st.choices[i];
+  stopSpeak17();
+  r.path+=(i===0?'a':'b');r.stage=r.run.idx+1;r.run=null;
+  if(ch.rep)S.rep+=ch.rep;if(ch.energy)S.energy=clamp(S.energy+ch.energy,0,100);
+  if(ch.helped)S.helped+=ch.helped;
+  earn(24*HOUR,'منارة المصب: '+st.t);
+  log('منارة المصب: '+st.t+' — '+ch.t,24*HOUR);
+  if(r.stage>=ESTUARY17.length){r.done=true;r.ending=estuaryEndingOf(r.path);
+    earn(5*DAY,'خاتمة منارة المصب: '+r.ending);S.rep+=12;
+    toast('🗼 اكتملت منارة المصب! نهايتك: '+r.ending+' — '+ch.msg,9500);}
+  else toast('🗼 '+ch.msg+' المحطة التالية تغيّرت بقرارك — ابدأها من المهام 🎯 أو تبويب النهايات.',8500);
+  sfx.good();haptic(35);save();tickAchievements();updateEscortChip();closePanel();return true;}
+function tickEstuary(){const r=S.estuary17;if(!r||!r.run||panelOpen)return;
+  const st=ESTUARY17[r.run.idx];if(!st){r.run=null;return;}
+  const d=PLACES.find(x=>x.id===st.place);if(!d){r.run=null;return;}
+  if(dist(S.px,S.py,d.x+d.w/2,d.y+d.h+40)<135)estuaryPanel();
+  updateEscortChip();}
+function estuaryRowHTML(){const r=estuaryState();const ready=S.delta16&&S.delta16.done;
+  return `<div class="row" style="border-color:#9a3412"><div class="ic">🗼</div>
+  <div class="tt"><b>ما بعد الدلتا — منارة المصب</b><small>${r.done?'اكتملت بمسار '+esc(r.path)+' — نهايتك: '+esc(r.ending):ready?'أربع محطات تتفرع حسب نهاية دلتاك «'+esc(S.delta16.ending||'')+'» — أنت في المحطة '+(r.stage+1)+'/٤'+(r.path?' — مسارك '+esc(r.path):'')+(r.run?' — جارية الآن، اتبع السهم الذهبي':''):'تفتح بعد إكمال دلتا المدينة بمحطاتها الأربع'}</small>
+  <div class="bondBar"><i style="width:${r.done?100:Math.round(r.stage/4*100)}%"></i></div></div>
+  <button class="buyBtn gold" id="estuary17Btn" style="min-height:48px" ${ready&&!r.done&&!r.run?'':'disabled'}>${r.done?'اكتملت ✓':r.run?'جارية الآن':'ابدأ المنارة'}</button></div>`;}
+
 const FEST14=[
  {id:'newyear',icon:'🎆',t:'بداية العام الجديد',d:'ساعد إنسانًا في أول أيام عامك الحقيقي',need:1,place:'family',reward:4*DAY,from:[0,1],to:[0,3],metric:()=>S.helped||0},
  {id:'equinox',icon:'🌱',t:'اعتدال الربيع',d:'تحدث مع أهل المدينة ٣ مرات حول الاعتدال الربيعي الحقيقي',need:3,place:'cinema',reward:4*DAY,from:[2,18],to:[2,23],metric:()=>S.talked||0},
@@ -1604,8 +1748,8 @@ function startEscort(n){if(S.escort||S.tour||S.dawnRun){toast('🚶 عندك م�
   S.escort={name:n.name,dest:d.id,day:S.day};n.queue=null;n.celebrateT=1.6;voiceBlip(n.name);
   toast('🚶 '+n.name+' يمشي معك إلى '+d.icon+' '+d.name+' — اتبع السهم الذهبي ولا تتركه خلفك',5600);
   sfx.good();save();updateEscortChip();closePanel();}
-function cancelEscort(silent){const nm=S.escort?S.escort.name:S.tour?S.tour.name:S.dawnRun?'فجر الساعة الذهبية':(S.covenant14&&S.covenant14.run)?'ميثاق المدينة':(S.river15&&S.river15.run)?'نهر الساعات':(S.delta16&&S.delta16.run)?'دلتا المدينة':null;
-  if(!nm)return;S.escort=null;S.tour=null;S.dawnRun=null;if(S.covenant14)S.covenant14.run=null;if(S.river15)S.river15.run=null;if(S.delta16)S.delta16.run=null;
+function cancelEscort(silent){const nm=S.escort?S.escort.name:S.tour?S.tour.name:S.dawnRun?'فجر الساعة الذهبية':(S.covenant14&&S.covenant14.run)?'ميثاق المدينة':(S.river15&&S.river15.run)?'نهر الساعات':(S.delta16&&S.delta16.run)?'دلتا المدينة':(S.estuary17&&S.estuary17.run)?'منارة المصب':null;
+  if(!nm)return;S.escort=null;S.tour=null;S.dawnRun=null;if(S.covenant14)S.covenant14.run=null;if(S.river15)S.river15.run=null;if(S.delta16)S.delta16.run=null;if(S.estuary17)S.estuary17.run=null;
   if(!silent)toast('🚶 ألغيت '+(nm==='فجر الساعة الذهبية'?nm:'مرافقة '+nm)+' — يمكنك البدء من جديد');
   save();updateEscortChip();}
 function activeDestId(){if(!S)return null;
@@ -1616,9 +1760,10 @@ function activeDestId(){if(!S)return null;
   if(S.afterDawn13&&S.afterDawn13.run)return AFTERDAWN13[S.afterDawn13.run.idx].place;
   if(S.covenant14&&S.covenant14.run)return COVENANT14[S.covenant14.run.idx].place;
   if(S.river15&&S.river15.run)return RIVER15[S.river15.run.idx].place;
-  if(S.delta16&&S.delta16.run)return DELTA16[S.delta16.run.idx].place;return null;}
+  if(S.delta16&&S.delta16.run)return DELTA16[S.delta16.run.idx].place;
+  if(S.estuary17&&S.estuary17.run)return ESTUARY17[S.estuary17.run.idx].place;return null;}
 function updateEscortChip(){const chip=$('escortChip');if(!chip)return;
-  if(!S||(!S.escort&&!S.tour&&!S.dawnRun&&!(S.dawnLife&&S.dawnLife.run)&&!(S.afterDawn13&&S.afterDawn13.run)&&!(S.covenant14&&S.covenant14.run)&&!(S.river15&&S.river15.run)&&!(S.delta16&&S.delta16.run))){chip.classList.add('hidden');return;}
+  if(!S||(!S.escort&&!S.tour&&!S.dawnRun&&!(S.dawnLife&&S.dawnLife.run)&&!(S.afterDawn13&&S.afterDawn13.run)&&!(S.covenant14&&S.covenant14.run)&&!(S.river15&&S.river15.run)&&!(S.delta16&&S.delta16.run)&&!(S.estuary17&&S.estuary17.run))){chip.classList.add('hidden');return;}
   const d=PLACES.find(p=>p.id===activeDestId());
   const distM=d?Math.round(dist(S.px,S.py,d.x+d.w/2,d.y+d.h+40)):0;
   const label=S.escort?'🚶 رافق '+S.escort.name+' إلى '
@@ -1628,7 +1773,8 @@ function updateEscortChip(){const chip=$('escortChip');if(!chip)return;
     :(S.afterDawn13&&S.afterDawn13.run)?'🌇 مجلس الفجر — محطة '+(S.afterDawn13.run.idx+1)+'/٣: '
     :(S.covenant14&&S.covenant14.run)?'📜 ميثاق المدينة — محطة '+(S.covenant14.run.idx+1)+'/٥: '
     :(S.river15&&S.river15.run)?'🌊 نهر الساعات — محطة '+(S.river15.run.idx+1)+'/٦: '
-    :'🏞️ دلتا المدينة — محطة '+(S.delta16.run.idx+1)+'/٤: ';
+    :(S.delta16&&S.delta16.run)?'🏞️ دلتا المدينة — محطة '+(S.delta16.run.idx+1)+'/٤: '
+    :'🗼 منارة المصب — محطة '+(S.estuary17.run.idx+1)+'/٤: ';
   $('escortTxt').textContent=label+(d?d.icon+' '+d.name:'')+' — باقي '+distM+'م';
   chip.classList.remove('hidden');}
 function tickEscort(){if(!S.escort)return;const n=escortNPC();
@@ -1945,6 +2091,8 @@ function systemsUsed(){let n=0;
   if(S.river15&&S.river15.stage>=1)n++;
   if(S.interiors15&&S.interiors15.tasks.length>=6)n++;
   if(S.delta16&&S.delta16.stage>=1)n++;
+  if(S.interiors15&&S.interiors15.tasks.length>=9)n++;
+  if(S.estuary17&&S.estuary17.stage>=1)n++;
   return n;}
 const normAr=t=>String(t||'').toLowerCase()
   .replace(/[ً-ٰٟ]/g,'').replace(/ـ/g,'')
@@ -1961,8 +2109,9 @@ function journalSearchResults(q){const nq=normAr(q).trim();if(!nq)return[];
   if(S.dawn&&S.dawn.done)push('🌅 فجر','فجر الساعة الذهبية — أكملته '+S.dawn.done+' مرة، أفضل نقاط '+S.dawn.best+'/٨');
   push('📜 ميثاق','ميثاق المدينة بعد مجلس الفجر — '+(S.covenant14&&S.covenant14.done?'موقّع: '+S.covenant14.ending:'محطة '+((S.covenant14?S.covenant14.stage:0)+1)+'/٥'));
   push('🎆 مناسبة','مناسبة تاريخك الحقيقي — '+festNow().t+' — أُنجزت '+(S.fest14?S.fest14.doneKeys.length:0)+' مناسبة');
-  push('🚪 داخل المباني','داخل المباني — زرت '+(S.interiors15?S.interiors15.visited.length:0)+'/٦ وأنجزت '+(S.interiors15?S.interiors15.tasks.length:0)+' مهام داخلية');
+  push('🚪 داخل المباني','داخل المباني — زرت '+(S.interiors15?S.interiors15.visited.length:0)+'/٩ وأنجزت '+(S.interiors15?S.interiors15.tasks.length:0)+' مهام داخلية');
   push('🏞️ دلتا المدينة','دلتا المدينة ما بعد نهر الساعات — '+(S.delta16&&S.delta16.done?'اكتملت: '+S.delta16.ending:'محطة '+((S.delta16?S.delta16.stage:0)+1)+'/٤'));
+  push('🗼 منارة المصب','منارة المصب ما بعد دلتا المدينة — '+(S.estuary17&&S.estuary17.done?'اكتملت: '+S.estuary17.ending:'محطة '+((S.estuary17?S.estuary17.stage:0)+1)+'/٤'));
   push('🌊 نهر الساعات','نهر الساعات فرع ثان أطول — '+(S.river15&&S.river15.done?'اكتمل: '+S.river15.ending:'محطة '+((S.river15?S.river15.stage:0)+1)+'/٦'));
   return out.slice(0,40);}
 
@@ -2601,9 +2750,9 @@ $('actBtn').onclick=interact;
 
 function saveChecksum(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36);}
 function exportSaveCode(){const raw=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  return 'TC16.'+raw+'.'+saveChecksum(raw);}
+  return 'TC17.'+raw+'.'+saveChecksum(raw);}
 function importSaveCode(code){const parts=String(code||'').trim().split('.');
-  if(parts.length!==3||!['TC16','TC15','TC14','TC13','TC12','TC10','TC9','TC8','TC7','TC6','TC5','TC4','TC3'].includes(parts[0])||saveChecksum(parts[1])!==parts[2])return false;
+  if(parts.length!==3||!['TC17','TC16','TC15','TC14','TC13','TC12','TC10','TC9','TC8','TC7','TC6','TC5','TC4','TC3'].includes(parts[0])||saveChecksum(parts[1])!==parts[2])return false;
   try{const data=JSON.parse(decodeURIComponent(escape(atob(parts[1]))));
     if(!data||typeof data!=='object'||!isFinite(+data.balance))return false;
     S=migrateSave(data);save();updateHUD();updateQuestBar();ensureSideQuests();return true;}catch(e){return false;}}
@@ -2619,9 +2768,9 @@ function journalPanel(tab){
    <button class="tab ${tab==='endings'?'on':''}" data-jtab="endings" role="tab" aria-selected="${tab==='endings'}">🌅 النهايات</button></div>`;
   let body='';
   if(tab==='save'){
-    body=`<div class="row"><div class="ic">💾</div><div class="tt"><b>تصدير / استيراد الحفظ</b><small>انسخ الكود واحفظه، أو الصق كودًا سابقًا لاستعادة حياتك — TC16 يقبل أكواد TC3–TC15</small></div></div>
-   <textarea class="saveCode" id="saveCodeTxt" aria-label="كود الحفظ" placeholder="TC16.…"></textarea>
-   <div class="tabs"><button class="tab" id="expBtn">📤 صدّر كودي TC16</button><button class="tab" id="impBtn">📥 استورد الكود</button></div>
+    body=`<div class="row"><div class="ic">💾</div><div class="tt"><b>تصدير / استيراد الحفظ</b><small>انسخ الكود واحفظه، أو الصق كودًا سابقًا لاستعادة حياتك — TC17 يقبل أكواد TC3–TC16</small></div></div>
+   <textarea class="saveCode" id="saveCodeTxt" aria-label="كود الحفظ" placeholder="TC17.…"></textarea>
+   <div class="tabs"><button class="tab" id="expBtn">📤 صدّر كودي TC17</button><button class="tab" id="impBtn">📥 استورد الكود</button></div>
    <div class="sub"><b>💾 فتحات حفظ</b> — ٣ حيات محفوظة على جهازك، والتحميل يمر بالترحيل والتطهير</div>
    ${[1,2,3].map(i=>{const m=slotMeta(i);return `<div class="row"><div class="ic">💾</div>
     <div class="tt"><b>فتحة ${i}${m&&m.name?' — '+esc(m.name):''}</b><small>${m?'يوم '+m.day+' — عدّاد '+fmt(m.balance):'فارغة'}</small>
@@ -2640,6 +2789,8 @@ function journalPanel(tab){
    <button class="buyBtn" id="ambBtn" style="min-height:48px">${S.ambOn===false?'شغّل':'اكتم'}</button></div>
    <div class="row"><div class="ic">🐦</div><div class="tt"><b>أصوات الشارع الحية</b><small>عصافير صباح وثرثرة سوق وسيارات وصراصير ليل — إجرائية، كتمها محفوظ</small></div>
    <button class="buyBtn" id="streetBtn15" style="min-height:48px" aria-pressed="${S.streetAmb15!==false}">${S.streetAmb15===false?'مكتومة':'مفعّلة ✓'}</button></div>
+   <div class="row"><div class="ic">🔊</div><div class="tt"><b>الحوار الصوتي العربي</b><small>ينطق حوارات المباني ومنارة المصب تلقائيًا بنطق جهازك ar-EG — محفوظ، وسمعته ${S.voiceCount17||0} مرة</small></div>
+   <button class="buyBtn" id="voiceBtn17" style="min-height:48px" aria-pressed="${!!S.voice17}">${S.voice17?'مفعّل ✓':'فعّله'}</button></div>
    <div class="row"><div class="ic">📳</div><div class="tt"><b>الاهتزاز اللمسي</b><small>نبضة قصيرة عند الإنجاز والمكافآت — قابل للإيقاف ومحفوظ</small></div>
    <button class="buyBtn" id="vibBtn" style="min-height:48px" aria-pressed="${S.vibOn!==false}">${S.vibOn===false?'موقوف':'مفعّل ✓'}</button></div>
    <div class="row"><div class="ic">🎚️</div><div class="tt"><b>جودة الأداء</b><small>تلقائي يوازن، عالية لأقصى وضوح، خفيفة تخفف دقة الرسم وpixelRatio ثلاثي الأبعاد والجسيمات والظلال — محفوظة</small></div></div>
@@ -2660,9 +2811,9 @@ function journalPanel(tab){
    <button class="buyBtn gold" id="dawnLifeBtn" style="min-height:48px" ${S.secretEnd&&!(S.dawnLife&&S.dawnLife.stage>=3)&&!(S.dawnLife&&S.dawnLife.run)?'':'disabled'}>${S.dawnLife&&S.dawnLife.stage>=3?'عشتها كاملة ✓':S.dawnLife&&S.dawnLife.run?'جارية الآن':'عِش الفجر'}</button></div>
    <div class="row"><div class="ic">🏛️</div><div class="tt"><b>مجلس الفجر — ما بعد حياة الفجر</b><small>${S.dawnLife&&S.dawnLife.stage>=3?'ثلاث محطات قابلة للعب: مجلس العدالة، قطار الفجر الأول، كرسي عمر الإنسان — أنجزت '+(S.afterDawn13?S.afterDawn13.stage:0)+'/٣':'يفتح بعد إكمال «حياة الفجر» بمراحلها الثلاث'}</small></div>
    <button class="buyBtn gold" id="afterDawnBtn" style="min-height:48px" ${S.dawnLife&&S.dawnLife.stage>=3&&!(S.afterDawn13&&S.afterDawn13.stage>=3)&&!(S.afterDawn13&&S.afterDawn13.run)?'':'disabled'}>${S.afterDawn13&&S.afterDawn13.stage>=3?'عشته كاملًا ✓':S.afterDawn13&&S.afterDawn13.run?'جارٍ الآن':'اعقد المجلس'}</button></div>
-   ${covenantRowHTML()}${riverRowHTML()}${deltaRowHTML()}${interiorsRowHTML()}`;
+   ${covenantRowHTML()}${riverRowHTML()}${deltaRowHTML()}${estuaryRowHTML()}${interiorsRowHTML()}`;
   }else{
-    body=`<div class="row"><div class="ic">🎭</div><div class="tt"><b>أسلوب لعبك: ${styleOf().icon} ${styleOf().t}</b><small>${styleOf().clear?'أهل المدينة يعرفونك بهذا الأسلوب ويعلقون عليه في الحوار':'العب أكثر وسيتشكل أسلوبك من أفعالك الحقيقية'} — أنظمة مستخدمة ${systemsUsed()}/١٩ — 🧭 جولات ${S.tourDone||0} (${(S.toursDoneList||[]).length}/١٢ مختلفة) — 🌅 فجر ${S.dawn?S.dawn.done:0} — ⏳ فرع بديل ${S.alt13?(S.alt13.done?'مكتمل':S.alt13.stage+'/٤'):'٠/٤'} — 📜 ميثاق ${S.covenant14?(S.covenant14.done?'موقّع':S.covenant14.stage+'/٥'):'٠/٥'} — 🎆 مناسبات ${S.fest14?S.fest14.doneKeys.length:0} — 🚪 مبانٍ من الداخل ${S.interiors15?S.interiors15.visited.length:0}/٦ (مهام ${S.interiors15?S.interiors15.tasks.length:0}/٦) — 🌊 نهر ${S.river15?(S.river15.done?'اكتمل':S.river15.stage+'/٦'):'٠/٦'} — 🏞️ دلتا ${S.delta16?(S.delta16.done?'اكتملت':S.delta16.stage+'/٤'):'٠/٤'} — بوابة S: ١٣٤٥ نقطة + نهر ودلتا مكتملان + مهام المباني الستة</small></div></div>
+    body=`<div class="row"><div class="ic">🎭</div><div class="tt"><b>أسلوب لعبك: ${styleOf().icon} ${styleOf().t}</b><small>${styleOf().clear?'أهل المدينة يعرفونك بهذا الأسلوب ويعلقون عليه في الحوار':'العب أكثر وسيتشكل أسلوبك من أفعالك الحقيقية'} — أنظمة مستخدمة ${systemsUsed()}/٢١ — 🧭 جولات ${S.tourDone||0} (${(S.toursDoneList||[]).length}/١٢ مختلفة) — 🌅 فجر ${S.dawn?S.dawn.done:0} — ⏳ فرع بديل ${S.alt13?(S.alt13.done?'مكتمل':S.alt13.stage+'/٤'):'٠/٤'} — 📜 ميثاق ${S.covenant14?(S.covenant14.done?'موقّع':S.covenant14.stage+'/٥'):'٠/٥'} — 🎆 مناسبات ${S.fest14?S.fest14.doneKeys.length:0} — 🚪 مبانٍ من الداخل ${S.interiors15?S.interiors15.visited.length:0}/٩ (مهام ${S.interiors15?S.interiors15.tasks.length:0}/٩) — 🌊 نهر ${S.river15?(S.river15.done?'اكتمل':S.river15.stage+'/٦'):'٠/٦'} — 🏞️ دلتا ${S.delta16?(S.delta16.done?'اكتملت':S.delta16.stage+'/٤'):'٠/٤'} — 🗼 مصب ${S.estuary17?(S.estuary17.done?'اكتمل':S.estuary17.stage+'/٤'):'٠/٤'} — بوابة S: ١٤٣٥ نقطة + نهر ودلتا ومصب مكتملون + مهام المباني التسعة</small></div></div>
    <input id="journalSearch" type="search" aria-label="بحث في السجل" placeholder="🔎 ابحث في السجل والإنجازات والقصص والعلاقات والأماكن…" value="${esc(S.journalQ||'')}"
     style="width:100%;min-height:48px;border-radius:12px;border:1.5px solid #334155;background:#0b1220;color:#e2e8f0;padding:10px 12px;font-size:15px;margin:8px 0">
    <div id="journalSearchOut" aria-live="polite"></div>
@@ -2686,7 +2837,7 @@ function journalPanel(tab){
   if(jsIn){jsIn.addEventListener('input',renderSearch);if(S.journalQ)renderSearch();}
   const expB=$('expBtn');if(expB)expB.onclick=()=>{const tx=$('saveCodeTxt');tx.value=exportSaveCode();tx.select();
     try{const cp=navigator.clipboard&&navigator.clipboard.writeText(tx.value);if(cp&&cp.catch)cp.catch(()=>{});}catch(e){}
-    toast('💾 كود حفظك TC16 جاهز — انسخه واحفظه في مكان آمن');};
+    toast('💾 كود حفظك TC17 جاهز — انسخه واحفظه في مكان آمن');};
   const secB=$('secretBtn');if(secB)secB.onclick=()=>secretEnding();
   const dlB=$('dawnLifeBtn');if(dlB)dlB.onclick=()=>startDawnLife();
   const adB=$('afterDawnBtn');if(adB)adB.onclick=()=>startAfterDawn();
@@ -2694,9 +2845,12 @@ function journalPanel(tab){
   const covJ=$('cov14Btn');if(covJ)covJ.onclick=()=>startCovenant();
   const rivJ=$('river15Btn');if(rivJ)rivJ.onclick=()=>startRiver();
   const delJ=$('delta16Btn');if(delJ)delJ.onclick=()=>startDelta();
+  const estJ=$('estuary17Btn');if(estJ)estJ.onclick=()=>startEstuary();
   wireInteriorsRow();
   const stB=$('streetBtn15');if(stB)stB.onclick=()=>{S.streetAmb15=S.streetAmb15===false?true:false;save();
     toast(S.streetAmb15?'🐦 أصوات الشارع مفعّلة':'🐦 أصوات الشارع مكتومة — محفوظ');journalPanel('settings');};
+  const voB=$('voiceBtn17');if(voB)voB.onclick=()=>{S.voice17=!S.voice17;if(!S.voice17)stopSpeak17();save();
+    toast(S.voice17?'🔊 الحوار الصوتي مفعّل — حوارات المباني والمصب تُنطق تلقائيًا':'🔊 الحوار الصوتي موقوف — محفوظ');journalPanel('settings');};
   const moB=$('motionBtn');if(moB)moB.onclick=()=>{S.calmMotion=!S.calmMotion;applySettings();save();
     toast(S.calmMotion?'🕊️ حركة هادية مفعّلة':'🕊️ حركة عادية');journalPanel('settings');};
   const hcB=$('hcBtn');if(hcB)hcB.onclick=()=>{S.hiContrast=!S.hiContrast;applySettings();save();
@@ -2748,7 +2902,7 @@ function questsPanel(tab){tab=tab||'quests';const ch=CHAPTERS[S.story-1]||CHAPTE
     <div class="sub" style="margin-top:10px">${ACH.filter(a=>!S.achievements.includes(a.id)).slice(0,6).map(a=>'🔒 '+a.t+': '+a.d).join('<br>')}</div>`;
   }else{
     const r=S.rival;
-    body=`${interiorsRowHTML()}${riverRowHTML()}${deltaRowHTML()}${altRowHTML()}${covenantRowHTML()}${festRowHTML()}${seasonRowHTML()}${calRowHTML()}${pd?`<div class="row" style="border-color:#f59e0b"><div class="ic">⚖️</div><div class="tt"><b>قرار مصيري بانتظارك</b><small>${pd.title}</small></div><button class="buyBtn gold" id="decBtn">قرّر الآن</button></div>`:''}
+    body=`${interiorsRowHTML()}${riverRowHTML()}${deltaRowHTML()}${estuaryRowHTML()}${altRowHTML()}${covenantRowHTML()}${festRowHTML()}${seasonRowHTML()}${calRowHTML()}${pd?`<div class="row" style="border-color:#f59e0b"><div class="ic">⚖️</div><div class="tt"><b>قرار مصيري بانتظارك</b><small>${pd.title}</small></div><button class="buyBtn gold" id="decBtn">قرّر الآن</button></div>`:''}
     <div class="row" style="border-color:#7c2d12"><div class="ic">🕶️</div><div class="tt"><b>سمسار الوقت الأسود</b>
     <small>${r.plan?'خطته الحالية ضد أسلوبك تعمل الآن — واجهه بكلفة ١٢ ساعة، وفرصتك ترتفع بسمعتك وأصدقائك':r.defeated?'فضحته '+r.defeated+' مرة — سيعود حين يجد ثغرة في أسلوبك':'يراقب أسلوبك: تجارة أو عمل أو كرم أو مخاطرة أو استثمار أو شهرة… ثم يضرب'}</small>
     ${r.log&&r.log.length?'<small>آخر ضرباته: '+esc(r.log[0].txt)+' (يوم '+r.log[0].day+')</small>':''}
@@ -2787,6 +2941,7 @@ function questsPanel(tab){tab=tab||'quests';const ch=CHAPTERS[S.story-1]||CHAPTE
   const covB=$('cov14Btn');if(covB)covB.onclick=()=>startCovenant();
   const rivB=$('river15Btn');if(rivB)rivB.onclick=()=>startRiver();
   const delB=$('delta16Btn');if(delB)delB.onclick=()=>startDelta();
+  const estB=$('estuary17Btn');if(estB)estB.onclick=()=>startEstuary();
   wireInteriorsRow();
   const festB=$('fest14Btn');if(festB)festB.onclick=()=>{if(claimFest())questsPanel('quests');};
   const ab=$('allyBtn');if(ab)ab.onclick=()=>{investigateAlly();questsPanel('quests');};}
@@ -2800,7 +2955,7 @@ function helpPanel(){openPanel(`<h3>❓ كيف تعيش في مدينة الوق
   🏠 الإيجار ٨ ساعات كل ليلة — لا تنم وعدّادك فارغ!<br>
   🎁 مساعدة من يوشك عدّادهم على الصفر ترفع سمعتك وأجرك.<br>
   🌑 السوق السوداء والسرقة طريق سريع… إلى الغرامات والسمعة المدمرة.<br>
-  🎓 ادرس وارتقِ مهنيًا، 📈 استثمر بحذر، 🛡️ أمّن عمرك، 🏠 امتلك سكنًا و🚗 سيارة، 👨‍👩‍👧 كوّن عائلة، ⚖️ واجه المحكمة أو 🕶️ خاطر مع العصابة.<br>🌦️ الطقس والأحياء والمرور يؤثرون في سرعتك ونزيفك. 🗺️ الخريطة للسفر السريع بالوقت.<br>🧭 مهام جانبية وشخصية متسلسلة بمهل، 💞 علاقات بين أهل المدينة وحوارات عميقة، 🕶️ سمسار وقت أسود يتكيف ضد أسلوبك فواجهه من المهام، ⚖️ قرارات تعود عواقبها، 🏅 إنجازات وفصول، والناس يتذكرونك. زر ▾ يطوي شريط المعلومات.<br>🚶 رافق أهل المدينة ماشيًا لوجهاتهم، و🧭 اثنتا عشرة جولة متعددة المحطات مع كل أصحاب القصص الاثني عشر من تبويب «قصة ومرافقة»، و📖 ١٢ قصة متفرعة عبر ٣ أيام قراراتك ترسم نهايتها. وبعد سنة كاملة يفتح 🌅 فجر الساعة الذهبية: امشِ مع سارة وليلى بين ٤ منارات من السجل 🧾. المدينة تتعلم أسلوب لعبك وتعلق عليه.<br>🕶️ السمسار يتحالف مع أشد الساخطين عليك فيسرّب أخبارك ويزرع عروضًا ومحطات وهمية — حقق من المهام 🎯 ثم صالح الحليف أو افضحه.<br>💾 صدّر كود حفظك TC16 من تبويب الحفظ في السجل 🧾 مع ٣ فتحات حفظ مسماة و🔎 بحث عربي، ومن تبويب الإعدادات منزلقات موسيقى/مؤثرات/بيئة واهتزاز وجودة أداء، و🔠 يكبّر الخط. ⏳ الفرع البديل «ساعة الرمل المقلوبة» ٤ فصول من المهام 🎯، ومهمة موسم بتقويمك الحقيقي، وبعد حياة الفجر مجلس فجر ثم 📜 ميثاق المدينة بخمس محطات قرارات من تبويب النهايات، و🎆 مناسبة خاصة بتاريخك الحقيقي من المهام، والسمسار يتذكر نهاية فرعك البديل عبر الحيوات، و🕊️ حركة هادية من الإعدادات. 🚪 ادخل ستة مبانٍ من الداخل من تبويب «داخل المبنى» (المستشفى والسوق ومركز العائلة والبنك والجامعة والمحطة): امشِ وتحدث مع أهلها وأنجز مهمة كل مبنى، و🌊 بعد ساعة الرمل يفتح فرع ثانٍ أطول «نهر الساعات» بست محطات ثم 🏞️ «دلتا المدينة» بأربع محطات تتفرع حسب نهاية نهرك، و🐦 أصوات شارع حية من الإعدادات.<br>🌅 وبعد الفجر وإرث حي بخمس مراحل و٦ قصص ورحمة وعدل في الشارع تفتح النهاية السرية «فجر المدينة» — شروطها في السجل 🧾. 🕶️ السمسار يتذكر أسلوبك حتى بعد موتك. ◐ تباين عالٍ ومستوى صوت من السجل. 🗓️ مهمة موسمية كل ٩٠ يومًا (ربيع/صيف/خريف/شتاء) من لوحة المهام، ولكل مكان تبويبات أفعال/ناس/ذكريات، وبعد النهاية السرية «حياة الفجر» ثلاث مراحل قابلة للعب من السجل، والسمسار يتذكر قراراتك القصصية لا أسلوبك فقط. 🏆 الهدف الأول سنة كاملة، ثم إرث مصنّف S–D لا يبلغ S إلا الشامل. والموت عند الصفر نهائي.</div>
+  🎓 ادرس وارتقِ مهنيًا، 📈 استثمر بحذر، 🛡️ أمّن عمرك، 🏠 امتلك سكنًا و🚗 سيارة، 👨‍👩‍👧 كوّن عائلة، ⚖️ واجه المحكمة أو 🕶️ خاطر مع العصابة.<br>🌦️ الطقس والأحياء والمرور يؤثرون في سرعتك ونزيفك. 🗺️ الخريطة للسفر السريع بالوقت.<br>🧭 مهام جانبية وشخصية متسلسلة بمهل، 💞 علاقات بين أهل المدينة وحوارات عميقة، 🕶️ سمسار وقت أسود يتكيف ضد أسلوبك فواجهه من المهام، ⚖️ قرارات تعود عواقبها، 🏅 إنجازات وفصول، والناس يتذكرونك. زر ▾ يطوي شريط المعلومات.<br>🚶 رافق أهل المدينة ماشيًا لوجهاتهم، و🧭 اثنتا عشرة جولة متعددة المحطات مع كل أصحاب القصص الاثني عشر من تبويب «قصة ومرافقة»، و📖 ١٢ قصة متفرعة عبر ٣ أيام قراراتك ترسم نهايتها. وبعد سنة كاملة يفتح 🌅 فجر الساعة الذهبية: امشِ مع سارة وليلى بين ٤ منارات من السجل 🧾. المدينة تتعلم أسلوب لعبك وتعلق عليه.<br>🕶️ السمسار يتحالف مع أشد الساخطين عليك فيسرّب أخبارك ويزرع عروضًا ومحطات وهمية — حقق من المهام 🎯 ثم صالح الحليف أو افضحه.<br>💾 صدّر كود حفظك TC17 من تبويب الحفظ في السجل 🧾 مع ٣ فتحات حفظ مسماة و🔎 بحث عربي، ومن تبويب الإعدادات منزلقات موسيقى/مؤثرات/بيئة واهتزاز وجودة أداء، و🔠 يكبّر الخط. ⏳ الفرع البديل «ساعة الرمل المقلوبة» ٤ فصول من المهام 🎯، ومهمة موسم بتقويمك الحقيقي، وبعد حياة الفجر مجلس فجر ثم 📜 ميثاق المدينة بخمس محطات قرارات من تبويب النهايات، و🎆 مناسبة خاصة بتاريخك الحقيقي من المهام، والسمسار يتذكر نهاية فرعك البديل عبر الحيوات، و🕊️ حركة هادية من الإعدادات. 🚪 ادخل تسعة مبانٍ من الداخل من تبويب «داخل المبنى» (المستشفى والسوق ومركز العائلة والبنك والجامعة والمحطة والمطعم والسينما والمحكمة): امشِ وتحدث مع أهلها وأنجز مهمة كل مبنى واسمع حوارهم صوتيًا، و🌊 بعد ساعة الرمل يفتح فرع ثانٍ أطول «نهر الساعات» بست محطات ثم 🏞️ «دلتا المدينة» بأربع محطات ثم 🗼 «منارة المصب» بأربع محطات تتفرع حسب نهاية دلتاك، و🐦 أصوات شارع حية و🔊 حوار صوتي من الإعدادات.<br>🌅 وبعد الفجر وإرث حي بخمس مراحل و٦ قصص ورحمة وعدل في الشارع تفتح النهاية السرية «فجر المدينة» — شروطها في السجل 🧾. 🕶️ السمسار يتذكر أسلوبك حتى بعد موتك. ◐ تباين عالٍ ومستوى صوت من السجل. 🗓️ مهمة موسمية كل ٩٠ يومًا (ربيع/صيف/خريف/شتاء) من لوحة المهام، ولكل مكان تبويبات أفعال/ناس/ذكريات، وبعد النهاية السرية «حياة الفجر» ثلاث مراحل قابلة للعب من السجل، والسمسار يتذكر قراراتك القصصية لا أسلوبك فقط. 🏆 الهدف الأول سنة كاملة، ثم إرث مصنّف S–D لا يبلغ S إلا الشامل. والموت عند الصفر نهائي.</div>
   <button class="buyBtn" id="helpOk" style="width:100%;padding:14px">فهمت — أكمل الحياة</button>`);
   $('helpOk').onclick=closePanel;}
 const hudGuard=fn=>()=>{if(!playing)return;if(decisionOpen){toast('⚖️ هذا قرار مصيري — اختر أولًا');return;}fn();};
@@ -2881,7 +3036,7 @@ function endStats(){const lg=legacyGrade(),close=closestRelation();
    assets:'🏙️ فرع الأصول: المدينة تعمل لأجلك',family:'🏠 فرع العائلة: غنى يقاس بمن حولك',
    survivor:'⏳ فرع الناجي: ذكاء أبقاك حيًا',death:'🕯️ فرع الشمعة: ذكرى تبقى بعد العدّاد',
    dawncity:'🌅 فرع فجر المدينة السري: إرث بُني بالناس لا بالوقت'}[endingBranch()];
-  return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، مهنتك ${esc(S.career.title)} مستوى ${S.career.level}، أسهمك ${S.stocks}، عقارك ${S.property?'نعم':'لا'}، سيارتك ${S.car?'نعم':'لا'}، عائلتك ${esc(S.family.partner||'لا')}، وسمعتك ${S.rep}.<br>🧭 مهام جانبية ${S.sideDone} — 🏅 إنجازات ${S.achievements.length}/${ACH.length} — ⚖️ قرارات ${Object.keys(S.decisions).length}/3 — 💞 قصص شخصية ${S.personalDone} — 📖 قصص متفرعة ${S.storyDone||0} — 🚶 مرافقات ${S.escortDone||0} — 🧭 جولات ${S.tourDone||0} — 🌅 فجر ${S.dawn?S.dawn.done:0} — 🎭 أسلوبك ${styleOf().icon} ${styleOf().t} — 📜 ميثاق ${S.covenant14&&S.covenant14.done?S.covenant14.ending:(S.covenant14?S.covenant14.stage:0)+'/٥'} — 🎆 مناسبات ${S.fest14?S.fest14.doneKeys.length:0} — 🚪 مهام مبانٍ داخلية ${S.interiors15?S.interiors15.tasks.length:0}/٦ — 🌊 نهر ${S.river15&&S.river15.done?S.river15.ending:(S.river15?S.river15.stage:0)+'/٦'} — 🏞️ دلتا ${S.delta16&&S.delta16.done?S.delta16.ending:(S.delta16?S.delta16.stage:0)+'/٤'} — 🕶️ فضح السمسار ${S.rival?S.rival.defeated:0} مرة — 🔎 تحالف مكشوف ${S.ally?S.ally.resolved:0}${close?' — 💞 أقرب إنسان لقلبك '+esc(close.name):''}<br>${branchTxt}<br><b style="color:#fde047;font-size:19px">🏛️ إرثك في مدينة الوقت: ${lg.grade}</b> <span style="color:#94a3b8">(${lg.score} نقطة إرث)</span>`;}
+  return `عشت <b>${S.day}</b> يومًا في مدينة الوقت — كسبت ${fmtAr(S.earned)}، صرفت ${fmtAr(S.spent)}، أعطيت ${fmtAr(S.given)}، ساعدت ${S.helped} إنسانًا، عملت ${S.worked} وردية، مهنتك ${esc(S.career.title)} مستوى ${S.career.level}، أسهمك ${S.stocks}، عقارك ${S.property?'نعم':'لا'}، سيارتك ${S.car?'نعم':'لا'}، عائلتك ${esc(S.family.partner||'لا')}، وسمعتك ${S.rep}.<br>🧭 مهام جانبية ${S.sideDone} — 🏅 إنجازات ${S.achievements.length}/${ACH.length} — ⚖️ قرارات ${Object.keys(S.decisions).length}/3 — 💞 قصص شخصية ${S.personalDone} — 📖 قصص متفرعة ${S.storyDone||0} — 🚶 مرافقات ${S.escortDone||0} — 🧭 جولات ${S.tourDone||0} — 🌅 فجر ${S.dawn?S.dawn.done:0} — 🎭 أسلوبك ${styleOf().icon} ${styleOf().t} — 📜 ميثاق ${S.covenant14&&S.covenant14.done?S.covenant14.ending:(S.covenant14?S.covenant14.stage:0)+'/٥'} — 🎆 مناسبات ${S.fest14?S.fest14.doneKeys.length:0} — 🚪 مهام مبانٍ داخلية ${S.interiors15?S.interiors15.tasks.length:0}/٩ — 🌊 نهر ${S.river15&&S.river15.done?S.river15.ending:(S.river15?S.river15.stage:0)+'/٦'} — 🏞️ دلتا ${S.delta16&&S.delta16.done?S.delta16.ending:(S.delta16?S.delta16.stage:0)+'/٤'} — 🗼 مصب ${S.estuary17&&S.estuary17.done?S.estuary17.ending:(S.estuary17?S.estuary17.stage:0)+'/٤'} — 🕶️ فضح السمسار ${S.rival?S.rival.defeated:0} مرة — 🔎 تحالف مكشوف ${S.ally?S.ally.resolved:0}${close?' — 💞 أقرب إنسان لقلبك '+esc(close.name):''}<br>${branchTxt}<br><b style="color:#fde047;font-size:19px">🏛️ إرثك في مدينة الوقت: ${lg.grade}</b> <span style="color:#94a3b8">(${lg.score} نقطة إرث)</span>`;}
 function die(cause){if(S.dead)return;S.dead=true;playing=false;sfx.die();closePanel();recordRivalMem();
   localStorage.removeItem('timeCityArV1');
   $('endScene').innerHTML=endSceneSVG('death',legacyGrade().grade);
@@ -3009,7 +3164,7 @@ function update(dt){if(!playing||S.dead)return;S.playSec=(S.playSec||0)+dt;tickM
   tickT-=dt;if(tickT<=0){tickT=1.5;checkQuests();tickSystems();}
   if(S.balance<=0){S.balance=0;die(S.health<=0?'انهار جسدك ونفد عدّادك في الشارع':'نفد عدّادك… وسقطت حيث تقف');return;}
   S.district=(DISTRICTS.find(d=>S.px>=d.x&&S.px<d.x+d.w&&S.py>=d.y&&S.py<d.y+d.h)||{}).name||'وسط المدينة';
-  tickEscort();tickTour();tickDawn();tickDawnLife();tickAfterDawn();tickCovenant();tickRiver();tickDelta();findNear();updateHUD();}
+  tickEscort();tickTour();tickDawn();tickDawnLife();tickAfterDawn();tickCovenant();tickRiver();tickDelta();tickEstuary();findNear();updateHUD();}
 function updateHUD(){const mt=$('myTime');mt.textContent=fmt(S.balance);
   mt.className=S.balance<12*HOUR?'low':'';
   const hh=Math.floor(S.clock/HOUR),mm2=Math.floor(S.clock%HOUR/MIN);
@@ -3466,7 +3621,7 @@ function migrateSave(raw){const base=newState(),m=Object.assign(base,raw||{});
   const inTasks=Array.isArray(in15.tasks)?[...new Set(in15.tasks.filter(tid=>
     Object.keys(INTERIORS15).some(id=>INTERIORS15[id].task.id===tid&&inVisited.includes(id))))]:[];
   const inTalked=Array.isArray(in15.talkedIds)?[...new Set(in15.talkedIds.filter(tid=>
-    Object.values(INTERIORS15).some(d=>d.npcs.some(n=>n.id===tid))))].slice(0,12):[];
+    Object.values(INTERIORS15).some(d=>d.npcs.some(n=>n.id===tid))))].slice(0,18):[];
   m.interiors15={visited:inVisited,tasks:inTasks,
     talks:Math.floor(num(in15.talks,0,9999,0)),talkedIds:inTalked};
   const rv=(raw&&raw.river15&&typeof raw.river15==='object')?raw.river15:{};
@@ -3486,7 +3641,17 @@ function migrateSave(raw){const base=newState(),m=Object.assign(base,raw||{});
   if(dt16.run&&typeof dt16.run==='object'&&m.river15.done&&!m.delta16.done&&Math.floor(num(dt16.stage,0,4,-1))===dtPath.length)
     m.delta16.run={idx:dtStage,day:Math.floor(num(dt16.run.day,1,100000,m.day))};
   if(m.delta16.run&&(m.escort||m.tour||m.dawnRun||m.dawnLife.run||m.afterDawn13.run||m.covenant14.run||m.river15.run))m.delta16.run=null;
-  m.version=16;return m;}
+  const es17=(raw&&raw.estuary17&&typeof raw.estuary17==='object')?raw.estuary17:{};
+  const esPath=/^[ab]{0,4}$/.test(String(es17.path||''))?String(es17.path):'';
+  const esStage=m.delta16.done?Math.min(Math.floor(num(es17.stage,0,4,0)),esPath.length):0;
+  m.estuary17={stage:esStage,path:esPath.slice(0,esStage),done:false,ending:'',run:null};
+  if(esStage>=4){m.estuary17.done=true;m.estuary17.ending=estuaryEndingOf(m.estuary17.path);}
+  if(es17.run&&typeof es17.run==='object'&&m.delta16.done&&!m.estuary17.done&&Math.floor(num(es17.stage,0,4,-1))===esPath.length)
+    m.estuary17.run={idx:esStage,day:Math.floor(num(es17.run.day,1,100000,m.day))};
+  if(m.estuary17.run&&(m.escort||m.tour||m.dawnRun||m.dawnLife.run||m.afterDawn13.run||m.covenant14.run||m.river15.run||m.delta16.run))m.estuary17.run=null;
+  m.voice17=!!(raw&&raw.voice17===true);
+  m.voiceCount17=Math.floor(num(raw&&raw.voiceCount17,0,9999,0));
+  m.version=17;return m;}
 function startGame(fresh){const isFresh=fresh||!loadSave();
   S=isFresh?newState():migrateSave(loadSave());
   if(isFresh){S.rivalMem=loadRivalMem();
@@ -3551,6 +3716,7 @@ window.__game={get S(){return S},get npcs(){return npcs},get panelOpen(){return 
   get interior15(){return interior15},get streetPlays15(){return streetPlays15},
   startRiver,tickRiver,chooseRiver,riverPanel,riverEndingOf,tickStreet15,dlgFace15,
   DELTA16,startDelta,tickDelta,chooseDelta,deltaPanel,deltaEndingOf,deltaIntro16,
+  ESTUARY17,startEstuary,tickEstuary,chooseEstuary,estuaryPanel,estuaryEndingOf,estuaryIntro17,speak17,stopSpeak17,
   teleport:id=>{const p=PLACES.find(x=>x.id===id);S.px=p.x+p.w/2;S.py=p.y+p.h+60;findNear();},
   setBalance:v=>{S.balance=v;updateHUD();}};
 S=migrateSave(loadSave()||newState());initNPCs();updateHUD();updateQuestBar();applyBigFont();applySettings();applyHudFold();applyQuality();ensureSideQuests();ensurePersonal();ensureCalBase();ensureFestBase();
