@@ -339,6 +339,23 @@ body.hicontrast #hudDetails{background:#fff!important;border:2px solid #000}
 body.quality-light *{animation-duration:.01s!important;transition-duration:.01s!important}
 @media (display-mode:standalone){#apkBtn{display:none!important}.apkBtn{display:none!important}}
 
+/* v19: بيت المنارة + وضع أداء */
+.houseCard{background:linear-gradient(145deg,#fff3d6,#e3f2ff);border:2px solid #f2b04e;
+ border-radius:16px;padding:12px;margin:10px 0;line-height:1.9}
+#houseBanner19{height:86px;border-radius:14px;margin:0 0 10px;position:relative;overflow:hidden;
+ background:linear-gradient(180deg,#bfe6ff 0%,#eaf7ff 55%,#ffe9c4 100%)}
+#houseBanner19 .beam19{position:absolute;top:8px;inset-inline-start:46%;width:90px;height:26px;
+ background:linear-gradient(90deg,rgba(255,213,79,.95),rgba(255,213,79,0));
+ clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);transform-origin:0 50%;
+ animation:beamSweep19 7s ease-in-out infinite alternate}
+#houseBanner19 .tower19{position:absolute;bottom:0;inset-inline-start:42%;width:34px;height:72px;
+ background:repeating-linear-gradient(180deg,#fff 0 14px,#e4572e 14px 28px);border-radius:6px 6px 0 0}
+#houseBanner19 .lamp19{position:absolute;top:2px;inset-inline-start:calc(42% + 4px);width:26px;height:18px;
+ background:#ffd54f;border:3px solid #37474f;border-radius:5px}
+@keyframes beamSweep19{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+body.perf19 #islandFx18,body.perf19 #heartsFx17{display:none!important}
+body.perf19 #houseBanner19 .beam19{animation:none}
+@media (prefers-reduced-motion: reduce){#houseBanner19 .beam19{animation:none}}
 /* v18: جزيرة الذاكرة + لمس كبير + يراعات */
 body.bigTouch18 .menuBtn{min-height:64px;font-size:20px}
 body.bigTouch18 .choiceBtn{min-height:64px;font-size:19px;padding:16px}
@@ -599,6 +616,7 @@ body.calm-motion *,body.calm-motion *::before,body.calm-motion *::after{animatio
     <button class="menuBtn secondary" id="season16Btn">🎪 مهرجان موسم المدينة</button>
     <button class="menuBtn secondary" id="after17Btn">🌅 حكايات المصب — ما بعد درب النهر</button>
     <button class="menuBtn secondary" id="island18Btn">🏝️ جزيرة الذاكرة — ما وراء المصب</button>
+    <button class="menuBtn secondary" id="house19Btn">🗼 بيت المنارة — ادخل الغرف</button>
     <h3 class="sectionTitle">🎚️ الصوت واللمس والأداء على مقاسك</h3>
     <label class="volRow" for="volMusic">🎵 الموسيقى <input type="range" id="volMusic" min="0" max="100" step="5" value="80" aria-label="مستوى الموسيقى"></label>
     <label class="volRow" for="volSfx">🔊 المؤثرات <input type="range" id="volSfx" min="0" max="100" step="5" value="80" aria-label="مستوى المؤثرات"></label>
@@ -609,6 +627,8 @@ body.calm-motion *,body.calm-motion *::before,body.calm-motion *::after{animatio
     <button class="menuBtn ghost" id="seasonTuneBtn">🎼 نغمة الموسم الحالي</button>
     <button class="menuBtn ghost" id="riverTuneBtn">🎵 نغمة درب النهر</button>
     <button class="menuBtn ghost" id="islandTuneBtn">🏝️ نغمة جزيرة الذاكرة</button>
+    <button class="menuBtn ghost" id="houseTuneBtn">🗼 نغمة بيت المنارة</button>
+    <button class="menuBtn ghost" id="perfBtn19" aria-pressed="false">⚡ وضع الأداء الخفيف: مطفأ</button>
     <button class="menuBtn ghost" id="voiceBtn18" aria-pressed="false">🗣️ الحوار الصوتي العربي: مطفأ</button>
     <button class="menuBtn ghost" id="bigTouchBtn18" aria-pressed="false">👆 وضع اللمس الكبير: مطفأ</button>
     <h3 class="sectionTitle">💾 فتحات الحفظ الثلاث</h3>
@@ -1230,7 +1250,10 @@ const ACHIEVEMENTS=[
  {id:'island18Mid',icon:'🏝️',name:'على شاطئ الذاكرة',desc:'تقدّم محطتين في جزيرة الذاكرة',reward:20,test:()=>!!(S.island18&&S.island18.stage>=2)},
  {id:'island18Done',icon:'🧭',name:'ذاكرة لا تُنسى',desc:'أكمل جزيرة الذاكرة بثلاث محطات',reward:45,test:()=>!!(S.island18&&S.island18.done)},
  {id:'voice18',icon:'🗣️',name:'صوت الحكاية',desc:'اسمع الحوار صوتيًا مرة واحدة',reward:15,test:()=>!!(S.prefs18&&S.prefs18.voiceCount>=1)},
- {id:'bigTouch18',icon:'👆',name:'لمس على مقاسك',desc:'فعّل وضع اللمس الكبير',reward:10,test:()=>!!(S.prefs18&&S.prefs18.bigTouch)}
+ {id:'bigTouch18',icon:'👆',name:'لمس على مقاسك',desc:'فعّل وضع اللمس الكبير',reward:10,test:()=>!!(S.prefs18&&S.prefs18.bigTouch)},
+ {id:'house19Mid',icon:'🗼',name:'داخل بيت المنارة',desc:'تقدّم غرفتين في بيت المنارة',reward:20,test:()=>!!(S.house19&&S.house19.stage>=2)},
+ {id:'house19Done',icon:'🔆',name:'حارس المنارة',desc:'أكمل غرف بيت المنارة الثلاث',reward:50,test:()=>!!(S.house19&&S.house19.done)},
+ {id:'perf19',icon:'⚡',name:'خفيف وسريع',desc:'فعّل وضع الأداء الخفيف',reward:10,test:()=>!!(S.prefs19&&S.prefs19.perf)}
 ];
 /* أوزان الأدلة لكل مشتبهة + الخيوط المضللة */
 const DEDUCTION_WEIGHTS={
@@ -1294,7 +1317,7 @@ function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[
   prefs14:{music:80,sfx:80,amb:80,haptics:true,quality:'auto'},
   album15:{stage:0,done:false,choices:[]},calm15:false,
   river16:{stage:0,done:false,choices:[]},season16:{best:{},choices:{}},
-  after17:{stage:0,done:false,choices:[]},island18:{stage:0,done:false,choices:[]},prefs18:{voice:false,bigTouch:false,voiceCount:0}};}
+  after17:{stage:0,done:false,choices:[]},island18:{stage:0,done:false,choices:[]},house19:{stage:0,done:false,choices:[]},prefs19:{perf:false},prefs18:{voice:false,bigTouch:false,voiceCount:0}};}
 /* ترحيل آمن: يحافظ على day/step/clues وكل حقول الحفظ القديم كما هي،
    ويضيف الحقول الجديدة فقط إن غابت، دون كسر فهارس القصة. */
 function migrateState(sv){
@@ -1483,6 +1506,20 @@ function migrateState(sv){
     out.prefs18.voice=sv.prefs18.voice===true;
     out.prefs18.bigTouch=sv.prefs18.bigTouch===true;
     out.prefs18.voiceCount=clamp(Math.round(sv.prefs18.voiceCount)||0,0,9999);}
+  /* v19: تطهير بيت المنارة — لا تقدّم بلا جزيرة مكتملة، ووضع أداء منطقي فقط */
+  out.house19={stage:0,done:false,choices:[]};
+  if(sv.house19&&typeof sv.house19==='object'){
+    if(Array.isArray(sv.house19.choices))
+      out.house19.choices=sv.house19.choices.filter(c=>c===0||c===1).slice(0,3);
+    out.house19.stage=clamp(Math.round(sv.house19.stage)||0,0,3);
+    if(out.house19.stage>out.house19.choices.length)
+      out.house19.stage=out.house19.choices.length;
+    out.house19.done=!!sv.house19.done&&out.house19.choices.length>=3;
+    if(out.house19.done)out.house19.stage=3;
+    if(out.house19.stage>0&&!(out.island18&&out.island18.done)){
+      out.house19={stage:0,done:false,choices:[]};}}
+  out.prefs19={perf:false};
+  if(sv.prefs19&&typeof sv.prefs19==='object')out.prefs19.perf=sv.prefs19.perf===true;
   Object.keys(out.achievements).forEach(k=>{
     if(!['unlocked','claimed'].includes(out.achievements[k]))delete out.achievements[k];});
   ['catch','bouquet','memory'].forEach(k=>{
@@ -1790,7 +1827,7 @@ function applyConsequence(item){
 }
 
 /* ================= v3: إرث النهايات + تصدير/استيراد ================= */
-const S_THRESHOLD=565; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
+const S_THRESHOLD=574; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
 function computeLegacy(){
   const rels=Object.values(S.relations||{});
   const avgRel=rels.length?rels.reduce((a,b)=>a+b,0)/rels.length:0;
@@ -1813,9 +1850,10 @@ function computeLegacy(){
   const after17Stage=(S.after17&&S.after17.stage)||0;
   const finale17=season17FinaleDone();
   const island18Stage=(S.island18&&S.island18.stage)||0;
+  const house19Stage=(S.house19&&S.house19.stage)||0;
   const systemsUsed=[arcStages>0,escortDone>0,initDone>0,gentleDone>0,chainDone>0,
     starDone,pqDone>0,((S.side&&S.side.done)||0)>0,caseSolved>0,
-    refusalDone,styleEvDone>0,after14Stage>0,album15Stage>0,river16Stage>0,season16Best>0,after17Stage>0,finale17,island18Stage>0].filter(Boolean).length;
+    refusalDone,styleEvDone>0,after14Stage>0,album15Stage>0,river16Stage>0,season16Best>0,after17Stage>0,finale17,island18Stage>0,house19Stage>0].filter(Boolean).length;
   /* سقوف لكل مكوّن جديد: القصة وحدها لا تصنع S أبدًا */
   const score=Math.round(S.clues.length*4+Math.min(24,(S.trust||0)*2)+Math.max(0,S.attempts)*5
     +Math.min(60,S.popularity||0)+avgRel/2+Math.min(60,((S.side&&S.side.done)||0)*6)
@@ -1825,15 +1863,15 @@ function computeLegacy(){
     +Math.min(10,initDone*2)+Math.min(10,gentleDone*2)
     +Math.min(20,chainUnique*2)+Math.min(10,branchCount*2)+Math.min(10,caseSolved*5)
     +(refusalDone?6:0)+Math.min(6,styleEvDone*2)+Math.min(12,after14Stage*3)+Math.min(12,album15Stage*3)
-    +Math.min(12,river16Stage*3)+Math.min(15,season16Best*2)+Math.min(9,after17Stage*3)+Math.min(9,island18Stage*3)
-    +(starDone?8:0)+Math.min(18,systemsUsed));
-  const grade=(score>=S_THRESHOLD&&album15Stage>=4&&river16Stage>=4&&after17Stage>=3&&finale17&&island18Stage>=3)?'S':score>=240?'A':score>=155?'B':'C'; /* v18: بوابة S تتطلب أيضًا جزيرة ذاكرة كاملة فوق بوابة v17 */
+    +Math.min(12,river16Stage*3)+Math.min(15,season16Best*2)+Math.min(9,after17Stage*3)+Math.min(9,island18Stage*3)+Math.min(9,house19Stage*3)
+    +(starDone?8:0)+Math.min(19,systemsUsed));
+  const grade=(score>=S_THRESHOLD&&album15Stage>=4&&river16Stage>=4&&after17Stage>=3&&finale17&&island18Stage>=3&&house19Stage>=3)?'S':score>=240?'A':score>=155?'B':'C'; /* v19: بوابة S تتطلب أيضًا بيت منارة كاملًا فوق بوابة v18 */
   const title={S:'إرث ذهبي 🏅',A:'إرث لامع ✨',B:'إرث دافئ 💛',C:'إرث بداية 🌱'}[grade];
   const best=Object.entries(S.relations||{}).sort((a,b)=>b[1]-a[1])[0];
   return{score,grade,title,avgRel:Math.round(avgRel),
     bestFriend:best?NPCS[best[0]].name+' ('+best[1]+')':'—',
     sideDone:(S.side&&S.side.done)||0,pqDone,avgBond:Math.round(avgBond()),
-    chainUnique,refusalDone,styleEvDone,after14Stage,album15Stage,river16Stage,season16Best,after17Stage,island18Stage,decisions:Object.keys(S.decisions||{}).length,
+    chainUnique,refusalDone,styleEvDone,after14Stage,album15Stage,river16Stage,season16Best,after17Stage,island18Stage,house19Stage,decisions:Object.keys(S.decisions||{}).length,
     memories:totalMemories(),arcStages,escortDone,initDone,gentleDone,chainDone,branchCount,starDone,systemsUsed,caseSolved};
 }
 function legacyHtml(){
@@ -1850,7 +1888,7 @@ function legacyHtml(){
     '<br>جولات شخصيات فريدة '+lg.chainUnique+'/10 • قوس رفض الاعتراف '+(lg.refusalDone?'✅':'⏳')+
     ' • أحداث أسلوب '+lg.styleEvDone+' • فصل ما بعد النهاية '+lg.after14Stage+'/4 محطات'+
     ' • ألبوم المدينة '+lg.album15Stage+'/4 محطات • درب النهر '+lg.river16Stage+'/4'+' • مهرجانات مواسم '+lg.season16Best+'/12 محطة • حكايات المصب '+lg.after17Stage+'/3'+
-    ' • جزيرة الذاكرة '+lg.island18Stage+'/3'+' • أنظمة مستخدمة '+lg.systemsUsed+'/18</div>';
+    ' • جزيرة الذاكرة '+lg.island18Stage+'/3'+' • بيت المنارة '+lg.house19Stage+'/3'+' • أنظمة مستخدمة '+lg.systemsUsed+'/19</div>';
 }
 function saveChecksum(str){
   let x=7;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;
@@ -1858,15 +1896,15 @@ function saveChecksum(str){
 }
 function exportSaveCode(){
   S.player={x:player.x,y:player.y};
-  const payload=JSON.stringify({v:18,save:S});
-  const code='HC18.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
+  const payload=JSON.stringify({v:19,save:S});
+  const code='HC19.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
   const el=$('saveCode');if(el)el.value=code;
   return code;
 }
 function importSaveCode(code){
   try{
     const parts=String(code||'').trim().split('.');
-    if(parts.length!==3||!/^HC(18|17|16|1[0-5]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
+    if(parts.length!==3||!/^HC(19|18|17|16|1[0-5]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
     const payload=decodeURIComponent(escape(atob(parts[1])));
     if(saveChecksum(payload)!==parts[2])return{ok:false,reason:'مجموع التحقق لا يطابق — الكود تالف'};
     const data=JSON.parse(payload);
@@ -4288,7 +4326,7 @@ function sideGoals(){
 }
 function renderJournal(){
   checkAchievements(true);
-  if(typeof renderAlbumCard==='function')renderAlbumCard();renderRiverCard16();renderAfterCard17();renderIslandCard18();
+  if(typeof renderAlbumCard==='function')renderAlbumCard();renderRiverCard16();renderAfterCard17();renderIslandCard18();renderHouseCard19();
   const w=weatherForDay(S.day),ev=DAILY_EVENTS[clamp(S.day,1,8)];
   const sty=playStyle();
   $('journalSummary').innerHTML='اليوم <b>'+Math.min(S.day,8)+'</b> • الطقس '+w.icon+' <b>'+w.name+'</b> — '+w.desc+
@@ -5643,8 +5681,8 @@ function buildMenuTabs15(){
   const card=panel.querySelector('.card');if(!card)return;
   const groups={play:['saveBtn','hc9CaseBtn','hc9ShareBtn','menuRelationsBtn','menuJournalBtn',
       'menuGamesBtn','menuEventBtn','styleEventBtn','menuPostBtn','menuEpiBtn','menuGentleBtn',
-      'menuStarBtn','after14Btn','album15Btn','river16Btn','season16Btn','after17Btn','island18Btn','menuHelpBtn','restartDayBtn','menuNewBtn'],
-    sound:['volMusic','volSfx','volAmb','hapticsBtn','qualityBtn','calmBtn','seasonTuneBtn','riverTuneBtn','islandTuneBtn','voiceBtn18','bigTouchBtn18','menuAmbBtn',
+      'menuStarBtn','after14Btn','album15Btn','river16Btn','season16Btn','after17Btn','island18Btn','house19Btn','menuHelpBtn','restartDayBtn','menuNewBtn'],
+    sound:['volMusic','volSfx','volAmb','hapticsBtn','qualityBtn','calmBtn','seasonTuneBtn','riverTuneBtn','islandTuneBtn','houseTuneBtn','perfBtn19','voiceBtn18','bigTouchBtn18','menuAmbBtn',
       'menuFontBtn','menuContrastBtn','menuVol','menuSoundBtn','menuMusicBtn'],
     save:['slotBox','saveCode','exportBtn','importBtn']};
   const secs={};
@@ -6076,7 +6114,103 @@ function renderIslandCard18(){
   done.forEach((c,i)=>{const d=document.createElement('div');
     d.textContent='• '+ISLAND18[i].place+': '+ISLAND18[i].choices[c].t;card.appendChild(d);});}
 
-buildMenuTabs15();applyPrefs18();applyIslandBtn18();ensureListenBtn18();applyCalm15();applyAlbum15Btn();applyRiver16Btn();applySeason16Btn();applySeasonFx16();applySeasonBadge16();applyAfter17Btn();applyHeartsFx17();
+
+/* ================= v19: بيت المنارة (غرف قابلة للدخول) + وضع أداء خفيف ================= */
+const HOUSE19=[
+ {place:'مكتبة الذكريات — الغرفة الأولى في بيت المنارة',lines:[L('عم فادي','ادخل يا سامي… كل رف هنا بيحكي سنة من عمر المدينة.'),L('ريم','والرف الفاضي ده مستني حكايتك انت.')],
+  choices:[{t:'📖 اكتب حكاية العدّاد في دفتر المكتبة',reply:[L('ريم','حكايتك بقت جزء من المدينة خلاص.')],fx:()=>{gainRelation('reem',7);S.trust+=1;}},
+           {t:'🕯️ اقرأ رسائل أهل المدينة القديمة',reply:[L('عم فادي','اللي بيقرأ الماضي بيفهم قلوب الحاضر.')],fx:()=>{gainRelation('fadi',7);gainPop(3);}}]},
+ {place:'غرفة الخرائط — الغرفة الثانية',lines:[L('ناديا','خرائط النهر والجزيرة والمدينة كلها على الحيطة دي يا سامي.')],
+  choices:[{t:'🧭 حدّث خريطة المدينة بأماكن القلوب',reply:[L('ناديا','خريطة بقلوب… دي خريطتي المفضلة.')],fx:()=>{gainRelation('nadia',8);gainPop(4);}},
+           {t:'⭐ علّم أماكن النجوم فوق المنارة',reply:[L('سلمى','السماء والبحر اتقابلوا في غرفتك.')],fx:()=>{gainRelation('salma',7);gainCoins(10);}}]},
+ {place:'شرفة المنارة — الغرفة الأخيرة فوق المدينة',lines:[L('ريم','من الشرفة دي يا سامي، المدينة كلها تحت عينك وقلوبها منوّرة.'),L('سامي','المنارة بتنوّر للسفن، والقلوب بتنوّر لبعضها.')],
+  choices:[{t:'🔆 وجّه نور المنارة نحو كل حي بالدور',reply:[L('ريم','كل حي خد نصيبه من النور الليلة.')],fx:()=>{gainRelation('reem',9);gainPop(5);}},
+           {t:'🎉 ادعُ أهل المدينة لليلة على الشرفة',reply:[L('منى','ليلة ما تتنسيش فوق المدينة كلها.')],fx:()=>{gainRelation('mona',8);gainPop(4);S.trust+=1;}}]}];
+function house19Unlocked(){return !!(S.island18&&S.island18.done);}
+function houseBanner19(){
+  const card=$('dlgCard');if(!card)return;
+  let b=$('houseBanner19');
+  if(!b){b=document.createElement('div');b.id='houseBanner19';
+    b.setAttribute('aria-hidden','true');
+    b.innerHTML='<span class="beam19"></span><span class="tower19"></span><span class="lamp19"></span>';
+    card.insertBefore(b,card.firstChild);}
+  b.classList.remove('hidden');}
+function hideHouseBanner19(){const b=$('houseBanner19');if(b)b.classList.add('hidden');}
+/* اللافتة تخص غرف المنارة فقط: تُخفى فور إغلاق الحوار حتى لا تظهر في حوارات أخرى */
+(function(){const d=$('dialogue');if(!d||!window.MutationObserver)return;
+  new MutationObserver(()=>{if(d.classList.contains('hidden'))hideHouseBanner19();})
+    .observe(d,{attributes:true,attributeFilter:['class']});})();
+function startHouse19(){
+  if(!S.house19)S.house19={stage:0,done:false,choices:[]};
+  if(!house19Unlocked()){toast('🗼 بيت المنارة يُفتح بعد إكمال جزيرة الذاكرة',3400);
+    return{ok:false,reason:'locked'};}
+  if(S.house19.done){S.house19.stage=0;S.house19.choices=[];S.house19.done=false;}
+  saveGame(true);openHouseRoom19(S.house19.stage);
+  return{ok:true,stage:S.house19.stage};}
+function openHouseRoom19(n){
+  const sc=HOUSE19[n];if(!sc)return;
+  let intro=[];
+  if(n===0){const last=(S.island18&&S.island18.choices)?S.island18.choices[2]:null;
+    intro=last===0?[L('سامي','نور منارة الجزيرة وصلني لحد باب البيت ده…')]
+      :last===1?[L('سامي','يراعات الجزيرة دلّتني على بيت المنارة…')]:[];}
+  else{const prev=S.house19.choices[n-1];
+    intro=prev===0?[L('سامي','طلعت للغرفة اللي بعدها وقلبي مليان…')]
+      :prev===1?[L('سامي','كل غرفة في البيت ده بتفتح ذكرى جديدة…')]:[];}
+  const choices=sc.choices.map((ch,i)=>({t:ch.t,reply:ch.reply,then:()=>{
+    if('speechSynthesis' in window)try{speechSynthesis.cancel();}catch(e){}
+    ch.fx();S.house19.choices[n]=i;S.house19.stage=n+1;haptic(20);
+    AudioSys.ensure();AudioSys.tone(880+n*110,0,.25,'sine',.07,true);
+    addJournal('🗼','بيت المنارة — '+sc.place+': '+ch.t);
+    if(n<HOUSE19.length-1){saveGame(true);checkAchievements();applyHouseBtn19();openHouseRoom19(n+1);return;}
+    S.house19.done=true;saveGame(true);checkAchievements();applyHouseBtn19();updateHUD();
+    announce16('اكتمل بيت المنارة بثلاث غرف');
+    AudioSys.ensure();[523,659,784,1047,1319].forEach((f,i)=>AudioSys.tone(f,i*.15,.4,'sine',.09,true));
+    openDialogue([L('ريم','خلصت غرف بيت المنارة يا سامي… وبقيت حارس نور المدينة.'),L('سامي','العدّاد بدأ بواحد، والنور وصل لكل قلب.')],null,null);
+    houseBanner19();}}));
+  openDialogue(intro.concat(sc.lines),choices,null);houseBanner19();ensureListenBtn18();
+  if(S.prefs18&&S.prefs18.voice)
+    speak18(sc.place+'. '+sc.lines.map(x=>x[1]).join(' '),1.2);}
+function applyHouseBtn19(){const b=$('house19Btn');if(!b)return;
+  b.textContent=(S.house19&&S.house19.done)?'🗼 بيت المنارة: مكتمل 🔆 (ادخل الغرف تاني)':
+    '🗼 بيت المنارة — ادخل الغرف'+((S.house19&&S.house19.stage)?' ('+S.house19.stage+'/3)':'');}
+if($('house19Btn'))$('house19Btn').onclick=()=>{AudioSys.click();
+  $('menuPanel').classList.add('hidden');startHouse19();};
+function playHouseTune19(){const notes=[523,659,784,880,1047,784,1319];
+  AudioSys.ensure();notes.forEach((f,i)=>AudioSys.tone(f,i*.17,.4,'triangle',.08,true));
+  toast('🗼 نغمة بيت المنارة',2200);return notes.slice();}
+if($('houseTuneBtn'))$('houseTuneBtn').onclick=()=>{playHouseTune19();};
+/* وضع الأداء الخفيف: يوقف طبقات الجسيمات المتحركة فورًا ويُحفظ، للأجهزة الضعيفة */
+function applyPerf19(){
+  if(!S.prefs19)S.prefs19={perf:false};
+  document.body.classList.toggle('perf19',!!S.prefs19.perf);
+  const b=$('perfBtn19');if(b){b.setAttribute('aria-pressed',String(!!S.prefs19.perf));
+    b.textContent=S.prefs19.perf?'⚡ وضع الأداء الخفيف: يعمل':'⚡ وضع الأداء الخفيف: مطفأ';}}
+if($('perfBtn19'))$('perfBtn19').onclick=()=>{
+  if(!S.prefs19)S.prefs19={perf:false};
+  S.prefs19.perf=!S.prefs19.perf;applyPerf19();saveGame(true);
+  checkAchievements();AudioSys.click();haptic(15);
+  toast(S.prefs19.perf?'⚡ وضع الأداء الخفيف يعمل — حركة أقل وسلاسة أعلى':'⚡ الأداء الكامل',2400);};
+/* بطاقة بيت المنارة في اليوميات، نص معقّم عبر textContent */
+function renderHouseCard19(){
+  const host=$('achievementsList');if(!host||!host.parentNode)return;
+  let card=$('house19Card');
+  if(!card){card=document.createElement('div');card.id='house19Card';card.className='houseCard';
+    const isl=$('island18Card');
+    if(isl&&isl.parentNode)isl.parentNode.insertBefore(card,isl.nextSibling);
+    else host.parentNode.insertBefore(card,host);}
+  card.textContent='';
+  const h=document.createElement('b');
+  h.textContent='🗼 بيت المنارة — '+((S.house19&&S.house19.stage)||0)+'/3 غرف'+
+    ((S.house19&&S.house19.done)?' • مكتمل 🔆':'');
+  card.appendChild(h);
+  const done=(S.house19&&S.house19.choices)||[];
+  if(!done.length){const p=document.createElement('div');
+    p.textContent=house19Unlocked()?'البيت مفتوح من القائمة — ادخل مكتبة الذكريات.'
+      :'يُفتح بعد إكمال جزيرة الذاكرة.';card.appendChild(p);}
+  done.forEach((c,i)=>{const d=document.createElement('div');
+    d.textContent='• '+HOUSE19[i].place+': '+HOUSE19[i].choices[c].t;card.appendChild(d);});}
+
+buildMenuTabs15();applyPrefs18();applyIslandBtn18();applyHouseBtn19();applyPerf19();ensureListenBtn18();applyCalm15();applyAlbum15Btn();applyRiver16Btn();applySeason16Btn();applySeasonFx16();applySeasonBadge16();applyAfter17Btn();applyHeartsFx17();
 </script>
 <script src="three.min.js"></script>
 <script src="../shared3d/pack.js"></script>

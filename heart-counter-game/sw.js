@@ -1,6 +1,6 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v22-island18';
+const CACHE = 'heart-counter-v23-house19';
 const ASSETS = [
   './',
   'index.html',
@@ -44,7 +44,7 @@ self.addEventListener('fetch', event => {
         }
         return response;
       }).catch(() => cached);
-      return cached || network;
+      return cached || network.catch(()=>event.request.mode==='navigate'?caches.match('index.html',{ignoreSearch:true}):undefined);
     })
   );
 });
