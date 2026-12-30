@@ -1,5 +1,5 @@
-const CACHE='virus-spread-ar-v18';
-const ASSETS=["virus-map3d.js","three.min.js",'./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','fonts/virus-arabic-Regular.woff2','fonts/virus-arabic-Bold.woff2','fonts/virus-arabic-ExtraBold.woff2','fonts/virus-emoji.woff2','fonts/virus-symbols.woff2'];
+const CACHE='virus-spread-ar-v19';
+const ASSETS=["virus-map3d.js","three.min.js","../shared3d/pack.js",'./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','fonts/virus-arabic-Regular.woff2','fonts/virus-arabic-Bold.woff2','fonts/virus-arabic-ExtraBold.woff2','fonts/virus-emoji.woff2','fonts/virus-symbols.woff2'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
