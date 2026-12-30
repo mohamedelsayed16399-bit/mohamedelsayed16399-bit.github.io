@@ -1476,11 +1476,21 @@ function parseGLB(ab){
    var elemBase=base/comp.BYTES_PER_ELEMENT;
    for(var i=0;i<a.count;i++)for(var c=0;c<ncomp;c++)
     out[i*ncomp+c]=src[elemBase+i*elemStride+c]}
+  if(a.normalized){ /* KHR_mesh_quantization (Meshy props): dequantize */
+   var denom=comp===Int16Array||comp===Int8Array?(comp===Int16Array?32767:127)
+    :(comp===Uint16Array?65535:255);
+   var fout=new Float32Array(out.length);
+   for(var q=0;q<out.length;q++)fout[q]=Math.max(out[q]/denom,-1);
+   return {array:fout,itemSize:ncomp,normalized:false}}
   return {array:out,itemSize:ncomp,normalized:!!a.normalized}}
  var texCache={};
  function texture(idx){
   if(texCache[idx])return texCache[idx];
-  var img=json.images[json.textures[idx].source];
+  var texDef=json.textures[idx];
+  var srcIdx=texDef.source!==undefined?texDef.source
+   :(texDef.extensions&&texDef.extensions.EXT_texture_webp
+     ?texDef.extensions.EXT_texture_webp.source:undefined);
+  var img=json.images[srcIdx];
   var bv=json.bufferViews[img.bufferView];
   var blob=new Blob([bin.slice(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength)],
    {type:img.mimeType||"image/png"});
@@ -1566,6 +1576,43 @@ function loadMetroCar(){
   if(modeKey==="metro")buildVehicle();
  }).catch(function(){metroLoadState="failed"})}
 loadMetroCar();
+/* ---------- Meshy microbus (v15, CC BY 4.0 — see CREDITS.md) ----------
+   Claude solution: drawn reference -> Meshy image-to-3D, used as-is.
+   Procedural microbus stays as instant fallback until the GLB arrives. */
+var microTemplate=null,microLoadState="idle";
+function loadMicrobus(){
+ if(microLoadState!=="idle")return;microLoadState="loading";
+ fetch("meshy-props/microbus.glb").then(function(r){
+  if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer()})
+ .then(function(ab){
+  microTemplate=parseGLB(ab);microLoadState="ready";assetsLoaded++;
+  if(modeKey==="micro")buildVehicle();
+ }).catch(function(e){microLoadState="failed";console.warn("microbus GLB failed",e&&e.message||e)})}
+loadMicrobus();
+/* v15 Meshy building + station props (CC BY 4.0): replace procedural
+   near buildings and add the Wadi Hof platform kiosk on the station. */
+function loadMeshyProp(url,cb){
+ fetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.arrayBuffer()}).then(function(ab){cb(parseGLB(ab));assetsLoaded++})
+ .catch(function(){})}
+loadMeshyProp("meshy-props/building.glb",function(tpl){
+ buildings.forEach(function(b,i){
+  var side=b.position.x>0?1:-1;
+  var g=tpl.clone(true);
+  var s=7.2+(i%4)*.9;
+  g.scale.setScalar(s);
+  g.position.set(b.position.x,.95*s,b.position.z);
+  g.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+  g.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});
+  scene.add(g);b.visible=false});
+});
+loadMeshyProp("meshy-props/station.glb",function(tpl){
+ var g=tpl.clone(true);
+ g.scale.set(3.4,3.4,2.2);g.rotation.y=Math.PI/2;
+ g.position.set(5.1,1.69,-19);
+ g.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ station.add(g);
+});
 function buildVehicle(){
  if(vehicle){scene.remove(vehicle);
   vehicle.traverse(function(o){if(o.geometry&&o.geometry!==unitBox)o.geometry.dispose()});
@@ -1575,7 +1622,21 @@ function buildVehicle(){
  vehicle=new THREE.Group();doorMeshes=[];wheelMeshes=[];vehSideMats=[];
  headGlows=[];tailGlows=[];headCones=[];panto=null;vehMode=modeKey+"|"+(MODES[modeKey].typeName||"");
  var m=MODES[modeKey],isMicro=modeKey==="micro";
- if(isMicro){
+ if(isMicro&&microTemplate){
+  /* Meshy microbus as-is (CC BY 4.0): length on GLB X -> game -Z front */
+  var mg=microTemplate.clone(true);
+  mg.scale.set(4.95,3.43,3.18);mg.rotation.y=Math.PI/2;mg.position.y=1.75;
+  mg.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  vehicle.add(mg);
+  doorGlowMat=std({map:doorTex,emissive:0xffc978,emissiveMap:doorTex,
+   emissiveIntensity:0,roughness:.45,metalness:.2});
+  vDispose(doorGlowMat);
+  var mdoor=box(.1,2.15,1.25,doorGlowMat,1.44,1.85,-2.35,vehicle,true);
+  mdoor.userData={micro:true};doorMeshes.push(mdoor);
+  vehicle.userData.frontZ=-4.8;vehicle.userData.rearZ=4.6;
+  vehStreak=streak(0xff8a6a,3.2,15,0,.045,2.5,vehicle);
+  blob(4.2,10.6,0,.035,0,vehicle,.4);
+ }else if(isMicro){
   var pair=vehicleSidePair("#f4f6f8","#e23b3b","وسط البلد — مدينة نصر",true);
   vDispose(pair.map);vDispose(pair.emissive);
   function sideMatMicro(flip){var mp=pair.map,em=pair.emissive;
@@ -2567,6 +2628,7 @@ window.__ala3d={renderer:renderer,scene:scene,camera:camera,
   pixelRatio:PR,shadowSize:shadowSize,qualityLevel:qualityLevel,
   wet:+wetF.toFixed(2),nightF:+nf.toFixed(2),fov:+camera.fov.toFixed(1),
   assetsLoaded:assetsLoaded,modelsLoaded:modelsLoaded,metroLoadState:metroLoadState,doorMeshes:doorMeshes.length,
+  microLoadState:microLoadState,
   oppVisible:!!(oppTrain&&oppTrain.visible),
   standVisible:!!(standTrain&&standTrain.visible),
   wagons:vehicle&&vehicle.userData.wagons?vehicle.userData.wagons.length:0,

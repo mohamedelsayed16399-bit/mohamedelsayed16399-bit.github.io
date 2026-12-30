@@ -682,9 +682,7 @@ for(let i=0;i<6;i++){
 mega.box(2.6,.85,.7,10.05,0.45,-7.15,0x7a5c3a,0.5);
 for(let i=0;i<5;i++)
  mega.cyl(.09,.09,.26,9.35+i*0.34,1.0,-7.35+i*0.1,pick([0xc96a2e,0x7a9a4a,0xd8b64c,0x8a4a7a]),0,0,0,9,0);
-// hanging blade signs for the two near shops (baked into env atlas mesh)
-signBoard(['مخبز'],1.7,0.72,-10.65,3.35,-11.15,1.65,'#8a2e2e','#f2ead8','#f2ead8');
-signBoard(['بقالة'],1.7,0.72,11.25,3.35,-11.65,1.5,'#2e6b62','#f2ead8','#f2ead8');
+// v15: Meshy building carries its own Arabic shop signs; old blade signs removed
 envAtlas.finalize(); // signs/arms render correctly before GLBs arrive
 
 // ---- GLB loading + baking (graceful: warn + continue, never crash) ----
@@ -722,8 +720,12 @@ function bakeGLB(root,matrixOf,{vertexParts,atlasParts,atlas,emissiveParts:em,gr
 }
 async function placeStatic(def){
  const g=await loadGLB(def.url);if(!g)return null;
- const o=g.scene;o.position.set(def.x,0,def.z);o.rotation.y=def.ry||0;
+ const o=g.scene;o.position.set(def.x,def.y||0,def.z);o.rotation.y=def.ry||0;
  o.scale.setScalar(def.s||1);scene.add(o);
+ if(def.keep){ // v15 Meshy props: keep full-res texture, own draw call
+  o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});
+  return o;
+ }
  staticObjects.push({object:o,def,idx:STATIC_DEFS.indexOf(def)});return o;
 }
 // cover plane over the tofu sign band baked into the facade textures,
@@ -911,13 +913,15 @@ const PEOPLE_DEFS=[
  {name:'keeper', x:8.0, z:-5.6,ry:0.1, height:1.74,color:0x274b73},
 ];
 const STATIC_DEFS=[
- {url:'gate-assets/building-bakery.glb',x:-16,z:-16,sign:'مخبز الحارة',signBg:'#8a2e2e',bandY:1.72,signW:7},
- {url:'gate-assets/building-grocery.glb',x:16.5,z:-16.5,sign:'بقالة السلام',signBg:'#2e6b62',bandY:2.18,signW:7},
- {url:'gate-assets/building-workshop.glb',x:-24,z:14,ry:2.5,sign:'ورشة الأسطى حسن',signBg:'#5a4a38',bandY:1.35,signW:7},
- {url:'gate-assets/building-bakery.glb',x:25,z:13.5,ry:-2.5,s:1.12,sign:'مخبز الحارة',signBg:'#8a2e2e',bandY:1.72,signW:7},
- {url:'gate-assets/building-grocery.glb',x:-32,z:-17,s:0.92,sign:'بقالة السلام',signBg:'#2e6b62',bandY:2.18,signW:7},
- {url:'gate-assets/building-workshop.glb',x:33,z:-17,s:1.05,sign:'ورشة الأسطى حسن',signBg:'#5a4a38',bandY:1.35,signW:7},
- {url:'gate-assets/kiosk.glb',x:11.2,z:-8.8,ry:0.5,sign:'كشك الشاي',signBg:'#e8b64c',bandY:2.28,signW:2.7,signZ:1.57},
+ // v15: Meshy building + Wadi Hof station (CC BY 4.0) replace the
+ // procedural gate buildings/kiosk, deleted at root.
+ {url:'meshy-props/building.glb',x:-16,z:-17,s:6.5,y:6.18,keep:true},
+ {url:'meshy-props/building.glb',x:17,z:-17.5,ry:0.12,s:6.1,y:5.8,keep:true},
+ {url:'meshy-props/building.glb',x:-25,z:15,ry:2.75,s:6.9,y:6.56,keep:true},
+ {url:'meshy-props/building.glb',x:26,z:14.5,ry:-2.75,s:7.2,y:6.84,keep:true},
+ {url:'meshy-props/building.glb',x:-34,z:-18,ry:-0.1,s:5.8,y:5.51,keep:true},
+ {url:'meshy-props/building.glb',x:35,z:-18,ry:0.1,s:6.6,y:6.27,keep:true},
+ {url:'meshy-props/station.glb',x:14.5,z:-10.5,s:5.2,y:1.59,keep:true},
  {url:'gate-assets/palm.glb',x:-12.5,z:9.5,ry:0.4,s:1.5},
  {url:'gate-assets/palm.glb',x:13,z:-10.5,ry:2.1,s:1.35},
  {url:'gate-assets/palm.glb',x:-24,z:-11,ry:1.1,s:1.6},
