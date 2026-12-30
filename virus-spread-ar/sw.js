@@ -1,4 +1,4 @@
-const CACHE='virus-spread-ar-v20';
+const CACHE='virus-spread-ar-v21';
 const ASSETS=["virus-map3d.js","three.min.js","../shared3d/pack.js",'./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','fonts/virus-arabic-Regular.woff2','fonts/virus-arabic-Bold.woff2','fonts/virus-arabic-ExtraBold.woff2','fonts/virus-emoji.woff2','fonts/virus-symbols.woff2'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
