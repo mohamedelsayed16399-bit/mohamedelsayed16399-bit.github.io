@@ -45,3 +45,19 @@
 
 باقي العالم (المباني بيافطاتها العربية، القطار والميكروباص، السماء،
 اللعب والواجهة) إجرائي من عندنا. لا أصول محمية ولا نسخ من أي منافس.
+
+## مشهد المزلقان 3D (`crossing.html` — v10)
+- **الشخصيات الخمس** (`blender-people/grandma|farmer|woman|seller|keeper.glb`):
+  أصول أصلية من عندنا، نُحتت وهيكلت وحُركت (idle/walk/wave) في Blender
+  بلغة تصميم استوديو الأنيميشن الموحد — لا نسخ من أي منافس.
+- **المباني الثلاثة والكشك والقطار** (`gate-assets/building-*.glb`,
+  `kiosk.glb`, `train.glb`): أصول أصلية مولّدة محليًا بمصنع أصولنا
+  (هندسة + خامات مرسومة بالكود)، لا نسخ من أي منافس.
+- **النخلة والشجرة** (`gate-assets/palm.glb`, `tree.glb`): Kenney
+  Nature Kit بترخيص **CC0** — https://kenney.nl (تم التحقق من
+  License.txt داخل الحزمة الرسمية).
+- **خامات أرض المشهد** (أسفلت/زلط/رمل/رصيف/ألواح): نفس خامات
+  Poly Haven CC0 الموثقة أعلاه، مشتركة مع اللعبة في `assets/`.
+- **Three.js r160 (module) + GLTFLoader + BufferGeometryUtils**
+  (`gate-assets/`): ترخيص MIT — https://threejs.org
+- خط Noto Kufi Arabic المستخدم في رسم اللافتات: SIL OFL.
