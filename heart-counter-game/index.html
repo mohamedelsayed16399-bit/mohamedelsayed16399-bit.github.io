@@ -339,6 +339,18 @@ body.hicontrast #hudDetails{background:#fff!important;border:2px solid #000}
 body.quality-light *{animation-duration:.01s!important;transition-duration:.01s!important}
 @media (display-mode:standalone){#apkBtn{display:none!important}.apkBtn{display:none!important}}
 
+/* v18: جزيرة الذاكرة + لمس كبير + يراعات */
+body.bigTouch18 .menuBtn{min-height:64px;font-size:20px}
+body.bigTouch18 .choiceBtn{min-height:64px;font-size:19px;padding:16px}
+body.bigTouch18 .hbtn{min-height:56px;min-width:56px}
+.islandCard{background:linear-gradient(145deg,#e6fff8,#fff7e0);border:2px solid #7fd8c9;
+ border-radius:16px;padding:12px;margin:10px 0;line-height:1.9}
+#islandFx18{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#islandFx18 span{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff9c4,#ffd54f 60%,transparent 72%);
+ animation:islandFly18 9s ease-in-out infinite alternate}
+@keyframes islandFly18{from{transform:translate(0,0);opacity:.25}50%{opacity:.95}to{transform:translate(26px,-44px);opacity:.35}}
+#islandFx18.paused span{animation-play-state:paused}
+#listenBtn18{min-height:52px;width:100%;margin-top:8px}
 /* v17: قلوب عائمة + بطاقة حكايات المصب */
 #heartsFx17{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 #heartsFx17 span{position:absolute;bottom:-6vh;border-radius:50%;
@@ -586,6 +598,7 @@ body.calm-motion *,body.calm-motion *::before,body.calm-motion *::after{animatio
     <button class="menuBtn secondary" id="river16Btn">🌊 درب النهر القديم — مسار جانبي بعد الألبوم</button>
     <button class="menuBtn secondary" id="season16Btn">🎪 مهرجان موسم المدينة</button>
     <button class="menuBtn secondary" id="after17Btn">🌅 حكايات المصب — ما بعد درب النهر</button>
+    <button class="menuBtn secondary" id="island18Btn">🏝️ جزيرة الذاكرة — ما وراء المصب</button>
     <h3 class="sectionTitle">🎚️ الصوت واللمس والأداء على مقاسك</h3>
     <label class="volRow" for="volMusic">🎵 الموسيقى <input type="range" id="volMusic" min="0" max="100" step="5" value="80" aria-label="مستوى الموسيقى"></label>
     <label class="volRow" for="volSfx">🔊 المؤثرات <input type="range" id="volSfx" min="0" max="100" step="5" value="80" aria-label="مستوى المؤثرات"></label>
@@ -595,6 +608,9 @@ body.calm-motion *,body.calm-motion *::before,body.calm-motion *::after{animatio
     <button class="menuBtn ghost" id="calmBtn" aria-pressed="false">🕊️ الحركة الهادية: مطفأة</button>
     <button class="menuBtn ghost" id="seasonTuneBtn">🎼 نغمة الموسم الحالي</button>
     <button class="menuBtn ghost" id="riverTuneBtn">🎵 نغمة درب النهر</button>
+    <button class="menuBtn ghost" id="islandTuneBtn">🏝️ نغمة جزيرة الذاكرة</button>
+    <button class="menuBtn ghost" id="voiceBtn18" aria-pressed="false">🗣️ الحوار الصوتي العربي: مطفأ</button>
+    <button class="menuBtn ghost" id="bigTouchBtn18" aria-pressed="false">👆 وضع اللمس الكبير: مطفأ</button>
     <h3 class="sectionTitle">💾 فتحات الحفظ الثلاث</h3>
     <div class="slotGrid" id="slotBox"></div>
     <button class="menuBtn ghost" id="menuAmbBtn">🌊 أصوات البيئة: تعمل</button>
@@ -1210,7 +1226,11 @@ const ACHIEVEMENTS=[
  {id:'after17Mid',icon:'🌅',name:'على شاطئ المصب',desc:'تقدّم محطتين في حكايات المصب',reward:20,test:()=>!!(S.after17&&S.after17.stage>=2)},
  {id:'after17Done',icon:'🏖️',name:'حكاية لا تنتهي',desc:'أكمل حكايات المصب بثلاث محطات',reward:40,test:()=>!!(S.after17&&S.after17.done)},
  {id:'season17Finale',icon:'🎆',name:'ختام الموسم',desc:'أكمل المحطة الختامية لمهرجان الموسم الحالي',reward:35,test:()=>season17FinaleDone()},
- {id:'season17Year',icon:'👑',name:'أربعة ختامات',desc:'أكمل المحطات الختامية للفصول الأربعة',reward:80,test:()=>season17FinaleCount()>=4}
+ {id:'season17Year',icon:'👑',name:'أربعة ختامات',desc:'أكمل المحطات الختامية للفصول الأربعة',reward:80,test:()=>season17FinaleCount()>=4},
+ {id:'island18Mid',icon:'🏝️',name:'على شاطئ الذاكرة',desc:'تقدّم محطتين في جزيرة الذاكرة',reward:20,test:()=>!!(S.island18&&S.island18.stage>=2)},
+ {id:'island18Done',icon:'🧭',name:'ذاكرة لا تُنسى',desc:'أكمل جزيرة الذاكرة بثلاث محطات',reward:45,test:()=>!!(S.island18&&S.island18.done)},
+ {id:'voice18',icon:'🗣️',name:'صوت الحكاية',desc:'اسمع الحوار صوتيًا مرة واحدة',reward:15,test:()=>!!(S.prefs18&&S.prefs18.voiceCount>=1)},
+ {id:'bigTouch18',icon:'👆',name:'لمس على مقاسك',desc:'فعّل وضع اللمس الكبير',reward:10,test:()=>!!(S.prefs18&&S.prefs18.bigTouch)}
 ];
 /* أوزان الأدلة لكل مشتبهة + الخيوط المضللة */
 const DEDUCTION_WEIGHTS={
@@ -1274,7 +1294,7 @@ function freshState(){return{day:1,step:0,hour:8,attempts:3,heroHearts:0,clues:[
   prefs14:{music:80,sfx:80,amb:80,haptics:true,quality:'auto'},
   album15:{stage:0,done:false,choices:[]},calm15:false,
   river16:{stage:0,done:false,choices:[]},season16:{best:{},choices:{}},
-  after17:{stage:0,done:false,choices:[]}};}
+  after17:{stage:0,done:false,choices:[]},island18:{stage:0,done:false,choices:[]},prefs18:{voice:false,bigTouch:false,voiceCount:0}};}
 /* ترحيل آمن: يحافظ على day/step/clues وكل حقول الحفظ القديم كما هي،
    ويضيف الحقول الجديدة فقط إن غابت، دون كسر فهارس القصة. */
 function migrateState(sv){
@@ -1446,6 +1466,23 @@ function migrateState(sv){
     if(out.after17.done)out.after17.stage=3;
     if(out.after17.stage>0&&!(out.river16&&out.river16.done)){
       out.after17={stage:0,done:false,choices:[]};}}
+  /* v18: تطهير جزيرة الذاكرة — لا تقدّم بلا حكايات مصب مكتملة، وتفضيلات منطقية فقط */
+  out.island18={stage:0,done:false,choices:[]};
+  if(sv.island18&&typeof sv.island18==='object'){
+    if(Array.isArray(sv.island18.choices))
+      out.island18.choices=sv.island18.choices.filter(c=>c===0||c===1).slice(0,3);
+    out.island18.stage=clamp(Math.round(sv.island18.stage)||0,0,3);
+    if(out.island18.stage>out.island18.choices.length)
+      out.island18.stage=out.island18.choices.length;
+    out.island18.done=!!sv.island18.done&&out.island18.choices.length>=3;
+    if(out.island18.done)out.island18.stage=3;
+    if(out.island18.stage>0&&!(out.after17&&out.after17.done)){
+      out.island18={stage:0,done:false,choices:[]};}}
+  out.prefs18={voice:false,bigTouch:false,voiceCount:0};
+  if(sv.prefs18&&typeof sv.prefs18==='object'){
+    out.prefs18.voice=sv.prefs18.voice===true;
+    out.prefs18.bigTouch=sv.prefs18.bigTouch===true;
+    out.prefs18.voiceCount=clamp(Math.round(sv.prefs18.voiceCount)||0,0,9999);}
   Object.keys(out.achievements).forEach(k=>{
     if(!['unlocked','claimed'].includes(out.achievements[k]))delete out.achievements[k];});
   ['catch','bouquet','memory'].forEach(k=>{
@@ -1753,7 +1790,7 @@ function applyConsequence(item){
 }
 
 /* ================= v3: إرث النهايات + تصدير/استيراد ================= */
-const S_THRESHOLD=556; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
+const S_THRESHOLD=565; /* v13: تُضبط ببوتات الإرث — أقصى نسخة سابقة دونها والشامل فقط فوقها */
 function computeLegacy(){
   const rels=Object.values(S.relations||{});
   const avgRel=rels.length?rels.reduce((a,b)=>a+b,0)/rels.length:0;
@@ -1775,9 +1812,10 @@ function computeLegacy(){
   const season16Best=season16BestSum();
   const after17Stage=(S.after17&&S.after17.stage)||0;
   const finale17=season17FinaleDone();
+  const island18Stage=(S.island18&&S.island18.stage)||0;
   const systemsUsed=[arcStages>0,escortDone>0,initDone>0,gentleDone>0,chainDone>0,
     starDone,pqDone>0,((S.side&&S.side.done)||0)>0,caseSolved>0,
-    refusalDone,styleEvDone>0,after14Stage>0,album15Stage>0,river16Stage>0,season16Best>0,after17Stage>0,finale17].filter(Boolean).length;
+    refusalDone,styleEvDone>0,after14Stage>0,album15Stage>0,river16Stage>0,season16Best>0,after17Stage>0,finale17,island18Stage>0].filter(Boolean).length;
   /* سقوف لكل مكوّن جديد: القصة وحدها لا تصنع S أبدًا */
   const score=Math.round(S.clues.length*4+Math.min(24,(S.trust||0)*2)+Math.max(0,S.attempts)*5
     +Math.min(60,S.popularity||0)+avgRel/2+Math.min(60,((S.side&&S.side.done)||0)*6)
@@ -1787,15 +1825,15 @@ function computeLegacy(){
     +Math.min(10,initDone*2)+Math.min(10,gentleDone*2)
     +Math.min(20,chainUnique*2)+Math.min(10,branchCount*2)+Math.min(10,caseSolved*5)
     +(refusalDone?6:0)+Math.min(6,styleEvDone*2)+Math.min(12,after14Stage*3)+Math.min(12,album15Stage*3)
-    +Math.min(12,river16Stage*3)+Math.min(15,season16Best*2)+Math.min(9,after17Stage*3)
-    +(starDone?8:0)+Math.min(17,systemsUsed));
-  const grade=(score>=S_THRESHOLD&&album15Stage>=4&&river16Stage>=4&&after17Stage>=3&&finale17)?'S':score>=240?'A':score>=155?'B':'C'; /* v17: بوابة S تتطلب ألبومًا ودرب نهر وحكايات مصب وختام موسم حالي كاملين */
+    +Math.min(12,river16Stage*3)+Math.min(15,season16Best*2)+Math.min(9,after17Stage*3)+Math.min(9,island18Stage*3)
+    +(starDone?8:0)+Math.min(18,systemsUsed));
+  const grade=(score>=S_THRESHOLD&&album15Stage>=4&&river16Stage>=4&&after17Stage>=3&&finale17&&island18Stage>=3)?'S':score>=240?'A':score>=155?'B':'C'; /* v18: بوابة S تتطلب أيضًا جزيرة ذاكرة كاملة فوق بوابة v17 */
   const title={S:'إرث ذهبي 🏅',A:'إرث لامع ✨',B:'إرث دافئ 💛',C:'إرث بداية 🌱'}[grade];
   const best=Object.entries(S.relations||{}).sort((a,b)=>b[1]-a[1])[0];
   return{score,grade,title,avgRel:Math.round(avgRel),
     bestFriend:best?NPCS[best[0]].name+' ('+best[1]+')':'—',
     sideDone:(S.side&&S.side.done)||0,pqDone,avgBond:Math.round(avgBond()),
-    chainUnique,refusalDone,styleEvDone,after14Stage,album15Stage,river16Stage,season16Best,after17Stage,decisions:Object.keys(S.decisions||{}).length,
+    chainUnique,refusalDone,styleEvDone,after14Stage,album15Stage,river16Stage,season16Best,after17Stage,island18Stage,decisions:Object.keys(S.decisions||{}).length,
     memories:totalMemories(),arcStages,escortDone,initDone,gentleDone,chainDone,branchCount,starDone,systemsUsed,caseSolved};
 }
 function legacyHtml(){
@@ -1812,7 +1850,7 @@ function legacyHtml(){
     '<br>جولات شخصيات فريدة '+lg.chainUnique+'/10 • قوس رفض الاعتراف '+(lg.refusalDone?'✅':'⏳')+
     ' • أحداث أسلوب '+lg.styleEvDone+' • فصل ما بعد النهاية '+lg.after14Stage+'/4 محطات'+
     ' • ألبوم المدينة '+lg.album15Stage+'/4 محطات • درب النهر '+lg.river16Stage+'/4'+' • مهرجانات مواسم '+lg.season16Best+'/12 محطة • حكايات المصب '+lg.after17Stage+'/3'+
-    ' • أنظمة مستخدمة '+lg.systemsUsed+'/17</div>';
+    ' • جزيرة الذاكرة '+lg.island18Stage+'/3'+' • أنظمة مستخدمة '+lg.systemsUsed+'/18</div>';
 }
 function saveChecksum(str){
   let x=7;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;
@@ -1820,15 +1858,15 @@ function saveChecksum(str){
 }
 function exportSaveCode(){
   S.player={x:player.x,y:player.y};
-  const payload=JSON.stringify({v:17,save:S});
-  const code='HC17.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
+  const payload=JSON.stringify({v:18,save:S});
+  const code='HC18.'+btoa(unescape(encodeURIComponent(payload)))+'.'+saveChecksum(payload);
   const el=$('saveCode');if(el)el.value=code;
   return code;
 }
 function importSaveCode(code){
   try{
     const parts=String(code||'').trim().split('.');
-    if(parts.length!==3||!/^HC(17|16|1[0-5]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
+    if(parts.length!==3||!/^HC(18|17|16|1[0-5]|[2-9])$/.test(parts[0]))return{ok:false,reason:'صيغة الكود غير صحيحة'};
     const payload=decodeURIComponent(escape(atob(parts[1])));
     if(saveChecksum(payload)!==parts[2])return{ok:false,reason:'مجموع التحقق لا يطابق — الكود تالف'};
     const data=JSON.parse(payload);
@@ -4250,7 +4288,7 @@ function sideGoals(){
 }
 function renderJournal(){
   checkAchievements(true);
-  if(typeof renderAlbumCard==='function')renderAlbumCard();renderRiverCard16();renderAfterCard17();
+  if(typeof renderAlbumCard==='function')renderAlbumCard();renderRiverCard16();renderAfterCard17();renderIslandCard18();
   const w=weatherForDay(S.day),ev=DAILY_EVENTS[clamp(S.day,1,8)];
   const sty=playStyle();
   $('journalSummary').innerHTML='اليوم <b>'+Math.min(S.day,8)+'</b> • الطقس '+w.icon+' <b>'+w.name+'</b> — '+w.desc+
@@ -5605,8 +5643,8 @@ function buildMenuTabs15(){
   const card=panel.querySelector('.card');if(!card)return;
   const groups={play:['saveBtn','hc9CaseBtn','hc9ShareBtn','menuRelationsBtn','menuJournalBtn',
       'menuGamesBtn','menuEventBtn','styleEventBtn','menuPostBtn','menuEpiBtn','menuGentleBtn',
-      'menuStarBtn','after14Btn','album15Btn','river16Btn','season16Btn','after17Btn','menuHelpBtn','restartDayBtn','menuNewBtn'],
-    sound:['volMusic','volSfx','volAmb','hapticsBtn','qualityBtn','calmBtn','seasonTuneBtn','riverTuneBtn','menuAmbBtn',
+      'menuStarBtn','after14Btn','album15Btn','river16Btn','season16Btn','after17Btn','island18Btn','menuHelpBtn','restartDayBtn','menuNewBtn'],
+    sound:['volMusic','volSfx','volAmb','hapticsBtn','qualityBtn','calmBtn','seasonTuneBtn','riverTuneBtn','islandTuneBtn','voiceBtn18','bigTouchBtn18','menuAmbBtn',
       'menuFontBtn','menuContrastBtn','menuVol','menuSoundBtn','menuMusicBtn'],
     save:['slotBox','saveCode','exportBtn','importBtn']};
   const secs={};
@@ -5905,7 +5943,140 @@ function renderAfterCard17(){
   done.forEach((c,i)=>{const d=document.createElement('div');
     d.textContent='• '+AFTER17[i].place+': '+AFTER17[i].choices[c].t;card.appendChild(d);});}
 
-buildMenuTabs15();applyCalm15();applyAlbum15Btn();applyRiver16Btn();applySeason16Btn();applySeasonFx16();applySeasonBadge16();applyAfter17Btn();applyHeartsFx17();
+
+/* ================= v18: جزيرة الذاكرة + حوار صوتي + لمس كبير + يراعات ================= */
+const ISLAND18=[
+ {place:'شاطئ جزيرة الذاكرة — أول خطوة بعد المصب',lines:[L('ريم','الجزيرة دي ما بتظهرش على الخرائط يا سامي… بتظهر بس للي كمّل حكايات المصب.'),L('عم فادي','كل رملة هنا ذكرى، وكل موجة بترجعها لصاحبها.')],
+  choices:[{t:'🐚 ادفن كبسولة ذكريات المدينة في الرمل',reply:[L('ريم','بعد سنة هنرجع نفتحها سوا.')],fx:()=>{gainRelation('reem',7);S.trust+=1;}},
+           {t:'🗺️ ارسم خريطة الجزيرة لأهل المدينة',reply:[L('ناديا','خريطة الذكريات… أجمل خرائطك يا سامي.')],fx:()=>{gainRelation('nadia',7);gainPop(3);}}]},
+ {place:'بستان الذكريات — شجرة لكل صديق',lines:[L('سلمى','كل شجرة هنا باسم حد من أهل المدينة يا سامي، ولسه في مكان لشجرتك.')],
+  choices:[{t:'🌳 ازرع شجرة باسم كل أصدقائك',reply:[L('سلمى','البستان كبر بقلبك قبل إيدك.')],fx:()=>{gainRelation('salma',8);gainPop(4);}},
+           {t:'💧 اسقِ أشجار الأصدقاء واحدًا واحدًا',reply:[L('منى','الاهتمام بالتفاصيل هو الحب نفسه.')],fx:()=>{gainRelation('mona',7);gainCoins(10);}}]},
+ {place:'قمة الجزيرة — منارة الذاكرة',lines:[L('ريم','آخر محطة في الجزيرة يا سامي… من هنا المدينة كلها باينة، وقلوبها منوّرة.'),L('سامي','العدّاد علّمني أعدّ، والجزيرة علّمتني أفتكر.')],
+  choices:[{t:'🔆 أشعل منارة الذاكرة لتنير المدينة',reply:[L('ريم','نور الذاكرة ما بيطفاش أبدًا.')],fx:()=>{gainRelation('reem',9);gainPop(5);}},
+           {t:'🎆 احتفال يراعات فوق الجزيرة كلها',reply:[L('سلمى','السماء نفسها احتفلت بينا الليلة.')],fx:()=>{gainRelation('salma',8);gainPop(4);S.trust+=1;}}]}];
+function island18Unlocked(){return !!(S.after17&&S.after17.done);}
+function speak18(text,pitch){
+  if(!S.prefs18)S.prefs18={voice:false,bigTouch:false,voiceCount:0};
+  if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){
+    toast('🗣️ النطق غير متاح على هذا الجهاز — النص أمامك',3000);return false;}
+  try{speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(text||''));
+    u.lang='ar-EG';u.pitch=pitch||1.1;u.rate=.95;
+    speechSynthesis.speak(u);
+    S.prefs18.voiceCount=(S.prefs18.voiceCount||0)+1;
+    saveGame(true);checkAchievements();return true;
+  }catch(e){return false;}}
+function listenDialogue18(){
+  const sp=$('dlgSpeaker'),tx=$('dlgText');
+  const text=((sp?sp.textContent+' يقول: ':'')+(tx?tx.textContent:'')).trim();
+  if(!text){toast('🗣️ لا حوار مفتوح الآن',2200);return false;}
+  return speak18(text,1.15);}
+function ensureListenBtn18(){
+  const card=$('dlgCard');if(!card||$('listenBtn18'))return;
+  const b=document.createElement('button');b.id='listenBtn18';
+  b.className='menuBtn ghost';b.type='button';
+  b.textContent='🗣️ اسمع الحوار صوتيًا';
+  b.setAttribute('aria-label','اسمع الحوار الحالي صوتيًا بالعربية');
+  b.onclick=()=>{listenDialogue18();};
+  card.appendChild(b);}
+function applyPrefs18(){
+  if(!S.prefs18)S.prefs18={voice:false,bigTouch:false,voiceCount:0};
+  document.body.classList.toggle('bigTouch18',!!S.prefs18.bigTouch);
+  const vb=$('voiceBtn18');if(vb){vb.setAttribute('aria-pressed',String(!!S.prefs18.voice));
+    vb.textContent=S.prefs18.voice?'🗣️ الحوار الصوتي العربي: يعمل':'🗣️ الحوار الصوتي العربي: مطفأ';}
+  const tb=$('bigTouchBtn18');if(tb){tb.setAttribute('aria-pressed',String(!!S.prefs18.bigTouch));
+    tb.textContent=S.prefs18.bigTouch?'👆 وضع اللمس الكبير: يعمل':'👆 وضع اللمس الكبير: مطفأ';}
+  applyIslandFx18();}
+if($('voiceBtn18'))$('voiceBtn18').onclick=()=>{
+  if(!S.prefs18)S.prefs18={voice:false,bigTouch:false,voiceCount:0};
+  S.prefs18.voice=!S.prefs18.voice;applyPrefs18();saveGame(true);AudioSys.click();
+  if(S.prefs18.voice)speak18('الحوار الصوتي يعمل الآن',1.15);
+  else if('speechSynthesis' in window)try{speechSynthesis.cancel();}catch(e){}
+  toast(S.prefs18.voice?'🗣️ الحوار الصوتي يعمل':'🗣️ الحوار الصوتي مطفأ',2000);};
+if($('bigTouchBtn18'))$('bigTouchBtn18').onclick=()=>{
+  if(!S.prefs18)S.prefs18={voice:false,bigTouch:false,voiceCount:0};
+  S.prefs18.bigTouch=!S.prefs18.bigTouch;applyPrefs18();saveGame(true);
+  checkAchievements();AudioSys.click();haptic(20);
+  toast(S.prefs18.bigTouch?'👆 وضع اللمس الكبير يعمل':'👆 اللمس العادي',2000);};
+function startIsland18(){
+  if(!S.island18)S.island18={stage:0,done:false,choices:[]};
+  if(!island18Unlocked()){toast('🏝️ جزيرة الذاكرة تُفتح بعد إكمال حكايات المصب',3400);
+    return{ok:false,reason:'locked'};}
+  if(S.island18.done){S.island18.stage=0;S.island18.choices=[];S.island18.done=false;}
+  saveGame(true);openIslandStage18(S.island18.stage);
+  return{ok:true,stage:S.island18.stage};}
+function openIslandStage18(n){
+  const sc=ISLAND18[n];if(!sc)return;
+  let intro=[];
+  if(n===0){const last=(S.after17&&S.after17.choices)?S.after17.choices[2]:null;
+    intro=last===0?[L('سامي','غروب المصب الجماعي لسه في عيني… والجزيرة بتكمل الحكاية.')]
+      :last===1?[L('سامي','زجاجة الأمنيات وصلت الشاطئ ده قبلي… والجزيرة ردّت عليها.')]:[];}
+  else{const prev=S.island18.choices[n-1];
+    intro=prev===0?[L('سامي','اللي عملته في المحطة اللي فاتت لسه صداه في البستان…')]
+      :prev===1?[L('سامي','مشيت على مهلي في الجزيرة، والذكريات ماشية معايا.')]:[];}
+  const choices=sc.choices.map((ch,i)=>({t:ch.t,reply:ch.reply,then:()=>{
+    if('speechSynthesis' in window)try{speechSynthesis.cancel();}catch(e){}
+    ch.fx();S.island18.choices[n]=i;S.island18.stage=n+1;haptic(20);
+    addJournal('🏝️','جزيرة الذاكرة — '+sc.place+': '+ch.t);
+    if(n<ISLAND18.length-1){saveGame(true);checkAchievements();applyIslandBtn18();openIslandStage18(n+1);return;}
+    S.island18.done=true;saveGame(true);checkAchievements();applyIslandBtn18();updateHUD();applyIslandFx18();
+    announce16('اكتملت جزيرة الذاكرة بثلاث محطات');
+    AudioSys.ensure();[392,494,587,740,880,1175].forEach((f,i)=>AudioSys.tone(f,i*.15,.4,'sine',.09,true));
+    openDialogue([L('ريم','خلصت جزيرة الذاكرة يا سامي… والمدينة كلها فاكرة.'),L('سامي','وأنا فاكر كل قلب، من غير ما أعدّ.')],null,null);}}));
+  openDialogue(intro.concat(sc.lines),choices,null);ensureListenBtn18();
+  if(S.prefs18&&S.prefs18.voice)
+    speak18(sc.place+'. '+sc.lines.map(x=>x[1]).join(' '),1.2);}
+function applyIslandBtn18(){const b=$('island18Btn');if(!b)return;
+  b.textContent=(S.island18&&S.island18.done)?'🏝️ جزيرة الذاكرة: مكتملة 🧭 (أعد قراءتها)':
+    '🏝️ جزيرة الذاكرة — ما وراء المصب'+((S.island18&&S.island18.stage)?' ('+S.island18.stage+'/3)':'');}
+if($('island18Btn'))$('island18Btn').onclick=()=>{AudioSys.click();
+  $('menuPanel').classList.add('hidden');startIsland18();};
+function playIslandTune18(){const notes=[392,494,587,740,880,1175];
+  AudioSys.ensure();notes.forEach((f,i)=>AudioSys.tone(f,i*.16,.38,'sine',.09,true));
+  toast('🏝️ نغمة جزيرة الذاكرة',2200);return notes.slice();}
+if($('islandTuneBtn'))$('islandTuneBtn').onclick=()=>{playIslandTune18();};
+/* يراعات الجزيرة: تظهر بعد فتحها، تحترم الحركة الهادية وتتوقف عند إخفاء التبويب */
+function applyIslandFx18(){
+  let host=$('islandFx18');
+  const show=island18Unlocked()&&!S.calm15&&
+    !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(!show){if(host)host.remove();return;}
+  if(host)return;
+  host=document.createElement('div');host.id='islandFx18';
+  host.setAttribute('aria-hidden','true');
+  const count=window.__hcQuality==='light'?6:14;
+  for(let i=0;i<count;i++){const sp=document.createElement('span');
+    const size=5+((i*3)%7);
+    sp.style.width=size+'px';sp.style.height=size+'px';
+    sp.style.left=((i*67)%100)+'vw';sp.style.top=((i*37)%80+8)+'vh';
+    sp.style.animationDuration=(7+(i%5)*1.9)+'s';
+    sp.style.animationDelay=(-(i*1.31)%9)+'s';
+    host.appendChild(sp);}
+  document.body.appendChild(host);}
+document.addEventListener('visibilitychange',()=>{
+  const host=$('islandFx18');if(host)host.classList.toggle('paused',document.hidden);});
+/* بطاقة جزيرة الذاكرة في اليوميات، نص معقّم عبر textContent */
+function renderIslandCard18(){
+  const host=$('achievementsList');if(!host||!host.parentNode)return;
+  let card=$('island18Card');
+  if(!card){card=document.createElement('div');card.id='island18Card';card.className='islandCard';
+    const mouth=$('after17Card');
+    if(mouth&&mouth.parentNode)mouth.parentNode.insertBefore(card,mouth.nextSibling);
+    else host.parentNode.insertBefore(card,host);}
+  card.textContent='';
+  const h=document.createElement('b');
+  h.textContent='🏝️ جزيرة الذاكرة — '+((S.island18&&S.island18.stage)||0)+'/3 محطات'+
+    ((S.island18&&S.island18.done)?' • مكتملة 🧭':'');
+  card.appendChild(h);
+  const done=(S.island18&&S.island18.choices)||[];
+  if(!done.length){const p=document.createElement('div');
+    p.textContent=island18Unlocked()?'الجزيرة مفتوحة من القائمة — ابدأ من شاطئ الذاكرة.'
+      :'تُفتح بعد إكمال حكايات المصب.';card.appendChild(p);}
+  done.forEach((c,i)=>{const d=document.createElement('div');
+    d.textContent='• '+ISLAND18[i].place+': '+ISLAND18[i].choices[c].t;card.appendChild(d);});}
+
+buildMenuTabs15();applyPrefs18();applyIslandBtn18();ensureListenBtn18();applyCalm15();applyAlbum15Btn();applyRiver16Btn();applySeason16Btn();applySeasonFx16();applySeasonBadge16();applyAfter17Btn();applyHeartsFx17();
 </script>
 <script src="three.min.js"></script>
 <script src="../shared3d/pack.js"></script>
