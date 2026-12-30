@@ -31,7 +31,7 @@ button:active{background:#7a5226}
 <button id="btn-play">إيقاف</button><button id="btn-restart">إعادة</button>
 <button id="btn-cam">كاميرا حرة</button><button id="btn-sound">الصوت: إيقاف</button>
 </div>
-<div class="hint">اسحب في الكاميرا الحرة للتدوير · الجدة تلوّح وعامل المزلقان يشير وقت مرور القطار</div></div>
+<div class="hint">اسحب في الكاميرا الحرة للتدوير · الجدة واقفة تستنى وعامل المزلقان يشير وقت مرور القطار</div></div>
 <div id="test-result"></div>
 <script type="module">
 import * as THREE from 'three';
@@ -822,7 +822,7 @@ async function placePerson(def){
  const {name,x,z,ry,height,color}=def;
  const root=new THREE.Group();root.position.set(x,0,z);root.rotation.y=ry;
  scene.add(root);
- const g=await loadGLB(`blender-people/${name}.glb`);
+ const g=await loadGLB(name==='grandma'?'meshy-people/grandma.glb':`blender-people/${name}.glb`); // v14: Meshy grandma (CC BY 4.0), Blender grandma removed
  if(!g){
   root.add(placeholderPerson(color,height));
   people[name]={root,mixer:null,actions:{},current:null,clips:[],missing:true,
@@ -1009,7 +1009,7 @@ function timeline(t){
 
 // people behaviour per cycle phase
 function drivePeople(t,ct){
- setAnim('grandma','wave');                       // waves at the train / camera
+ setAnim('grandma','idle');                       // Meshy grandma: Idle (no wave clip in free rig)
  setAnim('seller','idle');                        // at his kiosk
  setAnim('keeper',(ct>7&&ct<20)?'wave':'idle');  // signals while barrier is down
  const farmer=people.farmer;

@@ -47,7 +47,12 @@
 اللعب والواجهة) إجرائي من عندنا. لا أصول محمية ولا نسخ من أي منافس.
 
 ## مشهد المزلقان 3D (`crossing.html` — v10)
-- **الشخصيات الخمس** (`blender-people/grandma|farmer|woman|seller|keeper.glb`):
+- **الجدة** (`meshy-people/grandma.glb` — v14): مجسم مولّد بـ **Meshy AI**
+  (https://www.meshy.ai) من صورة أصلية من عندنا بلغة تصميم استوديو
+  الأنيميشن الموحد، بترخيص **CC BY 4.0** — الإسناد: «Grandma character
+  model generated with Meshy AI (meshy.ai), CC BY 4.0». حركات Idle/Walk
+  بهيكل Mixamo. حلت محل جدة Blender المحذوفة من الجذر.
+- **الشخصيات الأربع** (`blender-people/farmer|woman|seller|keeper.glb`):
   أصول أصلية من عندنا، نُحتت وهيكلت وحُركت (idle/walk/wave) في Blender
   بلغة تصميم استوديو الأنيميشن الموحد — لا نسخ من أي منافس.
 - **المباني الثلاثة والكشك والقطار** (`gate-assets/building-*.glb`,
