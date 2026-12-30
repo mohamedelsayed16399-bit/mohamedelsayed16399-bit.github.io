@@ -61,3 +61,7 @@
 - **Three.js r160 (module) + GLTFLoader + BufferGeometryUtils**
   (`gate-assets/`): ترخيص MIT — https://threejs.org
 - خط Noto Kufi Arabic المستخدم في رسم اللافتات: SIL OFL.
+
+## عربة مترو الخط الأول (`blender-metro/metro-car.glb` — v11)
+- أصل أصلي من عندنا، منحوت في Blender (`blender-metro/build_metro.py`)
+  بخامات مرسومة محليًا ولافتات عربية — لا نسخ من أي منافس ولا أصول محمية.

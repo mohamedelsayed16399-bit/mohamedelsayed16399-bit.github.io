@@ -1441,6 +1441,127 @@ function cabFront(parent,frontZ,color,accent,isMicro){
  var cp=new Parts();cp.box(.34,.3,.8,0x22282c,0,.72,-.55);
  cp.cyl(.09,.09,.5,0x39474f,0,.95,-.5,.7,0,0,10);g.add(cp.build(VCmetal,true));
  return g}
+/* ---------- Blender metro car (original asset, blender-metro/) ----------
+   Minimal GLB reader (static meshes + embedded textures) so the sculpted
+   Cairo Line-1 car replaces the procedural metro without a module loader.
+   Procedural vehicle stays as instant fallback until the GLB arrives. */
+var metroTemplate=null,metroLoadState="idle";
+function parseGLB(ab){
+ var dv=new DataView(ab);
+ if(dv.getUint32(0,true)!==0x46546C67)throw new Error("not glb");
+ var off=12,json=null,bin=null;
+ while(off<ab.byteLength){
+  var len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);
+  var chunk=ab.slice(off+8,off+8+len);
+  if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(chunk));
+  else if(type===0x004E4942)bin=chunk;
+  off+=8+len}
+ function accessor(idx){
+  var a=json.accessors[idx],bv=json.bufferViews[a.bufferView];
+  var comp={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,
+   5125:Uint32Array,5126:Float32Array}[a.componentType];
+  var ncomp={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];
+  var stride=bv.byteStride||comp.BYTES_PER_ELEMENT*ncomp;
+  var base=(bv.byteOffset||0)+(a.byteOffset||0);
+  var out=new comp(a.count*ncomp);
+  if(stride===comp.BYTES_PER_ELEMENT*ncomp){
+   out.set(new comp(bin,base,a.count*ncomp));
+  }else{
+   var src=new comp(bin);
+   var elemStride=stride/comp.BYTES_PER_ELEMENT;
+   var elemBase=base/comp.BYTES_PER_ELEMENT;
+   for(var i=0;i<a.count;i++)for(var c=0;c<ncomp;c++)
+    out[i*ncomp+c]=src[elemBase+i*elemStride+c]}
+  return {array:out,itemSize:ncomp,normalized:!!a.normalized}}
+ var texCache={};
+ function texture(idx){
+  if(texCache[idx])return texCache[idx];
+  var img=json.images[json.textures[idx].source];
+  var bv=json.bufferViews[img.bufferView];
+  var blob=new Blob([bin.slice(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength)],
+   {type:img.mimeType||"image/png"});
+  var t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=maxAniso;
+  var im=new Image();im.onload=function(){t.image=im;t.needsUpdate=true};
+  im.src=URL.createObjectURL(blob);
+  texCache[idx]=t;return t}
+ var matCache={};
+ function material(idx){
+  if(idx===undefined)return std({color:0xcccccc,roughness:.6});
+  if(matCache[idx])return matCache[idx];
+  var m=json.materials[idx]||{},pbr=m.pbrMetallicRoughness||{};
+  var o={roughness:pbr.roughnessFactor===undefined?.55:pbr.roughnessFactor,
+   metalness:pbr.metallicFactor===undefined?.25:pbr.metallicFactor,
+   envMapIntensity:.85};
+  if(pbr.baseColorFactor)o.color=new THREE.Color(
+   pbr.baseColorFactor[0],pbr.baseColorFactor[1],pbr.baseColorFactor[2]);
+  if(pbr.baseColorTexture)o.map=texture(pbr.baseColorTexture.index);
+  if(m.emissiveFactor&&(m.emissiveFactor[0]||m.emissiveFactor[1]||m.emissiveFactor[2])){
+   o.emissive=new THREE.Color(m.emissiveFactor[0],m.emissiveFactor[1],m.emissiveFactor[2]);
+   o.emissiveIntensity=1;
+   if(m.emissiveTexture)o.emissiveMap=texture(m.emissiveTexture.index)}
+  if(m.doubleSided)o.side=THREE.DoubleSide;
+  var mat=std(o);matCache[idx]=mat;return mat}
+ function buildNode(idx){
+  var n=json.nodes[idx],g=new THREE.Group();g.name=n.name||"";
+  if(n.matrix){var m4=new THREE.Matrix4();m4.fromArray(n.matrix);
+   m4.decompose(g.position,g.quaternion,g.scale)}
+  else{
+   if(n.translation)g.position.fromArray(n.translation);
+   if(n.rotation)g.quaternion.fromArray(n.rotation);
+   if(n.scale)g.scale.fromArray(n.scale)}
+  if(n.mesh!==undefined){
+   /* merge primitives by material: 84 prims/car -> ~14 draw calls/car */
+   var byMat={};
+   json.meshes[n.mesh].primitives.forEach(function(prim){
+    var key=prim.material===undefined?-1:prim.material;
+    (byMat[key]=byMat[key]||[]).push(prim)});
+   Object.keys(byMat).forEach(function(key){
+    var prims=byMat[key],posA=[],norA=[],uvA=[],idxA=[],vOff=0;
+    prims.forEach(function(prim){
+     var pos=accessor(prim.attributes.POSITION);
+     posA.push(pos.array);
+     if(prim.attributes.NORMAL!==undefined)norA.push(accessor(prim.attributes.NORMAL).array);
+     if(prim.attributes.TEXCOORD_0!==undefined)uvA.push(accessor(prim.attributes.TEXCOORD_0).array);
+     var idx=prim.indices!==undefined?accessor(prim.indices).array:null;
+     var count=pos.array.length/3;
+     if(idx){var shifted=new Uint32Array(idx.length);
+      for(var ii=0;ii<idx.length;ii++)shifted[ii]=idx[ii]+vOff;
+      idxA.push(shifted)}
+     else{var seq=new Uint32Array(count);
+      for(var si=0;si<count;si++)seq[si]=si+vOff;
+      idxA.push(seq)}
+     vOff+=count});
+    function concat(list,Type){var total=0;
+     list.forEach(function(a){total+=a.length});
+     var out=new Type(total),o=0;
+     list.forEach(function(a){out.set(a,o);o+=a.length});return out}
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.BufferAttribute(concat(posA,Float32Array),3));
+    if(norA.length===prims.length)
+     geo.setAttribute("normal",new THREE.BufferAttribute(concat(norA,Float32Array),3));
+    if(uvA.length===prims.length)
+     geo.setAttribute("uv",new THREE.BufferAttribute(concat(uvA,Float32Array),2));
+    geo.setIndex(new THREE.BufferAttribute(concat(idxA,Uint32Array),1));
+    if(!geo.attributes.normal)geo.computeVertexNormals();
+    var mesh=new THREE.Mesh(geo,material(key<0?undefined:+key));
+    mesh.name=n.name||"";mesh.castShadow=true;mesh.receiveShadow=true;
+    g.add(mesh)})}
+  (n.children||[]).forEach(function(c){g.add(buildNode(c))});
+  return g}
+ var root=new THREE.Group();
+ var sceneDef=json.scenes[json.scene||0];
+ sceneDef.nodes.forEach(function(n){root.add(buildNode(n))});
+ return root}
+function loadMetroCar(){
+ if(metroLoadState!=="idle")return;metroLoadState="loading";
+ fetch("blender-metro/metro-car.glb").then(function(r){
+  if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer()})
+ .then(function(ab){
+  metroTemplate=parseGLB(ab);metroLoadState="ready";assetsLoaded++;
+  if(modeKey==="metro")buildVehicle();
+ }).catch(function(){metroLoadState="failed"})}
+loadMetroCar();
 function buildVehicle(){
  if(vehicle){scene.remove(vehicle);
   vehicle.traverse(function(o){if(o.geometry&&o.geometry!==unitBox)o.geometry.dispose()});
@@ -1492,6 +1613,57 @@ function buildVehicle(){
   vehStreak=streak(0xff8a6a,3.2,15,0,.045,2.5,vehicle);
   blob(4.2,10.6,0,.035,0,vehicle,.4);
  }else{
+  if(modeKey==="metro"&&metroTemplate){
+   /* sculpted Blender Line-1 cars (cab at +Z in GLB, flipped to -Z front) */
+   var mcars=2,mstep=13.1;
+   for(var mc=0;mc<mcars;mc++){
+    var mcz=(mc-(mcars-1)/2)*mstep;
+    var carG=metroTemplate.clone(true);
+    carG.position.z=mcz;
+    if(mc===0)carG.rotation.y=Math.PI; /* front cab +Z->-Z; rear cab stays +Z */
+    carG.traverse(function(o){
+     if(o.isMesh){o.castShadow=(o.name==="CarBody");o.receiveShadow=true;
+      if(/^Door[RL]_/.test(o.name||"")){
+       o.userData.z0=o.position.z;
+       o.userData.dir=/a$/.test(o.name)?-1:1;o.userData.slide=.62;
+       doorMeshes.push(o)}}});
+    vehicle.add(carG);
+    blob(4.6,13,0,.03,mcz,vehicle,.42);
+    if(mc<mcars-1){var bell=new THREE.Mesh(unitBox,
+      std({color:0x1c242a,roughness:.9}));
+     bell.scale.set(2.5,2.7,.55);bell.position.set(0,2.3,mcz+mstep/2);
+     vehicle.add(bell)}}
+   var mFrontZ=-((mcars-1)/2)*mstep-6.45,mRearZ=((mcars-1)/2)*mstep+6.6;
+   [-1,1].forEach(function(s){
+    var hg=glow(0xffe2a0,2.6,0);hg.position.set(s*1.05,1.62,mFrontZ-.35);
+    vehicle.add(hg);headGlows.push(hg);
+    var cone=new THREE.Mesh(new THREE.ConeGeometry(2.1,17,20,1,true),
+     new THREE.MeshBasicMaterial({color:0xffe2a0,transparent:true,opacity:0,
+      depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));
+    cone.rotation.x=Math.PI/2;cone.position.set(s*1.05,1.45,mFrontZ-8.4);
+    cone.renderOrder=3;vehicle.add(cone);headCones.push(cone);
+    var tg=glow(0xff3526,2.2,0);tg.position.set(s*1.05,1.62,mRearZ+.35);
+    vehicle.add(tg);tailGlows.push(tg)});
+   panto=new THREE.Group();panto.position.set(0,4.32,mstep/2);vehicle.add(panto);
+   var mpp=new Parts();
+   mpp.box(1.7,.14,2.1,0x39474f,0,.05,0);
+   [-.62,.62].forEach(function(x){
+    mpp.tube(x,.3,-.9,x*.55,1.02,0,.05,0x2c383f);
+    mpp.tube(x,.3,.9,x*.55,1.02,0,.05,0x2c383f);
+    mpp.tube(x*.55,1.02,0,x,1.72,-.5,.045,0x39474f);
+    mpp.tube(x*.55,1.02,0,x,1.72,.5,.045,0x39474f)});
+   mpp.box(2.3,.09,.62,0x22282c,0,1.8,0);
+   panto.add(mpp.build(VCmetal,true));
+   var mdrv=figure(8,{shirt:0x123c5e,scale:.85,dress:false,seated:true,sitDrop:.3});
+   mdrv.position.set(.68,1.95,mFrontZ+1.6);vehicle.add(mdrv);
+   vehicle.userData.frontZ=mFrontZ;vehicle.userData.rearZ=mRearZ;
+   vehStreak=streak(0xffd166,3.8,mRearZ-mFrontZ+9,0,.04,4,vehicle);
+   scene.add(vehicle);
+   railGroup.visible=true;roadGroup.visible=false;
+   station.position.x=0;
+   lamps.forEach(function(l){l.position.x=l.userData.side*9.9});
+   return;
+  }
   var cars=(m.cars||(modeKey==="train"?3:2)),carLen=12,step=12.4;
   var pair2=vehicleSidePair(m.color,m.accent,
    modeKey==="metro"?"مترو القاهرة":"سكك حديد مصر",false);
@@ -2195,7 +2367,7 @@ draw=function(){
  var da=S?S.doorAnim:0;
  doorMeshes.forEach(function(d){
   if(d.userData.micro)d.position.z=-2.35-da*1.1;
-  else d.position.z=d.userData.z0+d.userData.dir*da*.82});
+  else d.position.z=d.userData.z0+d.userData.dir*da*(d.userData.slide||.82)});
  if(doorGlowMat)doorGlowMat.emissiveIntensity=da*(.5+nf*1.9);
  vehSideMats.forEach(function(m){m.emissiveIntensity=nf*1.25});
  if(panto)panto.position.y=4.32+Math.sin(T*13)*.045;
@@ -2389,7 +2561,7 @@ window.__ala3d={renderer:renderer,scene:scene,camera:camera,
   stationZ:station.position.z,vehMode:vehMode,fps:fpsShown,
   pixelRatio:PR,shadowSize:shadowSize,qualityLevel:qualityLevel,
   wet:+wetF.toFixed(2),nightF:+nf.toFixed(2),fov:+camera.fov.toFixed(1),
-  assetsLoaded:assetsLoaded,modelsLoaded:modelsLoaded,
+  assetsLoaded:assetsLoaded,modelsLoaded:modelsLoaded,metroLoadState:metroLoadState,doorMeshes:doorMeshes.length,
   oppVisible:!!(oppTrain&&oppTrain.visible),
   standVisible:!!(standTrain&&standTrain.visible),
   wagons:vehicle&&vehicle.userData.wagons?vehicle.userData.wagons.length:0,

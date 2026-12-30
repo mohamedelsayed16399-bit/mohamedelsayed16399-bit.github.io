@@ -570,6 +570,13 @@ function newRun(resume){
 }
 function stationPos(i){return i*S.m.gap}
 function nextStation(){return S.nextIdx<S.m.stations.length?S.m.stations[S.nextIdx]:null}
+/* نطاق الرصيف العادل: القطر طويل، فالوقوف قبل علامة الوقوف بمسافة طول عربات
+   وهو واقف على الرصيف فعلًا يفتح الأبواب. signed موجب = قبل العلامة. */
+function platformInfo(){if(!S||S.nextIdx>=S.m.stations.length)return null;
+ const signed=stationPos(S.nextIdx)-S.pos;
+ const early=modeKey==="micro"?45:170, late=modeKey==="micro"?25:60;
+ return {signed,early,late,atPlatform:signed<=early&&signed>=-late,
+  side:"يمين",name:S.m.stations[S.nextIdx]}}
 function serveStation(){
  const m=S.m,idx=S.nextIdx,name=m.stations[idx];
  const off=Math.abs(S.pos-stationPos(idx));
@@ -577,7 +584,7 @@ function serveStation(){
  const down=Math.min(S.onboard,modeKey==="micro"?Math.floor(Math.random()*6):12+Math.floor(Math.random()*40));
  S.onboard=Math.max(0,S.onboard-down)+up;S.carried+=up;save.missions[1]+=up;
  const earn=fareCalc(up)+(off<25?50:0);save.money+=earn;S.score+=100+(off<25?50:0);
- if(off<25)addSat(5,"وقوف دقيق في المنطقة الخضراء");else if(off>55)addSat(-4,"وقوف بعيد عن علامة الرصيف");
+ if(off<25)addSat(5,"وقوف دقيق في المنطقة الخضراء");else if(off>110)addSat(-3,"وقوف على أول الرصيف بعيد عن العلامة");
  if(S.due>=0){save.missions[0]++}
  S.served++;S.stoppedAt=idx;S.nextIdx++;S.due=modeKey==="train"?600:modeKey==="metro"?150:120;
  S.signalAt=S.pos+m.gap*.55;S.signalRed=Math.random()<.45;S.radarAt=S.pos+m.gap*1.5;
@@ -1091,7 +1098,10 @@ function updateHud(){
  const fuelTxt=isRail()?` · ⛽ ${Math.round(S.fuel)}٪${S.fuel<=25?" ⚠ موّن":""}`:"";
  const dayTxt=`<br><small>🗓 يوم عمل: كسبت ${S.dayEarn.toLocaleString("ar-EG")} ج${save.job?" · 💼 "+save.job.name:""}${save.journey?" · 🧭 مرحلة "+(save.journey.idx+1)+"/3":""}</small>`;
  const yardTxt=m.yard?`<br><small>🎯 علامة الشبك رصيف 4: ${Math.max(0,Math.round(stationPos(m.stations.length-1)-S.pos))} م · حد ${m.limit} كم/س</small>`:"";
- const zoneTxt=nx&&dist<=25?" · 🟢 منطقة الوقوف الخضراء":nx&&dist<=90?" · 🟡 قرّبت من علامة الوقوف":"";
+ const pi=platformInfo();
+ const zoneTxt=!nx?"":dist<=25?" · 🟢 منطقة الوقوف الخضراء — افتح باب يمين":
+  pi&&pi.atPlatform?(S.speed<2?" · 🟢 عند الرصيف — دوس باب يمين عشان الركاب ينزلوا":" · 🟡 داخل نطاق الرصيف — اقف تمامًا"):
+  dist<=260?" · 🟡 قرّبت من الرصيف":"";
  const hud=`<b>🚉 ${nx||"آخر الخط"}</b> · ${dist} م${zoneTxt} · ⏱ ${due}${S.doors?" · 🚪 مفتوحة":""}${fuelTxt}<br><small>${m.vehicle} ${S.trainNo} · ركاب ${S.onboard} · رضا ${satFace(S.satisfaction)} ${Math.round(S.satisfaction)}٪ · طاقة ☕ ${Math.round(S.energy)}٪ · سمعة ⭐ ${Math.round(save.reputation??70)} · حالة القطر 🔧 ${Math.round(S.condition)}٪${S.fault?" ⚠ "+S.fault:""} · نقاط ${S.score}${S.fines?" · غرامات "+S.fines+" ج":""}</small>${yardTxt}${dayTxt}`;
  if(hud!==hudCache){hudCache=hud;$("hud").innerHTML=hud}
  $("cabSpeed").style.display=cam===3?"block":"none";
@@ -1153,10 +1163,16 @@ $("lightBtn").onclick=e=>{if(!S)return;
  S.light=!S.light;e.currentTarget.classList.toggle("on",S.light);
  announce(S.light?"💡 الكشاف شغال":"الكشاف مطفي")};
 function doors(side){if(!S)return;
- const idx=S.nextIdx,off=idx<S.m.stations.length?Math.abs(S.pos-stationPos(idx)):999;
- if(off>70){announce("⚠ مش عند رصيف — قرّب من "+(nextStation()||""));return}
- if(S.speed>12){announce("⚠ الأبواب ما تتفتحش وإنت ماشي");return}
- S.speed=0;S.doors=side;S.doorTimer=4;serveStation()}
+ if(S.doors){announce("🚪 الأبواب مفتوحة أصلًا — استنى تقفل وبعدين اتحرك");return}
+ const pi=platformInfo();
+ if(!pi){announce("⚠ مفيش محطة جاية تفتح عندها");return}
+ if(S.speed>=2){announce("⚠ اقف تمامًا الأول — سرعتك "+Math.round(S.speed)+" كم/س، وبعدين دوس باب "+pi.side);return}
+ if(pi.signed>pi.early){announce("⚠ لسه بدري على "+pi.name+" — الرصيف بعد "+Math.round(pi.signed-pi.early)+" م، قرّب واقف عند العلامة");return}
+ if(pi.signed<-pi.late){announce("⚠ عدّيت رصيف "+pi.name+" بـ"+Math.round(-pi.signed)+" م — الأبواب ما تتفتحش بره الرصيف");return}
+ if(side!==pi.side){announce("⚠ الرصيف على يمينك في "+pi.name+" — دوس «باب يمين» عشان الركاب ينزلوا ويركبوا");return}
+ S.speed=0;S.notch=Math.min(S.notch,2);S.doors=side;S.doorTimer=4;
+ announce("🚪 باب يمين فتح في "+pi.name+" — الركاب بينزلوا ويركبوا");
+ serveStation()}
 $("doorRBtn").onclick=()=>doors("يمين");$("doorLBtn").onclick=()=>doors("شمال");
 $("camBtn").onclick=()=>{cam=(cam+1)%5;announce(["🎥 جانب وخلف","🎥 خلف القطار","🎥 أمامية","🎥 الكابينة","🎥 داخل العربة"][cam])};
 $("pauseBtn").onclick=e=>{paused=!paused;e.currentTarget.innerHTML=paused?"▶<small>كمّل</small>":"⏸<small>إيقاف</small>"};
@@ -1197,7 +1213,7 @@ $("infoPanel").addEventListener("click",e=>{if(e.target.id==="infoPanel")closeIn
 function notchTable(){const m=MODES[modeKey],lim=curType()[4];
  return [3,4,5,6].map(n=>"<tr><td>"+m.notchNames[n]+"</td><td>هدف "+Math.round(lim*[0,0,0,.35,.55,.78,1][n])+" كم/س</td></tr>").join("")}
 function showHelp(){showInfo("📖 شرح أول رحلة",
- "<b>هدف أول دقيقة:</b> اقف في المحطة الجاية مظبوط على الرصيف، افتح الباب من ناحية الرصيف، وكمل في معادك.<br>"+
+ "<b>هدف أول دقيقة:</b> اقف في المحطة الجاية على الرصيف (الرصيف على يمينك)، السرعة صفر، ودوس «باب يمين» عشان الركاب ينزلوا ويركبوا، وبعدين كمل في معادك. الوقوف قبل علامة الوقوف وانت على الرصيف مقبول.<br>"+
  "<b>الباور:</b> زرار قوة P يزود درجة، وفرملة B تنقص. كل درجة باور ليها سرعة مستهدفة:<table>"+notchTable()+"</table>"+
  "<b>الفرامل الديناميكية:</b> درجات B1/B2 بتحول مواتير الجر لمولدات تقاوم الحركة فتهدي القطر من غير ما تاكل تيل الفرامل — استخدمها للتهدئة بدري، وفرامل الهواء للوقوف الأخير الدقيق عند العلامة. النزول المفاجئ لطوارئ بيخصم من راحة الركاب.<br>"+
  "<b>الخصومات لحظيًا:</b> تجاوز حد السرعة بعد تحذير، عدّي إشارة حمرا، عدّي محطة، رادار ميكروباص، وتجاوز علامة الشبك في مهمة الورشة — كل خصم بيظهر سببه ومبلغه ورصيدك وبيتسجل في الأرشيف تحت 🧾 خصومات.<br>"+
@@ -1367,5 +1383,5 @@ $("radioBtn").onclick=e=>{if(!S)return;S.radioLive=!S.radioLive;S.radioT=6;
  announce(S.radioLive?"📻 الراديو الحي شغال — متصلين وإهداءات":"📻 الراديو اتقفل");
  if(S.radioLive){logArchive("📻 راديو حي","شغّلت الراديو الحي في العربات.");radioCaller()}};
 // test hooks
-window.__ala={get paused(){return paused},setPaused:v=>{paused=v},get cam(){return cam},setCam:v=>{cam=v},get S(){return S},get T(){return T},get vis(){return vis},newRun,setMode:k=>{modeKey=k;mapCache=''},doors,save:()=>save,MODES,flashHeadlight,openArchive,closeArchive,drawMap,conductorCollect,stationAnnouncer,couplingClank,hornSound,refuel,showHelp,showTimetable,startScenario,snapshotRun,spawnRequest,fulfillRequest,triggerEvent,repairTrain,fareCalc,showCompany,spawnNegotiation,radioCaller,bossCheck,spawnRoadChoice,addRep,get freeMode(){return freeMode},get timeScale(){return timeScale},get qualityMode(){return qualityMode},curType,TRAIN_TYPES,get trainTypeIdx(){return trainTypeIdx},setType:i=>{trainTypeIdx=i}};
+window.__ala={get paused(){return paused},setPaused:v=>{paused=v},get cam(){return cam},setCam:v=>{cam=v},get S(){return S},get T(){return T},get vis(){return vis},newRun,platformInfo,setMode:k=>{modeKey=k;mapCache=''},doors,save:()=>save,MODES,flashHeadlight,openArchive,closeArchive,drawMap,conductorCollect,stationAnnouncer,couplingClank,hornSound,refuel,showHelp,showTimetable,startScenario,snapshotRun,spawnRequest,fulfillRequest,triggerEvent,repairTrain,fareCalc,showCompany,spawnNegotiation,radioCaller,bossCheck,spawnRoadChoice,addRep,get freeMode(){return freeMode},get timeScale(){return timeScale},get qualityMode(){return qualityMode},curType,TRAIN_TYPES,get trainTypeIdx(){return trainTypeIdx},setType:i=>{trainTypeIdx=i}};
 </script><script src="three.min.js"></script><script src="people-data.js"></script><script src="people3d.js"></script><script src="scene3d.js"></script></body></html>
