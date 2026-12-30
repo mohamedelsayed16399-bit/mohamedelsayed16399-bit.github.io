@@ -1,5 +1,5 @@
-const CACHE='element-guardian-ar-v16-stars-seed';
-const ASSETS=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','three.min.js','scene3d.js','../shared3d/pack.js','chars/Mage.glb','chars/Barbarian.glb','chars/Casual.glb','chars/CREDITS.txt'];
+const CACHE='element-guardian-ar-v17-sea-forest';
+const ASSETS=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','three.min.js','scene3d.js','../shared3d/pack.js','chars/Mage.glb','chars/Barbarian.glb','chars/Casual.glb','chars/Knight.glb','chars/Rogue.glb','chars/Rogue_Hooded.glb','chars/CREDITS.txt'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -7,5 +7,8 @@ self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  const fresh=e.request.mode==='navigate'||url.pathname.endsWith('/index.html')||url.pathname.endsWith('/sw.js');
  if(fresh){e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return res;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));return;}
- e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return res;}).catch(()=>caches.match('index.html'))));
+ e.respondWith(caches.match(e.request).then(cached=>{
+  const network=fetch(e.request).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return res;}).catch(()=>cached||caches.match('index.html'));
+  return cached||network;
+ }));
 });
