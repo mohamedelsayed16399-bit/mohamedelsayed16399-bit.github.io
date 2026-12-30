@@ -14,15 +14,17 @@ try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-perfo
 var PR=Math.min(1.5,window.devicePixelRatio||1);
 renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled=true;
+renderer.shadowMap.autoUpdate=false; /* v13 A16: shadow pass every 2nd frame */
+var shadowTick=0;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.14;
+renderer.toneMappingExposure=1.22;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block";
 stage.insertBefore(renderer.domElement,stage.firstChild);
 cv2.style.display="none";
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xcfe4f2,62,265);
+scene.fog=new THREE.Fog(0xcfe4f2,80,330);
 var camera=new THREE.PerspectiveCamera(56,1.6,.1,700);
 
 /* ---------- helpers ---------- */
@@ -218,14 +220,14 @@ var cloudTex=canvasTex(256,128,function(g){var r=RNG(9);
   gr.addColorStop(0,"rgba(255,255,255,.75)");gr.addColorStop(1,"rgba(255,255,255,0)");
   g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill()}});
 var clouds=[],cr=RNG(31);
-for(var i=0;i<10;i++){var cs=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,
+for(var i=0;i<2;i++){var cs=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,
  transparent:true,opacity:.55,depthWrite:false,fog:false}));
  cs.position.set((cr()-.5)*330,58+cr()*52,-270+cr()*310);
  var cw=55+cr()*75;cs.scale.set(cw,cw*.34,1);scene.add(cs);clouds.push(cs)}
 
 /* ---------- lights ---------- */
-var hemi=new THREE.HemisphereLight(0xcfe8ff,0x8a6f4d,.78);scene.add(hemi);
-var sun=new THREE.DirectionalLight(0xfff0d4,2.95);
+var hemi=new THREE.HemisphereLight(0xcfe8ff,0x8a6f4d,.95);scene.add(hemi);
+var sun=new THREE.DirectionalLight(0xfff0d4,3.2);
 sun.castShadow=true;
 var shadowSize=(window.innerWidth>=760)?2048:1024;
 sun.shadow.mapSize.set(shadowSize,shadowSize);
@@ -234,6 +236,8 @@ sun.shadow.camera.top=62;sun.shadow.camera.bottom=-62;
 sun.shadow.camera.near=8;sun.shadow.camera.far=240;
 sun.shadow.bias=-0.0003;sun.shadow.normalBias=.05;sun.shadow.radius=1.6;
 sun.position.set(40,66,-36);scene.add(sun);
+/* v13 warm fill from camera side so the train flank never reads flat */
+var fill=new THREE.DirectionalLight(0xffe2b8,.5);fill.position.set(-34,22,44);scene.add(fill);
 sun.target.position.set(0,0,-20);scene.add(sun.target);
 var headSpot=new THREE.SpotLight(0xffe9a8,0,110,.46,.5,1.15);
 scene.add(headSpot);scene.add(headSpot.target);
@@ -823,12 +827,12 @@ for(var i=0;i<6;i++){var cz=-27.5+i*11;
  stParts.tube(5.9,5.6,cz,3.2,6.25,cz,.09,0x084a3e);
  stParts.box(.8,.5,.8,0x8a7a5f,5.9,.85,cz)}
 /* benches: real CC0 model placed by the model loader below */
-stParts.box(2.3,2.8,3.6,0xe67e22,5.55,2.05,16);           /* kiosk */
-stParts.box(2.9,.16,4.3,0x0b5a4a,5.55,3.6,16,0,0,.1);
+stParts.box(2.3,2.8,3.6,0xe67e22,5.7,2.05,-21);           /* kiosk */
+stParts.box(2.9,.16,4.3,0x0b5a4a,5.7,3.6,-21,0,0,.1);
 for(var gi=0;gi<14;gi++)stParts.box(.3,.42,.3,
- pcols[gi%pcols.length],4.55,1.35+(gi%2)*.5,14.6+(gi%7)*.42);
-stParts.box(1.15,2.1,.85,0xc0392b,5.7,1.7,-14);           /* vending machine */
-stParts.box(.75,1.35,.1,0xbfe3f2,5.08,1.95,-14);
+ pcols[gi%pcols.length],4.7,1.35+(gi%2)*.5,-22.4+(gi%7)*.42);
+stParts.box(1.15,2.1,.85,0xc0392b,5.85,1.7,24);           /* vending machine */
+stParts.box(.75,1.35,.1,0xbfe3f2,5.23,1.95,24);
 for(var fi2=0;fi2<22;fi2++)stParts.box(.09,1.5,.09,0x39474f,6.28,1.4,-31+fi2*3);
 stParts.box(.08,.1,64,0x39474f,6.28,2.12,0);
 stParts.box(.08,.1,64,0x39474f,6.28,1.45,0);
@@ -836,7 +840,7 @@ for(var si=0;si<5;si++)stParts.box(2.6,.32,1.1,0xb7ab94,7.6,.3+si*.34,26+si*.0);
 stParts.cyl(.34,.28,.95,0x0b5a4a,3.1,1.12,-6,0,0,0,12);
 stParts.cyl(.34,.28,.95,0x0b5a4a,3.1,1.12,9,0,0,0,12);
 station.add(stParts.build(VC,true));
-var canopy=box(4.3,.22,66,M.roof,4.9,6.35,0,station,true);
+var canopy=box(3.8,.22,66,M.roof,5.25,6.75,0,station,true);
 var canopyMat=canopy.material;
 var stBldg=new THREE.Group();station.add(stBldg);
 var stBldgTex=canvasTex(1024,512,function(g,w,h){
@@ -882,35 +886,35 @@ var stSpeaker=new THREE.Group();stSpeaker.position.set(3.1,5.9,4);station.add(st
  sp.cyl(.16,.5,.75,0xe8e2d4,-.35,.15,0,0,0,1.35,14);
  sp.cyl(.16,.5,.75,0xe8e2d4,.35,.15,0,0,0,-1.35,14);
  stSpeaker.add(sp.build(VCmetal,true))})();
-canopy.rotation.z=.07;
+canopy.rotation.z=.05;
 /* v8 station: steel truss under canopy + valance + platform furniture */
 (function(){var tp=new Parts();
  for(var i=0;i<12;i++){var cz=-30.25+i*5.5;
-  tp.tube(3.0,5.55,cz,6.7,6.15,cz,.055,0x2c4a42);
-  tp.tube(3.0,6.15,cz,6.7,5.55,cz,.045,0x2c4a42);
-  tp.box(.16,.75,.16,0x2c4a42,3.0,5.85,cz)}
- tp.box(.14,.14,66,0x2c4a42,3.0,5.55,0);tp.box(.14,.14,66,0x2c4a42,6.7,5.55,0);
+  tp.tube(3.6,5.95,cz,6.9,6.55,cz,.055,0x2c4a42);
+  tp.tube(3.6,6.55,cz,6.9,5.95,cz,.045,0x2c4a42);
+  tp.box(.16,.75,.16,0x2c4a42,3.6,6.25,cz)}
+ tp.box(.14,.14,66,0x2c4a42,3.6,5.95,0);tp.box(.14,.14,66,0x2c4a42,6.9,5.95,0);
  for(var b=0;b<7;b++){var bz=-27+b*9;
   tp.box(1.9,.12,.5,0x8a5a33,5.55,1.18,bz);
   tp.box(1.9,.55,.1,0x6d4525,5.78,1.5,bz);
   tp.box(.12,.55,.45,0x39474f,4.85,.9,bz);tp.box(.12,.55,.45,0x39474f,6.25,.9,bz)}
  for(var l=0;l<6;l++){var lz=-27.5+l*11;
-  tp.cyl(.07,.09,4.6,0x1c3a34,2.95,2.95,lz,0,0,0,10);
-  tp.tube(2.95,5.2,lz,2.35,5.55,lz,.05,0x1c3a34)}
+  tp.cyl(.07,.09,4.6,0x1c3a34,3.55,2.95,lz,0,0,0,10);
+  tp.tube(3.55,5.2,lz,3.05,5.55,lz,.05,0x1c3a34)}
  station.add(tp.build(VCmetal,true));
  for(var l2=0;l2<6;l2++){var lb=new THREE.Mesh(
    new THREE.SphereGeometry(.17,14,11),M.lampOn.clone());
-  lb.position.set(2.3,5.45,-27.5+l2*11);station.add(lb);
+  lb.position.set(3.0,5.45,-27.5+l2*11);station.add(lb);
   var lg3=glow(0xffd9a0,3.6,0);lg3.position.copy(lb.position);
   station.add(lg3);(window.__stG=window.__stG||[]).push({ball:lb,glow:lg3,
-   streak:streak(0xffc978,1.6,8,2.6,.68,-27.5+l2*11+3.6,station)})}})();
-box(.18,.85,66,std({color:0xffb52e,roughness:.55,emissive:0xcc7a00,
- emissiveIntensity:.22}),2.82,5.95,0,station,true);
+   streak:streak(0xffc978,1.6,8,3.2,.68,-27.5+l2*11+3.6,station)})}})();
+box(.18,.7,66,std({color:0xffb52e,roughness:.55,emissive:0xcc7a00,
+ emissiveIntensity:.22}),3.42,6.42,0,station,true);
 var signMat=std({map:signTex,emissive:0xffffff,emissiveMap:signTex,
  emissiveIntensity:.3,roughness:.5});
-[8,-16].forEach(function(sz){
- var sign=box(7.6,2.25,.24,signMat,4.3,5.05,sz,station,true);
- var sg=glow(0xffc978,7,0);sg.position.set(4.3,5.05,sz-.6);station.add(sg);
+[-8,-28].forEach(function(sz){
+ var sign=box(6.0,1.8,.24,signMat,4.7,5.5,sz,station,true);
+ var sg=glow(0xffc978,6,0);sg.position.set(4.7,5.5,sz-.6);station.add(sg);
  station.userData["signGlow"+sz]=sg});
 (function(){var fb=new Parts();
  fb.box(15,.35,2.2,0x5d6d7e,0,7.6,-20);
@@ -920,8 +924,8 @@ var signMat=std({map:signTex,emissive:0xffffff,emissiveMap:signTex,
   for(var st2=0;st2<7;st2++)fb.box(1.6,.16,2.0,0x8a9aa4,x+(x<0?-1:1)*(1+st2*.55),6.9-st2*.95,-20)});
  for(var tr=0;tr<10;tr++)fb.tube(3.0,6.45,-30+tr*6.4,6.2,6.0,-27+tr*6.4,.06,0x39474f);
  station.add(fb.build(VCmetal,true));
- [-26,2,26].forEach(function(bz){var bd=box(4.6,1.15,.16,signMat,4.15,3.9,bz,station,true)})})();
-var clockG=new THREE.Group();clockG.position.set(4.5,4.9,-5);station.add(clockG);
+ [-18,18].forEach(function(bz){var bd=box(3.9,.98,.16,signMat,4.85,4.25,bz,station,true)})})();
+var clockG=new THREE.Group();clockG.position.set(5.1,5.0,-14);station.add(clockG);
 var clockFace=cyl(1.05,1.05,.18,std({color:0xffffff,roughness:.4,
  emissive:0xfff2d8,emissiveIntensity:.25}),0,0,0,clockG,28,true);
 clockFace.rotation.z=Math.PI/2;
@@ -946,7 +950,7 @@ for(var i=0;i<20;i++){var seated=i%4===3;
  var f=figure(40+i,{seated:seated,scale:i===6?.68:undefined,
   anim:seated?"Idle":(i%3===0?"Wave":"Walk"),sitDrop:.18});
  if(seated)f.position.set(5.2,.65,-12+Math.floor(i/4)*12);
- else f.position.set(3.3+(i%3)*.85,.65,-29+i*3.05);
+ else f.position.set(4.05+(i%3)*.7,.65,-30+i*2.45);
  f.rotation.y=Math.PI/2;f.userData.baseZ=f.position.z;
  f.userData.baseY=f.position.y;f.userData.phase=i*1.7;
  f.userData.seated=seated;station.add(f);stationPeople.push(f)}
@@ -2247,7 +2251,7 @@ function adaptQuality(dt){
 
 /* ---------- main draw (replaces 2D draw, same contract) ---------- */
 var lastSign="",lastT=performance.now(),scrollZ=0,lastCam=-1;
-var camPos=new THREE.Vector3(9.2,4.3,13),camLook=new THREE.Vector3(-1,2.1,-13);
+var camPos=new THREE.Vector3(10.4,4.9,15),camLook=new THREE.Vector3(-1,2.0,-16);
 var desiredPos=new THREE.Vector3(),desiredLook=new THREE.Vector3();
 var sparkAcc=0,exhaustAcc=0;
 var draw2D=draw;
@@ -2314,7 +2318,7 @@ draw=function(){
   sg.ball.material.emissiveIntensity=.35+nf*2.2;
   sg.glow.material.opacity=nf*.8+rf*.3;
   sg.streak.material.opacity=wetF*(.24+nf*.78)});
- [8,-16].forEach(function(sz){var sg=station.userData["signGlow"+sz];
+ [-8,-28].forEach(function(sz){var sg=station.userData["signGlow"+sz];
   if(sg)sg.material.opacity=nf*.42});
  stationPeople.forEach(function(f,i){
   f.visible=station.position.z>-75;
@@ -2532,14 +2536,14 @@ draw=function(){
   desiredPos.set(0,4.4*portrait,rearZ+9.2*portrait);
   desiredLook.set(0,2.2,-36)}
  else if(cam===2){
-  desiredPos.set(-9.2*portrait,3.4,frontZ-8.6*portrait);
+  desiredPos.set(-10.6*(portrait<1?.92:1),3.9,frontZ-9.4*(portrait<1?.92:1));
   desiredLook.set(0,2.1,frontZ+6)}
  else if(modeKey==="micro"){
-  desiredPos.set(6.4*portrait,3.1+(portrait<1?-.25:0),6.0*portrait);
-  desiredLook.set(-.7,1.7,-9.5)}
+  desiredPos.set(7.6*(portrait<1?.94:1),3.6,7.4*(portrait<1?.94:1));
+  desiredLook.set(-.7,1.7,-10.5)}
  else{
-  desiredPos.set(8.7*portrait,3.85+(portrait<1?-.35:0),(rearZ*.6+4.6)*portrait);
-  desiredLook.set(-.9,1.95,-11)}
+  desiredPos.set(10.6*(portrait<1?.94:1),4.75,(rearZ*.6+6.2)*(portrait<1?.94:1));
+  desiredLook.set(-1.1,1.9,-14)}
  if(cam!==lastCam&&(cam>=3||lastCam>=3)){
   camPos.copy(desiredPos);camLook.copy(desiredLook)}
  lastCam=cam;
@@ -2547,11 +2551,12 @@ draw=function(){
  camPos.lerp(desiredPos,k);camLook.lerp(desiredLook,k);
  camera.position.set(camPos.x+shX,camPos.y+shY,camPos.z);
  camera.lookAt(camLook.x,camLook.y+shY*.4,camLook.z);
- var baseFov=camera.aspect<.8?57:camera.aspect<1.2?58:56;
+ var baseFov=camera.aspect<.8?64:camera.aspect<1.2?60:56;
  var fovTarget=baseFov+clamp((effSpd-24)/96,0,1)*(cam>=3?8:14);
  if(Math.abs(camera.fov-fovTarget)>.02){
   camera.fov+=(fovTarget-camera.fov)*Math.min(1,dt*3.2);
   camera.updateProjectionMatrix()}
+ renderer.shadowMap.needsUpdate=(shadowTick++%2===0);
  renderer.render(scene,camera);
  updateHud();
 };
