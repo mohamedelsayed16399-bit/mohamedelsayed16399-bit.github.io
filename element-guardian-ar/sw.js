@@ -1,4 +1,4 @@
-const CACHE='element-guardian-ar-v15-roots-afterlife';
+const CACHE='element-guardian-ar-v16-stars-seed';
 const ASSETS=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','three.min.js','scene3d.js','../shared3d/pack.js','chars/Mage.glb','chars/Barbarian.glb','chars/Casual.glb','chars/CREDITS.txt'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
