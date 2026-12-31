@@ -78,7 +78,7 @@ select,input[type=text]{width:100%;padding:13px;border-radius:12px;border:1.5px 
 #newsBar b{color:var(--amber)}
 #mapWrap{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%,#17506e,#081c2c)}
 #map{display:block;width:100%;height:auto;touch-action:manipulation}
-#mapHint{position:absolute;bottom:6px;right:8px;left:8px;font-size:12px;color:#dff2ff;text-shadow:0 1px 3px #000;pointer-events:none;text-align:center}
+#mapHint{padding:7px 10px 9px;font-size:12.5px;color:#dff2ff;text-align:center;background:rgba(5,22,36,.55)}
 #mapTools{display:flex;gap:6px;margin:8px 0 0}
 #mapTools button{flex:1;min-height:44px;border-radius:11px;border:1.5px solid var(--line);background:#0e2739;color:var(--mut);font-weight:900;font-size:13.5px}
 #mapTools button.sel{background:var(--blue);color:#03202e;border-color:var(--blue)}
@@ -329,17 +329,18 @@ body.bigTouch .tabBtn,body.bigTouch .storyTabs button,body.bigTouch .newsTabs bu
     <div id="objective">🎯 الهدف</div>
     <button id="legacyChip" class="hidden" aria-live="polite">⚓ ميناء الغد</button>
     <div id="newsBar">📰 <b>عاجل:</b> <span id="newsText">رُصدت أول حالة غامضة…</span></div>
-    <button class="foldHead" data-fold="map" aria-expanded="true"><span>🗺️ خريطة المدن والمسارات</span><span class="chev">▾</span></button>
+    <button class="foldHead" data-fold="map" aria-expanded="true"><span>🗺️ خريطة العالم الحقيقية والمسارات</span><span class="chev">▾</span></button>
     <div id="fold-map">
     <div id="mapWrap">
-      <canvas id="map" width="1040" height="800" role="img" aria-label="خريطة 24 مدينة بمسارات برية وجوية وبحرية؛ المس مدينة لتفاصيلها"></canvas>
-      <div id="mapHint">المس أي مدينة لتفاصيلها ومستشفاها والتصرف فيها 👆</div>
+      <canvas id="map" width="1040" height="520" role="img" aria-label="خريطة عالم حقيقية بحدود دول و24 مدينة حقيقية في أماكنها بمسارات برية وجوية وبحرية؛ المس مدينة لتفاصيلها"></canvas>
+      <div id="mapHint">خريطة حقيقية متزامنة مع الكرة — المس أي مدينة حقيقية لتفاصيلها والتصرف فيها 👆</div>
     </div>
     <div id="mapTools">
       <button id="mapRoutes" class="sel">✈️ المسارات</button>
       <button id="mapLabels" class="sel">🏷️ الأسماء</button>
       <button id="mapPorts" class="sel">⚓ المطارات والموانئ</button>
     </div>
+    <div class="small" style="margin-top:6px;opacity:.85">🌍 حدود دول ومدن حقيقية في أماكنها (Natural Earth — ملكية عامة)، والانتشار والمسارات متزامنة مع كرة العالم فوقها.</div>
     <div id="legend"><span>✈️ مطار</span><span>⚓ ميناء</span><span>🏥 مستشفى مضغوط</span><span>🚧 مدينة مغلقة</span><span>— بري</span><span style="color:#7fd8ff">┄ جوي</span><span style="color:#2ee6a8">≈ بحري</span></div>
     </div>
     <button class="foldHead" data-fold="metrics" aria-expanded="true"><span>📊 مؤشرات العالم</span><span class="chev">▾</span></button>
@@ -764,6 +765,20 @@ const CITY_DEFS=[
 ];
 /* روابط: [أ، ب، نوع: land/air/sea] */
 const LINKS=[[0,1,'land'],[0,9,'sea'],[1,10,'land'],[10,2,'air'],[2,6,'air'],[6,9,'sea'],[2,4,'land'],[4,11,'land'],[11,20,'air'],[2,7,'land'],[7,12,'land'],[12,13,'air'],[13,20,'air'],[13,14,'sea'],[5,8,'sea'],[8,14,'sea'],[5,12,'land'],[7,21,'air'],[21,18,'land'],[18,19,'sea'],[19,23,'sea'],[3,6,'land'],[3,2,'air'],[15,16,'land'],[16,17,'land'],[17,18,'air'],[15,22,'sea'],[22,16,'land'],[0,15,'land'],[1,15,'land'],[10,7,'land'],[21,5,'air'],[18,5,'air'],[12,21,'land'],[4,7,'land'],[9,3,'sea'],[22,19,'sea'],[8,23,'sea'],[14,20,'air'],[6,10,'air']];
+
+/* مواقع حقيقية: [خط طول، خط عرض، اسم المدينة الحقيقية] بنفس ترتيب CITY_DEFS وبنفس مراسي كرة العالم */
+const REAL_GEO=[[31.24,30.06,'القاهرة'],[46.68,24.71,'الرياض'],[28.98,41.01,'إسطنبول'],[-0.13,51.51,'لندن'],
+[37.62,55.76,'موسكو'],[72.88,19.08,'مومباي'],[2.35,48.86,'باريس'],[44.36,33.31,'بغداد'],
+[106.85,-6.21,'جاكرتا'],[-21.94,64.15,'ريكيافيك'],[55.27,25.2,'دبي'],[116.4,39.9,'بكين'],
+[90.41,23.81,'دكا'],[139.69,35.69,'طوكيو'],[151.21,-33.87,'سيدني'],[3.39,6.45,'لاغوس'],
+[28.05,-26.2,'جوهانسبرغ'],[-46.63,-23.55,'ساو باولو'],[-74.01,40.71,'نيويورك'],[-118.24,34.05,'لوس أنجلوس'],
+[126.98,37.57,'سيول'],[67,24.86,'كراتشي'],[18.42,-33.92,'كيب تاون'],[174.76,-36.85,'أوكلاند']];
+function geoXY(id,W,H){const g=REAL_GEO[id];return [(g[0]+180)/360*W,(90-g[1])/180*H];}
+const earthImg=new Image();let earthReady=false;
+earthImg.onload=()=>{earthReady=true;if(typeof G!=='undefined'&&G)drawMap();};
+earthImg.src='earth-real.jpg';
+window.__flatMap={real:true,source:'Natural Earth 1:50m (public domain) via world-atlas',cities:24,get imgReady(){return earthReady;}};
+
 const CLIMATE_AR={hot:'حار',cold:'بارد',mild:'معتدل',humid:'رطب'};
 const TYPE_AR={coast:'ساحلية',desert:'صحراوية',capital:'عاصمة',mountain:'جبلية',river:'نهرية',island:'جزيرة',trade:'تجارية',plain:'سهول',industry:'صناعية',forest:'غابات',hub:'مركز سفر'};
 const AGE_NAMES=['أطفال (٠–١٧)','بالغون (١٨–٦٤)','كبار سن (٦٥+)'];
@@ -2137,15 +2152,16 @@ function caravanState(){
 }
 function caravanMapSVG(){
   const cv=caravanState();
-  const lines=LINKS.map(([a,b])=>'<line x1="'+CITY_DEFS[a][1]*4+'" y1="'+CITY_DEFS[a][2]*2.2+'" x2="'+CITY_DEFS[b][1]*4+'" y2="'+CITY_DEFS[b][2]*2.2+'" stroke="#2b6a8f" stroke-width="1.4" opacity=".55"/>').join('');
-  const route=cv.route.length>1?'<polyline points="'+cv.route.map(id=>CITY_DEFS[id][1]*4+','+CITY_DEFS[id][2]*2.2).join(' ')+'" fill="none" stroke="#ffb703" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>':'';
+  const P=i=>geoXY(i,400,200);
+  const lines=LINKS.map(([a,b])=>{const A=P(a),B=P(b);return '<line x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" stroke="#bdeaff" stroke-width="1.1" opacity=".5"/>';}).join('');
+  const route=cv.route.length>1?'<polyline points="'+cv.route.map(id=>P(id).map(v=>v.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="#ffb703" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'';
   const dots=CITY_DEFS.map((c,i)=>{
-    const vis=cv.visited.includes(i),cur=cv.at===i;
-    return '<circle cx="'+c[1]*4+'" cy="'+c[2]*2.2+'" r="'+(cur?9:vis?6:4)+'" fill="'+(cur?'#ffb703':vis?'#2ee6a8':'#7fb3d5')+'" stroke="#0b1e2d" stroke-width="1.6"/>'
-      +(cur?'<text x="'+c[1]*4+'" y="'+(c[2]*2.2-14)+'" text-anchor="middle" font-size="17">🚶</text>':'')
-      +((vis||cur)?'<text x="'+c[1]*4+'" y="'+(c[2]*2.2+18)+'" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">'+esc(c[0])+'</text>':'');
+    const vis=cv.visited.includes(i),cur=cv.at===i,pt=P(i);
+    return '<circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="'+(cur?7:vis?5:3.2)+'" fill="'+(cur?'#ffb703':vis?'#2ee6a8':'#bdeaff')+'" stroke="#0b1e2d" stroke-width="1.4"/>'
+      +(cur?'<text x="'+pt[0].toFixed(1)+'" y="'+(pt[1]-11).toFixed(1)+'" text-anchor="middle" font-size="15">🚶</text>':'')
+      +((vis||cur)?'<text x="'+Math.min(372,Math.max(28,pt[0])).toFixed(1)+'" y="'+(pt[1]+16).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff" stroke="rgba(5,22,36,.8)" stroke-width="2.5" paint-order="stroke">'+esc(REAL_GEO[i][2])+'</text>':'');
   }).join('');
-  return '<svg viewBox="0 0 400 176" role="img" aria-label="خريطة قافلة المدن ومسارها" style="width:100%;border-radius:14px;background:#0e3550">'+lines+route+dots+'</svg>';
+  return '<svg viewBox="0 0 400 200" role="img" aria-label="خريطة عالم حقيقية لمسار قافلة المدن" style="width:100%;border-radius:14px;background:#0e3550"><image href="earth-real.jpg" x="0" y="0" width="400" height="200" preserveAspectRatio="none"/>'+lines+route+dots+'</svg>';
 }
 function showCaravan(){
   if(!G)return false;
@@ -5288,123 +5304,95 @@ function renderHUD(){
 }
 function drawMap(){
   const cv=$('map'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
-  const ocean=x.createLinearGradient(0,0,0,H);ocean.addColorStop(0,'#17557a');ocean.addColorStop(.55,'#0e3a5c');ocean.addColorStop(1,'#082740');
-  x.fillStyle=ocean;x.fillRect(0,0,W,H);
+  /* خريطة عالم حقيقية: نفس خامة الكرة earth-real.jpg (Natural Earth حدود دول) */
+  if(earthReady)x.drawImage(earthImg,0,0,W,H);
+  else{const ocean=x.createLinearGradient(0,0,0,H);ocean.addColorStop(0,'#17557a');ocean.addColorStop(1,'#082740');
+    x.fillStyle=ocean;x.fillRect(0,0,W,H);}
+  x.fillStyle='rgba(4,18,32,.16)';x.fillRect(0,0,W,H);
   /* خطوط طول/عرض خفيفة */
-  x.strokeStyle='rgba(160,220,255,.10)';x.lineWidth=1.5;
-  for(let i=1;i<10;i++){x.beginPath();x.moveTo(W*i/10,0);x.lineTo(W*i/10,H);x.stroke();
-    x.beginPath();x.moveTo(0,H*i/10);x.lineTo(W,H*i/10);x.stroke();}
-  /* قارات مجردة مرسومة بمسارات */
-  const lands=[
-   [[4,18],[18,8],[32,10],[34,22],[26,34],[16,40],[6,34]],
-   [[18,48],[32,46],[36,60],[30,80],[20,86],[14,66]],
-   [[38,10],[56,6],[64,16],[58,28],[44,30],[38,20]],
-   [[42,36],[58,34],[64,50],[56,72],[46,74],[40,54]],
-   [[62,12],[84,8],[96,20],[92,38],[76,44],[64,32]],
-   [[72,54],[90,52],[96,68],[86,82],[74,76],[70,64]]];
-  for(const poly of lands){
-    const raw=poly.map(p=>[p[0]/100*W,p[1]/100*H]),pts=[];
-    for(let i=0;i<raw.length;i++){
-      const a=raw[i],b=raw[(i+1)%raw.length];
-      pts.push(a);
-      for(const t of [.33,.66]){
-        const mx=a[0]+(b[0]-a[0])*t,my=a[1]+(b[1]-a[1])*t;
-        const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
-        const off=((i*7+(t>.5?3:1))%5-2)*9;
-        pts.push([mx-dy/len*off,my+dx/len*off]);
-      }
-    }
-    x.beginPath();
-    for(let i=0;i<pts.length;i++){
-      const p=pts[i],q=pts[(i+1)%pts.length],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
-      if(i===0)x.moveTo(mx,my);else{const pv=pts[i];x.quadraticCurveTo(pv[0],pv[1],mx,my);}
-    }
-    x.closePath();
-    const lg=x.createLinearGradient(0,0,W,H);lg.addColorStop(0,'rgba(74,205,140,.60)');lg.addColorStop(1,'rgba(30,125,92,.50)');
-    x.fillStyle=lg;x.fill();x.strokeStyle='rgba(190,255,220,.45)';x.lineWidth=3;x.stroke();
-    x.save();x.clip();
-    for(let k=0;k<46;k++){
-      const px=pts[0][0]+((k*73)%360)-60,py=pts[0][1]+((k*41)%300)-40;
-      x.beginPath();x.arc(px,py,3+(k%4)*2,0,7);x.fillStyle=k%3?'rgba(255,255,210,.10)':'rgba(10,70,45,.18)';x.fill();
-    }
-    x.restore();
-  }
-  /* بوصلة */
-  x.save();x.translate(52,54);x.strokeStyle='rgba(220,245,255,.8)';x.lineWidth=2.5;
-  x.beginPath();x.arc(0,0,30,0,7);x.stroke();
-  x.beginPath();x.moveTo(0,-30);x.lineTo(8,0);x.lineTo(0,30);x.lineTo(-8,0);x.closePath();
-  x.fillStyle='rgba(255,183,3,.9)';x.fill();
-  x.font='bold 20px VirusArabic,VirusEmoji,VirusSymbols,system-ui';x.fillStyle='#fff';x.textAlign='center';x.fillText('ش',0,-38);x.restore();
-  /* مسارات سفر */
+  x.strokeStyle='rgba(190,230,255,.14)';x.lineWidth=1.2;
+  for(let i=1;i<12;i++){x.beginPath();x.moveTo(W*i/12,0);x.lineTo(W*i/12,H);x.stroke();}
+  for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,H*i/6);x.lineTo(W,H*i/6);x.stroke();}
+  /* مسارات سفر بين المدن الحقيقية */
   if(mapOpts.routes){
     for(const [a,b,kind] of LINKS){
       const A=G.cities[a],B=G.cities[b];
+      const pa=geoXY(a,W,H),pb=geoXY(b,W,H);
       const hot=A.inf>200||B.inf>200;
-      x.beginPath();x.moveTo(A.x/100*W,A.y/100*H);
-      const lift=kind==='air'?70:kind==='sea'?-34:18;
-      x.quadraticCurveTo((A.x+B.x)/200*W,(Math.min(A.y,B.y)/100*H)-lift,B.x/100*W,B.y/100*H);
+      const lift=kind==='air'?46:kind==='sea'?-22:12;
       x.setLineDash(kind==='air'?[10,9]:kind==='sea'?[3,8]:[]);
-      x.strokeStyle=kind==='air'?(hot?'rgba(255,180,90,.75)':'rgba(127,216,255,.5)')
-        :kind==='sea'?(hot?'rgba(255,180,90,.7)':'rgba(46,230,168,.5)')
-        :(hot?'rgba(255,160,90,.55)':'rgba(200,230,255,.28)');
-      x.lineWidth=(kind==='air'?3:2.4)+(hot?Math.min(3.4,Math.max(A.inf,B.inf)/900000):0);x.stroke();x.setLineDash([]);
-      if(!reducedMotion){
+      x.strokeStyle=kind==='air'?(hot?'rgba(255,180,90,.85)':'rgba(160,225,255,.65)')
+        :kind==='sea'?(hot?'rgba(255,180,90,.8)':'rgba(46,230,168,.65)')
+        :(hot?'rgba(255,160,90,.7)':'rgba(220,240,255,.45)');
+      x.lineWidth=(kind==='air'?2.8:2.2)+(hot?Math.min(3,Math.max(A.inf,B.inf)/900000):0);
+      const wrap=Math.abs(pb[0]-pa[0])>W/2;
+      x.beginPath();
+      if(wrap){ /* عبور المحيط الهادئ من الطرفين بدل خط عبر الخريطة كلها */
+        const dir=pa[0]<pb[0]?-1:1;
+        x.moveTo(pa[0],pa[1]);x.quadraticCurveTo(pa[0]+dir*70,Math.min(pa[1],pb[1])-lift,dir<0?-8:W+8,(pa[1]+pb[1])/2-lift/2);
+        x.moveTo(pb[0],pb[1]);x.quadraticCurveTo(pb[0]-dir*70,Math.min(pa[1],pb[1])-lift,dir<0?W+8:-8,(pa[1]+pb[1])/2-lift/2);
+      }else{
+        x.moveTo(pa[0],pa[1]);
+        x.quadraticCurveTo((pa[0]+pb[0])/2,Math.min(pa[1],pb[1])-lift,pb[0],pb[1]);
+      }
+      x.stroke();x.setLineDash([]);
+      if(!reducedMotion&&!wrap){
         const t=((Date.now()/5200)+((a*7+b*13)%10)/10)%1,mt=1-t;
-        const qx=(Math.min(A.y,B.y)/100*H)-lift;
-        const px=mt*mt*(A.x/100*W)+2*mt*t*((A.x+B.x)/200*W)+t*t*(B.x/100*W);
-        const py=mt*mt*(A.y/100*H)+2*mt*t*qx+t*t*(B.y/100*H);
-        x.beginPath();x.arc(px,py,hot?6:4.5,0,7);
+        const qy=Math.min(pa[1],pb[1])-lift;
+        const px=mt*mt*pa[0]+2*mt*t*((pa[0]+pb[0])/2)+t*t*pb[0];
+        const py=mt*mt*pa[1]+2*mt*t*qy+t*t*pb[1];
+        x.beginPath();x.arc(px,py,hot?5.5:4.2,0,7);
         x.fillStyle=kind==='air'?'#bdeaff':kind==='sea'?'#8ff5d2':'#ffe3ae';x.fill();
         x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1.5;x.stroke();
       }
     }
   }
   const pulse=1+Math.sin(Date.now()/280)*.16;
+  const LO={0:[-14,40],1:[34,42],2:[-58,-26],3:[-48,-26],4:[28,-28],5:[8,44],6:[-64,12],7:[58,-16],
+    8:[0,44],9:[-34,-30],10:[64,30],11:[0,-34],12:[48,40],13:[38,-30],14:[0,44],15:[-48,42],
+    16:[0,46],17:[0,46],18:[0,-36],19:[0,46],20:[58,32],21:[-44,-32],22:[-58,42],23:[-48,44]};
   for(const c of G.cities){
-    const cx=c.x/100*W,cy=c.y/100*H,frac=c.inf/c.pop;
-    const r=(9+Math.sqrt(c.pop/1e6)*3.1)*(frac>0?pulse:1);
+    const pt=geoXY(c.id,W,H),cx=pt[0],cy=pt[1],frac=c.inf/c.pop;
+    const r=(7+Math.sqrt(c.pop/1e6)*2.2)*(frac>0?pulse:1);
     if(frac>0){
-      x.beginPath();x.arc(cx,cy,r+10+frac*48,0,7);x.fillStyle='rgba(255,84,112,'+(.10+frac*.35)+')';x.fill();
-      /* حلقتا موجة تتوسعان من المدينة المصابة بهوية «موجة» خاصة */
+      x.beginPath();x.arc(cx,cy,r+8+frac*40,0,7);x.fillStyle='rgba(255,84,112,'+(.12+frac*.35)+')';x.fill();
       if(!reducedMotion)for(let k=0;k<2;k++){
         const ph=((Date.now()/2400)+(c.id*.37)+k*.5)%1;
-        x.beginPath();x.arc(cx,cy,r+6+ph*(26+frac*70),0,7);
+        x.beginPath();x.arc(cx,cy,r+5+ph*(22+frac*58),0,7);
         x.strokeStyle='rgba(255,120,150,'+((1-ph)*(.55*Math.min(1,frac*6+.25)))+')';
-        x.lineWidth=3.2-ph*1.8;x.stroke();
+        x.lineWidth=3-ph*1.6;x.stroke();
       }
-      /* نقاط إصابة متناثرة داخل المدينة بعدد يتناسب مع النسبة */
-      const dots=Math.min(42,Math.round(4+frac*90));
+      const dots=Math.min(36,Math.round(4+frac*80));
       for(let dI=0;dI<dots;dI++){
-        const ang=(dI*2.399963)+(c.id*1.7), rad=(r+8)*Math.sqrt(((dI*37+c.id*13)%100)/100)*(1+frac*.9);
-        const dx=cx+Math.cos(ang)*rad, dy=cy+Math.sin(ang)*rad*.82;
-        x.beginPath();x.arc(dx,dy,2.6+((dI*7)%3),0,7);
+        const ang=(dI*2.399963)+(c.id*1.7), rad=(r+7)*Math.sqrt(((dI*37+c.id*13)%100)/100)*(1+frac*.9);
+        x.beginPath();x.arc(cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad*.82,2.4+((dI*7)%3),0,7);
         x.fillStyle=dI%4===0?'rgba(255,209,102,.9)':'rgba(255,84,112,.85)';x.fill();
       }
     }
     x.beginPath();x.arc(cx,cy,r,0,7);
     x.fillStyle=frac<=0?'#7fd8ff':frac<.05?'#ffd166':frac<.3?'#fb8500':'#ff3355';x.fill();
-    x.lineWidth=c.closed>0?5:3;x.strokeStyle=c.closed>0?'#ffffff':'rgba(255,255,255,.7)';x.stroke();
+    x.lineWidth=c.closed>0?5:3;x.strokeStyle=c.closed>0?'#ffffff':'rgba(255,255,255,.85)';x.stroke();
     x.textAlign='center';
     if(mapOpts.ports){
-      x.font='21px VirusArabic,VirusEmoji,VirusSymbols,system-ui';x.shadowColor='rgba(0,0,0,.9)';x.shadowBlur=5;
-      if(c.airport)x.fillText('✈️',cx+r+13,cy-r-2);
-      if(c.port)x.fillText('⚓',cx-r-13,cy+r+8);
-      if(c.occupancy>1)x.fillText('🏥',cx+r+13,cy+r+10);
-      if(c.closed>0)x.fillText('🚧',cx-r-13,cy-r-2);
-      if(c.teamDays>0)x.fillText('🚑',cx,cy+r+34);
+      x.font='19px VirusArabic,VirusEmoji,VirusSymbols,system-ui';x.shadowColor='rgba(0,0,0,.9)';x.shadowBlur=5;
+      if(c.airport)x.fillText('✈️',cx+r+12,cy-r-2);
+      if(c.port)x.fillText('⚓',cx-r-12,cy+r+8);
+      if(c.occupancy>1)x.fillText('🏥',cx+r+12,cy+r+10);
+      if(c.closed>0)x.fillText('🚧',cx-r-12,cy-r-2);
+      if(c.teamDays>0)x.fillText('🚑',cx,cy+r+32);
     }
     if(mapOpts.labels){
-      const LO={0:[-30,52],1:[6,52],2:[44,58],3:[58,-24],4:[44,76],5:[30,58],6:[-78,-28],7:[-6,58],9:[34,46],10:[-26,-30],11:[6,-14],12:[-14,54],13:[10,-24],14:[-10,54],15:[-24,54],16:[0,58],17:[-44,58],18:[-78,26],19:[4,-24],20:[-30,-16],21:[-52,64],22:[-16,54],23:[-34,50],8:[6,54]}[c.id]||[0,0];
-      x.font='bold 22px VirusArabic,VirusEmoji,VirusSymbols,system-ui';
-      const lx=clamp(cx+LO[0],78,W-78),ly=clamp(cy-r-12+LO[1],30,H-16);
-      const tw2=x.measureText(c.name).width;
-      x.shadowBlur=0;x.fillStyle='rgba(5,22,36,.72)';
-      x.beginPath();x.roundRect(lx-tw2/2-8,ly-24,tw2+16,32,10);x.fill();
-      x.strokeStyle='rgba(160,220,255,.35)';x.lineWidth=1.5;x.stroke();
+      const lo=LO[c.id]||[0,40],label=REAL_GEO[c.id][2];
+      x.font='bold 20px VirusArabic,VirusEmoji,VirusSymbols,system-ui';
+      const tw2=x.measureText(label).width;
+      const lx=clamp(cx+lo[0],tw2/2+12,W-tw2/2-12),ly=clamp(cy+lo[1],28,H-14);
+      x.shadowBlur=0;x.fillStyle='rgba(5,22,36,.78)';
+      x.beginPath();x.roundRect(lx-tw2/2-8,ly-22,tw2+16,30,10);x.fill();
+      x.strokeStyle='rgba(160,220,255,.4)';x.lineWidth=1.5;x.stroke();
       x.shadowColor='rgba(0,0,0,.9)';x.shadowBlur=4;x.fillStyle='#ffffff';
-      x.fillText(c.name,lx,ly);
-      if(frac>0){x.font='bold 23px VirusArabic,VirusEmoji,VirusSymbols,system-ui';x.fillStyle='#ffe3ea';
-        x.fillText((frac*100).toFixed(frac<.01?1:0)+'٪',cx,cy+r+24);}
+      x.fillText(label,lx,ly);
+      if(frac>0){x.font='bold 21px VirusArabic,VirusEmoji,VirusSymbols,system-ui';x.fillStyle='#ffe3ea';
+        x.fillText((frac*100).toFixed(frac<.01?1:0)+'٪',cx,cy+r+22);}
     }
     x.shadowBlur=0;
   }
@@ -5642,7 +5630,7 @@ function openCity(id){
     actions=(c.inf<20?'<button class="ghostBtn" data-act="seed" style="width:100%">✈️ إيصال الموجة هنا (🧬9)</button><div style="height:8px"></div>':'')+
     '<button class="ghostBtn" data-act="boost" style="width:100%">🔥 دفعة انتشار (🧬9)</button>';
   }
-  $('citySheet').innerHTML='<div class="endTitle">'+c.name+' '+(c.airport?'✈️':'')+(c.port?'⚓':'')+'</div>'+
+  $('citySheet').innerHTML='<div class="endTitle">'+c.name+' • '+REAL_GEO[c.id][2]+' '+(c.airport?'✈️':'')+(c.port?'⚓':'')+'</div>'+
    '<p class="sub">'+TYPE_AR[c.type]+' • مناخ '+CLIMATE_AR[c.climate]+(c.airport?' • مطار دولي':'')+(c.port?' • ميناء بحري':'')+(c.closed>0?' • 🚧 مغلقة '+c.closed+' يومًا':'')+'</p>'+
    '<div class="kv"><span>السكان</span><b>'+fmt(c.pop)+'</b></div>'+
    AGE_NAMES.map((n,i)=>'<div class="kv"><span>'+n+'</span><b>'+fmt(c.pop*c.ageShare[i])+' • مصابون '+fmt(c.ageInf[i]||0)+'</b></div>').join('')+
@@ -5936,10 +5924,10 @@ document.querySelectorAll('#bottomBar button').forEach(b=>b.onclick=()=>{
 });
 $('map').addEventListener('click',e=>{
   if(!G)return;const r=$('map').getBoundingClientRect();
-  const mx=(e.clientX-r.left)/r.width*100,my=(e.clientY-r.top)/r.height*100;
-  let best=null,bd=1e9;
-  for(const c of G.cities){const d=(c.x-mx)**2+(c.y-my)**2;if(d<bd){bd=d;best=c;}}
-  if(best&&bd<64)openCity(best.id);
+  const mx=(e.clientX-r.left)/r.width*1040,my=(e.clientY-r.top)/r.height*520;
+  let best=null,bd=1e18;
+  for(const c of G.cities){const pt=geoXY(c.id,1040,520),d=(pt[0]-mx)**2+(pt[1]-my)**2;if(d<bd){bd=d;best=c;}}
+  if(best&&bd<95*95)openCity(best.id);
 });
 $('cityModal').addEventListener('click',e=>{if(e.target.id==='cityModal')$('cityModal').classList.add('hidden');});
 $('infoModal').addEventListener('click',e=>{if(e.target.id==='infoModal')hideInfo();});
