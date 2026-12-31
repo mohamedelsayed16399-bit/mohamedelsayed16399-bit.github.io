@@ -276,7 +276,7 @@ header{min-height:34px;padding:2px 6px;background:#052a25e8}
 <div id="menu"><div class="card">
 <div class="hero"><button class="apkBtn">⬇ ثبّت APK</button><div class="heroTitle">على الخط</div>
 <div class="heroSub">سواق مصر 🚇🚐🚆 — محطات حقيقية، ركاب ومرتب بالجنيه</div>
-<div class="heroChips"><span>35 محطة مترو حقيقية</span><span class="alt">أبواب رصيف عادلة</span><span class="alt">أوفلاين بالكامل</span></div></div>
+<div class="heroChips"><span>35 محطة مترو حقيقية</span><span class="alt">أبواب رصيف عادلة</span><span class="alt">أوفلاين بالكامل</span><span class="alt">v17 مدينة حية</span></div></div>
 <div class="steps"><div><b>١ · اقف</b>عند رصيف المحطة الجاية</div><div><b>٢ · افتح</b>باب يمين والسرعة صفر</div><div><b>٣ · اتحرك</b>على الإشارة وفي معادك</div></div>
 <button id="crossingBtn">🚧 مشهد المزلقان 3D<small>مزلقان مصري كامل: حواجز وإشارات وقطار يمر وناس من حارتنا — الجدة والفلاح والبائع وعامل المزلقان</small></button>
 <div class="modes" id="modes"></div>
@@ -457,11 +457,12 @@ function audioUpdate(dt){if(!eng||!save.sound)return;
  let gv=S&&!paused?.014+Math.min(spd,120)/120*.05+(notch>2?(notch-2)*.008:0):0;
  if(document.body.classList.contains("inMenu"))gv*=.25;
  eng.g.gain.setTargetAtTime(gv,t,.12);
- eng.nf.frequency.setTargetAtTime(modeKey==="micro"?650:1050,t,.2);
- eng.ng.gain.setTargetAtTime(S&&!paused&&spd>2?Math.min(.055,spd*.00085):0,t,.15);
- const squeal=S&&!paused&&modeKey!=="micro"&&notch<2&&spd>12?.011:0;
+ /* v17 wind rises with speed */
+ eng.nf.frequency.setTargetAtTime((modeKey==="micro"?650:1050)+spd*14,t,.2);
+ eng.ng.gain.setTargetAtTime(S&&!paused&&spd>2?Math.min(.09,spd*.0013):0,t,.15);
+ const squeal=S&&!paused&&notch<2&&spd>10?(modeKey==="micro"?.006:.02)*Math.min(1,spd/60):0;
  eng.sg.gain.setTargetAtTime(squeal,t,.1);
- if(squeal)eng.sq.frequency.setTargetAtTime(2300+spd*8,t,.1);
+ if(squeal)eng.sq.frequency.setTargetAtTime(2300+spd*8+Math.sin(t*9)*120,t,.1);
  if(S&&!paused&&modeKey!=="micro"&&spd>5){jointAcc+=spd*dt;
   if(jointAcc>17){jointAcc=0;const v=Math.min(.17,.05+spd*.0014);railClick(v); /* صوت الفلنكات: طقة كل عجلة */
    setTimeout(()=>railClick(v*.85),72)}}}
@@ -634,6 +635,14 @@ function serveStation(){
  announce(`🚉 ${name} · +${earn} ج (تذاكر مسافة×درجة ${classMult()}×)${off<25?" ⭐ منطقة خضراء":""}`,"محطة "+name+(S.nextIdx<m.stations.length?". المحطة الجاية "+m.stations[S.nextIdx]:". آخر الخط"));
  if(isRail())stationAnnouncer(annPick(ANN_ARRIVE,name));
  conductorCollect(name);
+ /* v17 door warning: three beeps + air hiss, like the real metro */
+ [0,180,360].forEach(d=>setTimeout(()=>beep(1320,.11,"square",.07),d));
+ if(eng&&save.sound){try{const src=AC.createBufferSource();src.buffer=eng.noiseBuf;
+  const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=3200;
+  const g=AC.createGain();g.gain.setValueAtTime(.06,AC.currentTime+.55);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.25);
+  src.connect(f);f.connect(g);g.connect(eng.master);
+  src.start(AC.currentTime+.55);src.stop(AC.currentTime+1.3)}catch(e){}}
  beep(880,.18);beep(1174,.22,"sine",.08);
  S.dayEarn+=earn;S.energy=Math.min(100,S.energy+4);bossCheck(off);
  if(!save.firstReward){save.firstReward=1;save.money+=1000;S.dayEarn+=1000;

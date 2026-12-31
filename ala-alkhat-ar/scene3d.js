@@ -699,6 +699,47 @@ for(var i=0;i<8;i++){var side=i%2?1:-1,prp=new Parts(),r=RNG(600+i);
  propGrp.userData={fallback:propMesh,kind:i%3,side:side,seed:i};
  scene.add(propGrp);props.push(propGrp)}
 
+
+/* v17 city life: traffic lights + laundry lines between buildings */
+var trafficLights=[];
+(function(){
+ for(var i=0;i<4;i++){var side=i%2?1:-1,g=new THREE.Group(),p=new Parts();
+  p.cyl(.09,.13,5.6,0x2e3a42,0,2.8,0,0,0,0,10);
+  p.tube(0,5.5,0,-side*2.6,5.85,0,.07,0x2e3a42);
+  p.box(.62,1.7,.5,0x1c242a,-side*2.6,4.85,0);
+  g.add(p.build(VCmetal,true));
+  var lamps={};
+  [[0xff3526,5.38,"r"],[0xffb52e,4.85,"y"],[0x2eff7a,4.32,"g"]].forEach(function(L){
+   var ball=new THREE.Mesh(new THREE.SphereGeometry(.2,14,11),
+    std({color:L[0],emissive:L[0],emissiveIntensity:.15,roughness:.3}));
+   ball.position.set(-side*2.6,L[1],.28);g.add(ball);lamps[L[2]]=ball;
+   var gl=glow(L[0],1.7,0);gl.position.set(-side*2.6,L[1],.55);g.add(gl);
+   lamps[L[2]+"Glow"]=gl});
+  g.position.set(side*8.6,0,-14-i*64);g.userData.lamps=lamps;
+  g.userData.phase=i*2.7;scene.add(g);trafficLights.push(g)}
+ var laundryCols=[0xe91e63,0xffffff,0x29b6f6,0xffd166,0x66bb6a,0xab47bc,0xef5350];
+ for(var li=0;li<6;li++){var lp=new Parts(),side2=li%2?1:-1;
+  var x0=side2*13.5,y0=8.5+(li%3)*2.2;
+  lp.tube(x0,y0,-6,x0,y0-.5,6,.025,0x39474f);
+  for(var c=0;c<7;c++){
+   var cz=-5.2+c*1.75,sag=Math.sin((c+.5)/7*Math.PI)*.5;
+   lp.box(.06,1.05,1.25,laundryCols[(li+c)%laundryCols.length],
+    x0,y0-.55-sag,cz,0,0,(c%2?.06:-.06))}
+  var lm=lp.build(VC,false);
+  lm.position.z=-20-li*42;lm.userData.laundry=true;
+  scene.add(lm);trafficLights.push(lm)}
+})();
+function updateTrafficLights(){
+ trafficLights.forEach(function(g){
+  if(g.userData.laundry)return;
+  var ph=(T+g.userData.phase)%12,L=g.userData.lamps;
+  var state=ph<5?"g":ph<6.2?"y":"r";
+  ["r","y","g"].forEach(function(k){
+   var on=k===state;
+   L[k].material.emissiveIntensity=on?2.4:.12;
+   L[k+"Glow"].material.opacity=on?.55+(typeof nf!=="undefined"?nf:0)*.35:0})});
+}
+
 /* iron truss bridges (train passes through, water both sides) */
 var bridges=[];
 var bridgeMat=std({vertexColors:true,roughness:.9,metalness:.5,envMapIntensity:.85});
@@ -945,6 +986,49 @@ var stationGlows=window.__stG||[];
  var lg2=glow(0xffd9a0,5.2,0);lg2.position.copy(lampBall.position);station.add(lg2);
  var ls=streak(0xffc978,2,10,3.4,.68,lz+4.6,station);
  stationGlows.push({ball:lampBall,glow:lg2,streak:ls})});
+
+/* v17 station: departure board + platform number + tactile paving */
+var depCanvas=document.createElement("canvas");depCanvas.width=1024;depCanvas.height=320;
+var depTex=new THREE.CanvasTexture(depCanvas);depTex.colorSpace=THREE.SRGBColorSpace;
+var depLast="";
+function drawDeparture(name,dist){
+ var key=name+"|"+Math.round(dist/25);if(key===depLast)return;depLast=key;
+ var g=depCanvas.getContext("2d");
+ g.fillStyle="#0a1420";g.fillRect(0,0,1024,320);
+ g.strokeStyle="#ffb52e";g.lineWidth=10;g.strokeRect(8,8,1008,304);
+ g.fillStyle="#ffb52e";g.font="bold 54px Tahoma";g.textAlign="center";
+ g.fillText("لوحة المغادرة · رصيف ١",512,72);
+ g.fillStyle="#ffffff";g.font="bold 92px Tahoma";
+ g.shadowColor="rgba(255,181,46,.6)";g.shadowBlur=14;
+ g.fillText(name,512,188);g.shadowBlur=0;
+ g.fillStyle="#7ee2a8";g.font="bold 58px Tahoma";
+ var txt=dist<=0?"القطر على الرصيف — الأبواب تفتح":
+  dist<170?"القطر بيقرّب — استعدوا على الرصيف":
+  "المحطة الجاية بعد "+Math.round(dist)+" متر";
+ g.fillText(txt,512,272);depTex.needsUpdate=true}
+drawDeparture("حلوان",260);
+(function(){
+ var board=box(.22,2.1,6.4,std({color:0x1c242a,roughness:.5,metalness:.4}),6.05,4.6,6,station,true);
+ var face=plane(6.0,1.85,std({map:depTex,emissive:0xffffff,emissiveMap:depTex,
+  emissiveIntensity:.75,roughness:.4}),5.92,4.6,6,station);
+ face.rotation.y=-Math.PI/2;face.receiveShadow=false;
+ var tp=new Parts();
+ for(var tz=-31;tz<=31;tz+=1.55)for(var tx=0;tx<3;tx++)
+  tp.cyl(.09,.09,.05,0xf2c94c,2.32+tx*.24,.685,tz,0,0,0,8);
+ [-16,16].forEach(function(pz){
+  tp.cyl(.62,.62,.1,0x1450b4,3.4,4.9,pz,0,0,Math.PI/2,24);
+  tp.cyl(.07,.07,4.2,0x39474f,3.4,2.75,pz,0,0,0,8)});
+ station.add(tp.build(VC,false));
+ var numTex=canvasTex(256,256,function(g,w,h){
+  g.fillStyle="#1450b4";g.beginPath();g.arc(128,128,124,0,7);g.fill();
+  g.strokeStyle="#fff";g.lineWidth=10;g.beginPath();g.arc(128,128,112,0,7);g.stroke();
+  g.fillStyle="#fff";g.font="bold 150px Tahoma";g.textAlign="center";
+  g.fillText("١",128,182)});
+ [-16,16].forEach(function(pz){
+  var disc=plane(1.15,1.15,std({map:numTex,transparent:true,roughness:.5}),
+   3.32,4.9,pz,station);
+  disc.rotation.y=-Math.PI/2;disc.receiveShadow=false});
+})();
 var stationPeople=[];
 for(var i=0;i<20;i++){var seated=i%4===3;
  var f=figure(40+i,{seated:seated,scale:i===6?.68:undefined,
@@ -1596,15 +1680,23 @@ function loadMeshyProp(url,cb){
   return r.arrayBuffer()}).then(function(ab){cb(parseGLB(ab));assetsLoaded++})
  .catch(function(){})}
 loadMeshyProp("meshy-props/building.glb",function(tpl){
+ /* v17 perf+variety: Meshy building every 3rd plot only (8 clones, not 24),
+    tinted per plot; the rest keep detailed procedural facades with shops. */
+ var tints=[0xffffff,0xf3e2c7,0xe8d8e0,0xdfe8d8,0xf7ead2,0xe2e6f0,0xffe9d6,0xe8f0e4];
  buildings.forEach(function(b,i){
+  if(i%3!==0)return;
   var side=b.position.x>0?1:-1;
   var g=tpl.clone(true);
   var s=7.2+(i%4)*.9;
   g.scale.setScalar(s);
   g.position.set(b.position.x,.95*s,b.position.z);
   g.rotation.y=side>0?-Math.PI/2:Math.PI/2;
-  g.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});
-  scene.add(g);b.visible=false});
+  var tint=new THREE.Color(tints[(i/3|0)%tints.length]);
+  g.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=true;
+   if(o.material&&o.material.color){o.material=o.material.clone();
+    o.material.color.multiply(tint)}}});
+  g.userData.followPlot=b;scene.add(g);b.visible=false;
+  (window.__meshyBuildings=window.__meshyBuildings||[]).push(g)});
 });
 loadMeshyProp("meshy-props/station.glb",function(tpl){
  var g=tpl.clone(true);
@@ -1767,6 +1859,15 @@ function buildVehicle(){
    rp2.add(roofCyl,0xc7d2d9,0,4.0,cz,Math.PI/2,0,0,.96,1,.34);
    rp2.box(1.9,.42,3.6,0x93a5ae,0,4.42,cz-2.6);              /* roof AC pods */
    rp2.box(1.9,.42,3.6,0x8799a2,0,4.42,cz+2.6);
+   /* v17 spinning roof fans */
+   [-2.6,2.6].forEach(function(fz){
+    var fan=new THREE.Group();fan.position.set(0,4.66,cz+fz);
+    var fp=new Parts();
+    for(var fb=0;fb<5;fb++)fp.box(.16,.05,.78,0x39474f,
+     Math.sin(fb*1.257)*.42,0,Math.cos(fb*1.257)*.42,0,fb*1.257,.5);
+    fp.cyl(.16,.16,.12,0x22282c,0,0,0,0,0,0,12);
+    fan.add(fp.build(VCmetal,false));vehicle.add(fan);
+    (window.__roofFans=window.__roofFans||[]).push(fan)});
    rp2.box(2.9,.55,carLen-.4,0x232b31,0,.58,cz);              /* skirt */
    for(var v=0;v<6;v++)rp2.box(.08,.5,.9,0x2c383f,1.62,3.55,cz-4.6+v*1.85);
    rp2.box(2.1,.62,2.6,0x2c383f,0,.62,cz-1.4);rp2.box(1.7,.55,2.0,0x39474f,0,.6,cz+1.8);
@@ -1903,6 +2004,13 @@ function buildVehicle(){
    lpp.cyl(.13,.2,.85,0xd8e2e8,.42,4.62,locoZ+2.2,Math.PI/2.3,0,0,12);
    lpp.box(3.1,.95,.16,0xc8102e,0,.62,locoZ-3.78,.5,0,0);
    lpp.box(1.15,.5,.12,0xf4f6f8,0,3.95,locoZ-3.66);
+   /* v17 tapered nose + windshield frame + ditch lights */
+   lpp.box(2.9,1.15,.9,0xe8ecee,0,1.55,locoZ-3.85,-.42,0,0);
+   lpp.box(2.55,.72,.12,0x142c3a,0,3.62,locoZ-3.62,-.18,0,0);
+   lpp.box(.14,.78,.14,0x1c242a,0,3.62,locoZ-3.66);
+   [-1,1].forEach(function(sx){
+    lpp.cyl(.14,.14,.12,0xfff3c4,sx*1.28,.95,locoZ-4.18,Math.PI/2,0,0,14);
+    lpp.box(.5,.34,.1,0xc8102e,sx*1.28,1.32,locoZ-4.05)});
    vehicle.add(lpp.build(VCmetal,true));
    bogie(vehicle,0,locoZ-2.3,.58,1.18);bogie(vehicle,0,locoZ+2.3,.58,1.18);
    blob(4.6,8.4,0,.03,locoZ,vehicle,.42);
@@ -2329,11 +2437,15 @@ draw=function(){
  function recycle(arr,span,limit){arr.forEach(function(o){o.position.z+=scroll;
   if(o.position.z>(limit||28))o.position.z-=span})}
  recycle(buildings,270);
+ if(window.__meshyBuildings)window.__meshyBuildings.forEach(function(g){
+  g.position.z=g.userData.followPlot.position.z;
+  g.visible=g.userData.followPlot.visible});
  farBuildings.forEach(function(f){f.z+=scroll;if(f.z>32)f.z-=288});updateFar();
  recycle(palms,265);recycle(lamps,265);recycle(poles,272);
  recycle(bridges,300,42);recycle(branches,264);
  recycle(crossStreets,290,34);recycle(billboards,258,6);
- recycle(props,248);recycle(puddles,240);
+ recycle(props,248);recycle(puddles,240);recycle(trafficLights,256,34);
+ updateTrafficLights();
  scrollTex.forEach(function(st){st.tex.offset.y=(scrollZ/st.tile)%1});
  waterTex.offset.y=(T*.018)%1;waterTex.offset.x=(T*.006)%1;
  if(waterNorTex){waterNorTex.offset.y=(T*.03)%1;waterNorTex.offset.x=(T*.011)%1}
@@ -2359,6 +2471,7 @@ draw=function(){
  else if(!S){distNext=260;name=MODES[modeKey].stations[1]}
  station.position.z=clamp(-distNext*.18,-150,14);
  station.visible=distNext<900;
+ drawDeparture(name,distNext);
  stationLight.position.set(station.position.x+4.5,5.6,station.position.z);
  stationLight.intensity=station.visible?nf*95+rf*28:0;
  var sub=MODES[modeKey].line||(modeKey==="metro"?"الخط الأول · حلوان – المرج":
@@ -2429,6 +2542,8 @@ draw=function(){
  vehicle.rotation.z=Math.sin(T*8.2)*.006*(1+effSpd/32);
  vehicle.rotation.x=Math.sin(T*10.5)*.0035*(1+effSpd/45);
  wheelMeshes.forEach(function(w){w.rotation.x-=effSpd*dt*.6});
+ if(window.__roofFans)window.__roofFans.forEach(function(f){
+  f.rotation.y+=dt*(2+effSpd*.55)});
  var da=S?S.doorAnim:0;
  doorMeshes.forEach(function(d){
   if(d.userData.micro)d.position.z=-2.35-da*1.1;
@@ -2481,14 +2596,23 @@ draw=function(){
  sparks.material.opacity=.55+nf*.45;
  /* micro exhaust */
  exhaust.forEach(function(ex){
-  ex.visible=modeKey==="micro"&&cam<3;
+  var isLoco=modeKey!=="micro"&&modeKey!=="metro";
+  ex.visible=cam<3&&(modeKey==="micro"||isLoco);
   if(!ex.visible)return;
   ex.userData.life+=dt*(.5+effSpd/55);
   if(ex.userData.life>1)ex.userData.life-=1;
   var lf=ex.userData.life;
-  ex.position.set(.95+Math.sin(lf*7)*.22,.5+lf*1.5,rearZ+.4+lf*6.5);
-  var es=.7+lf*2.6;ex.scale.set(es,es*.72,1);
-  ex.material.opacity=(1-lf)*.3*clamp(effSpd/22,0,1)});
+  if(isLoco){ /* v17 diesel stack smoke, load-linked */
+   var load=S?Math.max(0,(S.notch||0)-2):0;
+   ex.position.set(Math.sin(lf*6)*.35,5.1+lf*3.4,frontZ+3.2+lf*7);
+   var ls=1.1+lf*3.6;ex.scale.set(ls,ls*.8,1);
+   ex.material.color.setHex(0x555c60);
+   ex.material.opacity=(1-lf)*(.1+load*.09)*clamp(.35+effSpd/40,0,1);
+  }else{
+   ex.position.set(.95+Math.sin(lf*7)*.22,.5+lf*1.5,rearZ+.4+lf*6.5);
+   var es=.7+lf*2.6;ex.scale.set(es,es*.72,1);
+   ex.material.color.setHex(0x9aa4aa);
+   ex.material.opacity=(1-lf)*.3*clamp(effSpd/22,0,1)}});
  /* opposing train on the other track + headlight flash reply */
  applyTheme();
  landmarks.visible=(modeKey==="train"||modeKey==="manashi"||modeKey==="metro"||modeKey==="freight"||modeKey==="yard");
@@ -2600,11 +2724,11 @@ draw=function(){
   desiredPos.set(-10.6*(portrait<1?.92:1),3.9,frontZ-9.4*(portrait<1?.92:1));
   desiredLook.set(0,2.1,frontZ+6)}
  else if(modeKey==="micro"){
-  desiredPos.set(7.6*(portrait<1?.94:1),3.6,7.4*(portrait<1?.94:1));
-  desiredLook.set(-.7,1.7,-10.5)}
+  desiredPos.set(8.4*(portrait<1?.94:1),4.1,8.6*(portrait<1?.94:1));
+  desiredLook.set(-.7,1.6,-11.5)}
  else{
-  desiredPos.set(10.6*(portrait<1?.94:1),4.75,(rearZ*.6+6.2)*(portrait<1?.94:1));
-  desiredLook.set(-1.1,1.9,-14)}
+  desiredPos.set(11.8*(portrait<1?.94:1),5.6,(rearZ*.6+8.2)*(portrait<1?.94:1));
+  desiredLook.set(-1.1,1.8,-15)}
  if(cam!==lastCam&&(cam>=3||lastCam>=3)){
   camPos.copy(desiredPos);camLook.copy(desiredLook)}
  lastCam=cam;
