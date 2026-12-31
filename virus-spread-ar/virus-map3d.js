@@ -1,26 +1,45 @@
-/* موجة الفيروس — كرة عالم 3D v3 (Three.js MIT).
-   كوكب خيالي تعليمي: خامة قارات مرسومة برمجيًا (canvas equirect)، بحار متدرجة،
+/* موجة الفيروس — كرة عالم 3D v4 — خريطة حقيقية Natural Earth (ملكية عامة) (Three.js MIT).
+   كوكب خيالي تعليمي: خامة أرض حقيقية earth-real.jpg مرسومة من بيانات Natural Earth 1:50m حدود دول (241 دولة) عبر world-atlas، بحار متدرجة،
    سحب دوّارة، غلاف جوي فرينل، إضاءة شمس بحد فاصل، علامات مدن مضيئة وأقواس
    مسارات وانتشار مرئي. لا بيانات حقيقية ولا تفاصيل ممرض. طبقة عرض فقط:
    لا تغيّر منطق اللعب ولا الحفظ؛ لمس مدينة يمرّر للخريطة الأصلية. */
 (function(){
 "use strict";
-var api={ready:false,frames:0,error:"",cities:0,infected:0,version:3,globe:true,assets:false};
+var api={ready:false,frames:0,error:"",cities:0,infected:0,version:4,globe:true,assets:false};
 window.__virus3d=api;
 function fail(m){api.error=String(m||"webgl");var w=document.getElementById("virus3dWrap");if(w)w.style.display="none";}
 if(!window.THREE){fail("no-three");return;}
 var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-var DEFS=[['ميناء النور',16,28,9],['واحة الرمال',29,37,6],['عاصمة الزجاج',44,19,22],['مدينة المطر',36,11,12],
-['هضبة الرياح',56,23,8],['ساحل المرجان',65,40,11],['مدينة الضباب',29,7,14],['وادي الأنهار',49,42,16],
-['جزيرة النخيل',76,50,5],['ميناء الجليد',15,8,7],['مدينة الأسواق',38,34,18],['قمة السحاب',60,14,6],
-['دلتا الخضرة',71,30,15],['مدينة الفجر',81,26,13],['خليج اللؤلؤ',88,42,9],['سهول القمح',26,52,10],
-['مدينة الحديد',37,58,12],['غابة الأمطار',50,64,8],['مدينة النجوم',63,64,14],['ساحل العواصف',79,66,7],
-['واحة الثلج',91,15,5],['مدينة العبور',58,52,17],['ميناء الشمس',12,66,8],['جزيرة الغروب',92,72,4]];
+var DEFS=[
+['ميناء النور',16,28,9,31.24,30.06,'القاهرة'],
+['واحة الرمال',29,37,6,46.68,24.71,'الرياض'],
+['عاصمة الزجاج',44,19,22,28.98,41.01,'إسطنبول'],
+['مدينة المطر',36,11,12,-0.13,51.51,'لندن'],
+['هضبة الرياح',56,23,8,37.62,55.76,'موسكو'],
+['ساحل المرجان',65,40,11,72.88,19.08,'مومباي'],
+['مدينة الضباب',29,7,14,2.35,48.86,'باريس'],
+['وادي الأنهار',49,42,16,44.36,33.31,'بغداد'],
+['جزيرة النخيل',76,50,5,106.85,-6.21,'جاكرتا'],
+['ميناء الجليد',15,8,7,-21.94,64.15,'ريكيافيك'],
+['مدينة الأسواق',38,34,18,55.27,25.2,'دبي'],
+['قمة السحاب',60,14,6,116.4,39.9,'بكين'],
+['دلتا الخضرة',71,30,15,90.41,23.81,'دكا'],
+['مدينة الفجر',81,26,13,139.69,35.69,'طوكيو'],
+['خليج اللؤلؤ',88,42,9,151.21,-33.87,'سيدني'],
+['سهول القمح',26,52,10,3.39,6.45,'لاغوس'],
+['مدينة الحديد',37,58,12,28.05,-26.2,'جوهانسبرغ'],
+['غابة الأمطار',50,64,8,-46.63,-23.55,'ساو باولو'],
+['مدينة النجوم',63,64,14,-74.01,40.71,'نيويورك'],
+['ساحل العواصف',79,66,7,-118.24,34.05,'لوس أنجلوس'],
+['واحة الثلج',91,15,5,126.98,37.57,'سيول'],
+['مدينة العبور',58,52,17,67.0,24.86,'كراتشي'],
+['ميناء الشمس',12,66,8,18.42,-33.92,'كيب تاون'],
+['جزيرة الغروب',92,72,4,174.76,-36.85,'أوكلاند']];
 var LINKS=[[0,1],[0,9],[1,10],[10,2],[2,6],[6,9],[2,4],[4,11],[11,20],[2,7],[7,12],[12,13],[13,20],[13,14],
 [5,8],[8,14],[5,12],[7,21],[21,18],[18,19],[19,23],[3,6],[3,2],[15,16],[16,17],[17,18],[15,22],[22,16],
 [0,15],[1,15],[10,7],[21,5],[18,5],[12,21],[4,7],[9,3],[22,19],[8,23],[14,20],[6,10]];
 var R=5;
-function lonLat(d){return [(d[1]-50)*2.1,(42-d[2])*1.45];} /* درجات */
+function lonLat(d){return [d[4],d[5]];} /* خط طول/عرض حقيقي للمدينة المرساة */
 function latLon(d){
   var ll=lonLat(d),lon=ll[0]*Math.PI/180,lat=ll[1]*Math.PI/180;
   return new THREE.Vector3(R*Math.cos(lat)*Math.sin(lon),R*Math.sin(lat),R*Math.cos(lat)*Math.cos(lon));
@@ -139,7 +158,7 @@ function init(){
    '<button type="button" id="virus3dFull" aria-label="ملء الشاشة" style="'+btnCss+'">⛶</button>'+
    '<button type="button" id="virus3dToggle" aria-pressed="true" style="'+btnCss+'">إخفاء 3D</button></span></div>'+
    '<div id="virus3dHost" style="position:relative;height:min(58dvh,520px);min-height:340px;touch-action:pan-y"></div>'+
-   '<div id="virus3dInfo" style="padding:6px 12px;color:#bfe3f5;font-size:12.5px">اسحب لتدوير الكوكب · المس مدينة لتفاصيلها · التوهج الأحمر = إصابات، الحلقة النابضة = موجة، الأقواس = مسارات · كوكب خيالي تعليمي</div>';
+   '<div id="virus3dInfo" style="padding:6px 12px;color:#bfe3f5;font-size:12.5px">اسحب لتدوير الكوكب · المس مدينة لتفاصيلها · التوهج الأحمر = إصابات، الحلقة النابضة = موجة، الأقواس = مسارات · خريطة حقيقية: Natural Earth (ملكية عامة) · مدن اللعبة على مواقع مدن حقيقية</div>';
   mapWrap.parentNode.insertBefore(wrap,mapWrap);
   var host=document.getElementById("virus3dHost"),info=document.getElementById("virus3dInfo");
   var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){fail(e);return;}
@@ -149,19 +168,27 @@ function init(){
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
   renderer.domElement.style.cssText="display:block;width:100%;height:100%";
   renderer.domElement.setAttribute("role","img");
-  renderer.domElement.setAttribute("aria-label","كرة عالم ثلاثية الأبعاد لمدن خيالية وانتشار مرئي تعليمي");
+  renderer.domElement.setAttribute("aria-label","كرة عالم ثلاثية الأبعاد بخريطة حقيقية وانتشار مرئي تعليمي");
   host.appendChild(renderer.domElement);
   var scene=new THREE.Scene();
   var camera=new THREE.PerspectiveCamera(42,1,.1,160);camera.position.set(0,1.6,14.6);camera.lookAt(0,0,0);
   scene.add(new THREE.HemisphereLight(0xd8f0ff,0x14324a,1.05));
   var sun=new THREE.DirectionalLight(0xfff2dd,3.4);sun.position.set(10,4.5,7);scene.add(sun);
   var rim=new THREE.DirectionalLight(0x3fa9e0,.8);rim.position.set(-9,2,-7);scene.add(rim);
-  var world=new THREE.Group();world.rotation.x=.16;scene.add(world);
+  var world=new THREE.Group();world.rotation.x=.16;world.rotation.y=-31.24*Math.PI/180;scene.add(world);
+  api.face=function(lon,lat){world.rotation.y=-lon*Math.PI/180;
+    world.rotation.x=Math.max(-.75,Math.min(.85,(lat||0)*Math.PI/180*.55));return world.rotation.y;};
   /* الكوكب */
   var tex=planetTexture();
-  var planet=new THREE.Mesh(new THREE.SphereGeometry(R,72,48),
-    new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.6,
-      roughness:.62,metalness:.04}));
+  var planetMat=new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.6,
+    roughness:.62,metalness:.04});
+  var planet=new THREE.Mesh(new THREE.SphereGeometry(R,72,48),planetMat);
+  planet.rotation.y=-Math.PI/2; /* محاذاة خط طول الخامة مع علامات المدن */
+  new THREE.TextureLoader().load("earth-real.jpg",function(t){
+    t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+    planetMat.map=t;planetMat.bumpMap=t;planetMat.needsUpdate=true;
+    api.realMap=true;api.mapSource="Natural Earth 1:50m (public domain) via world-atlas";
+  },undefined,function(){api.realMap=false;});
   world.add(planet);
   /* سحب */
   var clouds=new THREE.Mesh(new THREE.SphereGeometry(R*1.018,56,38),
@@ -201,7 +228,7 @@ function init(){
     ring.position.copy(n.clone().multiplyScalar(R*1.015));
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
     world.add(ring);rings.push(ring);
-    if(d[3]>=14){var lb=labelSprite(d[0]);
+    if(d[3]>=14){var lb=labelSprite(d[6]);
       lb.position.copy(n.clone().multiplyScalar(R*1.13));world.add(lb);}
   });
   api.cities=DEFS.length;
@@ -282,7 +309,7 @@ function init(){
     }
     if(!hit)return;
     var id=hit.object.userData.id,c=gameCities()[id];
-    info.textContent="📍 "+hit.object.userData.name+
+    info.textContent="📍 "+hit.object.userData.name+" ("+DEFS[id][6]+")"+
       (c&&c.inf>10?" — إصابات مرصودة في المحاكاة":" — لا إصابات مرصودة بعد")+
       (c&&c.closed?" · مغلقة احترازيًا":"");
     var cv=document.getElementById("map");
