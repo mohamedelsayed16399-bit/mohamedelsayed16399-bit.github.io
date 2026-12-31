@@ -1,7 +1,7 @@
 /* ملعب SW — إصلاح 2026-12-27: بلا تخزين زائد.
    لا config.js (Firebase غير مستخدم في الصفحة) ولا games*.js/app.js القديمة
    ولا daily-muslim-app.svg (404، اندمج في مسبحة النور). */
-const CACHE = "playhub-ar-v51-tc23";
+const CACHE = "playhub-ar-v52-tc24";
 const PREFIX = "playhub-ar-";
 const CORE = ["./", "index.html", "manifest.json", "manifest.webmanifest",
   "icon.svg", "icon-192.png", "icon-512.png", "install.js",
