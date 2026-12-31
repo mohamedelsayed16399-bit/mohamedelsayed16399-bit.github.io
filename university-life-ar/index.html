@@ -2228,6 +2228,10 @@ function loop(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
     if(Math.hypot(n.x-player.x,n.y-player.y)>700){n.x=player.x+44;n.y=player.y+30}
     tx=player.x-46;ty=player.y+34;
     const pd=Math.hypot(tx-n.x,ty-n.y);sp=pd>180?430:pd>90?265:170;
+    const nowMs=performance.now();
+    if(pd>120){if(!n._escortWatch||Math.hypot(n.x-n._escortWatch.x,n.y-n._escortWatch.y)>30)n._escortWatch={x:n.x,y:n.y,at:nowMs};
+     else if(nowMs-n._escortWatch.at>2500){n.x=player.x+44;n.y=player.y+30;n._escortWatch=null}}
+    else n._escortWatch=null;
     if(typeof avoidWaypoint==='function'){const wp=avoidWaypoint(n.x,n.y,tx,ty);
      if(wp&&Math.hypot(wp.x-n.x,wp.y-n.y)>10){tx=wp.x;ty=wp.y;window.__v16Avoid=(window.__v16Avoid||0)+1;
       S.avoidSteps=Math.min(99999,(S.avoidSteps||0)+1);
