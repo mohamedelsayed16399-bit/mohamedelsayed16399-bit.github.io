@@ -4384,7 +4384,10 @@ function avoidObstacles(n,x,y){let px=x,py=y,pushed=false;
  if(typeof TREES!=='undefined')for(const tr of TREES){
   if(Math.abs(tr.x-px)>70||Math.abs(tr.y-py)>70)continue;
   pushOut(tr.x,tr.y,26*(tr.s||1)+10)}
- if(pushed&&typeof insideBuilding==='function'&&insideBuilding(px,py,4)){px=x;py=y;pushed=false}
+ if(pushed&&typeof insideBuilding==='function'&&insideBuilding(px,py,4)){let fixed=false;
+  for(let k=0;k<8&&!fixed;k++){const a=k*Math.PI/4,cx2=x+Math.cos(a)*42,cy2=y+Math.sin(a)*42;
+   if(!insideBuilding(cx2,cy2,4)){px=cx2;py=cy2;fixed=true}}
+  if(!fixed){px=x;py=y;pushed=false}}
  if(pushed){if(!n._obAt||performance.now()-n._obAt>500){n._obAt=performance.now();
    window.__v19Obstacle=(window.__v19Obstacle||0)+1;
    if(S){S.obstacleAvoid=Math.min(99999,(S.obstacleAvoid||0)+1);
