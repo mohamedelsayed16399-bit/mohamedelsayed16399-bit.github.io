@@ -319,7 +319,7 @@ html.w3d-on #cv{visibility:hidden!important}
   <h2>مدينة الوقت — كل شيء يُشترى بالوقت</h2>
   <p>لا نقود هنا: كل شيء يُدفع من <b style="color:#67e8f9">عدّاد عمرك</b>، والعمل والتجارة يكسبانك عمرًا. <span style="color:#fca5a5;font-weight:700">الصفر يعني الموت.</span> تبدأ بـ<b>٥ أيام</b> — عِش سنة وابنِ إرثًا!</p>
   <div class="goalCard" id="firstGoal">🎯 <b>هدفك: أول لقمة</b> — <span>امشِ إلى 🍽️ مطعم الشبعان واضغط «تفاعل» وكُل (المؤشر أعلى الشاشة يرشدك)</span></div>
-  <p style="font-size:13px;color:#a5f3fc">النسخة المطورة ٢٣ — إصلاح مقياس اللاعب والمباني والكاميرا والواجهة بعد لقطة المالك، وشخصيات Meshy. وقبلها ٢٢ — المباني العشرون كلها صارت بغرفتين تُدخلان من الداخل (أضيفت غرف ثانية للأناقة والمصنع والزقاق والشرطة والبورصة والتأمين والعقارات والسيارات) تمشي وتتحدث وتنجز مهامها، وبعد مدينة الضحى مسار «مدينة العصر» بأربع محطات تتفرع حسب نهاية ضحاك، وفحص لمس حي من الإعدادات. حفظك القديم يُرحَّل دون فقدان.</p>
+  <p style="font-size:13px;color:#a5f3fc">النسخة المطورة ٢٤ — أرض وشوارع مضيئة لا تسودّ أبدًا</p>
   <button class="bigBtn" id="startBtn">▶ ابدأ الحياة</button>
   <button class="bigBtn hidden" id="contBtn">↩ أكمل من حيث توقفت</button>
   <button class="bigBtn" id="apkBtn">📲 ثبّت التطبيق على موبايلك</button>
@@ -5140,7 +5140,7 @@ if(window.Shared3D){Shared3D.env(scene,renderer,CFG.envKind||'day',0.55,false);S
 scene.fog=new THREE.Fog(SKY.getHex(),70,190);
 var camera=new THREE.PerspectiveCamera(62,1,0.1,420);
 
-var hemi=new THREE.HemisphereLight(0xcfe8ff,0x6a7a52,1.1); scene.add(hemi);
+var hemi=new THREE.HemisphereLight(0xcfe8ff,0x7d9a5e,1.25); scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,2.1);
 sun.position.set(38,55,24); sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
@@ -5158,6 +5158,56 @@ function M(color,rough){ var k=color+'_'+(rough||0.85); if(!matCache[k]) matCach
 var PM={};
 function pmat(name,color,rx,ry){ if(!window.Shared3D) return M(color||0xffffff,0.95);
   var k=name+rx+'x'+ry+(color||''); if(!PM[k]) PM[k]=Shared3D.mat(name,color==null?0xffffff:color,rx,ry); return PM[k]; }
+/* v24: خامات أرض محلية مرسومة داخل اللعبة — لا تسودّ أبدًا بانتظار تحميل خارجي */
+var GM={};
+function gtex(kind){
+  var c=document.createElement('canvas'); c.width=c.height=256;
+  var x=c.getContext('2d'); var seed=kind.length*7919+13;
+  function R(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+  function speck(n,cols,sz){for(var i=0;i<n;i++){x.fillStyle=cols[(R()*cols.length)|0];
+    x.fillRect(R()*256,R()*256,1+R()*sz,1+R()*sz);}}
+  if(kind==='grass'){
+    x.fillStyle='#4e9a3d'; x.fillRect(0,0,256,256);
+    for(var i=0;i<26;i++){x.fillStyle=i%2?'rgba(46,125,50,.35)':'rgba(124,179,66,.30)';
+      x.beginPath();x.ellipse(R()*256,R()*256,18+R()*42,10+R()*26,R()*3,0,7);x.fill();}
+    speck(5200,['#3d7d2e','#5cab45','#6fbf52','#2f6624','#86c95e'],3);
+    x.strokeStyle='rgba(30,90,30,.5)';x.lineWidth=1;
+    for(var j=0;j<700;j++){var gx=R()*256,gy=R()*256;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+(R()*4-2),gy-3-R()*5);x.stroke();}
+  }else if(kind==='asphalt'){
+    x.fillStyle='#4a4f57'; x.fillRect(0,0,256,256);
+    speck(6500,['#3c4046','#565c64','#62686f','#33373d','#6b7178'],2.4);
+    x.strokeStyle='rgba(30,32,36,.35)';
+    for(var k=0;k<9;k++){x.beginPath();var cx=R()*256,cy=R()*256;x.moveTo(cx,cy);
+      for(var q=0;q<5;q++){cx+=R()*36-18;cy+=R()*36-18;x.lineTo(cx,cy);}x.stroke();}
+  }else if(kind==='pavement'){
+    x.fillStyle='#c9c2b4'; x.fillRect(0,0,256,256);
+    speck(2600,['#bdb4a2','#d6cfbf','#b0a68f','#e0d9c9'],2.6);
+    x.strokeStyle='rgba(105,98,84,.85)';x.lineWidth=4;
+    for(var t=0;t<=256;t+=64){x.beginPath();x.moveTo(t,0);x.lineTo(t,256);x.stroke();
+      x.beginPath();x.moveTo(0,t);x.lineTo(256,t);x.stroke();}
+  }else{ /* cobble */
+    x.fillStyle='#8a7a5f'; x.fillRect(0,0,256,256);
+    var cols=['#d9c39a','#cbb489','#e4d0a8','#bfa77e','#d2ba90'];
+    for(var ry=0;ry<6;ry++)for(var rx2=0;rx2<6;rx2++){
+      x.fillStyle=cols[(R()*cols.length)|0];
+      var px=rx2*43+3+(ry%2?8:0),py=ry*43+3;
+      x.beginPath();x.ellipse(px+19,py+19,19,17,0,0,7);x.fill();
+      x.fillStyle='rgba(255,246,220,.35)';
+      x.beginPath();x.ellipse(px+13,py+12,8,5,-.6,0,7);x.fill();}
+    speck(1400,['#a08a64','#e8d8b2'],2);
+  }
+  var t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=4; return t;
+}
+function gmat(kind,rx,ry){
+  var k=kind+'_'+rx+'x'+ry; if(GM[k])return GM[k];
+  var t=gtex(kind); t.repeat.set(rx||1,ry||1);
+  var m=new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,
+    emissiveIntensity:0.34,roughness:0.96,metalness:0});
+  GM[k]=m; return m;
+}
 function decorM(name,x,y,z,scale,ry,parent){ if(!window.Shared3D) return;
   Shared3D.model(name,function(g){g.position.set(x,y||0,z);g.scale.set(scale,scale,scale);g.rotation.y=ry||0;(parent||scene).add(g);}); }
 var geoCache={};
@@ -5197,22 +5247,22 @@ function iconSprite(emoji,scale){
 }
 
 /* الأرض والشوارع والساحة */
-var ground=new THREE.Mesh(new THREE.CircleGeometry(150,48),pmat('grass',0xffffff,46,46));
+var ground=new THREE.Mesh(new THREE.CircleGeometry(150,48),gmat('grass',46,46));
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
-var plaza=new THREE.Mesh(new THREE.CircleGeometry(13,40),pmat('cobble',0xf2e4c4,9,9));
+var plaza=new THREE.Mesh(new THREE.CircleGeometry(13,40),gmat('cobble',9,9));
 plaza.rotation.x=-Math.PI/2; plaza.position.y=0.02; plaza.receiveShadow=true; scene.add(plaza);
 var plazaRing=new THREE.Mesh(new THREE.RingGeometry(12.4,13,40),M(CFG.accent||0xff5d8f,0.8));
 plazaRing.rotation.x=-Math.PI/2; plazaRing.position.y=0.035; scene.add(plazaRing);
 function road(x,z,len,rot){
   var g=new THREE.Group(); g.position.set(x,0.03,z); g.rotation.y=rot; scene.add(g);
-  var r=new THREE.Mesh(new THREE.PlaneGeometry(7.4,len),pmat('asphalt',0xffffff,2,len/7));
+  var r=new THREE.Mesh(new THREE.PlaneGeometry(7.4,len),gmat('asphalt',2,len/7));
   r.rotation.x=-Math.PI/2; r.receiveShadow=true; g.add(r);
   for(var i=-len/2+4;i<len/2-2;i+=8){
     var d=new THREE.Mesh(new THREE.PlaneGeometry(0.32,2),M(0xf5eeda,0.9));
     d.rotation.x=-Math.PI/2; d.position.set(0,0.012,i); g.add(d);
   }
   [-3.55,3.55].forEach(function(sx){
-    var sw=new THREE.Mesh(new THREE.PlaneGeometry(0.5,len),pmat('pavement',0xffffff,0.4,len/4));
+    var sw=new THREE.Mesh(new THREE.PlaneGeometry(0.5,len),gmat('pavement',0.4,len/4));
     sw.rotation.x=-Math.PI/2; sw.position.set(sx,0.01,0); sw.receiveShadow=true; g.add(sw);
   });
   return g;
@@ -5869,8 +5919,8 @@ function updateLight(t){
     dayF=Math.max(0.12,Math.min(1,Math.sin((h-6)/12*Math.PI)*1.25));
     if(h<5.5||h>19.5) dayF=0.14;
   }
-  sun.intensity=0.35+1.85*dayF;
-  hemi.intensity=0.38+0.62*dayF;
+  sun.intensity=0.6+1.7*dayF;
+  hemi.intensity=0.62+0.55*dayF;
   var bg=SKY_DUSK.clone().lerp(SKY,dayF);
   scene.background.copy(bg); scene.fog.color.copy(bg);
   lampHeads.forEach(function(hd){ hd.material.emissiveIntensity=0.25+(1-dayF)*1.6; });
