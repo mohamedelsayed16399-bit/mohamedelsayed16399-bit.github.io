@@ -5,7 +5,7 @@
    لا تغيّر منطق اللعب ولا الحفظ؛ لمس مدينة يمرّر للخريطة الأصلية. */
 (function(){
 "use strict";
-var api={ready:false,frames:0,error:"",cities:0,infected:0,version:4,globe:true,assets:false};
+var api={ready:false,frames:0,error:"",cities:0,infected:0,version:5,globe:true,declutter:true,assets:false};
 window.__virus3d=api;
 function fail(m){api.error=String(m||"webgl");var w=document.getElementById("virus3dWrap");if(w)w.style.display="none";}
 if(!window.THREE){fail("no-three");return;}
@@ -143,7 +143,7 @@ function labelSprite(text){
   x.fillStyle="#f2faff";x.fillText(text,160,36);
   var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
-  s.scale.set(1.55,.35,1);return s;
+  s.scale.set(1.28,.29,1);return s;
 }
 function init(){
   var mapWrap=document.getElementById("mapWrap");if(!mapWrap||document.getElementById("virus3dWrap"))return;
@@ -158,7 +158,7 @@ function init(){
    '<button type="button" id="virus3dFull" aria-label="ملء الشاشة" style="'+btnCss+'">⛶</button>'+
    '<button type="button" id="virus3dToggle" aria-pressed="true" style="'+btnCss+'">إخفاء 3D</button></span></div>'+
    '<div id="virus3dHost" style="position:relative;height:min(58dvh,520px);min-height:340px;touch-action:pan-y"></div>'+
-   '<div id="virus3dInfo" style="padding:6px 12px;color:#bfe3f5;font-size:12.5px">اسحب لتدوير الكوكب · المس مدينة لتفاصيلها · التوهج الأحمر = إصابات، الحلقة النابضة = موجة، الأقواس = مسارات · خريطة حقيقية: Natural Earth (ملكية عامة) · مدن اللعبة على مواقع مدن حقيقية</div>';
+   '<div id="virus3dInfo" style="padding:6px 12px;color:#bfe3f5;font-size:12.5px">اسحب لتدوير الكوكب · المس مدينة لتفاصيلها · 🔴 توهج أحمر = إصابات · ⭕ حلقة نابضة = موجة · 〰️ أقواس = مسارات سفر · خريطة حقيقية Natural Earth (ملكية عامة)</div>';
   mapWrap.parentNode.insertBefore(wrap,mapWrap);
   var host=document.getElementById("virus3dHost"),info=document.getElementById("virus3dInfo");
   var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){fail(e);return;}
@@ -212,7 +212,7 @@ function init(){
   var stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xd6ecff,size:.16,transparent:true,opacity:.9}));
   scene.add(stars);
   /* علامات المدن: نقطة مضيئة + توهج + حلقة موجة */
-  var markers=[],glows=[],rings=[],pulses=[];
+  var markers=[],glows=[],rings=[],pulses=[],labels=[];
   DEFS.forEach(function(d,i){
     var p=latLon(d),n=p.clone().normalize();
     var dot=new THREE.Mesh(new THREE.SphereGeometry(.075+Math.sqrt(d[3])*.012,14,10),
@@ -228,8 +228,10 @@ function init(){
     ring.position.copy(n.clone().multiplyScalar(R*1.015));
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
     world.add(ring);rings.push(ring);
-    if(d[3]>=14){var lb=labelSprite(d[6]);
-      lb.position.copy(n.clone().multiplyScalar(R*1.13));world.add(lb);}
+    var lb=labelSprite(d[6]);
+    lb.position.copy(n.clone().multiplyScalar(R*1.13));
+    lb.visible=d[3]>=17; /* أسماء أوروبا أقل ازدحامًا: الكبرى فقط، والمصابة تظهر عند إصابتها */
+    world.add(lb);labels.push(lb);
   });
   api.cities=DEFS.length;
   /* أقواس المسارات بتدرج لوني + نبضات */
@@ -270,6 +272,7 @@ function init(){
         glow.scale.set(.85,.85,1);glow.material.opacity=.55;
         dot.material.color.setHex(0xffe9b0);
       }
+      if(labels[i])labels[i].visible=DEFS[i][3]>=17||sick;
       rings[i].userData.on=sick;
       if(!sick)rings[i].material.opacity=0;
     });
