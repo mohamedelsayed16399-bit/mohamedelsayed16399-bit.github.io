@@ -159,6 +159,17 @@ body.hc #waveLine,body.hc #tripleLine{background:#000;border:2px solid #ffff00;c
 #horizonLine{background:rgba(67,20,7,.92);border:1px solid #fb923c;border-radius:12px;color:#ffedd5;font-weight:800;text-align:center}
 #quadLine{background:rgba(80,7,36,.92);border:1px solid #f472b6;border-radius:12px;color:#fce7f3;font-weight:800;text-align:center}
 body.hc #horizonLine,body.hc #quadLine{background:#000;border:2px solid #ffff00;color:#fff}
+/* v19: beyond-horizon + penta mind chips, animated dawn-train finale */
+#beyondLine{background:rgba(6,60,44,.92);border:1px solid #34d399;border-radius:12px;color:#d1fae5;font-weight:800;text-align:center}
+#pentaLine{background:rgba(49,10,101,.92);border:1px solid #a78bfa;border-radius:12px;color:#ede9fe;font-weight:800;text-align:center}
+body.hc #beyondLine,body.hc #pentaLine{background:#000;border:2px solid #ffff00;color:#fff}
+.beyondArt{width:min(420px,94vw);margin:8px auto;border-radius:16px;overflow:hidden;border:1px solid #34d399}
+.beyondTrain{animation:beyondRide 7s ease-in-out infinite}
+.beyondKite{animation:beyondSway 2.6s ease-in-out infinite}
+.beyondKid{animation:waveJump 1.1s ease-in-out infinite}
+@keyframes beyondRide{0%,100%{transform:translateX(0)}50%{transform:translateX(46px)}}
+@keyframes beyondSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion: reduce){.beyondTrain,.beyondKite,.beyondKid{animation:none}}
 .horizonArt{width:min(420px,94vw);margin:8px auto;border-radius:16px;overflow:hidden;border:1px solid #fb923c}
 .horizonBeam{transform-origin:96px 84px;animation:horizonSweep 5s ease-in-out infinite}
 .horizonBoat{animation:horizonBob 2.2s ease-in-out infinite}
@@ -205,6 +216,8 @@ body.hc #horizonLine,body.hc #quadLine{background:#000;border:2px solid #ffff00;
   <div id="waveLine" class="hidden" role="status"></div>
   <div id="quadLine" class="hidden" role="status"></div>
   <div id="horizonLine" class="hidden" role="status"></div>
+  <div id="pentaLine" class="hidden" role="status"></div>
+  <div id="beyondLine" class="hidden" role="status"></div>
   <div id="hudMore" class="hidden" role="status"></div>
   </div>
 </div>
@@ -410,7 +423,7 @@ const UPGRADES=[
  {id:'ally',name:'🤝 تدريب الرفقاء',desc:'رفقاء أقوى وأسرع إطلاقًا',max:5,base:55},
  {id:'weapon',name:'🎯 تعديل الأسلحة',desc:'أسلحة أدق وأقوى وتبديل أسرع',max:5,base:50}];
 let S=null;
-function freshState(){return{v:18,horizon:{stage:0,choices:[],points:0,done:false,title:''},quadMind:{ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0},quadMem:{quads:{},broken:0},cityWave:{stage:0,choices:[],points:0,done:false,title:''},tripleMind:{ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0},tripleMem:{triples:{},broken:0},cityEcho:{stage:0,choices:[],points:0,done:false,title:''},finale:{choice:[-1,-1,-1,-1]},comboMind:{ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0},comboMem:{pairs:{},broken:0},perfChecks:0,longDawn:{stage:0,choices:[],points:0,done:false,title:''},voiceOn:true,voiceLines:0,voiceScenes:0,bigTouch:false,hudFull:false,companion:{deployed:false,lvl:0,tactic:'assault',used:[],kills:0,heals:0,scouts:0},mirror:{ch:-1,base:{fire:0,hack:0,emp:0,dash:0,stealth:0,shield:0},adapted:[],pending:'',varied:[],broken:0,reads:0},harbor:{stage:0,choices:[],done:false,ending:''},postLife:{stage:0,choices:[],points:0,done:false,title:''},mindStoryReads:0,musicVol:.7,sfxVol:.8,envVol:.6,storyTab:'story',altBranch:{stage:0,choices:[],done:false,ending:''},decade:{stage:0,choices:[],points:0,done:false,title:''},styleEv:{choices:[],styles:[]},muted:false,quality:'auto',protoBase:null,protoClaimed:[],contrast:false,miniMap:true,season:null,seasonClaims:0,seasonDone:0,mindRecall:0,arcStage:[0,0,0],arcChoice:[[],[],[]],arcDone:0,tour:null,toursDone:0,tourStations:0,tourAt:[0,0,0],secretEnding:false,mindMemory:{style:'',runs:0,weapon:0,ending:'',kills:0,styleEv:0,altEnding:'',storyBias:''},memoryRecorded:false,branchSeen:{},sideSub:'side',chain:null,chainDone:0,chainSteps:0,chainFailed:0,chainRetryAt:0,fakeSos:0,fakeSpotted:0,ambushWaves:0,decTalk:{},decTalks:0,epilogue:{stage:0,points:0,done:false,kind:'',title:''},achFilter:'all',upgSort:'default',freeUnitSeen:false,talkStage:[0,0,0],escortDone:0,convoyDone:0,decoysHit:0,deepTalks:0,mindAlly:null,sideTab:'missions',rankBest:'',bigFont:false,hudCompact:true,ambient:true,allyRel:[12,-6,18],talkAt:[0,0,0],talkCount:0,sectorDone:0,mindOut:0,mindPlan:null,mindLog:[],allyTrust:[0,0,0],allyLog:[],decisions:{},decisionLog:[],side:null,sideDone:0,sideFailed:0,tactic:'',tacticLog:[],chapter:0,scrap:60,cores:0,kills:0,rescued:0,hacked:0,sectorsFree:[false,false,false,false],upg:{dmg:0,armor:0,hp:0,emp:0,hack:0,spd:0,energy:0,ally:0,weapon:0},diff:1,sound:true,vol:.6,vib:true,music:true,weatherOn:true,ending:null,playSec:0,habits:{fire:0,hack:0,emp:0,dash:0,stealth:0,shield:0},weapon:0,allies:0,ambushes:0,miniBosses:0,chapterCores:0,ach:{},started:true};}
+function freshState(){return{v:19,beyond:{stage:0,choices:[],points:0,done:false,title:''},pentaMind:{ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0},pentaMem:{pentas:{},broken:0},horizon:{stage:0,choices:[],points:0,done:false,title:''},quadMind:{ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0},quadMem:{quads:{},broken:0},cityWave:{stage:0,choices:[],points:0,done:false,title:''},tripleMind:{ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0},tripleMem:{triples:{},broken:0},cityEcho:{stage:0,choices:[],points:0,done:false,title:''},finale:{choice:[-1,-1,-1,-1]},comboMind:{ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0},comboMem:{pairs:{},broken:0},perfChecks:0,longDawn:{stage:0,choices:[],points:0,done:false,title:''},voiceOn:true,voiceLines:0,voiceScenes:0,bigTouch:false,hudFull:false,companion:{deployed:false,lvl:0,tactic:'assault',used:[],kills:0,heals:0,scouts:0},mirror:{ch:-1,base:{fire:0,hack:0,emp:0,dash:0,stealth:0,shield:0},adapted:[],pending:'',varied:[],broken:0,reads:0},harbor:{stage:0,choices:[],done:false,ending:''},postLife:{stage:0,choices:[],points:0,done:false,title:''},mindStoryReads:0,musicVol:.7,sfxVol:.8,envVol:.6,storyTab:'story',altBranch:{stage:0,choices:[],done:false,ending:''},decade:{stage:0,choices:[],points:0,done:false,title:''},styleEv:{choices:[],styles:[]},muted:false,quality:'auto',protoBase:null,protoClaimed:[],contrast:false,miniMap:true,season:null,seasonClaims:0,seasonDone:0,mindRecall:0,arcStage:[0,0,0],arcChoice:[[],[],[]],arcDone:0,tour:null,toursDone:0,tourStations:0,tourAt:[0,0,0],secretEnding:false,mindMemory:{style:'',runs:0,weapon:0,ending:'',kills:0,styleEv:0,altEnding:'',storyBias:''},memoryRecorded:false,branchSeen:{},sideSub:'side',chain:null,chainDone:0,chainSteps:0,chainFailed:0,chainRetryAt:0,fakeSos:0,fakeSpotted:0,ambushWaves:0,decTalk:{},decTalks:0,epilogue:{stage:0,points:0,done:false,kind:'',title:''},achFilter:'all',upgSort:'default',freeUnitSeen:false,talkStage:[0,0,0],escortDone:0,convoyDone:0,decoysHit:0,deepTalks:0,mindAlly:null,sideTab:'missions',rankBest:'',bigFont:false,hudCompact:true,ambient:true,allyRel:[12,-6,18],talkAt:[0,0,0],talkCount:0,sectorDone:0,mindOut:0,mindPlan:null,mindLog:[],allyTrust:[0,0,0],allyLog:[],decisions:{},decisionLog:[],side:null,sideDone:0,sideFailed:0,tactic:'',tacticLog:[],chapter:0,scrap:60,cores:0,kills:0,rescued:0,hacked:0,sectorsFree:[false,false,false,false],upg:{dmg:0,armor:0,hp:0,emp:0,hack:0,spd:0,energy:0,ally:0,weapon:0},diff:1,sound:true,vol:.6,vib:true,music:true,weatherOn:true,ending:null,playSec:0,habits:{fire:0,hack:0,emp:0,dash:0,stealth:0,shield:0},weapon:0,allies:0,ambushes:0,miniBosses:0,chapterCores:0,ach:{},started:true};}
 function migrateState(raw){const base=freshState(),old=raw||{};const defUpg=Object.assign({},base.upg),defHabits=Object.assign({},base.habits);const out=Object.assign(base,old);out.upg=Object.assign(defUpg,old.upg||{});out.habits=Object.assign(defHabits,old.habits||{});out.ach=Object.assign({},old.ach||{});out.sectorsFree=Array.isArray(old.sectorsFree)?old.sectorsFree.slice(0,4):base.sectorsFree;while(out.sectorsFree.length<4)out.sectorsFree.push(false);
  out.allyTrust=Array.isArray(old.allyTrust)?old.allyTrust.slice(0,3).map(n=>clamp(+n||0,0,100)):[0,0,0];while(out.allyTrust.length<3)out.allyTrust.push(0);
  out.allyLog=Array.isArray(old.allyLog)?old.allyLog.slice(-12):[];out.decisions=(old.decisions&&typeof old.decisions==='object')?old.decisions:{};
@@ -443,7 +456,7 @@ function migrateState(raw){const base=freshState(),old=raw||{};const defUpg=Obje
  out.achFilter=['all','open','locked'].includes(old.achFilter)?old.achFilter:'all';
  out.upgSort=['default','cheap','level','name'].includes(old.upgSort)?old.upgSort:'default';
  out.freeUnitSeen=!!old.freeUnitSeen;
- const ACH_OK=['k25','k100','rescue','hack','sectors','allies','wardens','ending','side3','dec3','trust','talk3','sectorMission','mindOut','escort','convoy','expose','deepTalk','chain1','chainAll','fakeSpot','wave','epilogue','decTalk','arc1','arcAll','tour1','tourAll','secret','mindMem','seasonOp','seasonMaster','mindRecall','mindVeteran','proto1','protoAll','dodgeMaster','choirHalf','altSignal','decadeAlbum','styleEvents','signalDecade','harborPath','postLife','styleFour','mindReadsStory','mirrorRead','mirrorBreak','mirrorUnread','compDeploy','compTactics','compMax','longDawn','voiceStory','bigTouchAch','hudFullAch','cityEcho','finale1','finaleAll','comboRead','comboBreak','perfCheck','cityWave','waveTitle','tripleRead','tripleBreak','tripleUnread','horizon','horizonTitle','quadRead','quadBreak','quadUnread'];
+ const ACH_OK=['k25','k100','rescue','hack','sectors','allies','wardens','ending','side3','dec3','trust','talk3','sectorMission','mindOut','escort','convoy','expose','deepTalk','chain1','chainAll','fakeSpot','wave','epilogue','decTalk','arc1','arcAll','tour1','tourAll','secret','mindMem','seasonOp','seasonMaster','mindRecall','mindVeteran','proto1','protoAll','dodgeMaster','choirHalf','altSignal','decadeAlbum','styleEvents','signalDecade','harborPath','postLife','styleFour','mindReadsStory','mirrorRead','mirrorBreak','mirrorUnread','compDeploy','compTactics','compMax','longDawn','voiceStory','bigTouchAch','hudFullAch','cityEcho','finale1','finaleAll','comboRead','comboBreak','perfCheck','cityWave','waveTitle','tripleRead','tripleBreak','tripleUnread','horizon','horizonTitle','quadRead','quadBreak','quadUnread','beyond','beyondTitle','pentaRead','pentaBreak','pentaUnread'];
  for(const k in out.ach)if(!ACH_OK.includes(k))delete out.ach[k];
  const DEC_OK={power:['defend','armory'],medbay:['rescue','sectors'],signal:['trust','trap'],callback:['face']};
  for(const k in out.decisions){if(k==='signalFree'){if(out.decisions[k]!==true)delete out.decisions[k];}else if(!DEC_OK[k]||!DEC_OK[k].includes(out.decisions[k]))delete out.decisions[k];}
@@ -478,7 +491,7 @@ function migrateState(raw){const base=freshState(),old=raw||{};const defUpg=Obje
   out.protoClaimed=Array.isArray(old.protoClaimed)?[...new Set(old.protoClaimed.filter(x=>PROTO_IDS.includes(x)))]:[];}
  else{out.protoBase=null;out.protoClaimed=[];}
  num('envVol',0,1,.6);
- out.storyTab=['story','alt','decade','style','harbor','postlife','longdawn','echo','wave','horizon','finales','mirror','companions'].includes(old.storyTab)?old.storyTab:'story';
+ out.storyTab=['story','alt','decade','style','harbor','postlife','longdawn','echo','wave','horizon','beyond','finales','mirror','companions'].includes(old.storyTab)?old.storyTab:'story';
  const ab=(old.altBranch&&typeof old.altBranch==='object')?old.altBranch:{};
  const abChoices=Array.isArray(ab.choices)?ab.choices.filter(x=>x==='a'||x==='b').slice(0,4):[];
  const abBold=abChoices.filter(x=>x==='a').length;
@@ -607,7 +620,28 @@ function migrateState(raw){const base=freshState(),old=raw||{};const defUpg=Obje
  if(qmem.quads&&typeof qmem.quads==='object')for(const k of Object.keys(qmem.quads).slice(0,40)){
    if(quadOk(k))qmemQuads[k]=clamp(isFinite(+qmem.quads[k])?Math.floor(+qmem.quads[k]):0,0,99);}
  out.quadMem={quads:qmemQuads,broken:clamp(isFinite(+qmem.broken)?Math.floor(+qmem.broken):0,0,999)};
- out.v=18;return out;}
+ const by=(old.beyond&&typeof old.beyond==='object')?old.beyond:{};
+ let byChoices=Array.isArray(by.choices)?by.choices.filter(x=>x===0||x===1).slice(0,4):[];
+ if(!out.horizon.done)byChoices=[];
+ const byPoints=byChoices.reduce((a,c)=>a+(c===0?2:1),0);
+ out.beyond={stage:byChoices.length,choices:byChoices,points:byPoints,done:byChoices.length>=4,title:byChoices.length>=4?(byPoints>=8?'مدينة تتنفس بلا خوف':byPoints>=6?'حارس ما بعد الأفق':'فجر هادئ بعد الأفق'):''};
+ const pentaOk=k=>{if(typeof k!=='string')return false;const q=k.split('>');return q.length===5&&/^w[0-5]$/.test(q[0])&&q.slice(1).every(t=>ABIL.includes(t))&&new Set(q).size>=4;};
+ const pm=(old.pentaMind&&typeof old.pentaMind==='object')?old.pentaMind:{};
+ const pmAdapted=Array.isArray(pm.adapted)?[...new Set(pm.adapted.filter(pentaOk))].slice(0,2):[];
+ let pmPending=pentaOk(pm.pending)&&pmAdapted.includes(pm.pending)?pm.pending:'';
+ const pmParts=pmPending?pmPending.split('>'):[];
+ const pmVaried=pmPending&&Array.isArray(pm.varied)?[...new Set(pm.varied.filter(x=>TOK.includes(x)&&!pmParts.includes(x)))].slice(0,2):[];
+ const pmReads=clamp(isFinite(+pm.reads)?Math.floor(+pm.reads):0,0,999);
+ out.pentaMind={ch:clamp(isFinite(+pm.ch)?Math.floor(+pm.ch):-1,-1,4),
+   seq:Array.isArray(pm.seq)?pm.seq.filter(x=>TOK.includes(x)).slice(-24):[],
+   adapted:pmAdapted,pending:pmPending,varied:pmVaried,reads:pmReads,
+   broken:Math.min(pmReads,clamp(isFinite(+pm.broken)?Math.floor(+pm.broken):0,0,999))};
+ const pmem=(old.pentaMem&&typeof old.pentaMem==='object')?old.pentaMem:{};
+ const pmemPentas={};
+ if(pmem.pentas&&typeof pmem.pentas==='object')for(const k of Object.keys(pmem.pentas).slice(0,40)){
+   if(pentaOk(k))pmemPentas[k]=clamp(isFinite(+pmem.pentas[k])?Math.floor(+pmem.pentas[k]):0,0,99);}
+ out.pentaMem={pentas:pmemPentas,broken:clamp(isFinite(+pmem.broken)?Math.floor(+pmem.broken):0,0,999)};
+ out.v=19;return out;}
 function save(){try{localStorage.setItem('robotInvasionArV1',JSON.stringify(S));}catch(e){}}
 function load(){try{const r=localStorage.getItem('robotInvasionArV1');if(r){S=migrateState(JSON.parse(r));return true;}}catch(e){}S=freshState();return false;}
 const hadSave=load();
@@ -667,7 +701,7 @@ function setupChapter(){
  if(ch===2&&S.decisions.power==='armory'){S.branchSeen.power=true;spawnRobot('sniper',700,700);spawnRobot('sniper',1700,1700);toast('🔫 فرع قرارك: ترسانة أثقل… لكن الحي مظلم وقناصة العقل يتربصون');}
  if(ch===3&&S.decisions.medbay==='rescue'){clinic={x:600,y:1620};S.branchSeen.medbay=true;toast('🏥 فرع قرارك: عيادة ميدانية عند قبة الجامعة تعالجك إن اقتربت');}
  if(ch===3&&S.decisions.medbay==='sectors'){S.branchSeen.medbay=true;spawnRobot('heavy',1200,900);spawnRobot('repair',1350,1050);toast('🗺 فرع قرارك: تقدم سريع… وحراسة أشد حول النوى');}
- ensureMirror();updateMirrorLine();ensureCombo();updateComboLine();updateEchoLine();ensureTriple();updateTripleLine();updateWaveLine();ensureQuad();updateQuadLine();updateHorizonLine();compDrone=null;ensureCompanion();updateCompLine();checkMindAlly();restoreSideActors();
+ ensureMirror();updateMirrorLine();ensureCombo();updateComboLine();updateEchoLine();ensureTriple();updateTripleLine();updateWaveLine();ensureQuad();updateQuadLine();updateHorizonLine();ensurePenta();updatePentaLine();updateBeyondLine();compDrone=null;ensureCompanion();updateCompLine();checkMindAlly();restoreSideActors();
  epilogueMode=false;waveT=0;fakeWarned=false;
  spawnFakeSos(ch);spawnFreeUnit(ch);maybeStartChain();updateChainLine();updateArcLine();
  dying=[];
@@ -734,7 +768,12 @@ function checkAch(){const A=S.ach||(S.ach={});const unlock=(id,msg)=>{if(!A[id])
  if(S.horizon&&S.horizon.done&&(S.horizon.points||0)>=8)unlock('horizonTitle','أفق لا ينطفئ: أكملت أفق المدينة بثماني نقاط كاملة');
  if(S.quadMind&&(S.quadMind.reads||0)>=1)unlock('quadRead','العقل يقرأ إيقاعك الرباعي: سلاح وثلاث قدرات بترتيب واحد');
  if(S.quadMind&&(S.quadMind.broken||0)>=1)unlock('quadBreak','كسرت الإيقاع الرباعي بتنويع أفعالك خارجه');
- if(S.quadMind&&(S.quadMind.broken||0)>=3)unlock('quadUnread','إيقاع رباعي لا يُقرأ: كسرته ثلاث مرات');}
+ if(S.quadMind&&(S.quadMind.broken||0)>=3)unlock('quadUnread','إيقاع رباعي لا يُقرأ: كسرته ثلاث مرات');
+ if(S.beyond&&S.beyond.done)unlock('beyond','ما بعد الأفق: أكملت محطات مدينة تتنفس الأربع');
+ if(S.beyond&&S.beyond.done&&(S.beyond.points||0)>=8)unlock('beyondTitle','مدينة تتنفس بلا خوف: أكملت ما بعد الأفق بثماني نقاط كاملة');
+ if(S.pentaMind&&(S.pentaMind.reads||0)>=1)unlock('pentaRead','العقل يقرأ إيقاعك الخماسي: سلاح وأربع قدرات بترتيب واحد');
+ if(S.pentaMind&&(S.pentaMind.broken||0)>=1)unlock('pentaBreak','كسرت الإيقاع الخماسي بتنويع أفعالك خارجه');
+ if(S.pentaMind&&(S.pentaMind.broken||0)>=3)unlock('pentaUnread','إيقاع خماسي لا يُقرأ: كسرته ثلاث مرات');}
 
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -830,8 +869,10 @@ function legacyScore(){
  parts.triple=Math.min(12,((S.tripleMind&&S.tripleMind.broken)||0)*6);
  parts.horizon=Math.min(16,((S.horizon&&S.horizon.points)||0)*2);
  parts.quad=Math.min(12,((S.quadMind&&S.quadMind.broken)||0)*6);
+ parts.beyond=Math.min(16,((S.beyond&&S.beyond.points)||0)*2);
+ parts.penta=Math.min(12,((S.pentaMind&&S.pentaMind.broken)||0)*6);
  const total=Object.values(parts).reduce((a,b)=>a+b,0);
- return{total,parts,rank:(total>=880&&parts.proto>=24&&parts.alt>=24&&parts.decade>=12&&parts.styleEv>=24&&parts.harbor>=30&&parts.postLife>=12&&parts.mirror>=12&&parts.companion>=14&&parts.longDawn>=12&&parts.voice>=3&&parts.echo>=12&&parts.finale>=9&&parts.combo>=8&&parts.cityWave>=12&&parts.triple>=12&&parts.horizon>=12&&parts.quad>=12)?'S':total>=300?'A':total>=200?'B':total>=110?'C':'D'};
+ return{total,parts,rank:(total>=908&&parts.proto>=24&&parts.alt>=24&&parts.decade>=12&&parts.styleEv>=24&&parts.harbor>=30&&parts.postLife>=12&&parts.mirror>=12&&parts.companion>=14&&parts.longDawn>=12&&parts.voice>=3&&parts.echo>=12&&parts.finale>=9&&parts.combo>=8&&parts.cityWave>=12&&parts.triple>=12&&parts.horizon>=12&&parts.quad>=12&&parts.beyond>=12&&parts.penta>=12)?'S':total>=300?'A':total>=200?'B':total>=110?'C':'D'};
 }
 function newSideMission(){
  const pool=SIDE_POOL.filter(m=>(m.ally===undefined||(S.allies||0)>m.ally)&&!(S.side&&S.side.kind===m.kind&&S.side.type===(m.type||'')&&S.side.sector===(m.sector===undefined?null:m.sector)&&S.side.ally===(m.ally===undefined?null:m.ally)));
@@ -1359,13 +1400,13 @@ function maybeDecision(ch){
 }
 function exportSave(){
  try{const raw=JSON.stringify(S);let sum=0;for(let i=0;i<raw.length;i++)sum=(sum+raw.charCodeAt(i)*(i+1))%100000;
- const code='RI18.'+btoa(unescape(encodeURIComponent(raw)))+'.'+sum;
+ const code='RI19.'+btoa(unescape(encodeURIComponent(raw)))+'.'+sum;
  $('saveCode').value=code;$('saveCode').select();
  if(navigator.clipboard)navigator.clipboard.writeText(code).catch(()=>{});
  toast('📋 تم إنشاء كود الحفظ ونسخه إن أمكن');}catch(e){toast('تعذر إنشاء الكود');}
 }
 function importSave(){
- try{let code=$('saveCode').value.trim();const _m=code.match(/^RI(18|17|16|15|14|13|12|11|10|[2-9])\./);if(_m)code=code.slice(_m[0].length);const parts=code.split('.');if(parts.length!==2)throw 0;
+ try{let code=$('saveCode').value.trim();const _m=code.match(/^RI(19|18|17|16|15|14|13|12|11|10|[2-9])\./);if(_m)code=code.slice(_m[0].length);const parts=code.split('.');if(parts.length!==2)throw 0;
  const raw=decodeURIComponent(escape(atob(parts[0])));
  let sum=0;for(let i=0;i<raw.length;i++)sum=(sum+raw.charCodeAt(i)*(i+1))%100000;
  if(String(sum)!==parts[1])throw 0;
@@ -1425,7 +1466,7 @@ function updateMission(){
  if(epilogueMode){$('mission').textContent='🌅 الخاتمة — أول صباح في نور: امشِ إلى المنارة الذهبية ('+Math.min((S.epilogue.stage||0)+1,3)+'/٣) واختر مستقبل المدينة';return;}
  const ch=CHAPTERS[S.chapter];
  let txt=ch?('🎯 '+ch.t+' — '+ch.goal+' ('+Math.min(chapterProgress(),ch.need)+'/'+ch.need+')'):'🏆 المدينة حرة!';
- if(S.hudCompact){txt+=' '+weather.label.split(' ')[0];if(S.side)txt+=' — 📡 '+Math.min(S.side.prog,S.side.need)+'/'+S.side.need+' ⏳'+Math.ceil(S.side.left)+'ث';if(S.chain&&chainStep())txt+=' — ⛓ '+Math.min(S.chain.prog,chainStep().need)+'/'+chainStep().need;const _at=arcTarget();if(_at)txt+=' — 🌟 قوس '+ALLY_INFO[_at.ally].name.split(' ')[0]+' '+(_at.stage+1)+'/٣';if(S.tour)txt+=' — 🧭 جولة '+(S.tour.station+1)+'/٣';if(S.tactic)txt+=' — 🧠 '+S.tactic;if(S.mirror&&S.mirror.pending)txt+=' — 🪞 كسر المرآة '+((S.mirror.varied||[]).length)+'/٣';if(S.companion&&S.companion.deployed)txt+=' — 🛸 نُورَة '+COMP_TACTICS[S.companion.tactic].name;}
+ if(S.hudCompact){txt+=' '+weather.label.split(' ')[0];if(S.side)txt+=' — 📡 '+Math.min(S.side.prog,S.side.need)+'/'+S.side.need+' ⏳'+Math.ceil(S.side.left)+'ث';if(S.chain&&chainStep())txt+=' — ⛓ '+Math.min(S.chain.prog,chainStep().need)+'/'+chainStep().need;const _at=arcTarget();if(_at)txt+=' — 🌟 قوس '+ALLY_INFO[_at.ally].name.split(' ')[0]+' '+(_at.stage+1)+'/٣';if(S.tour)txt+=' — 🧭 جولة '+(S.tour.station+1)+'/٣';if(S.tactic)txt+=' — 🧠 '+S.tactic;if(S.mirror&&S.mirror.pending)txt+=' — 🪞 كسر المرآة '+((S.mirror.varied||[]).length)+'/٣';if(S.pentaMind&&S.pentaMind.pending)txt+=' — 🔷 كسر الخماسي '+((S.pentaMind.varied||[]).length)+'/٣';if(S.beyond&&S.beyond.stage&&!S.beyond.done)txt+=' — 🌿 ما بعد الأفق '+S.beyond.stage+'/٤';if(S.companion&&S.companion.deployed)txt+=' — 🛸 نُورَة '+COMP_TACTICS[S.companion.tactic].name;}
  $('mission').textContent=txt;
 }
 let toastT=null;
@@ -1451,6 +1492,7 @@ function sfx(kind,pan){sfxCount++;sfxKinds[kind]=(sfxKinds[kind]||0)+1;const bas
   else if(kind==='fanfare'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',1),i*130));}
   else if(kind==='ui')beep(700,.05,'sine',.5);
   else if(kind==='bell'){sweep(1180,1170,.7,.3,'sine');sweep(1770,1760,.45,.14,'sine');}
+  else if(kind==='dawnTrain'){[392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.26,'triangle',.9),i*150));noise(.5,900,.08,'bandpass');}
   else if(kind==='page')noise(.16,2400,.14,'bandpass');
   else if(kind==='chime'){[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.24,'triangle',.85),i*110));}
   else if(kind==='sting'){sweep(196,392,.5,.3,'sawtooth');sweep(98,196,.5,.22,'triangle');}
@@ -1537,7 +1579,7 @@ function companionTick(dt){const c=ensureCompanion();if(!c.deployed||!P)return;
 /* --- v14: HUD expanded smart fold by priority --- */
 let hudFoldSig='';
 function updateHudFold(){const box=$('hudDetails');if(!box)return;
- const prio=['mirrorLine','quadLine','tripleLine','comboLine','learned','compLine','horizonLine','waveLine','echoLine','sideLine','chainLine','arcLine','weather'];
+ const prio=['mirrorLine','pentaLine','quadLine','tripleLine','comboLine','learned','compLine','beyondLine','horizonLine','waveLine','echoLine','sideLine','chainLine','arcLine','weather'];
  const vis=prio.filter(id=>{const el=$(id);return el&&!el.classList.contains('hidden');});
  const sig=vis.join(',')+'|'+(S.hudCompact?'c':S.hudFull?'f':'x');
  for(const id of prio){const el=$(id);if(el&&el.textContent)el.title=el.textContent;}
@@ -1548,7 +1590,7 @@ function updateHudFold(){const box=$('hudDetails');if(!box)return;
  if(folded.length){more.classList.remove('hidden');more.textContent='⋯ +'+folded.length+' تفاصيل مطوية';
   more.title=folded.map(id=>$(id).textContent).join(' — ');}
  else more.classList.add('hidden');}
-function learnedCheck(action){mirrorCheck(action);comboCheck(action);tripleCheck(action);quadCheck(action);updateTactic(true);
+function learnedCheck(action){mirrorCheck(action);comboCheck(action);tripleCheck(action);quadCheck(action);pentaCheck(action);updateTactic(true);
  const h=S.habits,tot=h.fire+h.hack+h.emp+h.dash+(h.stealth||0)+(h.shield||0);if(tot<24)return;
  adaptLevel=clamp(Math.floor(tot/45),1,5);
  let msg='';
@@ -1630,7 +1672,7 @@ function showEnding(kind){
  const db=$('decadeBtn');if(db)db.onclick=()=>{S.storyTab='decade';save();renderStory('decade');showPanel('storyPanel');};
  const plb=$('postLifeBtn');if(plb)plb.onclick=()=>{S.storyTab='postlife';save();renderStory('postlife');showPanel('storyPanel');};
  const eb=$('epilogueBtn');if(eb)eb.onclick=()=>startEpilogue();
- $('againBtn').onclick=()=>{const keep={upg:S.upg,diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,allies:S.allies,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,envVol:S.envVol,storyTab:S.storyTab,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,allyTrust:S.allyTrust,rankBest:S.rankBest,achFilter:S.achFilter,upgSort:S.upgSort,mindMemory:S.mindMemory,mirror:S.mirror,companion:S.companion,longDawn:S.longDawn,cityEcho:S.cityEcho,finale:S.finale,comboMind:S.comboMind,comboMem:S.comboMem,perfChecks:S.perfChecks,cityWave:S.cityWave,tripleMind:S.tripleMind,tripleMem:S.tripleMem,horizon:S.horizon,quadMind:S.quadMind,quadMem:S.quadMem,voiceOn:S.voiceOn,voiceLines:S.voiceLines,voiceScenes:S.voiceScenes,bigTouch:S.bigTouch,hudFull:S.hudFull,hudCompact:S.hudCompact};S=freshState();Object.assign(S,keep);save();startGame(false);};
+ $('againBtn').onclick=()=>{const keep={upg:S.upg,diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,allies:S.allies,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,envVol:S.envVol,storyTab:S.storyTab,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,allyTrust:S.allyTrust,rankBest:S.rankBest,achFilter:S.achFilter,upgSort:S.upgSort,mindMemory:S.mindMemory,mirror:S.mirror,companion:S.companion,longDawn:S.longDawn,cityEcho:S.cityEcho,finale:S.finale,comboMind:S.comboMind,comboMem:S.comboMem,perfChecks:S.perfChecks,cityWave:S.cityWave,tripleMind:S.tripleMind,tripleMem:S.tripleMem,horizon:S.horizon,quadMind:S.quadMind,quadMem:S.quadMem,beyond:S.beyond,pentaMind:S.pentaMind,pentaMem:S.pentaMem,voiceOn:S.voiceOn,voiceLines:S.voiceLines,voiceScenes:S.voiceScenes,bigTouch:S.bigTouch,hudFull:S.hudFull,hudCompact:S.hudCompact};S=freshState();Object.assign(S,keep);save();startGame(false);};
 }
 function scheduleWave(kind){
  if(epilogueMode||waveT>0)return false;
@@ -2378,15 +2420,15 @@ function showPanel(id){
 function refreshMenu(){
  $('continueBtn').style.display=S.started&&(S.chapter>0||S.kills>0||S.ending)?'block':'none';
  $('continueBtn').textContent=S.ending?'▶ العب مجددًا بعد النهاية':'▶ أكمل المقاومة — '+(CHAPTERS[S.chapter]?CHAPTERS[S.chapter].t:'');
- $('menuInfo').textContent='النسخة المطورة v18: «أفق المدينة» أربع محطات بعد موجة المدينة بمشهد منارة متحرك ولقب، العقل يقرأ إيقاعك الرباعي (سلاح+ثلاث قدرات بترتيب واحد) ويحذّرك وكسره +١٢٠ خردة، وحركة أنعم بتسارع واندفاع يدفعك حتى وأنت واقف — وقبلها موجة المدينة وصدى المدينة وفجر المدينة الطويل ورفقاء الميدان نُورَة ونهاية سرية «فجر نور» — روبوتات معطلة: '+S.kills+' — أهالٍ منقذون: '+S.rescued+' — رفقاء: '+(S.allies||0)+'/٣ — قطاعات: '+S.sectorsFree.filter(Boolean).length+'/٤ — الصعوبة: '+DIFF[S.diff].label;
+ $('menuInfo').textContent='النسخة المطورة v19: «ما بعد الأفق — مدينة تتنفس» أربع محطات بعد أفق المدينة بمشهد قطار فجر متحرك ولقب، العقل يقرأ إيقاعك الخماسي (سلاح+أربع قدرات بترتيب واحد) ويحذّرك وكسره +١٥٠ خردة، وأوفلاين أمتن لا يُفشله أصل غائب — وقبلها أفق المدينة وموجة المدينة وصدى المدينة وفجر المدينة الطويل ورفقاء الميدان نُورَة ونهاية سرية «فجر نور» — روبوتات معطلة: '+S.kills+' — أهالٍ منقذون: '+S.rescued+' — رفقاء: '+(S.allies||0)+'/٣ — قطاعات: '+S.sectorsFree.filter(Boolean).length+'/٤ — الصعوبة: '+DIFF[S.diff].label;
  const installed=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://');
  $('apkBtn').style.display=installed?'none':'block';
 }
 function applyHud(){document.body.classList.toggle('hudcompact',!!S.hudCompact);document.body.classList.toggle('hudfull',!!S.hudFull&&!S.hudCompact);const b=$('hudToggle');b.textContent=S.hudCompact?'▾':(S.hudFull?'▴':'≡');b.setAttribute('aria-expanded',String(!S.hudCompact));b.setAttribute('aria-label',S.hudCompact?'تفاصيل الشاشة: مدمج — اضغط للموسع':(S.hudFull?'تفاصيل الشاشة: قراءة كاملة — اضغط للمدمج':'تفاصيل الشاشة: موسع مطوي — اضغط للقراءة الكاملة'));if(typeof updateHudFold==='function')updateHudFold();}
 function applyBigTouch(){document.body.classList.toggle('bigtouch',!!S.bigTouch);const c=$('bigTouchChk');if(c){c.checked=!!S.bigTouch;c.setAttribute('aria-pressed',String(!!S.bigTouch));}}
 function startGame(fresh){
- if(fresh){const keep={diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,envVol:S.envVol,storyTab:S.storyTab,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,mindMemory:S.mindMemory,mirror:S.mirror,companion:S.companion,longDawn:S.longDawn,cityEcho:S.cityEcho,finale:S.finale,comboMind:S.comboMind,comboMem:S.comboMem,perfChecks:S.perfChecks,cityWave:S.cityWave,tripleMind:S.tripleMind,tripleMem:S.tripleMem,horizon:S.horizon,quadMind:S.quadMind,quadMem:S.quadMem,voiceOn:S.voiceOn,voiceLines:S.voiceLines,voiceScenes:S.voiceScenes,bigTouch:S.bigTouch,hudFull:S.hudFull,hudCompact:S.hudCompact};S=freshState();Object.assign(S,keep);save();}
- if(S.ending){const keep={upg:S.upg,diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,allies:S.allies,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,envVol:S.envVol,storyTab:S.storyTab,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,allyTrust:S.allyTrust,mindMemory:S.mindMemory,mirror:S.mirror,companion:S.companion,longDawn:S.longDawn,cityEcho:S.cityEcho,finale:S.finale,comboMind:S.comboMind,comboMem:S.comboMem,perfChecks:S.perfChecks,cityWave:S.cityWave,tripleMind:S.tripleMind,tripleMem:S.tripleMem,horizon:S.horizon,quadMind:S.quadMind,quadMem:S.quadMem,voiceOn:S.voiceOn,voiceLines:S.voiceLines,voiceScenes:S.voiceScenes,bigTouch:S.bigTouch,hudFull:S.hudFull,hudCompact:S.hudCompact};S=freshState();Object.assign(S,keep);save();}
+ if(fresh){const keep={diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,envVol:S.envVol,storyTab:S.storyTab,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,mindMemory:S.mindMemory,mirror:S.mirror,companion:S.companion,longDawn:S.longDawn,cityEcho:S.cityEcho,finale:S.finale,comboMind:S.comboMind,comboMem:S.comboMem,perfChecks:S.perfChecks,cityWave:S.cityWave,tripleMind:S.tripleMind,tripleMem:S.tripleMem,horizon:S.horizon,quadMind:S.quadMind,quadMem:S.quadMem,beyond:S.beyond,pentaMind:S.pentaMind,pentaMem:S.pentaMem,voiceOn:S.voiceOn,voiceLines:S.voiceLines,voiceScenes:S.voiceScenes,bigTouch:S.bigTouch,hudFull:S.hudFull,hudCompact:S.hudCompact};S=freshState();Object.assign(S,keep);save();}
+ if(S.ending){const keep={upg:S.upg,diff:S.diff,sound:S.sound,vol:S.vol,vib:S.vib,music:S.music,weatherOn:S.weatherOn,allies:S.allies,ach:S.ach,bigFont:S.bigFont,contrast:S.contrast,miniMap:S.miniMap,season:S.season,seasonClaims:S.seasonClaims,seasonDone:S.seasonDone,musicVol:S.musicVol,sfxVol:S.sfxVol,envVol:S.envVol,storyTab:S.storyTab,muted:S.muted,quality:S.quality,protoBase:S.protoBase,protoClaimed:S.protoClaimed,mindRecall:S.mindRecall,allyTrust:S.allyTrust,mindMemory:S.mindMemory,mirror:S.mirror,companion:S.companion,longDawn:S.longDawn,cityEcho:S.cityEcho,finale:S.finale,comboMind:S.comboMind,comboMem:S.comboMem,perfChecks:S.perfChecks,cityWave:S.cityWave,tripleMind:S.tripleMind,tripleMem:S.tripleMem,horizon:S.horizon,quadMind:S.quadMind,quadMem:S.quadMem,beyond:S.beyond,pentaMind:S.pentaMind,pentaMem:S.pentaMem,voiceOn:S.voiceOn,voiceLines:S.voiceLines,voiceScenes:S.voiceScenes,bigTouch:S.bigTouch,hudFull:S.hudFull,hudCompact:S.hudCompact};S=freshState();Object.assign(S,keep);save();}
  epilogueMode=false;beacons=[];makeCity();setupChapter();mode='play';paused=false;stealth=false;updateTactic(false);if(!S.side)newSideMission();updateSideLine();allySay(S.chapter===4?'boss':'start');
  applyHud();startAmbient();showPanel(null);updateHud();updateMission();
  toast('🎯 '+CHAPTERS[S.chapter].goal);
@@ -2873,6 +2915,93 @@ function quadCheck(action){
  const le=$('learned');if(le){le.textContent='🧠 '+learnedMsg;le.classList.remove('hidden');}
  sfx('sting');checkAch();save();updateQuadLine();updateMission();}
 
+
+/* --- v19: ما بعد الأفق — مدينة تتنفس + إيقاع خماسي يقرأه العقل (أصلي) --- */
+const BEYOND=[
+ {title:'🌿 ما بعد الأفق ١: حديقة الأفق',tA:'لقبك «أفق مدينة لا ينطفئ» صار اسم أول حديقة تُزرع فوق أنقاض محطة العقل. تزرعها بيد كل حيّ بلا سور، ولا تجعلها محمية مغلقة لا يدخلها إلا الحارس؟',tB:'أفق مدينتك الهادئ ترك أرض محطة العقل فارغة، والمدينة تريدها حديقة. تزرعها بيد كل حيّ بلا سور، ولا تجعلها محمية مغلقة لا يدخلها إلا الحارس؟',opts:[{label:'🌱 حديقة مفتوحة بلا سور',pts:2},{label:'🔐 محمية مغلقة بحارس',pts:1}]},
+ {title:'🌿 ما بعد الأفق ٢: قطار الفجر',tA:'أطفال الحديقة المفتوحة رسموا قطارًا يصل أحياء نور بالساحل كل فجر. تشغّله مجانًا لأول سنة، ولا تجعل تذكرته بثمن يموّل صيانته من أول يوم؟',tB:'حارس المحمية اقترح قطار فجر يصل أحياء نور بالساحل. تشغّله مجانًا لأول سنة، ولا تجعل تذكرته بثمن يموّل صيانته من أول يوم؟',opts:[{label:'🚆 قطار الفجر مجانًا أول سنة',pts:2},{label:'🎫 تذكرة بثمن من أول يوم',pts:1}]},
+ {title:'🌿 ما بعد الأفق ٣: سوق الصباح',tA:'قطار الفجر المجاني جلب سوق صباح من كل حيّ ومدينة ساحل. تترك أكشاكه لأصغر بائع أولًا، ولا تؤجّرها لأكبر تاجر يموّل السوق؟',tB:'تذاكر قطار الفجر موّلت سوق صباح كبيرًا عند المحطة. تترك أكشاكه لأصغر بائع أولًا، ولا تؤجّرها لأكبر تاجر يموّل السوق؟',opts:[{label:'🧺 الأكشاك لأصغر بائع أولًا',pts:2},{label:'🏬 الأكشاك لأكبر تاجر',pts:1}]},
+ {title:'🌿 ما بعد الأفق ٤: عهد المدينة',tA:'سوق الصباح صار قلب المدينة، وحان عهدها المكتوب على بوابة الحديقة: «مدينة تتنفس» أم «مدينة لا تنسى»؟ صوتك الأخير يرجّح كفة…',tB:'سوق الصباح الكبير صار واجهة المدينة، وحان عهدها المكتوب على بوابة الحديقة: «مدينة تتنفس» أم «مدينة لا تنسى»؟ صوتك الأخير يرجّح كفة…',opts:[{label:'🌿 مدينة تتنفس — عهد يبدأ',pts:2},{label:'🕯 مدينة لا تنسى — عهد يتذكر',pts:1}]}];
+function beyondText(i){const st=BEYOND[i];if(!st)return'';
+ if(i===0)return (S.horizon&&S.horizon.points>=8)?st.tA:st.tB;
+ return S.beyond.choices[i-1]===0?st.tA:st.tB;}
+function chooseBeyond(i){
+ const by=S.beyond;if(!by||by.done)return false;
+ if(!(S.horizon&&S.horizon.done)){toast('🌿 ما بعد الأفق يُفتح بعد إكمال أفق المدينة');return false;}
+ const st=BEYOND[by.stage];if(!st||!st.opts[i])return false;
+ by.choices.push(i);by.stage=by.choices.length;by.points=by.choices.reduce((a,c,k)=>a+BEYOND[k].opts[c].pts,0);
+ if(by.stage>=4){by.done=true;by.title=by.points>=8?'مدينة تتنفس بلا خوف':by.points>=6?'حارس ما بعد الأفق':'فجر هادئ بعد الأفق';sfx('dawnTrain');}
+ toast('🌿 '+st.title.split(':')[1].trim()+' — نقاط ما بعد الأفق '+by.points+'/٨');
+ sfx('chime');checkAch();save();updateBeyondLine();renderStory('beyond');refreshMenu();updateMission();return true;}
+function beyondFinaleSVG(){
+ return '<svg viewBox="0 0 420 240" width="100%" role="img" aria-label="مشهد ختامي متحرك: قطار فجر مدينة نور وحديقة الأفق وأطفال وطائرة ورقية ونُورَة">'
+ +'<defs><linearGradient id="bySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".6" stop-color="#d9f99d"/><stop offset="1" stop-color="#fef9c3"/></linearGradient></defs>'
+ +'<rect width="420" height="240" fill="url(#bySky)"/>'
+ +'<circle cx="56" cy="50" r="26" fill="#fff7cc"/><circle cx="56" cy="50" r="18" fill="#fde047"/>'
+ +'<g class="beyondKite" style="transform-origin:330px 70px"><path d="M330 34 L356 70 L330 106 L304 70 Z" fill="#f472b6"/><path d="M330 34 L330 106 M304 70 L356 70" stroke="#be185d" stroke-width="2"/><path d="M330 106 q-8 26 6 44" stroke="#475569" stroke-width="2" fill="none"/></g>'
+ +'<path d="M0 196 L420 196 L420 240 L0 240 Z" fill="#65a30d"/><path d="M0 196 q60-14 120 0 t120 0 t120 0 t60 0 L420 240 L0 240 Z" fill="#84cc16"/>'
+ +'<g><circle cx="70" cy="150" r="26" fill="#16a34a"/><rect x="65" y="168" width="10" height="30" fill="#92400e"/><circle cx="356" cy="146" r="30" fill="#15803d"/><rect x="351" y="166" width="10" height="32" fill="#92400e"/></g>'
+ +'<g class="beyondTrain"><rect x="120" y="140" width="150" height="44" rx="12" fill="#0f766e"/><rect x="132" y="150" width="26" height="20" rx="4" fill="#e0f2fe"/><rect x="166" y="150" width="26" height="20" rx="4" fill="#e0f2fe"/><rect x="200" y="150" width="26" height="20" rx="4" fill="#e0f2fe"/><path d="M234 140 q36 4 36 26 l0 18 l-36 0 Z" fill="#115e59"/><circle cx="150" cy="192" r="11" fill="#1f2937"/><circle cx="196" cy="192" r="11" fill="#1f2937"/><circle cx="244" cy="192" r="11" fill="#1f2937"/><rect x="112" y="132" width="166" height="10" rx="5" fill="#f59e0b"/></g>'
+ +'<rect x="0" y="202" width="420" height="6" fill="#78716c"/><path d="M10 212 h400" stroke="#a8a29e" stroke-width="5" stroke-dasharray="18 14"/>'
+ +'<g class="beyondKid"><circle cx="96" cy="168" r="10" fill="#f2c79b"/><ellipse cx="92" cy="166" rx="2.4" ry="3.4" fill="#1f2937"/><ellipse cx="100" cy="166" rx="2.4" ry="3.4" fill="#1f2937"/><path d="M91 174 q5 4 10 0" stroke="#9a3412" stroke-width="2" fill="none"/><path d="M84 206 q2-28 12-30 q10 2 12 30z" fill="#0ea5e9"/></g>'
+ +'<g class="beyondKid" style="animation-delay:.3s"><circle cx="316" cy="168" r="10" fill="#8d5524"/><ellipse cx="312" cy="166" rx="2.4" ry="3.4" fill="#111827"/><ellipse cx="320" cy="166" rx="2.4" ry="3.4" fill="#111827"/><path d="M311 174 q5 4 10 0" stroke="#451a03" stroke-width="2" fill="none"/><path d="M304 206 q2-28 12-30 q10 2 12 30z" fill="#f59e0b"/></g>'
+ +'<g><circle cx="210" cy="52" r="13" fill="#e2e8f0" stroke="#34d399" stroke-width="3"/><circle cx="205" cy="50" r="3" fill="#0f172a"/><circle cx="215" cy="50" r="3" fill="#0f172a"/><path d="M192 40 l-14-8 M228 40 l14-8" stroke="#34d399" stroke-width="4" stroke-linecap="round"/></g>'
+ +'<path d="M120 40 q10-10 22 0 M258 30 q10-10 22 0" stroke="#166534" stroke-width="3" fill="none" stroke-linecap="round"/>'
+ +'</svg>';}
+function updateBeyondLine(){const el=$('beyondLine');if(!el)return;const by=S.beyond;
+ if(!by||(!by.stage&&!(S.horizon&&S.horizon.done))){el.classList.add('hidden');return;}
+ el.classList.remove('hidden');
+ el.textContent=by.done?('🌿 ما بعد الأفق اكتمل: '+by.title+' ('+by.points+'/٨)'):('🌿 ما بعد الأفق '+by.stage+'/٤ محطات — '+by.points+'/٨ نقاط');}
+function ensurePenta(){if(!S.pentaMind||typeof S.pentaMind!=='object')S.pentaMind={ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0};
+ const m=S.pentaMind;
+ if(m.ch!==S.chapter){m.ch=S.chapter;m.seq=[];m.adapted=[];m.pending='';m.varied=[];}
+ if(!S.pentaMem||typeof S.pentaMem!=='object')S.pentaMem={pentas:{},broken:0};
+ return m;}
+function pentaLabel(t){return t.split('>').map(x=>COMBO_NAMES[x]||x).join(' ثم ');}
+function updatePentaLine(){const el=$('pentaLine');if(!el)return;const m=S.pentaMind;
+ if(!m||!m.pending){el.classList.add('hidden');return;}
+ el.classList.remove('hidden');
+ el.textContent='🔷 العقل قرأ إيقاعك الخماسي «'+pentaLabel(m.pending)+'» — نوّع: '+(m.varied||[]).length+'/٣ أفعال خارجه لكسره (+١٥٠ 🔩 وطاقة كاملة)';}
+function pentaCheck(action){
+ if(mode!=='play'||!P)return;
+ const token=action==='fire'?('w'+clamp(S.weapon||0,0,5)):action;
+ if(!COMBO_TOKENS.includes(token))return;
+ const m=ensurePenta();
+ m.seq.push(token);m.seq=m.seq.slice(-24);
+ if(m.pending){
+   const parts=m.pending.split('>');
+   if(!parts.includes(token)&&!m.varied.includes(token)){
+     m.varied.push(token);
+     if(m.varied.length>=3){
+       const brokenPenta=m.pending;m.pending='';m.varied=[];m.broken=(m.broken||0)+1;
+       S.pentaMem.broken=(S.pentaMem.broken||0)+1;S.scrap+=150;P.en=100;
+       toast('🔷 كسرت إيقاع العقل الخماسي «'+pentaLabel(brokenPenta)+'»! غيّرت خطتك كاملة فعجز عن توقعك +١٥٠ 🔩 وطاقة كاملة ('+m.broken+' كسرات)');
+       floater(P.x,P.y-70,'🔷 انكسر الإيقاع الخماسي +١٥٠ 🔩','#c4b5fd');sfx('fanfare');checkAch();save();updatePentaLine();updateMission();return;}
+     updatePentaLine();updateMission();}
+   return;}
+ if(m.adapted.length>=2||m.seq.length<10)return;
+ const ABIL=['emp','dash','shield','hack','stealth'];
+ const counts={};
+ for(let i=0;i+4<m.seq.length;i++){const q=m.seq.slice(i,i+5);
+   if(!/^w[0-5]$/.test(q[0])||!q.slice(1).every(t=>ABIL.includes(t))||new Set(q).size<4)continue;
+   const k=q.join('>');counts[k]=(counts[k]||0)+1;}
+ let best='',bv=0;
+ for(const k in counts){if(m.adapted.includes(k))continue;
+   if(counts[k]>=2&&counts[k]>bv){bv=counts[k];best=k;}}
+ if(!best)return;
+ m.adapted.push(best);m.pending=best;m.varied=[];m.reads=(m.reads||0)+1;
+ S.pentaMem.pentas[best]=(S.pentaMem.pentas[best]||0)+1;
+ const remembered=(S.pentaMem.pentas[best]||0)>1;
+ const parts=best.split('>');
+ [parts[1],parts[4]].forEach(t=>{
+   const type=COMBO_COUNTER[t]||'shieldbot';const a=rnd(0,6.28);
+   spawnRobot(type,clamp(P.x+Math.cos(a)*460,60,WORLD-60),clamp(P.y+Math.sin(a)*460,60,WORLD-60));
+   const r=robots[robots.length-1];r.alert=true;r.penta=true;burst(r.x,r.y,'#a78bfa',24,230);});
+ toast('🔷 تحذير: العقل قرأ إيقاعك الخماسي «'+pentaLabel(best)+'»'+(remembered?' من ذاكرة فصول سابقة':' بتكرار إيقاعه')+' وأرسل مضادين ميدانيين — نوّع ٣ أفعال خارجه لكسره (+١٥٠ 🔩)');
+ learnedMsg='العقل قرأ إيقاعك الخماسي «'+pentaLabel(best)+'» — غيّر خطتك كاملة';learnedT=6;
+ const le=$('learned');if(le){le.textContent='🧠 '+learnedMsg;le.classList.remove('hidden');}
+ sfx('sting');checkAch();save();updatePentaLine();updateMission();}
+
 const VOICE_PITCH={nora:1.15,salim:.82,noura:1.45,layla:1.25,omar:.95,sara:1.3,mind:.6,narrator:1};
 function speakScene(who,text){
  if(!S.voiceOn){toast('🔇 الحوار الصوتي متوقف من الإعدادات');return false;}
@@ -2892,6 +3021,7 @@ function storyVoice(tab){
  if(tab==='echo'){const ce=S.cityEcho;return['nora',ce.done?('اكتمل صدى المدينة: '+ce.title):cityEchoText(Math.min(ce.stage,3))];}
  if(tab==='wave'){const cw=S.cityWave;return['nora',cw.done?('اكتملت موجة المدينة: '+cw.title):cityWaveText(Math.min(cw.stage,3))];}
  if(tab==='horizon'){const hz=S.horizon;return['nora',hz.done?('اكتمل أفق المدينة: '+hz.title):horizonText(Math.min(hz.stage,3))];}
+ if(tab==='beyond'){const by=S.beyond;return['nora',by.done?('اكتمل ما بعد الأفق: '+by.title):beyondText(Math.min(by.stage,3))];}
  if(tab==='finales')return['narrator','فصول ختامية لليلى وعمر وسارة ونورة، تتفرع حسب ثقتك وقراراتك. اختر لكل رفيق خاتمته واسمع حواره بصوته.'];
  if(tab==='companions')return['noura','أنا نورة، درون رفقاء الميدان. اختر تكتيكي وسأرافقك في الميدان: هجومي أو حارس أو كشاف أو مهندس.'];
  if(tab==='mirror')return['mind','أنا العقل المركزي. أقرأ تكرار قراراتك داخل الفصل، فانتبه: أسلوبك المكشوف يصنع مضادك.'];
@@ -2909,7 +3039,7 @@ function storyPathBias(){
 
 function renderStory(tab){
  tab=tab||S.storyTab||'story';S.storyTab=tab;
- const tabs=[['story','📖 القصة'],['alt','📻 الإشارة الصامتة'],['harbor','⚓ أرشيف الميناء'],['decade','📸 ألبوم العقد'],['postlife','🌱 حياة بعد الألبوم'],['longdawn','🌅 فجر المدينة الطويل'],['echo','🔔 صدى المدينة'],['wave','🌊 موجة المدينة'],['horizon','🌅 أفق المدينة'],['finales','🌟 فصول الرفقاء الختامية'],['style','🎭 أحداث الأسلوب'],['mirror','🪞 مرآة العقل'],['companions','🛸 رفقاء الميدان']];
+ const tabs=[['story','📖 القصة'],['alt','📻 الإشارة الصامتة'],['harbor','⚓ أرشيف الميناء'],['decade','📸 ألبوم العقد'],['postlife','🌱 حياة بعد الألبوم'],['longdawn','🌅 فجر المدينة الطويل'],['echo','🔔 صدى المدينة'],['wave','🌊 موجة المدينة'],['horizon','🌅 أفق المدينة'],['beyond','🌿 ما بعد الأفق'],['finales','🌟 فصول الرفقاء الختامية'],['style','🎭 أحداث الأسلوب'],['mirror','🪞 مرآة العقل'],['companions','🛸 رفقاء الميدان']];
  let h='<div class="tabs" role="tablist" aria-label="تبويبات القصة الفرعية">'+tabs.map(x=>'<button class="tabbtn'+(tab===x[0]?' on':'')+'" data-story-tab="'+x[0]+'" aria-selected="'+(tab===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
  if(tab==='alt'){
   const ab=S.altBranch;
@@ -3024,6 +3154,16 @@ function renderStory(tab){
         +st.opts.map((o,k)=>'<button class="btn'+(k?' alt':'')+'" data-horizon="'+k+'">'+esc(o.label)+'</button>').join('');
      return '<div class="row"><span>🔒 '+esc(st.title)+'</span></div>';
    }).join('')+(hz.done?'<div class="horizonArt">'+horizonFinaleSVG()+'</div><p><b>🌅 اكتمل أفق المدينة: «'+esc(hz.title)+'» ('+hz.points+'/٨) — لقبك محفوظ في شريحة الشاشة وإرثك.</b></p>':''));
+ }else if(tab==='beyond'){
+  const by=S.beyond,open=S.horizon&&S.horizon.done;
+  h+='<h2>🌿 ما بعد الأفق — مدينة تتنفس ('+by.stage+'/٤ محطات — '+by.points+'/٨ نقاط)</h2>'
+   +(!open?'<p>🔒 يُفتح بعد إكمال «أفق المدينة» — ثم تعيش ما بعد الأفق: حديقة الأفق، قطار الفجر، سوق الصباح، وعهد المدينة. نص كل محطة يتفرع حسب قرارك السابق ونقاط أفق مدينتك.</p>'
+   :BEYOND.map((st,i)=>{
+     if(i<by.stage)return '<div class="row"><span>✅ '+esc(st.title)+'<br><small>'+esc(st.opts[by.choices[i]].label)+'</small></span><b>'+st.opts[by.choices[i]].pts+'</b></div>';
+     if(i===by.stage)return '<div class="row"><span><b>'+esc(st.title)+'</b><br>'+esc(beyondText(i))+'</span></div>'
+        +st.opts.map((o,k)=>'<button class="btn'+(k?' alt':'')+'" data-beyond="'+k+'">'+esc(o.label)+'</button>').join('');
+     return '<div class="row"><span>🔒 '+esc(st.title)+'</span></div>';
+   }).join('')+(by.done?'<div class="beyondArt">'+beyondFinaleSVG()+'</div><p><b>🌿 اكتمل ما بعد الأفق: «'+esc(by.title)+'» ('+by.points+'/٨) — لقبك محفوظ في شريحة الشاشة وإرثك.</b></p>':''));
  }else if(tab==='finales'){
   const done=S.finale.choice.filter(c=>c===0||c===1).length;
   h+='<h2>🌟 فصول الرفقاء الختامية ('+done+'/٤)</h2><p>لكل رفيق فصل ختامي يتفرع نصه حسب ثقتك به (٧٠ فأعلى نص عميق) وقراراتك، ولكل منهم حوار صوتي عربي بطبقته. اختر خاتمة كل رفيق بنفسك.</p>'
@@ -3047,7 +3187,7 @@ function renderStory(tab){
   +'<p>🤝 أنقذ الأهالي واخترق المحطات لتجنيد حتى ٣ رفقاء. بدّل بين ٣ أسلحة واستخدم الدرع والاندفاع والتسلل. أربع نهايات ممكنة، والرابعة تحتاج رفيقين على الأقل و٣ محطات مخترقة.</p>'
   +'<p>🌄 <b>نهاية سرية خامسة «فجر نور»</b> بشروط معلنة: أكمل أقواس الرفقاء الثلاثة (٩ مراحل ميدانية) والسلاسل الثلاث وحوارات القرارات الثلاث وارفع متوسط ثقة الرفقاء إلى ٦٠. تقدمك: '+secretProgress()+'</p>'
   +'<p>🌟 لكل رفيق قوس ميداني من ٣ مراحل عبر الفصول عند منارة ذهبية، وجولة مرافقة بثلاث محطات مرة كل فصل — من تبويب «أقواس ومرافقة» في لوحة المهام.</p>'
-  +'<p>🌅 <b>جديد v18:</b> «أفق المدينة» أربع محطات بعد موجة المدينة بمشهد منارة متحرك ولقب (تبويب «أفق المدينة»)، العقل يقرأ إيقاعك الرباعي سلاح+ثلاث قدرات بترتيب واحد ويحذّرك وكسره +١٢٠ خردة، وحركة أنعم بتسارع واندفاع يدفعك حتى وأنت واقف — وقبلها v17 موجة المدينة والخطة الثلاثية. تقدمك: إشارة '+(S.altBranch?S.altBranch.stage:0)+'/٤ — أرشيف '+(S.harbor?S.harbor.stage:0)+'/٥ — ألبوم '+(S.decade?S.decade.stage:0)+'/٤ — حياة بعد الألبوم '+(S.postLife?S.postLife.stage:0)+'/٣ — فجر طويل '+(S.longDawn?S.longDawn.stage:0)+'/٤ — صدى مدينة '+(S.cityEcho?S.cityEcho.stage:0)+'/٤ — موجة مدينة '+(S.cityWave?S.cityWave.stage:0)+'/٤ — أفق مدينة '+(S.horizon?S.horizon.stage:0)+'/٤ — خواتيم رفقاء '+((S.finale&&S.finale.choice)||[]).filter(c=>c===0||c===1).length+'/٤ — كسرات خطة مركبة '+((S.comboMind&&S.comboMind.broken)||0)+' — كسرات خطة ثلاثية '+((S.tripleMind&&S.tripleMind.broken)||0)+' — كسرات إيقاع رباعي '+((S.quadMind&&S.quadMind.broken)||0)+' — مشاهد صوتية '+(S.voiceScenes||0)+'.</p>';
+  +'<p>🌿 <b>جديد v19:</b> «ما بعد الأفق — مدينة تتنفس» أربع محطات بعد أفق المدينة بمشهد قطار فجر متحرك ولقب (تبويب «ما بعد الأفق»)، العقل يقرأ إيقاعك الخماسي سلاح+أربع قدرات بترتيب واحد ويحذّرك وكسره +١٥٠ خردة، وأوفلاين أمتن — وقبلها v18 أفق المدينة والإيقاع الرباعي. تقدمك: إشارة '+(S.altBranch?S.altBranch.stage:0)+'/٤ — أرشيف '+(S.harbor?S.harbor.stage:0)+'/٥ — ألبوم '+(S.decade?S.decade.stage:0)+'/٤ — حياة بعد الألبوم '+(S.postLife?S.postLife.stage:0)+'/٣ — فجر طويل '+(S.longDawn?S.longDawn.stage:0)+'/٤ — صدى مدينة '+(S.cityEcho?S.cityEcho.stage:0)+'/٤ — موجة مدينة '+(S.cityWave?S.cityWave.stage:0)+'/٤ — أفق مدينة '+(S.horizon?S.horizon.stage:0)+'/٤ — ما بعد الأفق '+(S.beyond?S.beyond.stage:0)+'/٤ — خواتيم رفقاء '+((S.finale&&S.finale.choice)||[]).filter(c=>c===0||c===1).length+'/٤ — كسرات خطة مركبة '+((S.comboMind&&S.comboMind.broken)||0)+' — كسرات خطة ثلاثية '+((S.tripleMind&&S.tripleMind.broken)||0)+' — كسرات إيقاع رباعي '+((S.quadMind&&S.quadMind.broken)||0)+' — كسرات إيقاع خماسي '+((S.pentaMind&&S.pentaMind.broken)||0)+' — مشاهد صوتية '+(S.voiceScenes||0)+'.</p>';
  }
  const _sv=storyVoice(tab);h+=voiceBtn(_sv[0],_sv[1]);
  $('storyText').innerHTML=h;
@@ -3061,10 +3201,11 @@ function renderStory(tab){
  document.querySelectorAll('[data-echo]').forEach(b=>b.onclick=()=>chooseCityEcho(+b.dataset.echo));
  document.querySelectorAll('[data-wave]').forEach(b=>b.onclick=()=>chooseCityWave(+b.dataset.wave));
  document.querySelectorAll('[data-horizon]').forEach(b=>b.onclick=()=>chooseHorizon(+b.dataset.horizon));
+ document.querySelectorAll('[data-beyond]').forEach(b=>b.onclick=()=>chooseBeyond(+b.dataset.beyond));
  document.querySelectorAll('[data-finale]').forEach(b=>b.onclick=()=>{const q=b.dataset.finale.split(':');chooseFinale(+q[0],+q[1]);});
  document.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>speakScene(b.dataset.voice,b.dataset.voiceText));
 }
-function renderAch(keepFocus){checkAch();const list=[['k25','معطّل الروبوتات','عطّل ٢٥ روبوتًا'],['k100','كابوس الآلات','عطّل ١٠٠ روبوت'],['rescue','منقذ الأهالي','أنقذ ٣ أهالٍ'],['hack','مخترق الإشارة','اخترق ٣ محطات'],['sectors','محرر المدينة','حرّر القطاعات الأربعة'],['allies','قائد المقاومة','جنّد ٣ رفقاء'],['wardens','قاهر الحراس','اهزم ٤ حراس قطاعات'],['ending','صانع المصير','أنهِ القصة'],['side3','منفذ المهام الجانبية','أكمل ٣ مهام جانبية'],['dec3','صاحب القرار','اتخذ ٣ قرارات مصيرية'],['trust','ثقة لا تتزعزع','ارفع ثقة رفيق إلى ٧٠'],['talk3','قلب الفريق','أجرِ ٣ حوارات مع الرفقاء'],['sectorMission','مطهّر القطاعات','أكمل مهمة قطاع خاصة'],['mindOut','أذكى من العقل','غيّر أسلوبك فبدّل العقل خطته بين فصلين'],['escort','حارس الأهالي','أكمل مهمة إنقاذ مرافق'],['convoy','حامي القافلة','رافق قافلة إمداد حتى الأمان'],['expose','كاشف التسريب','اكشف تسريب العقل عبر رفيق ساخط'],['deepTalk','رابطة لا تنكسر','أجرِ ٣ حوارات عميقة (مرحلة ثانية فأعلى)'],['chain1','سلسلة مكتملة','أكمل سلسلة مهام متعددة الخطوات عبر القطاعات'],['chainAll','منسق القطاعات','أكمل السلاسل الثلاث كلها'],['fakeSpot','كاشف الإشارات المزيفة','اكشف إشارتين مزيفين بالنبضة قبل الكمين'],['wave','ناجي الموجة الثانية','واجه موجتين متسلسلتين من كمائن العقل'],['epilogue','أول صباح في نور','أكمل الخاتمة التفاعلية بعد النهاية'],['decTalk','صوت القرارات','تحدث مع الرفقاء عن ٣ قرارات مصيرية'],['arc1','أول قوس رفيق','أكمل مرحلة من قوس رفيق ميداني'],['arcAll','أقواس الرفقاء كاملة','أكمل أقواس الرفقاء الثلاثة (٩ مراحل)'],['tour1','جولة مرافقة مكتملة','أكمل جولة مرافقة رفيق بثلاث محطات'],['tourAll','مرافق الفريق كله','أكمل جولة مرافقة مع كل رفيق'],['secret','فجر نور','افتح النهاية السرية بشروطها المعلنة'],['mindMem','عقل يتذكرك','واجه خطة عقل من ذاكرة جولة سابقة'],['seasonOp','عملية موسمية مكتملة','أكمل أهداف عملية موسمية أسبوعية الثلاثة وطالب بمكافآتها'],['seasonMaster','سيد المواسم','طالب بـ٩ مكافآت موسمية عبر المواسم'],['mindRecall','ذاكرة العقل من أول فصل','واجه خطة ذاكرة العقل منذ الفصل الأول'],['mindVeteran','مخضرم ضد الذاكرة','أنهِ جولتين والعقل يتذكر أسلوبك'],['proto1','أول بروتوكول جوقة','أكمل بروتوكولًا من بروتوكولات جوقة نور'],['choirHalf','نصف الجوقة متناغم','أكمل ٣ بروتوكولات جوقة'],['protoAll','جوقة نور كاملة','أكمل بروتوكولات الجوقة الستة'],['dodgeMaster','سيد التفادي','اندفع وتفادَ ٣٠ مرة'],['altSignal','صوت الإشارة الصامتة','أكمل فصول مسار الإشارة الصامتة الأربعة'],['decadeAlbum','ألبوم ما بعد عشر سنوات','أكمل محطات ألبوم العقد الأربع'],['styleEvents','أحداث على مقاس أسلوبك','واجه حدثي الأسلوب المتكيفين في جولة واحدة'],['signalDecade','ذاكرة نور الكاملة','أكمل المسار البديل وألبوم العقد معًا'],['harborPath','أرشيف الميناء','أكمل فصول مسار أرشيف الميناء الخمسة'],['postLife','حياة بعد الألبوم','أكمل محطات حياة ما بعد الألبوم الثلاث'],['styleFour','أربعة مشاهد','واجه أحداث الأسلوب الأربعة في جولة واحدة'],['mindReadsStory','العقل يقرأ قصتك','اجعل العقل يكيّف خطته ضد مسار قصصك الجريء أو الحكيم'],['mirrorRead','مرآة العقل تقرأك','كرر فعلًا واحدًا داخل فصل حتى يتكيف العقل ضده فورًا'],['mirrorBreak','كسرت المرآة','نوّع أسلوبك بثلاثة أفعال مختلفة بعد تكيّف المرآة'],['mirrorUnread','أسلوب لا يُقرأ','اكسر مرآة العقل ثلاث مرات'],['compDeploy','رفقاء الميدان','انشر الدرون نُورَة لترافقك في الميدان'],['compTactics','قائد تكتيكي','العب بتكتيكات نُورَة الأربعة في الميدان'],['compMax','نُورَة في أقصى قوتها','رقِّ نُورَة إلى المستوى الخامس'],['longDawn','فجر المدينة الطويل','أكمل محطات فجر المدينة الطويل الأربع'],['voiceStory','صوت الحكاية','اسمع حوار ثلاث مشاهد بنطق جهازك'],['bigTouchAch','لمس كبير','فعّل وضع اللمس الكبير ٥٦ بكسل'],['hudFullAch','قراءة كاملة','افتح تفاصيل الشاشة بقراءة كاملة بلا قص'],['cityEcho','صدى المدينة','أكمل محطات صدى المدينة الأربع بعد الفجر الطويل'],['finale1','فصل ختامي','عش خاتمة رفيق كاملة واخترها بنفسك'],['finaleAll','خواتيم الرفقاء كلها','أكمل الفصول الختامية لليلى وعمر وسارة ونُورَة'],['comboRead','العقل يقرأ خطتك المركبة','كرر خطة سلاح وقدرة حتى يقرأها العقل ويحذّرك'],['comboBreak','كسرت الخطة المركبة','نوّع سلاحك وقدراتك بثلاثة أفعال خارج خطتك المقروءة'],['perfCheck','فحص حي','قس أداء جهازك وكاش الأوفلاين من الإعدادات'],['cityWave','موجة المدينة','أكمل محطات موجة المدينة الأربع بعد صدى المدينة'],['waveTitle','موجة لا تهدأ','أكمل موجة المدينة بثماني نقاط كاملة'],['tripleRead','العقل يقرأ خطتك الثلاثية','كرر إيقاع سلاح وقدرتين حتى يقرأه العقل ويحذّرك'],['tripleBreak','كسرت الخطة الثلاثية','نوّع بثلاثة أفعال خارج إيقاعك الثلاثي المقروء'],['tripleUnread','إيقاع لا يُقرأ','اكسر الخطة الثلاثية ثلاث مرات'],['horizon','أفق المدينة','أكمل محطات أفق المدينة الأربع بعد موجة المدينة'],['horizonTitle','أفق لا ينطفئ','أكمل أفق المدينة بثماني نقاط كاملة'],['quadRead','العقل يقرأ إيقاعك الرباعي','كرر إيقاع سلاح وثلاث قدرات حتى يقرأه العقل ويحذّرك'],['quadBreak','كسرت الإيقاع الرباعي','نوّع بثلاثة أفعال خارج إيقاعك الرباعي المقروء'],['quadUnread','إيقاع رباعي لا يُقرأ','اكسر الإيقاع الرباعي ثلاث مرات']];
+function renderAch(keepFocus){checkAch();const list=[['k25','معطّل الروبوتات','عطّل ٢٥ روبوتًا'],['k100','كابوس الآلات','عطّل ١٠٠ روبوت'],['rescue','منقذ الأهالي','أنقذ ٣ أهالٍ'],['hack','مخترق الإشارة','اخترق ٣ محطات'],['sectors','محرر المدينة','حرّر القطاعات الأربعة'],['allies','قائد المقاومة','جنّد ٣ رفقاء'],['wardens','قاهر الحراس','اهزم ٤ حراس قطاعات'],['ending','صانع المصير','أنهِ القصة'],['side3','منفذ المهام الجانبية','أكمل ٣ مهام جانبية'],['dec3','صاحب القرار','اتخذ ٣ قرارات مصيرية'],['trust','ثقة لا تتزعزع','ارفع ثقة رفيق إلى ٧٠'],['talk3','قلب الفريق','أجرِ ٣ حوارات مع الرفقاء'],['sectorMission','مطهّر القطاعات','أكمل مهمة قطاع خاصة'],['mindOut','أذكى من العقل','غيّر أسلوبك فبدّل العقل خطته بين فصلين'],['escort','حارس الأهالي','أكمل مهمة إنقاذ مرافق'],['convoy','حامي القافلة','رافق قافلة إمداد حتى الأمان'],['expose','كاشف التسريب','اكشف تسريب العقل عبر رفيق ساخط'],['deepTalk','رابطة لا تنكسر','أجرِ ٣ حوارات عميقة (مرحلة ثانية فأعلى)'],['chain1','سلسلة مكتملة','أكمل سلسلة مهام متعددة الخطوات عبر القطاعات'],['chainAll','منسق القطاعات','أكمل السلاسل الثلاث كلها'],['fakeSpot','كاشف الإشارات المزيفة','اكشف إشارتين مزيفين بالنبضة قبل الكمين'],['wave','ناجي الموجة الثانية','واجه موجتين متسلسلتين من كمائن العقل'],['epilogue','أول صباح في نور','أكمل الخاتمة التفاعلية بعد النهاية'],['decTalk','صوت القرارات','تحدث مع الرفقاء عن ٣ قرارات مصيرية'],['arc1','أول قوس رفيق','أكمل مرحلة من قوس رفيق ميداني'],['arcAll','أقواس الرفقاء كاملة','أكمل أقواس الرفقاء الثلاثة (٩ مراحل)'],['tour1','جولة مرافقة مكتملة','أكمل جولة مرافقة رفيق بثلاث محطات'],['tourAll','مرافق الفريق كله','أكمل جولة مرافقة مع كل رفيق'],['secret','فجر نور','افتح النهاية السرية بشروطها المعلنة'],['mindMem','عقل يتذكرك','واجه خطة عقل من ذاكرة جولة سابقة'],['seasonOp','عملية موسمية مكتملة','أكمل أهداف عملية موسمية أسبوعية الثلاثة وطالب بمكافآتها'],['seasonMaster','سيد المواسم','طالب بـ٩ مكافآت موسمية عبر المواسم'],['mindRecall','ذاكرة العقل من أول فصل','واجه خطة ذاكرة العقل منذ الفصل الأول'],['mindVeteran','مخضرم ضد الذاكرة','أنهِ جولتين والعقل يتذكر أسلوبك'],['proto1','أول بروتوكول جوقة','أكمل بروتوكولًا من بروتوكولات جوقة نور'],['choirHalf','نصف الجوقة متناغم','أكمل ٣ بروتوكولات جوقة'],['protoAll','جوقة نور كاملة','أكمل بروتوكولات الجوقة الستة'],['dodgeMaster','سيد التفادي','اندفع وتفادَ ٣٠ مرة'],['altSignal','صوت الإشارة الصامتة','أكمل فصول مسار الإشارة الصامتة الأربعة'],['decadeAlbum','ألبوم ما بعد عشر سنوات','أكمل محطات ألبوم العقد الأربع'],['styleEvents','أحداث على مقاس أسلوبك','واجه حدثي الأسلوب المتكيفين في جولة واحدة'],['signalDecade','ذاكرة نور الكاملة','أكمل المسار البديل وألبوم العقد معًا'],['harborPath','أرشيف الميناء','أكمل فصول مسار أرشيف الميناء الخمسة'],['postLife','حياة بعد الألبوم','أكمل محطات حياة ما بعد الألبوم الثلاث'],['styleFour','أربعة مشاهد','واجه أحداث الأسلوب الأربعة في جولة واحدة'],['mindReadsStory','العقل يقرأ قصتك','اجعل العقل يكيّف خطته ضد مسار قصصك الجريء أو الحكيم'],['mirrorRead','مرآة العقل تقرأك','كرر فعلًا واحدًا داخل فصل حتى يتكيف العقل ضده فورًا'],['mirrorBreak','كسرت المرآة','نوّع أسلوبك بثلاثة أفعال مختلفة بعد تكيّف المرآة'],['mirrorUnread','أسلوب لا يُقرأ','اكسر مرآة العقل ثلاث مرات'],['compDeploy','رفقاء الميدان','انشر الدرون نُورَة لترافقك في الميدان'],['compTactics','قائد تكتيكي','العب بتكتيكات نُورَة الأربعة في الميدان'],['compMax','نُورَة في أقصى قوتها','رقِّ نُورَة إلى المستوى الخامس'],['longDawn','فجر المدينة الطويل','أكمل محطات فجر المدينة الطويل الأربع'],['voiceStory','صوت الحكاية','اسمع حوار ثلاث مشاهد بنطق جهازك'],['bigTouchAch','لمس كبير','فعّل وضع اللمس الكبير ٥٦ بكسل'],['hudFullAch','قراءة كاملة','افتح تفاصيل الشاشة بقراءة كاملة بلا قص'],['cityEcho','صدى المدينة','أكمل محطات صدى المدينة الأربع بعد الفجر الطويل'],['finale1','فصل ختامي','عش خاتمة رفيق كاملة واخترها بنفسك'],['finaleAll','خواتيم الرفقاء كلها','أكمل الفصول الختامية لليلى وعمر وسارة ونُورَة'],['comboRead','العقل يقرأ خطتك المركبة','كرر خطة سلاح وقدرة حتى يقرأها العقل ويحذّرك'],['comboBreak','كسرت الخطة المركبة','نوّع سلاحك وقدراتك بثلاثة أفعال خارج خطتك المقروءة'],['perfCheck','فحص حي','قس أداء جهازك وكاش الأوفلاين من الإعدادات'],['cityWave','موجة المدينة','أكمل محطات موجة المدينة الأربع بعد صدى المدينة'],['waveTitle','موجة لا تهدأ','أكمل موجة المدينة بثماني نقاط كاملة'],['tripleRead','العقل يقرأ خطتك الثلاثية','كرر إيقاع سلاح وقدرتين حتى يقرأه العقل ويحذّرك'],['tripleBreak','كسرت الخطة الثلاثية','نوّع بثلاثة أفعال خارج إيقاعك الثلاثي المقروء'],['tripleUnread','إيقاع لا يُقرأ','اكسر الخطة الثلاثية ثلاث مرات'],['horizon','أفق المدينة','أكمل محطات أفق المدينة الأربع بعد موجة المدينة'],['horizonTitle','أفق لا ينطفئ','أكمل أفق المدينة بثماني نقاط كاملة'],['quadRead','العقل يقرأ إيقاعك الرباعي','كرر إيقاع سلاح وثلاث قدرات حتى يقرأه العقل ويحذّرك'],['quadBreak','كسرت الإيقاع الرباعي','نوّع بثلاثة أفعال خارج إيقاعك الرباعي المقروء'],['quadUnread','إيقاع رباعي لا يُقرأ','اكسر الإيقاع الرباعي ثلاث مرات'],['beyond','ما بعد الأفق','أكمل محطات ما بعد الأفق الأربع بعد أفق المدينة'],['beyondTitle','مدينة تتنفس بلا خوف','أكمل ما بعد الأفق بثماني نقاط كاملة'],['pentaRead','العقل يقرأ إيقاعك الخماسي','كرر إيقاع سلاح وأربع قدرات حتى يقرأه العقل ويحذّرك'],['pentaBreak','كسرت الإيقاع الخماسي','نوّع بثلاثة أفعال خارج إيقاعك الخماسي المقروء'],['pentaUnread','إيقاع خماسي لا يُقرأ','اكسر الإيقاع الخماسي ثلاث مرات']];
  $('achText').innerHTML='<h2>رفقاء المقاومة '+(S.allies||0)+'/٣</h2><p>ليلى المهندسة تنضم بعد أول إنقاذ، سارة المخترقة بعد محطتين، والرفيق الثالث بإعادة برمجة روبوت مصلّح مخترق. لكل رفيق قدرة وثقة تتذكر قراراتك.</p>'+
  ALLY_INFO.map((a,i)=>'<div class="row"><span style="display:flex;gap:10px;align-items:center">'+allyPortrait(i)+'<span><b>'+esc(a.name)+'</b> — '+esc(a.role)+'<br><small>'+esc(a.ability)+'</small><br><small>'+((S.allies||0)>i?'🤝 معك في الميدان':'🔒 لم ينضم بعد')+' — قوسه '+(S.arcStage[i]||0)+'/٣ — جولات مرافقة '+(S.toursDone||0)+'</small></span></span><b>ثقة '+(S.allyTrust[i]||0)+'</b></div>').join('')+
  ((S.allyLog||[]).length?'<p><b>ذاكرة الرفقاء:</b><br>'+S.allyLog.slice(-4).map(esc).join('<br>')+'</p>':'')+'<h2>🏆 الإنجازات ('+list.filter(a=>S.ach[a[0]]).length+'/'+list.length+')</h2>'+'<input class="searchInp" id="achSearch" placeholder="🔍 ابحث في الإنجازات… (مثال: سلسلة، إشارات)" value="'+esc(achQuery)+'" aria-label="بحث الإنجازات">'+'<div class="row"><span>عرض الإنجازات</span><select class="sortSel" id="achFilterSel" aria-label="تصفية الإنجازات">'+[['all','الكل'],['open','المفتوحة فقط'],['locked','المقفلة فقط']].map(o=>'<option value="'+o[0]+'"'+(S.achFilter===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+(()=>{const q=normAr(achQuery);const fl=list.filter(a=>(!q||normAr(a[1]+' '+a[2]).includes(q))&&(S.achFilter==='all'||(S.achFilter==='open')===!!S.ach[a[0]]));return fl.length?fl.map(a=>'<div class="row"><span>'+(S.ach[a[0]]?'🏆':'🔒')+' <b>'+a[1]+'</b><br><small>'+a[2]+'</small></span><b>'+(S.ach[a[0]]?'مفتوح':'مقفل')+'</b></div>').join(''):'<p>لا إنجازات مطابقة — غيّر البحث أو التصفية.</p>';})()+'<div class="row"><span>كمائن نجوت منها</span><b>'+(S.ambushes||0)+'</b></div><div class="row"><span>حراس قطاعات سقطوا</span><b>'+(S.miniBosses||0)+'</b></div>'+'<div class="row"><span>سلاسل مكتملة / إشارات مزيفة مكشوفة / موجات ثانية</span><b>'+(S.chainDone||0)+' / '+(S.fakeSpotted||0)+' / '+(S.ambushWaves||0)+'</b></div>';const as=$('achSearch');if(as){as.oninput=e=>{achQuery=e.target.value;renderAch(true);};if(keepFocus){as.focus();as.setSelectionRange(as.value.length,as.value.length);}}const af=$('achFilterSel');if(af)af.onchange=e=>{S.achFilter=e.target.value;save();renderAch();};}
@@ -3140,7 +3281,7 @@ function renderSide(tab,keepFocus){
   ((S.allyLog||[]).length?'<p>'+S.allyLog.slice(-6).map(esc).join('<br>')+'</p>':'<p>قراراتك ستُحفظ هنا في ذاكرة رفقائك.</p>')+
   ((S.decisionLog||[]).length?'<h2>📜 قرارات مصيرية</h2><p>'+S.decisionLog.map(esc).join('<br>')+'</p>':'')+
   '<div class="row"><span>نقاط إرثك الحالية / تصنيف متوقع</span><b>'+legacyScore().total+' / '+legacyScore().rank+'</b></div>'+
-  '<p><small>التصنيف S يحتاج عملًا شاملًا: مهام وسلاسل وأقواس رفقاء وجولات مرافقة وإنقاذ وحوارات وقرارات وخاتمة ونهاية سرية وعمليات موسمية وبروتوكولات جوقة ومسار إشارة صامتة وأرشيف ميناء وألبوم عقد وحياة بعد الألبوم وأحداث أسلوب أربعة — القصة وحدها لا تصنع أعلى إرث، وأقصى v17 كامل دون أنظمة v18 لا يبلغ S رغم تشبع نقاطه (يحتاج ٨٨٠ نقطة و٤ بروتوكولات ومسار إشارة كامل وأرشيف ميناء كامل وألبوم عقد وحياة بعد الألبوم وأحداث أسلوب أربعة وكسر مرآة العقل مرتين ورفقاء ميدان ١٤ وفجر مدينة طويل ١٢ وثلاثة مشاهد صوتية وصدى مدينة ١٢ وثلاث خواتيم رفقاء وكسر خطة مركبة مرتين وموجة مدينة ١٢ وكسر خطة ثلاثية مرتين وأفق مدينة ١٢ وكسر إيقاع رباعي مرتين). مكوّناتك: سلاسل '+legacyScore().parts.chain+' — أقواس '+legacyScore().parts.arc+' — مرافقة '+legacyScore().parts.tour+' — خاتمة '+legacyScore().parts.epilogue+' — حوارات قرارات '+legacyScore().parts.decTalk+' — كشف خداع '+legacyScore().parts.fake+' — سرية '+legacyScore().parts.secret+' — موسمية '+legacyScore().parts.season+' — بروتوكولات '+legacyScore().parts.proto+' — إشارة صامتة '+legacyScore().parts.alt+' — ألبوم عقد '+legacyScore().parts.decade+' — أحداث أسلوب '+legacyScore().parts.styleEv+' — أرشيف ميناء '+legacyScore().parts.harbor+' — حياة بعد الألبوم '+legacyScore().parts.postLife+' — مرآة العقل '+legacyScore().parts.mirror+' — رفقاء الميدان '+legacyScore().parts.companion+' — فجر طويل '+legacyScore().parts.longDawn+' — حوار صوتي '+legacyScore().parts.voice+' — صدى مدينة '+legacyScore().parts.echo+' — خواتيم رفقاء '+legacyScore().parts.finale+' — خطة مركبة '+legacyScore().parts.combo+' — موجة مدينة '+legacyScore().parts.cityWave+' — خطة ثلاثية '+legacyScore().parts.triple+' — أفق مدينة '+legacyScore().parts.horizon+' — إيقاع رباعي '+legacyScore().parts.quad+'.</small></p>'+'<div class="row"><span>🌄 النهاية السرية «فجر نور»</span><b>'+secretProgress()+'</b></div>';
+  '<p><small>التصنيف S يحتاج عملًا شاملًا: مهام وسلاسل وأقواس رفقاء وجولات مرافقة وإنقاذ وحوارات وقرارات وخاتمة ونهاية سرية وعمليات موسمية وبروتوكولات جوقة ومسار إشارة صامتة وأرشيف ميناء وألبوم عقد وحياة بعد الألبوم وأحداث أسلوب أربعة — القصة وحدها لا تصنع أعلى إرث، وأقصى v18 كامل دون أنظمة v19 لا يبلغ S رغم تشبع نقاطه (يحتاج ٩٠٨ نقاط و٤ بروتوكولات ومسار إشارة كامل وأرشيف ميناء كامل وألبوم عقد وحياة بعد الألبوم وأحداث أسلوب أربعة وكسر مرآة العقل مرتين ورفقاء ميدان ١٤ وفجر مدينة طويل ١٢ وثلاثة مشاهد صوتية وصدى مدينة ١٢ وثلاث خواتيم رفقاء وكسر خطة مركبة مرتين وموجة مدينة ١٢ وكسر خطة ثلاثية مرتين وأفق مدينة ١٢ وكسر إيقاع رباعي مرتين وما بعد الأفق ١٢ وكسر إيقاع خماسي مرتين). مكوّناتك: سلاسل '+legacyScore().parts.chain+' — أقواس '+legacyScore().parts.arc+' — مرافقة '+legacyScore().parts.tour+' — خاتمة '+legacyScore().parts.epilogue+' — حوارات قرارات '+legacyScore().parts.decTalk+' — كشف خداع '+legacyScore().parts.fake+' — سرية '+legacyScore().parts.secret+' — موسمية '+legacyScore().parts.season+' — بروتوكولات '+legacyScore().parts.proto+' — إشارة صامتة '+legacyScore().parts.alt+' — ألبوم عقد '+legacyScore().parts.decade+' — أحداث أسلوب '+legacyScore().parts.styleEv+' — أرشيف ميناء '+legacyScore().parts.harbor+' — حياة بعد الألبوم '+legacyScore().parts.postLife+' — مرآة العقل '+legacyScore().parts.mirror+' — رفقاء الميدان '+legacyScore().parts.companion+' — فجر طويل '+legacyScore().parts.longDawn+' — حوار صوتي '+legacyScore().parts.voice+' — صدى مدينة '+legacyScore().parts.echo+' — خواتيم رفقاء '+legacyScore().parts.finale+' — خطة مركبة '+legacyScore().parts.combo+' — موجة مدينة '+legacyScore().parts.cityWave+' — خطة ثلاثية '+legacyScore().parts.triple+' — أفق مدينة '+legacyScore().parts.horizon+' — إيقاع رباعي '+legacyScore().parts.quad+' — ما بعد الأفق '+legacyScore().parts.beyond+' — إيقاع خماسي '+legacyScore().parts.penta+'.</small></p>'+'<div class="row"><span>🌄 النهاية السرية «فجر نور»</span><b>'+secretProgress()+'</b></div>';
  }
  $('sideText').innerHTML=h;
  document.querySelectorAll('[data-side-tab]').forEach(b=>b.onclick=()=>renderSide(b.dataset.sideTab));
@@ -3379,7 +3520,7 @@ requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;if(mode==='menu')location.reload();});navigator.serviceWorker.register('sw.js').catch(()=>{});}
 window.__deferred3d=window.__deferred3d||{state:'مؤجل حتى أول رسم',loaded:[],startedAt:0,doneAt:0};
 window.__game={get S(){return S;},get P(){return P;},get robots(){return robots;},get allies(){return allies;},get weather(){return weather;},startGame,emp,fire,chapterDone,killRobot,spawnRobot,showEnding,finalChoice,setupChapter,update,drawMap,renderUpgrades,renderAch,pauseGame,switchWeapon,activateShield,doDash,setWeather,recruitAlly,migrateState,
- setChapter(n){S.chapter=n;setupChapter();},newSideMission,sideProgress,maybeDecision,tacticInfo,exportSave,importSave,allySay,gainTrust,renderSide,openTalk,doTalk,sceneSVG,showScene,mindStyle,applyMindPlan,avgRel,get dying(){return dying;},get side(){return S.side;},get citizens(){return citizens;},get terminals(){return terminals;},get mode(){return mode;},legacyScore,exposeMindAlly,checkMindAlly,saveSlot,loadSlot,renderSlots,citySound,get convoy(){return convoy;},get decoys(){return decoys;},get citySoundCount(){return citySoundCount;},get musicStep(){return musicStep;},teleport(x,y){P.x=x;P.y=y;P.vx=0;P.vy=0;cam.x=x;cam.y=y;},startEpilogue,chainProgress,maybeStartChain,deleteSlot,renameSlot,normAr,scheduleWave,branchBeat,decLine,get epilogueMode(){return epilogueMode;},get beacons(){return beacons;},get freeUnit(){return freeUnit;},get waveT(){return waveT;},arcTarget,startTour,cancelTour,secretReady,spawnFreeUnit,secretProgress,get turrets(){return turrets;},get clinic(){return clinic;},ARCS,TOUR_STATIONS,SEASONS,ensureSeason,seasonProgress,claimSeason,renderSeason,applyContrast,drawMiniMap,seasonWeekKey,PROTOCOLS,ensureProto,protoProgress,claimProto,renderProto,sfx,get sfxCount(){return sfxCount;},get sfxKinds(){return sfxKinds;},get musicState(){return musicState;},audioGain,applyQuality,isLite,detectLite,get dashTrail(){return dashTrail;},renderStory,chooseAlt,chooseDecade,chooseStyleEv,altEndingTitle,dominantStyleKey,ALT_BRANCH,DECADE,STYLE_EVENTS,chooseHarbor,choosePostLife,harborEndingTitle,storyPathBias,HARBOR,POSTLIFE,mirrorCheck,ensureMirror,updateMirrorLine,MIRROR_INFO,ensureCompanion,deployCompanion,upgradeCompanion,setCompanionTactic,companionTick,updateCompLine,updateHudFold,COMP_TACTICS,LONGDAWN,chooseLongDawn,longDawnText,CITYECHO,chooseCityEcho,cityEchoText,echoFinaleSVG,FINALES,finaleUnlocked,finaleText,chooseFinale,comboCheck,ensureCombo,updateComboLine,updateEchoLine,comboLabel,runPerfCheck,CITYWAVE,chooseCityWave,cityWaveText,waveFinaleSVG,updateWaveLine,tripleCheck,ensureTriple,updateTripleLine,tripleLabel,measureTouchTargets,HORIZON,chooseHorizon,horizonText,horizonFinaleSVG,updateHorizonLine,quadCheck,ensureQuad,updateQuadLine,quadLabel,speakScene,storyVoice,applyBigTouch,applyHud,get compDrone(){return compDrone;},get pickups(){return pickups;},get perfScale(){return perfScale;}};
+ setChapter(n){S.chapter=n;setupChapter();},newSideMission,sideProgress,maybeDecision,tacticInfo,exportSave,importSave,allySay,gainTrust,renderSide,openTalk,doTalk,sceneSVG,showScene,mindStyle,applyMindPlan,avgRel,get dying(){return dying;},get side(){return S.side;},get citizens(){return citizens;},get terminals(){return terminals;},get mode(){return mode;},legacyScore,exposeMindAlly,checkMindAlly,saveSlot,loadSlot,renderSlots,citySound,get convoy(){return convoy;},get decoys(){return decoys;},get citySoundCount(){return citySoundCount;},get musicStep(){return musicStep;},teleport(x,y){P.x=x;P.y=y;P.vx=0;P.vy=0;cam.x=x;cam.y=y;},startEpilogue,chainProgress,maybeStartChain,deleteSlot,renameSlot,normAr,scheduleWave,branchBeat,decLine,get epilogueMode(){return epilogueMode;},get beacons(){return beacons;},get freeUnit(){return freeUnit;},get waveT(){return waveT;},arcTarget,startTour,cancelTour,secretReady,spawnFreeUnit,secretProgress,get turrets(){return turrets;},get clinic(){return clinic;},ARCS,TOUR_STATIONS,SEASONS,ensureSeason,seasonProgress,claimSeason,renderSeason,applyContrast,drawMiniMap,seasonWeekKey,PROTOCOLS,ensureProto,protoProgress,claimProto,renderProto,sfx,get sfxCount(){return sfxCount;},get sfxKinds(){return sfxKinds;},get musicState(){return musicState;},audioGain,applyQuality,isLite,detectLite,get dashTrail(){return dashTrail;},renderStory,chooseAlt,chooseDecade,chooseStyleEv,altEndingTitle,dominantStyleKey,ALT_BRANCH,DECADE,STYLE_EVENTS,chooseHarbor,choosePostLife,harborEndingTitle,storyPathBias,HARBOR,POSTLIFE,mirrorCheck,ensureMirror,updateMirrorLine,MIRROR_INFO,ensureCompanion,deployCompanion,upgradeCompanion,setCompanionTactic,companionTick,updateCompLine,updateHudFold,COMP_TACTICS,LONGDAWN,chooseLongDawn,longDawnText,CITYECHO,chooseCityEcho,cityEchoText,echoFinaleSVG,FINALES,finaleUnlocked,finaleText,chooseFinale,comboCheck,ensureCombo,updateComboLine,updateEchoLine,comboLabel,runPerfCheck,CITYWAVE,chooseCityWave,cityWaveText,waveFinaleSVG,updateWaveLine,tripleCheck,ensureTriple,updateTripleLine,tripleLabel,measureTouchTargets,HORIZON,chooseHorizon,horizonText,horizonFinaleSVG,updateHorizonLine,quadCheck,ensureQuad,updateQuadLine,quadLabel,BEYOND,chooseBeyond,beyondText,beyondFinaleSVG,updateBeyondLine,pentaCheck,ensurePenta,updatePentaLine,pentaLabel,learnedCheck,speakScene,storyVoice,applyBigTouch,applyHud,get compDrone(){return compDrone;},get pickups(){return pickups;},get perfScale(){return perfScale;}};
 if(new URLSearchParams(location.search).has('shot')){
  S.sound=false;S.allies=3;S.allyTrust=[80,85,78];S.decisions={power:'defend',medbay:'rescue',signal:'trust',signalFree:true};
  S.arcStage=[1,1,0];S.arcDone=2;startGame(false);S.allies=3;S.allyTrust=[80,85,78];S.decisions={power:'defend',medbay:'rescue',signal:'trust',signalFree:true};S.arcStage=[1,1,0];S.arcDone=2;S.chapter=2;setupChapter();showPanel(null);
@@ -3460,7 +3601,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   $('mapBtn').click();ok('map opens',!$('minimap').classList.contains('hidden'));
   $('mapClose').click();ok('map closes', $('minimap').classList.contains('hidden'));
   const migrated=migrateState({chapter:4,scrap:777,kills:44,upg:{dmg:3},habits:{fire:99},sectorsFree:[true,true,false,false],ending:null});
-  ok('old save migrates',migrated.v===18&&migrated.chapter===4&&migrated.scrap===777&&migrated.upg.dmg===3&&migrated.upg.ally===0&&migrated.allies===0);
+  ok('old save migrates',migrated.v===19&&migrated.chapter===4&&migrated.scrap===777&&migrated.upg.dmg===3&&migrated.upg.ally===0&&migrated.allies===0);
   $('achBtn').click();ok('achievements opens',!$('achPanel').classList.contains('hidden')&&$('achText').textContent.includes('رفقاء'));
   document.querySelector('#achPanel [data-back]').click();
   startGame(false);
@@ -3493,7 +3634,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   gainTrust(0,10,'اختبار ثقة');ok('ally trust+memory',S.allyTrust[0]>=10&&S.allyLog.length>0);
   renderSide('mind');ok('side panel renders',$('sideText').textContent.includes('تكتيك'));renderSide('missions');
   const mig2=migrateState({v:2,chapter:2,scrap:321,kills:10,upg:{dmg:2},habits:{fire:5},sectorsFree:[true,false,false,false],allies:2});
-  ok('v2 save migrates to v15',mig2.v===18&&mig2.scrap===321&&mig2.allies===2&&Array.isArray(mig2.allyTrust));
+  ok('v2 save migrates to v15',mig2.v===19&&mig2.scrap===321&&mig2.allies===2&&Array.isArray(mig2.allyTrust));
   S.allies=3;S.talkAt=[0,0,0];S.playSec=1000;openTalk(0);
   ok('talk panel branched',!$('talkPanel').classList.contains('hidden')&&document.querySelectorAll('[data-talk]').length>=3);
   document.querySelector('[data-talk="private"]').click();
@@ -3509,7 +3650,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   ok('ending scenes drawn',sceneSVG('destroy').includes('<svg')&&sceneSVG('alliance').includes('<svg'));
   ok('hud compact default+toggle',typeof S.hudCompact==='boolean');
   const mig3=migrateState({v:3,chapter:3,scrap:'x',allyRel:[999,-999,'bad'],talkAt:[-5],mindPlan:{ch:99,style:'fire'},side:{kind:'sectorKill',sector:9,ally:7,need:'x',label:'<b>حقن</b>'},hudCompact:false});
-  ok('v3 corrupt save sanitized to v15',mig3.v===18&&mig3.scrap===60&&mig3.allyRel[0]===50&&mig3.allyRel[1]===-50&&mig3.side.sector===null&&mig3.side.ally===null&&mig3.hudCompact===false);
+  ok('v3 corrupt save sanitized to v15',mig3.v===19&&mig3.scrap===60&&mig3.allyRel[0]===50&&mig3.allyRel[1]===-50&&mig3.side.sector===null&&mig3.side.ally===null&&mig3.hudCompact===false);
   mode='play';paused=false;showPanel(null);P.hp=1;P.hurtT=0;P.shieldT=0;hurtPlayer(999);
   ok('death game over',mode==='over'&&!$('endPanel').classList.contains('hidden'));
   ok('legacy rank story-only low',(()=>{const keep={k:S.kills,r:S.rescued,sd:S.sideDone};S.kills=0;S.rescued=0;S.sideDone=0;S.sectorsFree=[false,false,false,false];S.decisions={a:'x',b:'y',c:'z'};S.allyTrust=[0,0,0];S.talkCount=0;S.deepTalks=0;S.hacked=0;S.ach={};const sc=legacyScore();S.kills=keep.k;S.rescued=keep.r;S.sideDone=keep.sd;return sc.rank==='D'&&sc.total<90;})());
@@ -3525,7 +3666,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   ok('side tabs mind+expose state',!!document.querySelector('[data-side-tab="allies"]')&&$('sideText').innerText.includes('تسريب'));
   renderSide('missions');ok('side tabs missions',document.querySelector('[data-side-tab="missions"]').classList.contains('on'));
   ok('save slot roundtrip',saveSlot(2)&&(()=>{const k=S.scrap;S.scrap=1;const okk=loadSlot(2);return okk&&S.scrap===k;})());
-  exportSave();ok('export RI18', $('saveCode').value.startsWith('RI18.'));
+  exportSave();ok('export RI19', $('saveCode').value.startsWith('RI19.'));
   S.side={kind:'escort',type:'',sector:null,ally:null,need:1,prog:0,left:420,reward:130,label:'إنقاذ'};spawnEscortCitizen();
   ok('escort citizen spawned',citizens.some(c=>c.escort&&c.look));
   S.side={kind:'convoy',type:'',sector:null,ally:null,need:1,prog:0,left:480,reward:150,label:'قافلة'};spawnConvoy();convoy.x=P.x+80;convoy.y=P.y;const cvx=convoy.x;convoyTick(1);
@@ -3534,7 +3675,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   S.sound=true;S.ambient=true;citySound('horn');ok('city sound synth',citySoundCount>=1);S.sound=false;
   // ---- v6: chains, fake SOS, waves, decision talk, slots name/delete, search/sort, epilogue ----
   const mig6=migrateState({v:5,chapter:2,scrap:555,chain:{id:'evil',step:99},epilogue:{points:99,stage:99,kind:'x',title:'<b>x</b>'},decTalk:{power:true,evil:true},ach:{k25:1,evil:1},decisions:{power:'defend',evil:'x',signalFree:'yes'},ending:'evil',side:{kind:'evil'},achFilter:'x',upgSort:'x',fakeSpotted:3,chainDone:2});
-  ok('v6 save migrates to v15 sanitizing injected',mig6.v===18&&mig6.scrap===555&&mig6.chain===null&&mig6.epilogue.points===6&&mig6.epilogue.stage===3&&mig6.epilogue.kind===''&&mig6.decTalk.power===true&&!mig6.decTalk.evil&&!!mig6.ach.k25&&!mig6.ach.evil&&mig6.decisions.power==='defend'&&!mig6.decisions.evil&&!mig6.decisions.signalFree&&mig6.ending===null&&mig6.side===null&&mig6.achFilter==='all'&&mig6.upgSort==='default'&&mig6.fakeSpotted===3&&mig6.chainDone===2);
+  ok('v6 save migrates to v15 sanitizing injected',mig6.v===19&&mig6.scrap===555&&mig6.chain===null&&mig6.epilogue.points===6&&mig6.epilogue.stage===3&&mig6.epilogue.kind===''&&mig6.decTalk.power===true&&!mig6.decTalk.evil&&!!mig6.ach.k25&&!mig6.ach.evil&&mig6.decisions.power==='defend'&&!mig6.decisions.evil&&!mig6.decisions.signalFree&&mig6.ending===null&&mig6.side===null&&mig6.achFilter==='all'&&mig6.upgSort==='default'&&mig6.fakeSpotted===3&&mig6.chainDone===2);
   S.chapter=1;S.ending=null;S.chainDone=0;S.chain=null;S.chainRetryAt=0;startGame(false);
   ok('chain auto-starts chapter2',!!S.chain&&S.chain.id==='net');
   S.chain={id:'net',step:0,prog:3,left:800};spawnRobot('scout',600,600);killRobot(robots[robots.length-1]);
@@ -3585,7 +3726,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   const rawOld=JSON.stringify(Object.assign({},S,{scrap:4242,v:5}));
   let sumOld=0;for(let i=0;i<rawOld.length;i++)sumOld=(sumOld+rawOld.charCodeAt(i)*(i+1))%100000;
   $('saveCode').value='RI5.'+btoa(unescape(encodeURIComponent(rawOld)))+'.'+sumOld;importSave();
-  ok('RI5 code accepted in v18',S.scrap===4242&&S.v===18);
+  ok('RI5 code accepted in v19',S.scrap===4242&&S.v===19);
   S.allies=3;S.hacked=3;S.epilogue={stage:0,points:0,done:false,kind:'',title:''};
   showEnding('alliance');
   ok('epilogue button on ending',!!$('epilogueBtn'));
@@ -3601,7 +3742,7 @@ if(new URLSearchParams(location.search).has('autotest')){
 
   // ---- v7: arcs, tours, branch chapter, mind memory, secret ending, subtabs ----
   const mig7=migrateState({v:6,chapter:2,scrap:888,arcStage:[99,-1,'x'],arcChoice:[['a','evil'],'x',[]],tour:{ally:9,station:99},toursDone:'x',tourStations:9999,mindMemory:{style:'evil',runs:99},ending:'dawn',sideSub:'evil',branchSeen:{power:true,evil:true},ach:{arc1:1,evil:1}});
-  ok('v6 save migrates to v15 sanitizing injected',mig7.v===18&&mig7.scrap===888&&mig7.arcStage[0]===3&&mig7.arcStage[1]===0&&mig7.arcDone===3&&mig7.arcChoice[0].length===1&&mig7.tour===null&&mig7.toursDone===0&&mig7.mindMemory.style===''&&mig7.mindMemory.runs===99&&mig7.secretEnding===true&&mig7.sideSub==='side'&&mig7.branchSeen.power===true&&!mig7.branchSeen.evil&&!!mig7.ach.arc1&&!mig7.ach.evil);
+  ok('v6 save migrates to v15 sanitizing injected',mig7.v===19&&mig7.scrap===888&&mig7.arcStage[0]===3&&mig7.arcStage[1]===0&&mig7.arcDone===3&&mig7.arcChoice[0].length===1&&mig7.tour===null&&mig7.toursDone===0&&mig7.mindMemory.style===''&&mig7.mindMemory.runs===99&&mig7.secretEnding===true&&mig7.sideSub==='side'&&mig7.branchSeen.power===true&&!mig7.branchSeen.evil&&!!mig7.ach.arc1&&!mig7.ach.evil);
   S.ending='alliance';S.allies=3;S.allyTrust=[70,70,70];startGame(false);
   S.chapter=3;S.arcStage=[0,0,0];S.arcChoice=[[],[],[]];S.arcDone=0;setupChapter();showPanel(null);paused=false;
   const at0=arcTarget();
@@ -3649,7 +3790,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   renderSide('mind');
   ok('mind tab memory card', $('sideText').innerText.includes('ذاكرة العقل عبر الجولات'));
   const mig9=migrateState({v:8,chapter:2,scrap:999,contrast:'yes',miniMap:false,season:{id:'evil',week:'<script>',base:{kills:'x'},claimed:[0,9,'a']},seasonClaims:9999,mindMemory:{style:'emp',runs:3,weapon:99,ending:'evil',kills:'x'},ach:{seasonOp:1,evil:1}});
-  ok('v8 save migrates to v15 sanitizing injected',mig9.v===18&&mig9.scrap===999&&mig9.contrast===true&&mig9.miniMap===false&&mig9.season===null&&mig9.seasonClaims===999&&mig9.mindMemory.weapon===5&&mig9.mindMemory.ending===''&&!!mig9.ach.seasonOp&&!mig9.ach.evil);
+  ok('v8 save migrates to v15 sanitizing injected',mig9.v===19&&mig9.scrap===999&&mig9.contrast===true&&mig9.miniMap===false&&mig9.season===null&&mig9.seasonClaims===999&&mig9.mindMemory.weapon===5&&mig9.mindMemory.ending===''&&!!mig9.ach.seasonOp&&!mig9.ach.evil);
   S.season=null;ensureSeason();const sbase=Object.assign({},S.season.base);
   ok('season starts without auto credit',seasonProgress().every(r=>r.prog===0&&!r.claimed));
   S.kills+=40;S.hacked+=5;S.rescued+=5;S.habits.emp+=15;S.sideDone=(S.sideDone||0)+5;S.chainSteps=(S.chainSteps||0)+5;
@@ -3659,10 +3800,10 @@ if(new URLSearchParams(location.search).has('autotest')){
   S.contrast=true;applyContrast();ok('high contrast applies',document.body.classList.contains('hc')&&$('contrastChk').getAttribute('aria-pressed')==='true');
   S.contrast=false;applyContrast();
   S.miniMap=true;drawMiniMap();ok('live minimap canvas exists',!!$('v9map'));
-  const maxV8=(()=>{const keep=JSON.parse(JSON.stringify(S));Object.assign(S,{kills:999,rescued:99,sectorsFree:[true,true,true,true],sideDone:99,escortDone:9,convoyDone:9,decisions:{power:'defend',medbay:'rescue',signal:'trust',callback:'face'},allyTrust:[100,100,100],talkCount:99,deepTalks:99,hacked:99,chainSteps:99,chainDone:3,epilogue:{stage:3,points:6,done:true,kind:'dawn',title:'x'},decTalks:9,fakeSpotted:9,ambushWaves:9,arcDone:9,toursDone:9,tourStations:99,ending:'dawn',mindMemory:{style:'fire',runs:9,weapon:0,ending:'dawn',kills:99},seasonClaims:9,protoClaimed:[],ach:{}});for(let i=0;i<40;i++)S.ach['x'+i]=1;const a=legacyScore();S.protoClaimed=['pulse','dodge','shield','hack','missions','chains'];const b=legacyScore();S.altBranch={stage:4,choices:['a','a','b','a'],done:true,ending:'bold'};S.decade={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.styleEv={choices:['a','b'],styles:['fire','hack']};const c11=legacyScore();S.styleEv={choices:['a','b','a','b'],styles:['fire','hack','emp','dash']};S.harbor={stage:5,choices:['a','a','b','a','a'],done:true,ending:'bold'};S.postLife={stage:3,choices:[0,0,0],points:6,done:true,title:'x'};S.mirror={ch:4,base:{},adapted:[],pending:'',varied:[],broken:0,reads:0};const c12=legacyScore();S.mirror={ch:4,base:{},adapted:['fire'],pending:'',varied:[],broken:3,reads:3};S.companion={deployed:false,lvl:0,tactic:'assault',used:[],kills:0,heals:0,scouts:0};const c13=legacyScore();S.companion={deployed:true,lvl:5,tactic:'scout',used:['assault','guardian','scout','engineer'],kills:9,heals:4,scouts:6};const c14=legacyScore();S.longDawn={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.voiceScenes=6;const c15=legacyScore();S.cityEcho={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.finale={choice:[0,1,0,1]};S.comboMind={ch:4,seq:[],adapted:['w2>emp'],pending:'',varied:[],broken:3,reads:3};const c16=legacyScore();S.cityWave={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.tripleMind={ch:4,seq:[],adapted:['w2>emp>dash'],pending:'',varied:[],broken:3,reads:3};const c17=legacyScore();S.horizon={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.quadMind={ch:4,seq:[],adapted:['w2>emp>dash>shield'],pending:'',varied:[],broken:3,reads:3};const c18=legacyScore();Object.assign(S,keep);return{a,b,c11,c12,c13,c14,c15,c16,c17,c18};})();
-  ok('legacy S needs v18 comprehensiveness',maxV8.a.rank!=='S'&&maxV8.b.rank!=='S'&&maxV8.b.parts.proto===36&&maxV8.b.parts.alt===0&&maxV8.c11.rank!=='S'&&maxV8.c11.parts.alt===24&&maxV8.c11.parts.decade===16&&maxV8.c11.parts.styleEv===12&&maxV8.c11.parts.harbor===0&&maxV8.c12.rank!=='S'&&maxV8.c12.total===742&&maxV8.c12.parts.mirror===0&&maxV8.c13.rank!=='S'&&maxV8.c13.total===760&&maxV8.c13.parts.mirror===18&&maxV8.c13.parts.companion===0&&maxV8.c14.rank!=='S'&&maxV8.c14.total===778&&maxV8.c14.parts.companion===18&&maxV8.c14.parts.longDawn===0&&maxV8.c15.rank!=='S'&&maxV8.c15.total===800&&maxV8.c15.parts.longDawn===16&&maxV8.c15.parts.voice===6&&maxV8.c15.parts.echo===0&&maxV8.c16.rank!=='S'&&maxV8.c16.total===840&&maxV8.c16.parts.echo===16&&maxV8.c16.parts.finale===12&&maxV8.c16.parts.combo===12&&maxV8.c16.parts.cityWave===0&&maxV8.c17.rank!=='S'&&maxV8.c17.total===868&&maxV8.c17.parts.cityWave===16&&maxV8.c17.parts.triple===12&&maxV8.c17.parts.horizon===0&&maxV8.c18.rank==='S'&&maxV8.c18.total===896&&maxV8.c18.parts.horizon===16&&maxV8.c18.parts.quad===12&&maxV8.c12.parts.harbor===30&&maxV8.c12.parts.postLife===12&&maxV8.c12.parts.styleEv===24);
+  const maxV8=(()=>{const keep=JSON.parse(JSON.stringify(S));Object.assign(S,{kills:999,rescued:99,sectorsFree:[true,true,true,true],sideDone:99,escortDone:9,convoyDone:9,decisions:{power:'defend',medbay:'rescue',signal:'trust',callback:'face'},allyTrust:[100,100,100],talkCount:99,deepTalks:99,hacked:99,chainSteps:99,chainDone:3,epilogue:{stage:3,points:6,done:true,kind:'dawn',title:'x'},decTalks:9,fakeSpotted:9,ambushWaves:9,arcDone:9,toursDone:9,tourStations:99,ending:'dawn',mindMemory:{style:'fire',runs:9,weapon:0,ending:'dawn',kills:99},seasonClaims:9,protoClaimed:[],ach:{}});for(let i=0;i<40;i++)S.ach['x'+i]=1;const a=legacyScore();S.protoClaimed=['pulse','dodge','shield','hack','missions','chains'];const b=legacyScore();S.altBranch={stage:4,choices:['a','a','b','a'],done:true,ending:'bold'};S.decade={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.styleEv={choices:['a','b'],styles:['fire','hack']};const c11=legacyScore();S.styleEv={choices:['a','b','a','b'],styles:['fire','hack','emp','dash']};S.harbor={stage:5,choices:['a','a','b','a','a'],done:true,ending:'bold'};S.postLife={stage:3,choices:[0,0,0],points:6,done:true,title:'x'};S.mirror={ch:4,base:{},adapted:[],pending:'',varied:[],broken:0,reads:0};const c12=legacyScore();S.mirror={ch:4,base:{},adapted:['fire'],pending:'',varied:[],broken:3,reads:3};S.companion={deployed:false,lvl:0,tactic:'assault',used:[],kills:0,heals:0,scouts:0};const c13=legacyScore();S.companion={deployed:true,lvl:5,tactic:'scout',used:['assault','guardian','scout','engineer'],kills:9,heals:4,scouts:6};const c14=legacyScore();S.longDawn={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.voiceScenes=6;const c15=legacyScore();S.cityEcho={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.finale={choice:[0,1,0,1]};S.comboMind={ch:4,seq:[],adapted:['w2>emp'],pending:'',varied:[],broken:3,reads:3};const c16=legacyScore();S.cityWave={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.tripleMind={ch:4,seq:[],adapted:['w2>emp>dash'],pending:'',varied:[],broken:3,reads:3};const c17=legacyScore();S.horizon={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.quadMind={ch:4,seq:[],adapted:['w2>emp>dash>shield'],pending:'',varied:[],broken:3,reads:3};const c18=legacyScore();S.beyond={stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'};S.pentaMind={ch:4,seq:[],adapted:['w2>emp>dash>shield>hack'],pending:'',varied:[],broken:3,reads:3};const c19=legacyScore();Object.assign(S,keep);return{a,b,c11,c12,c13,c14,c15,c16,c17,c18,c19};})();
+  ok('legacy S needs v19 comprehensiveness',maxV8.a.rank!=='S'&&maxV8.b.rank!=='S'&&maxV8.b.parts.proto===36&&maxV8.b.parts.alt===0&&maxV8.c11.rank!=='S'&&maxV8.c11.parts.alt===24&&maxV8.c11.parts.decade===16&&maxV8.c11.parts.styleEv===12&&maxV8.c11.parts.harbor===0&&maxV8.c12.rank!=='S'&&maxV8.c12.total===742&&maxV8.c12.parts.mirror===0&&maxV8.c13.rank!=='S'&&maxV8.c13.total===760&&maxV8.c13.parts.mirror===18&&maxV8.c13.parts.companion===0&&maxV8.c14.rank!=='S'&&maxV8.c14.total===778&&maxV8.c14.parts.companion===18&&maxV8.c14.parts.longDawn===0&&maxV8.c15.rank!=='S'&&maxV8.c15.total===800&&maxV8.c15.parts.longDawn===16&&maxV8.c15.parts.voice===6&&maxV8.c15.parts.echo===0&&maxV8.c16.rank!=='S'&&maxV8.c16.total===840&&maxV8.c16.parts.echo===16&&maxV8.c16.parts.finale===12&&maxV8.c16.parts.combo===12&&maxV8.c16.parts.cityWave===0&&maxV8.c17.rank!=='S'&&maxV8.c17.total===868&&maxV8.c17.parts.cityWave===16&&maxV8.c17.parts.triple===12&&maxV8.c17.parts.horizon===0&&maxV8.c18.rank!=='S'&&maxV8.c18.total===896&&maxV8.c18.parts.horizon===16&&maxV8.c18.parts.quad===12&&maxV8.c18.parts.beyond===0&&maxV8.c19.rank==='S'&&maxV8.c19.total===924&&maxV8.c19.parts.beyond===16&&maxV8.c19.parts.penta===12&&maxV8.c12.parts.harbor===30&&maxV8.c12.parts.postLife===12&&maxV8.c12.parts.styleEv===24);
   const mig10=migrateState({v:9,chapter:2,scrap:777,musicVol:99,sfxVol:-5,muted:'yes',quality:'evil',protoBase:null,protoClaimed:['pulse','dodge','shield','hack','missions','chains','evil'],ach:{proto1:1,evil:1}});
-  ok('v9 save migrates to v15 sanitizing injected proto',mig10.v===18&&mig10.scrap===777&&mig10.musicVol===1&&mig10.sfxVol===0&&mig10.muted===true&&mig10.quality==='auto'&&mig10.protoBase===null&&mig10.protoClaimed.length===0&&!!mig10.ach.proto1&&!mig10.ach.evil);
+  ok('v9 save migrates to v15 sanitizing injected proto',mig10.v===19&&mig10.scrap===777&&mig10.musicVol===1&&mig10.sfxVol===0&&mig10.muted===true&&mig10.quality==='auto'&&mig10.protoBase===null&&mig10.protoClaimed.length===0&&!!mig10.ach.proto1&&!mig10.ach.evil);
   S.protoBase=null;S.protoClaimed=[];ensureProto();
   ok('protocols start without auto credit',protoProgress().every(r=>r.prog===0&&!r.claimed));
   S.habits.emp+=10;S.habits.dash+=15;const scrapP=S.scrap;
@@ -3676,9 +3817,9 @@ if(new URLSearchParams(location.search).has('autotest')){
   const sfxB=sfxCount;sfx('explosion');sfx('dash');
   ok('layered sfx synth counts kinds',sfxCount===sfxB+2&&sfxKinds.explosion>=1&&sfxKinds.dash>=1);
   const mig11=migrateState({v:10,chapter:4,scrap:555,envVol:99,storyTab:'evil',altBranch:{stage:99,choices:['a','<script>','b','a','a','a'],done:true,ending:'<b>x</b>'},decade:{stage:4,choices:[0,0,0,0],points:99,done:true,title:'<i>x</i>'},epilogue:{stage:0,points:0,done:false,kind:'',title:''},styleEv:{choices:['a','evil','b','a'],styles:['fire','<x>','hack']},ach:{altSignal:1,evil:1}});
-  ok('v15 migration sanitizes alt/decade/style/env',mig11.v===18&&mig11.envVol===1&&mig11.storyTab==='story'&&mig11.altBranch.stage===4&&mig11.altBranch.done===true&&mig11.altBranch.ending==='bold'&&mig11.decade.stage===0&&mig11.decade.done===false&&mig11.styleEv.choices.length===3&&mig11.styleEv.styles.join(',')==='fire,hack,balanced'&&!!mig11.ach.altSignal&&!mig11.ach.evil);
+  ok('v15 migration sanitizes alt/decade/style/env',mig11.v===19&&mig11.envVol===1&&mig11.storyTab==='story'&&mig11.altBranch.stage===4&&mig11.altBranch.done===true&&mig11.altBranch.ending==='bold'&&mig11.decade.stage===0&&mig11.decade.done===false&&mig11.styleEv.choices.length===3&&mig11.styleEv.styles.join(',')==='fire,hack,balanced'&&!!mig11.ach.altSignal&&!mig11.ach.evil);
   const mig12=migrateState({v:11,chapter:4,scrap:444,storyTab:'harbor',harbor:{stage:99,choices:['a','<script>','a','a','a','a'],done:true,ending:'<b>x</b>'},postLife:{stage:3,choices:[0,0,0],points:99,done:true,title:'<i>x</i>'},decade:{stage:0,choices:[],points:0,done:false,title:''},epilogue:{stage:3,points:6,done:true,kind:'dawn',title:'x'},mindStoryReads:99999,mindMemory:{style:'fire',runs:2,weapon:1,ending:'destroy',kills:50,styleEv:99,altEnding:'bold',storyBias:'evil'},ach:{harborPath:1,evil:1}});
-  ok('v15 migration sanitizes harbor/postlife/bias',mig12.v===18&&mig12.scrap===444&&mig12.storyTab==='harbor'&&mig12.harbor.stage===5&&mig12.harbor.done===true&&mig12.harbor.ending==='bold'&&mig12.postLife.stage===0&&mig12.postLife.done===false&&mig12.mindStoryReads===999&&mig12.mindMemory.styleEv===4&&mig12.mindMemory.storyBias===''&&!!mig12.ach.harborPath&&!mig12.ach.evil);
+  ok('v15 migration sanitizes harbor/postlife/bias',mig12.v===19&&mig12.scrap===444&&mig12.storyTab==='harbor'&&mig12.harbor.stage===5&&mig12.harbor.done===true&&mig12.harbor.ending==='bold'&&mig12.postLife.stage===0&&mig12.postLife.done===false&&mig12.mindStoryReads===999&&mig12.mindMemory.styleEv===4&&mig12.mindMemory.storyBias===''&&!!mig12.ach.harborPath&&!mig12.ach.evil);
   S.chapter=4;S.ending=null;S.altBranch={stage:0,choices:[],done:false,ending:''};S.styleEv={choices:[],styles:[]};S.habits.fire=80;
   renderStory('alt');const altTxt1=$('storyText').innerText;
   ok('alt branch renders chapter 1 with tabs',altTxt1.includes('الإشارة الأولى')&&!!document.querySelector('[data-story-tab="decade"]')&&document.querySelector('[data-story-tab="alt"]').getAttribute('aria-selected')==='true');
@@ -3713,7 +3854,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   choosePostLife(0);choosePostLife(0);
   ok('post-album life completes 6 points',S.postLife.done===true&&S.postLife.points===6&&!!S.ach.postLife);
   const mig13=migrateState({v:12,chapter:2,scrap:333,storyTab:'mirror',mirror:{ch:99,base:{fire:'<script>',hack:5},adapted:['fire','evil','fire','emp','dash','shield'],pending:'hack',varied:['fire','<b>','emp','dash'],broken:99,reads:0},ach:{mirrorBreak:1,evil:1}});
-  ok('v15 migration sanitizes injected mirror',mig13.v===18&&mig13.scrap===333&&mig13.storyTab==='mirror'&&mig13.mirror.ch===4&&mig13.mirror.base.fire===0&&mig13.mirror.base.hack===5&&mig13.mirror.adapted.join(',')==='fire,emp,dash'&&mig13.mirror.pending===''&&mig13.mirror.varied.length===0&&mig13.mirror.broken===0&&mig13.mirror.reads===0&&!!mig13.ach.mirrorBreak&&!mig13.ach.evil);
+  ok('v15 migration sanitizes injected mirror',mig13.v===19&&mig13.scrap===333&&mig13.storyTab==='mirror'&&mig13.mirror.ch===4&&mig13.mirror.base.fire===0&&mig13.mirror.base.hack===5&&mig13.mirror.adapted.join(',')==='fire,emp,dash'&&mig13.mirror.pending===''&&mig13.mirror.varied.length===0&&mig13.mirror.broken===0&&mig13.mirror.reads===0&&!!mig13.ach.mirrorBreak&&!mig13.ach.evil);
   S.chapter=1;S.ending=null;S.habits={fire:0,hack:0,emp:0,dash:0,stealth:0,shield:0};
   S.mirror={ch:-1,base:{},adapted:[],pending:'',varied:[],broken:0,reads:0};setupChapter();mode='play';paused=false;
   const robotsBeforeMirror=robots.length,scrapBeforeMirror=S.scrap;
@@ -3728,7 +3869,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   renderStory('mirror');
   ok('mirror story tab renders conditions + progress',!!document.querySelector('[data-story-tab="mirror"]')&&document.querySelector('[data-story-tab="mirror"]').getAttribute('aria-selected')==='true'&&$('storyText').innerText.includes('مرآة العقل داخل الفصل')&&$('storyText').innerText.includes('كسرات 1'));
   const mig14=migrateState({v:13,chapter:2,scrap:222,storyTab:'companions',companion:{deployed:true,lvl:99,tactic:'<script>',used:['assault','evil','assault','scout','guardian','engineer','assault'],kills:'<b>7</b>',heals:-5,scouts:3.9},ach:{compDeploy:1,evil:1}});
-  ok('v15 migration sanitizes injected companion',mig14.v===18&&mig14.scrap===222&&mig14.storyTab==='companions'&&mig14.companion.deployed===true&&mig14.companion.lvl===5&&mig14.companion.tactic==='assault'&&mig14.companion.used.join(',')==='assault,scout,guardian,engineer'&&mig14.companion.kills===0&&mig14.companion.heals===0&&mig14.companion.scouts===3&&!!mig14.ach.compDeploy&&!mig14.ach.evil);
+  ok('v15 migration sanitizes injected companion',mig14.v===19&&mig14.scrap===222&&mig14.storyTab==='companions'&&mig14.companion.deployed===true&&mig14.companion.lvl===5&&mig14.companion.tactic==='assault'&&mig14.companion.used.join(',')==='assault,scout,guardian,engineer'&&mig14.companion.kills===0&&mig14.companion.heals===0&&mig14.companion.scouts===3&&!!mig14.ach.compDeploy&&!mig14.ach.evil);
   const mig14b=migrateState({v:13,chapter:1,scrap:111,companion:{deployed:true,lvl:0,tactic:'scout',used:['scout'],kills:50}});
   ok('v15 migration undeploys lvl0 companion',mig14b.companion.deployed===false&&mig14b.companion.lvl===0&&mig14b.companion.used.length===0&&mig14b.companion.kills===0);
   S.chapter=1;S.ending=null;S.scrap=500;S.cores=2;S.companion={deployed:false,lvl:0,tactic:'assault',used:[],kills:0,heals:0,scouts:0};
@@ -3766,7 +3907,7 @@ if(new URLSearchParams(location.search).has('autotest')){
   chooseLongDawn(0);chooseLongDawn(0);chooseLongDawn(0);
   ok('longdawn completes 8/8 + achievement',S.longDawn.done&&S.longDawn.points===8&&!!S.ach.longDawn);
   const mig15=migrateState({v:14,chapter:2,scrap:111,postLife:{stage:3,choices:[0,0,0],points:6,done:true,title:'x'},decade:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'y'},epilogue:{stage:3,points:6,done:true,kind:'dawn',title:'z'},longDawn:{stage:99,choices:[0,'<script>',1,0,1],points:99,done:true,title:'<b>x</b>'},voiceOn:'yes',voiceLines:'<b>5</b>',voiceScenes:3.9,bigTouch:1,hudCompact:false,hudFull:true,ach:{longDawn:1,evil:1}});
-  ok('v15 migration sanitizes injected longdawn/voice/touch',mig15.v===18&&mig15.longDawn.choices.join(',')==='0,1,0,1'&&mig15.longDawn.points===6&&mig15.longDawn.done===true&&mig15.voiceOn===true&&mig15.voiceLines===0&&mig15.voiceScenes===3&&mig15.bigTouch===true&&mig15.hudFull===true&&!!mig15.ach.longDawn&&!mig15.ach.evil);
+  ok('v15 migration sanitizes injected longdawn/voice/touch',mig15.v===19&&mig15.longDawn.choices.join(',')==='0,1,0,1'&&mig15.longDawn.points===6&&mig15.longDawn.done===true&&mig15.voiceOn===true&&mig15.voiceLines===0&&mig15.voiceScenes===3&&mig15.bigTouch===true&&mig15.hudFull===true&&!!mig15.ach.longDawn&&!mig15.ach.evil);
   const mig15b=migrateState({v:14,chapter:1,scrap:99,longDawn:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'}});
   ok('v15 migration longdawn locked without postLife',mig15b.longDawn.stage===0&&mig15b.longDawn.done===false&&mig15b.voiceOn===true);
 
@@ -3805,7 +3946,7 @@ if(new URLSearchParams(location.search).has('autotest')){
     comboMind:{ch:99,seq:['w2','emp','<script>','dash'],adapted:['w2>emp','evil>emp','w2>emp'],pending:'w2>emp',varied:['dash','emp','<b>'],broken:99,reads:2},
     comboMem:{pairs:{'w2>emp':3,'<script>':9,'w9>emp':5},broken:'<b>4</b>'},perfChecks:'<i>7</i>',
     companion:{deployed:false,lvl:0,tactic:'assault',used:[],kills:0,heals:0,scouts:0},ach:{cityEcho:1,evil:1}});
-  ok('v16 migration sanitizes injected echo/finale/combo/perf',mig16.v===18&&mig16.cityEcho.choices.join(',')==='0,1,0,1'&&mig16.cityEcho.points===6&&mig16.cityEcho.done===true&&mig16.finale.choice.join(',')==='-1,-1,-1,-1'&&mig16.comboMind.seq.join(',')==='w2,emp,dash'&&mig16.comboMind.adapted.join(',')==='w2>emp'&&mig16.comboMind.pending==='w2>emp'&&mig16.comboMind.varied.join(',')==='dash'&&mig16.comboMind.broken===2&&mig16.comboMem.pairs['w2>emp']===3&&Object.keys(mig16.comboMem.pairs).length===1&&mig16.comboMem.broken===0&&mig16.perfChecks===0&&!!mig16.ach.cityEcho&&!mig16.ach.evil);
+  ok('v16 migration sanitizes injected echo/finale/combo/perf',mig16.v===19&&mig16.cityEcho.choices.join(',')==='0,1,0,1'&&mig16.cityEcho.points===6&&mig16.cityEcho.done===true&&mig16.finale.choice.join(',')==='-1,-1,-1,-1'&&mig16.comboMind.seq.join(',')==='w2,emp,dash'&&mig16.comboMind.adapted.join(',')==='w2>emp'&&mig16.comboMind.pending==='w2>emp'&&mig16.comboMind.varied.join(',')==='dash'&&mig16.comboMind.broken===2&&mig16.comboMem.pairs['w2>emp']===3&&Object.keys(mig16.comboMem.pairs).length===1&&mig16.comboMem.broken===0&&mig16.perfChecks===0&&!!mig16.ach.cityEcho&&!mig16.ach.evil);
   const mig16b=migrateState({v:15,chapter:1,scrap:77,cityEcho:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'}});
   ok('v16 migration echo locked without longDawn',mig16b.cityEcho.stage===0&&mig16b.cityEcho.done===false);
   /* v17 systems */
@@ -3834,7 +3975,7 @@ if(new URLSearchParams(location.search).has('autotest')){
     tripleMind:{ch:99,seq:['w2','emp','<script>','dash'],adapted:['w2>emp>dash','evil>emp>dash','w2>emp>dash'],pending:'w2>emp>dash',varied:['shield','emp','<b>'],broken:99,reads:2},
     tripleMem:{triples:{'w2>emp>dash':2,'<script>':9,'w9>emp>dash':5},broken:'<b>4</b>'},
     ach:{cityWave:1,evil:1}});
-  ok('v17 migration sanitizes injected wave/triple',mig17.v===18&&mig17.cityWave.choices.join(',')==='0,1,0,1'&&mig17.cityWave.points===6&&mig17.cityWave.done===true&&mig17.tripleMind.seq.join(',')==='w2,emp,dash'&&mig17.tripleMind.adapted.join(',')==='w2>emp>dash'&&mig17.tripleMind.pending==='w2>emp>dash'&&mig17.tripleMind.varied.join(',')==='shield'&&mig17.tripleMind.broken===2&&mig17.tripleMem.triples['w2>emp>dash']===2&&Object.keys(mig17.tripleMem.triples).length===1&&mig17.tripleMem.broken===0&&!!mig17.ach.cityWave&&!mig17.ach.evil);
+  ok('v17 migration sanitizes injected wave/triple',mig17.v===19&&mig17.cityWave.choices.join(',')==='0,1,0,1'&&mig17.cityWave.points===6&&mig17.cityWave.done===true&&mig17.tripleMind.seq.join(',')==='w2,emp,dash'&&mig17.tripleMind.adapted.join(',')==='w2>emp>dash'&&mig17.tripleMind.pending==='w2>emp>dash'&&mig17.tripleMind.varied.join(',')==='shield'&&mig17.tripleMind.broken===2&&mig17.tripleMem.triples['w2>emp>dash']===2&&Object.keys(mig17.tripleMem.triples).length===1&&mig17.tripleMem.broken===0&&!!mig17.ach.cityWave&&!mig17.ach.evil);
   const mig17b=migrateState({v:16,chapter:1,scrap:55,cityWave:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'}});
   ok('v17 migration wave locked without cityEcho',mig17b.cityWave.stage===0&&mig17b.cityWave.done===false);
   /* v18 systems */
@@ -3878,9 +4019,43 @@ if(new URLSearchParams(location.search).has('autotest')){
     quadMind:{ch:99,seq:['w2','emp','<script>','dash','shield'],adapted:['w2>emp>dash>shield','evil>emp>dash>shield','w2>emp>dash>shield','emp>dash>shield>hack'],pending:'w2>emp>dash>shield',varied:['hack','emp','<b>'],broken:99,reads:2},
     quadMem:{quads:{'w2>emp>dash>shield':2,'<script>':9,'w9>emp>dash>shield':5,'emp>dash>shield>hack':3},broken:'<b>4</b>'},
     ach:{horizon:1,evil:1}});
-  ok('v18 migration sanitizes injected horizon/quad',mig18.v===18&&mig18.horizon.choices.join(',')==='0,1,0,1'&&mig18.horizon.points===6&&mig18.horizon.done===true&&mig18.quadMind.seq.join(',')==='w2,emp,dash,shield'&&mig18.quadMind.adapted.join(',')==='w2>emp>dash>shield'&&mig18.quadMind.pending==='w2>emp>dash>shield'&&mig18.quadMind.varied.join(',')==='hack'&&mig18.quadMind.broken===2&&mig18.quadMem.quads['w2>emp>dash>shield']===2&&Object.keys(mig18.quadMem.quads).length===1&&mig18.quadMem.broken===0&&!!mig18.ach.horizon&&!mig18.ach.evil);
+  ok('v18 migration sanitizes injected horizon/quad',mig18.v===19&&mig18.horizon.choices.join(',')==='0,1,0,1'&&mig18.horizon.points===6&&mig18.horizon.done===true&&mig18.quadMind.seq.join(',')==='w2,emp,dash,shield'&&mig18.quadMind.adapted.join(',')==='w2>emp>dash>shield'&&mig18.quadMind.pending==='w2>emp>dash>shield'&&mig18.quadMind.varied.join(',')==='hack'&&mig18.quadMind.broken===2&&mig18.quadMem.quads['w2>emp>dash>shield']===2&&Object.keys(mig18.quadMem.quads).length===1&&mig18.quadMem.broken===0&&!!mig18.ach.horizon&&!mig18.ach.evil);
   const mig18b=migrateState({v:17,chapter:1,scrap:55,horizon:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'}});
   ok('v18 migration horizon locked without cityWave',mig18b.horizon.stage===0&&mig18b.horizon.done===false);
+  /* v19 systems */
+  S.horizon={stage:4,choices:[0,0,0,0],points:8,done:true,title:'أفق مدينة لا ينطفئ'};
+  S.beyond={stage:0,choices:[],points:0,done:false,title:''};
+  renderStory('beyond');
+  ok('beyond tab station1 branches by horizon 8pts',!!document.querySelector('[data-beyond="0"]')&&$('storyText').innerText.includes('أفق مدينة لا ينطفئ'));
+  chooseBeyond(0);
+  ok('beyond choice0 branches station2 text',S.beyond.stage===1&&$('storyText').innerText.includes('قطار'));
+  chooseBeyond(0);chooseBeyond(0);chooseBeyond(0);
+  ok('beyond completes 8/8 + title + ach + animated SVG + HUD chip',S.beyond.done&&S.beyond.points===8&&S.beyond.title==='مدينة تتنفس بلا خوف'&&!!S.ach.beyond&&!!S.ach.beyondTitle&&$('storyText').innerHTML.includes('beyondTrain')&&$('storyText').innerHTML.includes('beyondKite')&&!$('beyondLine').classList.contains('hidden')&&$('beyondLine').textContent.includes('مدينة تتنفس بلا خوف'));
+  S.chapter=3;S.ending=null;S.weapon=2;
+  S.comboMind={ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0};S.comboMem={pairs:{},broken:0};
+  S.tripleMind={ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0};S.tripleMem={triples:{},broken:0};
+  S.quadMind={ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0};S.quadMem={quads:{},broken:0};
+  S.pentaMind={ch:-1,seq:[],adapted:[],pending:'',varied:[],broken:0,reads:0};S.pentaMem={pentas:{},broken:0};
+  setupChapter();window.__game.teleport(1200,900);
+  for(let i=0;i<2;i++){P.en=100;P.fireT=0;P.weaponT=0;fire();P.en=100;P.empT=0;emp();P.en=100;P.dashT=0;doDash();P.en=100;activateShield();learnedCheck('hack');}
+  ok('penta mind reads weapon+4 abilities rhythm + warning chip + 2 counters',S.pentaMind.pending==='w2>emp>dash>shield>hack'&&S.pentaMind.reads===1&&robots.filter(r=>r.penta).length>=2&&!$('pentaLine').classList.contains('hidden')&&!!S.ach.pentaRead,'pending='+S.pentaMind.pending);
+  const scrapPenta=S.scrap;
+  pentaCheck('stealth');pentaCheck('w0');pentaCheck('w1');
+  ok('penta breaks on 3 varied actions +150 scrap',S.pentaMind.pending===''&&S.pentaMind.broken===1&&S.scrap===scrapPenta+150&&!!S.ach.pentaBreak&&S.pentaMem.pentas['w2>emp>dash>shield>hack']===1);
+  const mig19=migrateState({v:18,chapter:2,scrap:66,
+    postLife:{stage:3,choices:[0,0,0],points:6,done:true,title:'x'},decade:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'y'},
+    epilogue:{stage:3,points:6,done:true,kind:'dawn',title:'z'},
+    longDawn:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'},
+    cityEcho:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'},
+    cityWave:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'},
+    horizon:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'},
+    beyond:{stage:99,choices:[0,'<script>',1,0,1],points:99,done:true,title:'<b>x</b>'},
+    pentaMind:{ch:99,seq:['w2','emp','<script>','dash','shield','hack'],adapted:['w2>emp>dash>shield>hack','evil>emp>dash>shield>hack','w2>emp>dash>shield>hack','emp>dash>shield>hack>stealth'],pending:'w2>emp>dash>shield>hack',varied:['stealth','emp','<b>'],broken:99,reads:2},
+    pentaMem:{pentas:{'w2>emp>dash>shield>hack':2,'<script>':9,'w9>emp>dash>shield>hack':5,'emp>dash>shield>hack>stealth':3},broken:'<b>4</b>'},
+    ach:{beyond:1,evil:1}});
+  ok('v19 migration sanitizes injected beyond/penta',mig19.v===19&&mig19.beyond.choices.join(',')==='0,1,0,1'&&mig19.beyond.points===6&&mig19.beyond.done===true&&mig19.pentaMind.seq.join(',')==='w2,emp,dash,shield,hack'&&mig19.pentaMind.adapted.join(',')==='w2>emp>dash>shield>hack'&&mig19.pentaMind.pending==='w2>emp>dash>shield>hack'&&mig19.pentaMind.varied.join(',')==='stealth'&&mig19.pentaMind.broken===2&&mig19.pentaMem.pentas['w2>emp>dash>shield>hack']===2&&Object.keys(mig19.pentaMem.pentas).length===1&&mig19.pentaMem.broken===0&&!!mig19.ach.beyond&&!mig19.ach.evil);
+  const mig19b=migrateState({v:18,chapter:1,scrap:55,beyond:{stage:4,choices:[0,0,0,0],points:8,done:true,title:'x'}});
+  ok('v19 migration beyond locked without horizon',mig19b.beyond.stage===0&&mig19b.beyond.done===false);
   ok('touch measure + manipulation present',measureTouchTargets().total>0&&measureTouchTargets().manipulation==='manipulation');
   ok('perf check button + deferred 3d loader present',!!$('perfCheckBtn')&&!!$('perfOut')&&!!window.__deferred3d&&typeof window.__deferred3d.state==='string');
   S.hudCompact=false;S.hudFull=true;$('arcLine').textContent='🌟 قوس رفيق للاختبار';$('arcLine').classList.remove('hidden');applyHud();
