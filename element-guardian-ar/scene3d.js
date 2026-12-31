@@ -253,7 +253,15 @@ function init(){
  buildWorld();
  applyQuality3D();
  charCredits();
- heroActor=makeActor('Mage',{height:2.15},makeFigure(0x1e6b7a,0xbfe8ff,false));
+ var LK=window.__look||{skin:'#e8b07d',hair:'#292524',robe:'#0f766e'};
+ heroActor=makeActor('Casual',{height:1.9,tint:{Skin:LK.skin,Hair:LK.hair,Shirt:LK.robe},
+   anims:{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',hit:'Idle',cheer:'Victory'}},
+   makeFigure(0x1e6b7a,0xbfe8ff,false));
+ window.__applyLook3D=function(l){window.__look=l;
+   if(heroActor&&heroActor.model)heroActor.model.traverse(function(o){
+     if(o.isMesh&&o.material){var m={Skin:l.skin,Hair:l.hair,Shirt:l.robe}[o.material.name];
+       if(m){if(!o.material.__cloned){o.material=o.material.clone();o.material.__cloned=1}
+         o.material.color.set(m)}}});};
  hero=heroActor.g;scene.add(hero);
  heroOrb=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),new THREE.MeshBasicMaterial({color:0xbfe8ff}));
  heroOrb.position.set(.62,1.55,.25);hero.add(heroOrb);
@@ -270,7 +278,7 @@ function init(){
      anims:ci===1?{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',cheer:'Victory'}:undefined},
      makeFigure(ci?0x7a4a2e:0x2e6b4a,0xffd166,false));
    ca.g.visible=false;scene.add(ca.g);compPool.push(ca)}
- for(var q=0;q<24;q++){var p=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:0xbfe8ff}));
+ for(var q=0;q<24;q++){var p=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),new THREE.MeshBasicMaterial({color:0xbfe8ff}));
    p.visible=false;scene.add(p);projPool.push(p)}
  addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
  requestAnimationFrame(tick);
@@ -317,7 +325,7 @@ function tick(now){
      ca.setAnim(spd>.08?'run':'idle');ca.update(dt);
    });
    var camTx=px+2.6;
-   camera.position.lerp(new THREE.Vector3(camTx,3.9,11.4),.07);
+   camera.position.lerp(new THREE.Vector3(camTx,4.8,14.2),.07);
    camera.lookAt(px+0.3,1.6,0);
    if(scene.userData.sunL){scene.userData.sunL.position.set(px+18,30,16);scene.userData.sunL.target.position.set(px,0,0);scene.userData.sunL.target.updateMatrixWorld()}
    if(scene.userData.sun)scene.userData.sun.position.x=px+26;
@@ -341,7 +349,7 @@ function tick(now){
  }else{
    // menu attract: slow dolly across nations, hero + foes sparring from first second
    var cx=26+Math.sin(t*.11)*22;
-   camera.position.lerp(new THREE.Vector3(cx,4.0,11.8),.04);
+   camera.position.lerp(new THREE.Vector3(cx,4.9,14.6),.04);
    camera.lookAt(cx-2,2.2,-3);
    hero.visible=true;
    var hx=cx-3+Math.sin(t*.7)*2.2;
