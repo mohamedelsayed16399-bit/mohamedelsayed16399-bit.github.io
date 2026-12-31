@@ -1,6 +1,6 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v28-meshy-people';
+const CACHE = 'heart-counter-v29-sunrise-city';
 const ASSETS = [
   './',
   'index.html',
@@ -20,7 +20,7 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => Promise.allSettled(ASSETS.map(a=>cache.add(a))))
       .then(() => self.skipWaiting())
   );
 });
