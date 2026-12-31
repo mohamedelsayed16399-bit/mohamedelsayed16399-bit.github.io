@@ -9,7 +9,8 @@ var btn=document.createElement('button');
 btn.id='btn3d';btn.textContent='🧊 3D';
 btn.style.cssText='position:fixed;z-index:99990;top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;min-width:56px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(10,16,40,.82);color:#fff;font-weight:900;font-size:15px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45)';
 document.body.appendChild(btn);
-var renderer,scene,camera,hero,heroActor,robotPool=[],allyPool=[],bulletPool=[],cityGroup=null,cityKey='',t0=performance.now(),frames=0,lastNow=0;
+var renderer,scene,camera,hero,heroActor,robotPool=[],allyPool=[],bulletPool=[],civPool=[],cityGroup=null,cityKey='',t0=performance.now(),frames=0,lastNow=0;
+var fxParts=[],fxRings=[],flashLight=null,shieldBubble=null,muzzle=null,blinkers=[],patrolDrones=[],searchCones=[],prevDying=0,prevEmpT=0,prevBullets=0,shakeT=0;
 var qualityLite=false,frameMsAvg=16,slowFrames=0,degraded=false,stars=null;
 function manualMode(){try{var m=localStorage.getItem('robotInvasionQualityMode');return(m==='lite'||m==='high')?m:'';}catch(e){return '';}}
 function manualRatio(){var m=manualMode();return m==='lite'?0.75:m==='high'?Math.min(devicePixelRatio||1,1.5):null;}
@@ -144,33 +145,132 @@ function charCredits(){
   document.body.appendChild(d)});
  document.body.appendChild(b);
 }
+
+/* v24: واجهات محلات مصرية مرسومة على Canvas — شبابيك مضيئة وبلكونات ولافتات عربية، بلا ملفات خارجية */
+var FACADE_SHOPS=[['مخبز النور','#b45309'],['بقالة الحارة','#15803d'],['صيدلية الشفاء','#0e7490'],['مقهى المدينة','#7c2d12'],['ورشة الأسطى','#334155'],['حلواني نور','#be185d'],['مكتبة الأمل','#6d28d9'],['كشري التحرير','#b91c1c']];
+var FACADE_WALLS=['#d8c3a5','#c9b18c','#b7c4d6','#d6b8a6','#c4cdb4','#e0d0ae','#cbb7d9'];
+var facadeMats=null;
+function makeFacadeMats(){
+ if(facadeMats)return facadeMats;
+ facadeMats=FACADE_SHOPS.map(function(shop,vi){
+  var cv=document.createElement('canvas');cv.width=256;cv.height=512;var c=cv.getContext('2d');
+  var ev=document.createElement('canvas');ev.width=256;ev.height=512;var e=ev.getContext('2d');
+  var wall=['#d8c3a5','#c9b18c','#b7c4d6','#d6b8a6','#c4cdb4','#e0d0ae','#cbb7d9','#d3b48f'][vi];
+  c.fillStyle=wall;c.fillRect(0,0,256,512);
+  e.fillStyle='#000';e.fillRect(0,0,256,512);
+  var seed=vi*37+11;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+  for(var i=0;i<900;i++){c.fillStyle='rgba(90,70,50,'+(rnd()*.08)+')';c.fillRect(rnd()*256,rnd()*512,3,3)}
+  // floors of windows with balconies + AC units
+  for(var f=0;f<5;f++){var y=26+f*76;
+   c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,y+58,256,4);
+   for(var wI=0;wI<3;wI++){var x=22+wI*80,lit=rnd()<.62;
+    c.fillStyle='#3a2e22';c.fillRect(x-3,y-3,46,58);
+    c.fillStyle=lit?'#ffd98a':'#27405e';c.fillRect(x,y,40,52);
+    if(lit){e.fillStyle=rnd()<.3?'#ffb45e':'#ffd98a';e.fillRect(x,y,40,52)}
+    c.fillStyle='rgba(255,255,255,.5)';c.fillRect(x+18,y,3,52);c.fillRect(x,y+24,40,3);
+    if(rnd()<.55){c.fillStyle='#e8e4da';c.fillRect(x+26,y+54,22,14);c.fillStyle='#9a958a';c.fillRect(x+28,y+57,18,2);c.fillRect(x+28,y+61,18,2)}
+    if(rnd()<.4){c.strokeStyle='rgba(60,45,30,.8)';c.lineWidth=3;c.strokeRect(x-6,y+34,52,26);
+     c.fillStyle=['#c0392b','#2471a3','#229954','#b7950b'][Math.floor(rnd()*4)];c.fillRect(x-4,y+38,14,20)}
+   }}
+  // ground floor shop: sign + awning + lit storefront + door
+  c.fillStyle=shop[1];c.fillRect(0,398,256,44);
+  c.fillStyle='#fff';c.font='bold 30px system-ui,Tahoma,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(shop[0],128,421);
+  e.fillStyle='#8a6a3a';e.fillRect(0,398,256,44);
+  for(var a=0;a<8;a++){c.fillStyle=a%2?'#f3ead8':shop[1];c.beginPath();c.moveTo(a*32,442);c.lineTo(a*32+32,442);c.lineTo(a*32+26,464);c.lineTo(a*32+6,464);c.closePath();c.fill()}
+  c.fillStyle='#ffe9b0';c.fillRect(14,466,150,46);e.fillStyle='#ffdf9a';e.fillRect(14,466,150,46);
+  c.fillStyle='rgba(120,80,30,.55)';for(var gI=0;gI<4;gI++)c.fillRect(20+gI*38,466,4,46);
+  c.fillStyle='#4a3220';c.fillRect(188,460,48,52);c.fillStyle='#ffd166';c.fillRect(196,484,6,6);
+  var map=new THREE.CanvasTexture(cv);map.encoding=THREE.sRGBEncoding;map.anisotropy=4;
+  var emi=new THREE.CanvasTexture(ev);emi.encoding=THREE.sRGBEncoding;
+  return new THREE.MeshStandardMaterial({map:map,emissive:0xffffff,emissiveMap:emi,emissiveIntensity:.55,roughness:.85,metalness:.03});
+ });
+ return facadeMats;
+}
+/* v24: جسيمات قتال — شرر وانفجارات وحلقات صدمة */
+function spawnFx(x,y,z,color,n,speed,life,size,up){
+ for(var i=0;i<n;i++){var p=null;
+  for(var j=0;j<fxParts.length;j++)if(!fxParts[j].m.visible){p=fxParts[j];break}
+  if(!p)return;
+  var a=Math.random()*6.283,sp=speed*(.35+Math.random()*.85);
+  p.m.visible=true;p.m.material.color.set(color);p.m.scale.setScalar(size*(.6+Math.random()*.9));
+  p.m.position.set(x,y,z);
+  p.vx=Math.cos(a)*sp;p.vz=Math.sin(a)*sp;p.vy=(up||1.6)*Math.random()*speed*.55;
+  p.life=life*(.6+Math.random()*.7);p.max=p.life;
+ }
+}
+function spawnRing(x,z,color,maxR,life,y){
+ for(var j=0;j<fxRings.length;j++){var r=fxRings[j];if(r.m.visible)continue;
+  r.m.visible=true;r.m.material.color.set(color);r.m.position.set(x,y||.12,z);
+  r.m.scale.setScalar(.4);r.maxR=maxR;r.life=life;r.max=life;return}
+}
+function updateFx(dt){
+ fxParts.forEach(function(p){if(!p.m.visible)return;p.life-=dt;
+  if(p.life<=0){p.m.visible=false;return}
+  p.vy-=7.5*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;
+  if(p.m.position.y<.06){p.m.position.y=.06;p.vy*=-.35;p.vx*=.7;p.vz*=.7}
+  p.m.material.opacity=Math.min(1,p.life/p.max*1.6);});
+ fxRings.forEach(function(r){if(!r.m.visible)return;r.life-=dt;
+  if(r.life<=0){r.m.visible=false;return}
+  var k=1-r.life/r.max;r.m.scale.setScalar(.4+k*r.maxR);
+  r.m.material.opacity=.85*(1-k);});
+ if(flashLight&&flashLight.intensity>0)flashLight.intensity=Math.max(0,flashLight.intensity-dt*260);
+}
+
 function buildCity(){
  if(cityGroup){scene.remove(cityGroup)}
- cityGroup=new THREE.Group();scene.add(cityGroup);cityGroup.userData.occluders=[];
- pbrMats();var ground=new THREE.Mesh(new THREE.PlaneGeometry(170,170),mat(0x51638c,.95,0));
+ cityGroup=new THREE.Group();scene.add(cityGroup);cityGroup.userData.occluders=[];blinkers=[];
+ pbrMats();
+ // v24: خامة رصيف دافئة مرسومة بدل الأرض الزرقاء المسطحة
+ if(!M.groundTex){var gcv=document.createElement('canvas');gcv.width=gcv.height=256;var gc=gcv.getContext('2d');
+  gc.fillStyle='#6d7488';gc.fillRect(0,0,256,256);
+  var gseed=7;function grnd(){gseed=(gseed*1103515245+12345)%2147483648;return gseed/2147483648}
+  for(var gi=0;gi<2600;gi++){gc.fillStyle='rgba('+(40+grnd()*60|0)+','+(44+grnd()*55|0)+','+(58+grnd()*60|0)+','+(.12+grnd()*.2)+')';gc.fillRect(grnd()*256,grnd()*256,2.5,2.5)}
+  gc.strokeStyle='rgba(38,42,56,.55)';gc.lineWidth=3;
+  for(var gt=0;gt<=256;gt+=64){gc.beginPath();gc.moveTo(gt,0);gc.lineTo(gt,256);gc.stroke();gc.beginPath();gc.moveTo(0,gt);gc.lineTo(256,gt);gc.stroke()}
+  M.groundTex=new THREE.CanvasTexture(gcv);M.groundTex.wrapS=M.groundTex.wrapT=THREE.RepeatWrapping;M.groundTex.repeat.set(46,46);M.groundTex.encoding=THREE.sRGBEncoding;
+  M.groundMat=new THREE.MeshStandardMaterial({map:M.groundTex,roughness:.96,metalness:0});
+  var acv=document.createElement('canvas');acv.width=acv.height=256;var ac=acv.getContext('2d');
+  ac.fillStyle='#333a4a';ac.fillRect(0,0,256,256);
+  for(var ai=0;ai<3200;ai++){ac.fillStyle='rgba('+(120+grnd()*90|0)+','+(128+grnd()*90|0)+','+(145+grnd()*90|0)+','+(.05+grnd()*.14)+')';ac.fillRect(grnd()*256,grnd()*256,2,2)}
+  M.roadTex=new THREE.CanvasTexture(acv);M.roadTex.wrapS=M.roadTex.wrapT=THREE.RepeatWrapping;M.roadTex.repeat.set(30,1);M.roadTex.encoding=THREE.sRGBEncoding;
+  M.roadMat=new THREE.MeshStandardMaterial({map:M.roadTex,roughness:.94,metalness:0});}
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(170,170),M.groundMat);
  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;cityGroup.add(ground);
  // roads grid
- for(var i=-5;i<=5;i++){var r1=box(170,.02,2.2,mat(0x2e3c5e,.9,0),0,.01,i*12,cityGroup);r1.castShadow=false;
-   var r2=box(2.2,.02,170,mat(0x2e3c5e,.9,0),i*12,.01,0,cityGroup);r2.castShadow=false;
+ for(var i=-5;i<=5;i++){var r1=box(170,.02,2.2,M.roadMat,0,.01,i*12,cityGroup);r1.castShadow=false;
+   var r2=box(2.2,.02,170,M.roadMat,i*12,.01,0,cityGroup);r2.castShadow=false;
    for(var j=-5;j<=5;j++){box(.18,.03,1.1,0xffd166,i*12,.03,j*12+3,cityGroup).castShadow=false}}
+ // v24: أرصفة فاتحة ومعابر مشاة وميدان حول البرج
+ for(var si2=-5;si2<=5;si2++){
+   box(170,.035,.7,mat(0x99a0b2,.95,0),0,.018,si2*12-1.45,cityGroup).castShadow=false;
+   box(170,.035,.7,mat(0x99a0b2,.95,0),0,.018,si2*12+1.45,cityGroup).castShadow=false;
+   box(.7,.035,170,mat(0x99a0b2,.95,0),si2*12-1.45,.018,0,cityGroup).castShadow=false;
+   box(.7,.035,170,mat(0x99a0b2,.95,0),si2*12+1.45,.018,0,cityGroup).castShadow=false;}
+ for(var cxI=-2;cxI<=2;cxI++)for(var czI=-2;czI<=2;czI++){
+   for(var stI=0;stI<4;stI++)box(.32,.04,1.9,0xe8eef8,cxI*12-1.35+stI*.9,.035,czI*12+2.6,cityGroup).castShadow=false;}
+ var plaza=new THREE.Mesh(new THREE.CylinderGeometry(7.6,7.6,.09,36),mat(0x7d90b8,.9,0));
+ plaza.position.y=.045;plaza.receiveShadow=true;cityGroup.add(plaza);
+ var plazaRing=new THREE.Mesh(new THREE.TorusGeometry(7.6,.09,8,48),new THREE.MeshBasicMaterial({color:0xffd166}));
+ plazaRing.rotation.x=Math.PI/2;plazaRing.position.y=.1;cityGroup.add(plazaRing);
  var bs=(typeof buildings!=='undefined'&&buildings)||[];
  var winMat=new THREE.MeshBasicMaterial({color:0xffd98a});
  bs.slice(0,130).forEach(function(b,bi){
    var h=4.2+Math.max(0,Math.min(1,((b.ht||40)-26)/48))*7.8,w=b.w*SC,d=b.h*SC; /* v23: مبنى ٤٫٢–١٢م قدام بطل ١٫٧٢م */ /* بصمة بصرية = بصمة التصادم بالضبط: لا شخصية تحت مبنى */
-   var col=new THREE.Color(b.c||'#3a4a6b');col.multiplyScalar(2.1);
-   var wallMat=mat(col.lerp(new THREE.Color(0xffffff),.55).getHex(),.85,.05);
-   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat||mat(col.getHex(),.85,.05));
+   var wallMat=makeFacadeMats()[bi%8].clone();
+   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);
    m.position.set(X(b.x+b.w/2),h/2,Z(b.y+b.h/2));m.castShadow=true;m.receiveShadow=true;cityGroup.add(m);cityGroup.userData.occluders.push(m);
    var roofM=box(w*1.04,.14,d*1.04,mat(0x6b4a3a,.9,.05),m.position.x,h+.07,m.position.z,cityGroup);cityGroup.userData.occluders.push(roofM);
-   // lit windows facing street (cheap emissive strips)
-   var floors=Math.max(1,Math.round(h/2.9));
-   for(var k=0;k<floors;k++){var wy=1.9+k*2.9;if(wy>h-.6)break;
-     var win=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.5,.03),winMat);
-     win.position.set(m.position.x,wy,m.position.z+d/2+.02);cityGroup.add(win);
-     var win2=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.5,.03),winMat);
-     win2.position.set(m.position.x,wy,m.position.z-d/2-.02);cityGroup.add(win2)}
-   var door=new THREE.Mesh(new THREE.BoxGeometry(.95,2.1,.06),mat(0x5a3a22,.8,.05));
-   door.position.set(m.position.x,1.05,m.position.z+d/2+.03);cityGroup.add(door);
+   // v24: سور سطح وخزان مياه وتكييفات وهوائي بنقطة حمراء وامضة
+   box(w*1.02,.34,.12,mat(0x9a7d5f,.9,0),m.position.x,h+.28,m.position.z+d/2,cityGroup);
+   box(w*1.02,.34,.12,mat(0x9a7d5f,.9,0),m.position.x,h+.28,m.position.z-d/2,cityGroup);
+   if(bi%3===0){var tank=cyl(.55,.55,1.0,mat(0x2e4a66,.6,.4),m.position.x+w*.26,h+.64,m.position.z-d*.22,cityGroup,10);
+     cyl(.58,.58,.1,mat(0x1d3247,.6,.4),m.position.x+w*.26,h+1.18,m.position.z-d*.22,cityGroup,10);}
+   if(bi%2===0)box(.7,.45,.5,mat(0xd8d4ca,.7,.2),m.position.x-w*.28,h+.36,m.position.z+d*.24,cityGroup);
+   if(bi%5===0){cyl(.03,.03,1.7,0x8a94a8,m.position.x-w*.36,h+.95,m.position.z-d*.36,cityGroup,6);
+     var bl=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xff3344}));
+     bl.position.set(m.position.x-w*.36,h+1.85,m.position.z-d*.36);cityGroup.add(bl);blinkers.push(bl);}
+   // v24: الشبابيك والباب واللافتة داخل خامة الواجهة — رسم أقل وتفاصيل أكثر
  });
  var ts=(typeof trees!=='undefined'&&trees)||[];
  ts.slice(0,40).forEach(function(tr,ti){
@@ -183,11 +283,32 @@ function buildCity(){
  core.position.y=14.2;tw.add(core);cityGroup.userData.core=core;
  var ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.12,8,32),new THREE.MeshBasicMaterial({color:0x38e1ff}));
  ring.position.y=14.2;ring.rotation.x=Math.PI/2.4;tw.add(ring);cityGroup.userData.ring=ring;
+ // v24: كشافات بحث دوّارة من برج العقل المركزي
+ searchCones=[];
+ for(var scI=0;scI<2;scI++){var coneM=new THREE.Mesh(new THREE.ConeGeometry(3.4,17,18,1,true),
+   new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.10,side:THREE.DoubleSide,depthWrite:false}));
+  coneM.position.y=14.2;var pivot=new THREE.Group();pivot.position.y=14.2;
+  coneM.position.set(0,-4.6,7.6);coneM.rotation.x=Math.PI/2.55;pivot.add(coneM);
+  pivot.rotation.y=scI*Math.PI;tw.add(pivot);searchCones.push(pivot);}
  // street lamps
  for(var a=-4;a<=4;a++)for(var b2=-4;b2<=4;b2++){if((a+b2)%2)continue;
    cyl(.05,.05,2.2,0x39435a,a*12+1,1.1,b2*12+1,cityGroup);
    var lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:0xffe2a0}));
    lamp.position.set(a*12+1,2.3,b2*12+1);cityGroup.add(lamp)}
+ // v24: أكشاك سوق بمظلات ملونة وصناديق، وحواجز وأقماع حول الميدان، ومقاعد
+ var stallCols=[0xc0392b,0x2471a3,0x229954,0xb7950b,0x7d3c98,0xca6f1e];
+ for(var st2=0;st2<12;st2++){var sx=-42+st2*7.6,sz=(st2%2?13.8:-13.8);
+   box(2.2,.95,1.1,mat(0x8a6238,.85,0),sx,.48,sz,cityGroup);
+   var awn=box(2.6,.08,1.7,mat(stallCols[st2%6],.8,0),sx,2.05,sz,cityGroup);awn.rotation.x=sz>0?.22:-.22;
+   cyl(.04,.04,2.0,0x5a4632,sx-1.15,1.0,sz,cityGroup,6);cyl(.04,.04,2.0,0x5a4632,sx+1.15,1.0,sz,cityGroup,6);
+   box(.55,.4,.55,mat(0xb07a3f,.9,0),sx-.6,1.16,sz,cityGroup);
+   box(.5,.35,.5,mat(0x7fb069,.9,0),sx+.45,1.13,sz,cityGroup);}
+ for(var cn=0;cn<14;cn++){var ca=cn/14*Math.PI*2;
+   var cone=cyl(.02,.24,.62,mat(0xe67e22,.7,0),Math.cos(ca)*9.4,.31,Math.sin(ca)*9.4,cityGroup,10);
+   cyl(.15,.17,.12,mat(0xf5f5f5,.7,0),Math.cos(ca)*9.4,.34,Math.sin(ca)*9.4,cityGroup,10);}
+ for(var bn=0;bn<8;bn++){var ba=bn/8*Math.PI*2+.4,bx=Math.cos(ba)*6.4,bz=Math.sin(ba)*6.4;
+   var bench=box(1.7,.09,.45,mat(0x7a5230,.85,0),bx,.46,bz,cityGroup);bench.rotation.y=-ba;
+   var back2=box(1.7,.5,.08,mat(0x7a5230,.85,0),bx+Math.cos(ba)*.24,.78,bz+Math.sin(ba)*.24,cityGroup);back2.rotation.y=-ba;}
  // Kenney CC0: مواقف محيطية خارج نطاق اللعب + أفق مبانٍ خلفي يملأ الشاشة (لا تداخل مع مسار الشخصيات)
  var carNames=['sedan','taxi','suv'];
  for(var ci=0;ci<10;ci++){var cx2=-54+ci*12;
@@ -258,6 +379,41 @@ function init(){
    aa.g.visible=false;scene.add(aa.g);allyPool.push(aa)}
  for(var q=0;q<40;q++){var b=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:new THREE.Color(heroAccent())}));b.scale.set(1,1,2.6);
    b.visible=false;scene.add(b);bulletPool.push(b)}
+ // v24: أهالٍ Meshy (محبوسون/متبعون) + جسيمات قتال + درونات دورية + درع ووميض فوهة
+ var civChars=['hero-woman','hero-farmer','hero-keeper','hero-farmer','hero-woman','hero-keeper','hero-farmer','hero-woman'];
+ for(var cvi=0;cvi<8;cvi++){
+   var ca2=makeActor(civChars[cvi],{height:1.68,
+     anims:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},
+     makeFigure(0xd97706,0xffffff,false));
+   var cage=new THREE.Group();
+   for(var cb=0;cb<8;cb++){var ang2=cb/8*Math.PI*2;
+     var bar=cyl(.035,.035,2.15,mat(0x9fb4d8,.4,.7),Math.cos(ang2)*.85,1.07,Math.sin(ang2)*.85,cage,6);}
+   var cageTop=new THREE.Mesh(new THREE.TorusGeometry(.85,.05,8,24),new THREE.MeshBasicMaterial({color:0xfbbf24}));
+   cageTop.rotation.x=Math.PI/2;cageTop.position.y=2.16;cage.add(cageTop);
+   var cageRing=new THREE.Mesh(new THREE.TorusGeometry(.95,.05,8,28),new THREE.MeshBasicMaterial({color:0xfbbf24}));
+   cageRing.rotation.x=Math.PI/2;cageRing.position.y=.06;cage.add(cageRing);
+   cage.visible=false;ca2.g.add(cage);ca2.cage=cage;
+   ca2.g.visible=false;scene.add(ca2.g);civPool.push(ca2)}
+ for(var fxi=0;fxi<220;fxi++){var fm=new THREE.Mesh(new THREE.SphereGeometry(.09,6,6),
+   new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:1}));
+  fm.visible=false;scene.add(fm);fxParts.push({m:fm,vx:0,vy:0,vz:0,life:0,max:1})}
+ for(var rgi=0;rgi<10;rgi++){var rm=new THREE.Mesh(new THREE.TorusGeometry(1,.07,8,40),
+   new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.8}));
+  rm.rotation.x=Math.PI/2;rm.visible=false;scene.add(rm);fxRings.push({m:rm,life:0,max:1,maxR:4})}
+ flashLight=new THREE.PointLight(0xffc266,0,26);flashLight.position.y=2;scene.add(flashLight);
+ shieldBubble=new THREE.Mesh(new THREE.SphereGeometry(1.25,20,14),
+   new THREE.MeshBasicMaterial({color:0x4ade80,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
+ shieldBubble.visible=false;scene.add(shieldBubble);
+ muzzle=new THREE.Mesh(new THREE.SphereGeometry(.30,10,8),
+   new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,opacity:.95}));
+ muzzle.visible=false;scene.add(muzzle);
+ for(var dri=0;dri<4;dri++){var dg=new THREE.Group();
+   var db=new THREE.Mesh(new THREE.OctahedronGeometry(.34),
+     new THREE.MeshStandardMaterial({color:0x27324d,emissive:0xff3355,emissiveIntensity:.5,roughness:.4,metalness:.6}));
+   dg.add(db);
+   var deye=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xff4455}));
+   deye.position.y=-.18;dg.add(deye);dg.userData.eye=deye;
+   scene.add(dg);patrolDrones.push(dg)}
  buildCity();
  addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
  requestAnimationFrame(tick);
@@ -283,6 +439,13 @@ function tick(now){
  if(key!==cityKey&&bs.length){cityKey=key;buildCity()}
  if(cityGroup&&cityGroup.userData.core){var p=1+Math.sin(t*2.4)*.12;cityGroup.userData.core.scale.set(p,p,p);
    cityGroup.userData.ring.rotation.z=t*.7}
+ // v24: حياة المدينة — هوائيات وامضة وكشافات ودرونات دورية وجسيمات
+ blinkers.forEach(function(bl,bi2){bl.visible=Math.sin(t*2.6+bi2*1.7)>0});
+ searchCones.forEach(function(pv,pi3){pv.rotation.y=t*.45+pi3*Math.PI});
+ patrolDrones.forEach(function(dg,di){var da=t*.22+di*1.57,dr=17+di*4.5;
+   dg.position.set(Math.cos(da)*dr,7.5+Math.sin(t*1.3+di)*1.1,Math.sin(da)*dr);
+   dg.rotation.y=-da;if(dg.userData.eye)dg.userData.eye.visible=Math.sin(t*5+di*2)>-.2;});
+ updateFx(dt);
  var inGame=(typeof P!=='undefined'&&P&&typeof S!=='undefined'&&S&&S.mode!=='menu');
  var menuEl=document.getElementById('menu');
  var menuOpen=menuEl&&getComputedStyle(menuEl).display!=='none';
@@ -299,6 +462,7 @@ function tick(now){
    if(camera.position.distanceTo(want)>40)camera.position.copy(want);
    else camera.position.lerp(want,1-Math.pow(0.001,dt));
    camera.lookAt(px,0.9,pz-1.5);
+   if(shakeT>0){shakeT-=dt;camera.position.x+=(Math.random()-.5)*shakeT*.9;camera.position.y+=(Math.random()-.5)*shakeT*.6;}
    /* تلاشي أي مبنى بين الكاميرا والبطل: لا شخصية مختفية تحت/خلف مبنى */
    if(cityGroup&&cityGroup.userData.occluders){
      var dir=new THREE.Vector3(px-camera.position.x,1.2-camera.position.y,pz-camera.position.z);
@@ -350,7 +514,46 @@ function tick(now){
    else if(scene.userData.compDrone)scene.userData.compDrone.visible=false;
    var bl=(typeof bullets!=='undefined'&&bullets)||[];
    bulletPool.forEach(function(m,i){var b=bl[i];if(!b){m.visible=false;return}
-     m.visible=true;m.position.set(X(b.x),1.15,Z(b.y))});
+     m.visible=true;m.position.set(X(b.x),1.15,Z(b.y));
+     m.rotation.y=Math.atan2(Math.cos(b.ang||0),Math.sin(b.ang||0));});
+   // v24: الأهالي في 3D — قفص طاقة للمحبوس ومشي للمتبع وتلويح للحر
+   var cits=(typeof citizens!=='undefined'&&citizens)||[];
+   civPool.forEach(function(ca3,ci2){
+     var ct=cits[ci2],g=ca3.g;
+     if(!ct){g.visible=false;return}
+     g.visible=true;g.position.set(X(ct.x),0,Z(ct.y));
+     var cspd=Math.min(1,Math.hypot(ct.x-(ca3.px||ct.x),ct.y-(ca3.py||ct.y))*2.4);
+     if(cspd>.05)g.rotation.y=Math.atan2(ct.x-ca3.px,ct.y-ca3.py)+Math.PI;
+     ca3.px=ct.x;ca3.py=ct.y;
+     if(ca3.cage)ca3.cage.visible=(ct.state==='caged');
+     if(ca3.fallback)animateFigure(ca3.fallback,t+ci2,ct.state==='caged'?.12:.8);
+     ca3.setAnim(ct.state==='caged'?'attack':(cspd>.08?'walk':'cheer'));ca3.update(dt);
+   });
+   // v24: مؤثرات قتال من حالة اللعب الحقيقية
+   var dy=(typeof dying!=='undefined'&&dying)||[];
+   if(dy.length>prevDying){for(var dI=prevDying;dI<dy.length;dI++){var dd=dy[dI];
+     spawnFx(X(dd.x),1.1,Z(dd.y),0xffa53a,26,4.6,.75,1.5,1.8);
+     spawnFx(X(dd.x),1.1,Z(dd.y),0xff4455,14,3.2,.6,1.2,1.4);
+     spawnRing(X(dd.x),Z(dd.y),0xffb45e,dd.type==='boss'?9:4.6,.55);
+     flashLight.position.set(X(dd.x),2.2,Z(dd.y));flashLight.intensity=90;
+     shakeT=Math.max(shakeT,dd.type==='boss'?.5:.22);}}
+   prevDying=dy.length;
+   if(bl.length>prevBullets){muzzle.visible=true;
+     muzzle.position.set(px+Math.sin(hero.rotation.y)*.85,1.32,pz+Math.cos(hero.rotation.y)*.85);
+     muzzle.scale.setScalar(1+Math.random()*.7);
+     flashLight.position.copy(muzzle.position);flashLight.intensity=Math.max(flashLight.intensity,26);
+     spawnFx(muzzle.position.x,1.32,muzzle.position.z,0xffd98a,3,1.6,.22,.8,.6);}
+   else if(!(P.muzzleT>0))muzzle.visible=false;
+   prevBullets=bl.length;
+   if(prevEmpT<=0&&P.empT>2.4){spawnRing(px,pz,0xfbbf24,11,.8,.25);
+     spawnFx(px,1.2,pz,0xfde68a,30,6.5,.6,1.2,1.2);shakeT=Math.max(shakeT,.3);}
+   prevEmpT=P.empT||0;
+   if(P.shieldT>0){shieldBubble.visible=true;
+     shieldBubble.position.set(px,1.05,pz);
+     var sps=1+Math.sin(t*7)*.05;shieldBubble.scale.set(sps,sps,sps);}
+   else shieldBubble.visible=false;
+   if(P.dashT>0)spawnFx(px,.7,pz,0xfda4af,2,1.1,.4,1.1,.5);
+   if(P.hurtT>.2&&Math.random()<.6)spawnFx(px,1.2,pz,0xf87171,3,2.2,.4,1,1);
  }else{
    // menu attract: orbiting city + hero & robots patrolling from first second
    menuAng=t*.14;
@@ -372,6 +575,15 @@ function tick(now){
      ra.setAnim(i%3===0?'attack':'run');ra.update(dt);
    });
    allyPool.forEach(function(aa){aa.g.visible=false});
+   civPool.forEach(function(ca4,ci3){var g=ca4.g;
+     if(ci3>3){g.visible=false;return}
+     g.visible=true;if(ca4.cage)ca4.cage.visible=false;
+     var wa=t*.3+ci3*1.57,wr=13.5;
+     g.position.set(Math.cos(wa)*wr,0,Math.sin(wa)*wr);
+     g.rotation.y=-wa+Math.PI;
+     if(ca4.fallback)animateFigure(ca4.fallback,t+ci3,.8);
+     ca4.setAnim('walk');ca4.update(dt);});
+   shieldBubble.visible=false;muzzle.visible=false;
    if(scene.userData.compDrone)scene.userData.compDrone.visible=false;
    bulletPool.forEach(function(m){m.visible=false});
  }
@@ -401,5 +613,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get pixelRatio(){return renderer?renderer.getPixelRatio():null},get shadows(){return renderer?renderer.shadowMap.enabled:null},get stars(){return stars?stars.visible:null},applyQuality3D:applyQuality3D,setHero:function(){if(scene)buildHero()},heroChoice:heroChoice,get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length}}};
+window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get pixelRatio(){return renderer?renderer.getPixelRatio():null},get shadows(){return renderer?renderer.shadowMap.enabled:null},get stars(){return stars?stars.visible:null},applyQuality3D:applyQuality3D,setHero:function(){if(scene)buildHero()},heroChoice:heroChoice,get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length,civReady:civPool.filter(function(r){return r.ready}).length,fxActive:fxParts.filter(function(p){return p.m.visible}).length,blinkers:blinkers.length}}};
 })();
