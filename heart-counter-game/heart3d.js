@@ -512,126 +512,142 @@ function nameSprite(name,color){
     g.strokeText(name,W/2,H/2);g.fillStyle=color;g.fillText(name,W/2,H/2);
   },384,96,1.9,0.48);
 }
+
+/* ===== v28: شخصيات Meshy (حل كلود، CC BY 4.0) — محمّل GLB خفيف ===== */
+var MESHY_MODELS={};
+function glbAccessor(j,bin,idx){
+  var a=j.accessors[idx],bv=j.bufferViews[a.bufferView];
+  var comp={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array}[a.componentType];
+  var ncomp={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[a.type];
+  var off=(bv.byteOffset||0)+(a.byteOffset||0);
+  if(bv.byteStride&&bv.byteStride!==comp.BYTES_PER_ELEMENT*ncomp){
+    var out=new comp(a.count*ncomp),dv=new DataView(bin);
+    var getter={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}[a.componentType];
+    for(var i=0;i<a.count;i++)for(var k=0;k<ncomp;k++)
+      out[i*ncomp+k]=dv[getter](off+i*bv.byteStride+k*comp.BYTES_PER_ELEMENT,true);
+    return out;
+  }
+  return new comp(bin,off,a.count*ncomp);
+}
+function parseGLB(buf){
+  var dv=new DataView(buf);
+  var jlen=dv.getUint32(12,true);
+  var j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jlen)));
+  var boff=20+jlen, blen=dv.getUint32(boff,true);
+  var bin=buf.slice(boff+8,boff+8+blen);
+  var prim=j.meshes[0].primitives[0];
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(glbAccessor(j,bin,prim.attributes.POSITION),3));
+  geo.setAttribute('normal',new THREE.BufferAttribute(glbAccessor(j,bin,prim.attributes.NORMAL),3));
+  geo.setAttribute('uv',new THREE.BufferAttribute(glbAccessor(j,bin,prim.attributes.TEXCOORD_0),2));
+  geo.setAttribute('skinIndex',new THREE.BufferAttribute(glbAccessor(j,bin,prim.attributes.JOINTS_0),4));
+  geo.setAttribute('skinWeight',new THREE.BufferAttribute(glbAccessor(j,bin,prim.attributes.WEIGHTS_0),4));
+  geo.setIndex(new THREE.BufferAttribute(glbAccessor(j,bin,prim.indices),1));
+  geo.computeBoundingBox();
+  var matDef=j.materials[prim.material||0]||{};
+  var tex=null;
+  try{
+    var texIdx=matDef.pbrMetallicRoughness.baseColorTexture.index;
+    var img=j.images[j.textures[texIdx].source],bv=j.bufferViews[img.bufferView];
+    var blob=new Blob([new Uint8Array(bin,bv.byteOffset||0,bv.byteLength)],{type:img.mimeType});
+    tex=new THREE.Texture();tex.flipY=false;tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+    var im=new Image();im.onload=function(){tex.image=im;tex.needsUpdate=true;};
+    im.src=URL.createObjectURL(blob);
+  }catch(e){}
+  var ibmArr=glbAccessor(j,bin,j.skins[0].inverseBindMatrices);
+  var ibm=[];for(var i=0;i<j.skins[0].joints.length;i++){var m=new THREE.Matrix4();m.fromArray(ibmArr,i*16);ibm.push(m);}
+  var clips=(j.animations||[]).map(function(an){
+    var tracks=[];
+    an.channels.forEach(function(ch){
+      var sm=an.samplers[ch.sampler];
+      var times=glbAccessor(j,bin,sm.input),vals=glbAccessor(j,bin,sm.output);
+      var nodeName=j.nodes[ch.target.node].name;
+      var prop=ch.target.path==='rotation'?'quaternion':ch.target.path;
+      var Track=ch.target.path==='rotation'?THREE.QuaternionKeyframeTrack:THREE.VectorKeyframeTrack;
+      tracks.push(new Track(nodeName+'.'+prop,Array.from(times),Array.from(vals)));
+    });
+    var dur=0;tracks.forEach(function(t){dur=Math.max(dur,t.times[t.times.length-1]);});
+    return new THREE.AnimationClip(an.name,dur,tracks);
+  });
+  return{geo:geo,tex:tex,nodes:j.nodes,joints:j.skins[0].joints,ibm:ibm,clips:clips,
+         height:geo.boundingBox.max.y-geo.boundingBox.min.y,minY:geo.boundingBox.min.y};
+}
+function loadMeshy(name){
+  if(!MESHY_MODELS[name]){
+    MESHY_MODELS[name]=fetch('meshy-people/'+name+'.glb')
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+      .then(parseGLB);
+  }
+  return MESHY_MODELS[name];
+}
+function cloneMeshy(def,tint,scale){
+  var bones=def.nodes.map(function(n){
+    var b=new THREE.Bone();b.name=n.name||'';
+    if(n.translation)b.position.fromArray(n.translation);
+    if(n.rotation)b.quaternion.fromArray(n.rotation);
+    if(n.scale)b.scale.fromArray(n.scale);
+    return b;
+  });
+  def.nodes.forEach(function(n,i){(n.children||[]).forEach(function(c){bones[i].add(bones[c]);});});
+  var material=new THREE.MeshStandardMaterial({map:def.tex,color:tint||0xffffff,
+    roughness:0.82,metalness:0});
+  var mesh=new THREE.SkinnedMesh(def.geo,material);
+  mesh.castShadow=true;mesh.frustumCulled=false;
+  var jointBones=def.joints.map(function(ji){return bones[ji];});
+  mesh.bind(new THREE.Skeleton(jointBones,def.ibm),new THREE.Matrix4());
+  var g=new THREE.Group();
+  g.add(mesh);
+  /* جذر الهيكل: العقدة التي ليست ابنًا لأحد ولها أبناء عظام */
+  var childSet={};def.nodes.forEach(function(n){(n.children||[]).forEach(function(c){childSet[c]=1;});});
+  def.nodes.forEach(function(n,i){if(!childSet[i]&&i!==0)g.add(bones[i]);});
+  var targetH=2.3*(scale||1);
+  var sc=targetH/def.height;
+  g.scale.setScalar(sc);
+  g.position.y=-def.minY*sc;
+  var mixer=new THREE.AnimationMixer(g);
+  var actions={};
+  def.clips.forEach(function(c){
+    var key=c.name.toLowerCase();
+    if(key.indexOf('idle')>=0)actions.idle=mixer.clipAction(c);
+    else if(key.indexOf('wave')>=0)actions.wave=mixer.clipAction(c);
+    else if(key.indexOf('walk')>=0&&!actions.walk)actions.walk=mixer.clipAction(c);
+  });
+  return{group:g,mixer:mixer,actions:actions,current:null};
+}
+function setMeshyAnim(c,want){
+  if(!c.meshy)return;
+  var next=c.meshy.actions[want]||c.meshy.actions.idle;
+  if(!next||c.meshy.current===next)return;
+  if(c.meshy.current)c.meshy.current.fadeOut(0.22);
+  next.reset().fadeIn(0.22).play();
+  c.meshy.current=next;
+}
+var NPC_MESHY={omar:['farmer',0xffffff],layla:['woman',0xffd9e8],karim:['keeper',0xdfe8ff],
+  reem:['woman',0xffffff],salma:['woman',0xffe3c2],nadia:['grandma',0xe6dcff],
+  youssef:['farmer',0xfff0c2],fadi:['farmer',0xd8ecd2],mona:['woman',0xfff6c9],mom:['grandma',0xffffff]};
+
 function makeCharacter(o){
   var root=new THREE.Group();
-  var s=o.small?0.74:1;
-  var skin=mat(o.skin,0.65),shirt=mat(o.shirt,0.8),pants=mat(o.pants||'#3d5a80',0.85),hairM=mat(o.hair,0.9);
-  /* أرجل بمفصل ورك */
-  function leg(side){
-    var hip=new THREE.Group();hip.position.set(0.16*side,0.92,0);root.add(hip);
-    var th=cyl(0.13,0.11,0.52,pants,0,-0.26,0,hip,12);
-    var shin=new THREE.Group();shin.position.y=-0.52;hip.add(shin);
-    cyl(0.1,0.085,0.42,pants,0,-0.2,0,shin,12);
-    var shoe=box(0.19,0.11,0.34,mat('#26324a',0.6),0,-0.42,0.06,shin);
-    return{hip:hip,shin:shin};
-  }
-  var legL=leg(-1),legR=leg(1);
-  /* جذع */
-  var torso=new THREE.Group();torso.position.y=0.92;root.add(torso);
-  var chest=cyl(0.30,0.24,0.62,shirt,0,0.32,0,torso,18);chest.scale.z=0.78;
-  var belly=sph(0.27,shirt,0,0.1,0,torso);belly.scale.set(1,0.75,0.8);
-  var collar=cyl(0.17,0.24,0.12,mat('#ffffff',0.8),0,0.64,0,torso,16);
-  if(o.pattern==='stripe'){
-    [0.24,0.42].forEach(function(y){var b=cyl(0.315,0.29,0.09,mat('#ffffff',0.8),0,y,0,torso,18);b.scale.z=0.79;});
-  }
-  if(o.hero){
-    var heart=sph(0.11,mat('#ffffff',0.5),0,0.38,0.24,torso);heart.scale.set(1,1.15,0.45);
-  }
-  if(o.acc==='apron'){
-    var ap=box(0.42,0.5,0.05,mat('#ffffff',0.85),0,0.28,0.22,torso);
-  }
-  if(o.acc==='scarf'){
-    var sc=cyl(0.21,0.23,0.16,mat('#ffd166',0.85),0,0.62,0,torso,16);
-    box(0.16,0.42,0.05,mat('#ffd166',0.85),0.14,0.34,0.22,torso);
-  }
-  /* أذرع بمفصل كتف وكوع ويد */
-  function arm(side){
-    var sh=new THREE.Group();sh.position.set(0.34*side,0.56,0);torso.add(sh);
-    sh.rotation.z=side*0.14;
-    cyl(0.105,0.09,0.4,shirt,0,-0.2,0,sh,12);
-    var el=new THREE.Group();el.position.y=-0.4;sh.add(el);
-    cyl(0.08,0.07,0.36,skin,0,-0.17,0,el,12);
-    sph(0.095,skin,0,-0.4,0,el);
-    return{sh:sh,el:el};
-  }
-  var armL=arm(-1),armR=arm(1);
-  /* رأس */
-  var headG=new THREE.Group();headG.position.y=0.72;torso.add(headG);
-  cyl(0.1,0.12,0.16,skin,0,0.02,0,headG,12);
-  var head=sph(0.335,skin,0,0.36,0,headG);head.scale.set(0.94,1.05,0.98);
-  /* شعر: قبة + جوانب */
-  var hairTop=sph(0.355,hairM,0,0.54,-0.06,headG);hairTop.scale.set(0.98,0.6,1);
-  var faceCut=sph(0.325,skin,0,0.33,0.045,headG);faceCut.scale.set(0.9,1,0.95);
-  if(o.longHair){
-    box(0.56,0.72,0.16,hairM,0,0.05,-0.27,headG);
-    box(0.13,0.55,0.3,hairM,-0.31,0.12,0,headG);
-    box(0.13,0.55,0.3,hairM,0.31,0.12,0,headG);
-  }
-  /* وجه: عيون وحواجب وأنف وفم وخدود */
-  [-1,1].forEach(function(side){
-    var eye=sph(0.045,mat('#26324a',0.35),0.125*side,0.4,0.3,headG);
-    sph(0.016,mat('#ffffff',0.3),0.135*side,0.42,0.34,headG);
-    var brow=box(0.13,0.028,0.03,hairM,0.125*side,0.52,0.31,headG);
-    brow.rotation.z=side*(o.mood==='serious'?-0.35:0.12);
-    var cheek=sph(0.06,new THREE.MeshStandardMaterial({color:0xff8fab,roughness:0.8,transparent:true,opacity:o.blush?0.75:0.35}),
-      0.2*side,0.27,0.27,headG);cheek.scale.set(1,0.65,0.4);
-  });
-  var nose=sph(0.045,skin,0,0.32,0.34,headG);nose.scale.set(0.8,1.15,0.8);
-  var mouth=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.018,8,18,Math.PI),mat('#8a4b3a',0.6));
-  mouth.position.set(0,0.22,0.31);mouth.rotation.z=Math.PI;headG.add(mouth);
-  /* إكسسوارات */
-  if(o.acc==='cap'){
-    var cap=sph(0.36,mat(o.hero?'#ff3b6b':'#2a9d8f',0.75),0,0.6,0,headG);cap.scale.set(1,0.55,1);
-    box(0.34,0.045,0.3,mat(o.hero?'#c9184a':'#1f7a6d',0.75),0,0.58,0.42,headG);
-  }
-  if(o.acc==='hat'){
-    cyl(0.46,0.46,0.045,mat('#e9c46a',0.9),0,0.56,0,headG,22);
-    cyl(0.27,0.3,0.24,mat('#e9c46a',0.9),0,0.68,0,headG,20);
-  }
-  if(o.acc==='glasses'){
-    [-1,1].forEach(function(side){
-      var ring=new THREE.Mesh(new THREE.TorusGeometry(0.105,0.016,8,24),mat('#26324a',0.4,0.3));
-      ring.position.set(0.125*side,0.4,0.33);headG.add(ring);
-    });
-    box(0.09,0.025,0.025,mat('#26324a'),0,0.42,0.33,headG);
-  }
-  if(o.acc==='flower'||o.ribbon){
-    var fg=new THREE.Group();fg.position.set(0.27,0.62,0.18);headG.add(fg);
-    for(var i=0;i<5;i++)sph(0.055,mat(o.ribbon?'#ffd60a':'#4cc9f0',0.6),
-      Math.cos(i*1.257)*0.075,Math.sin(i*1.257)*0.075,0,fg);
-    sph(0.045,mat('#ffffff',0.6),0,0,0.03,fg);
-  }
-  if(o.acc==='bow'){
-    [-1,1].forEach(function(side){
-      var wing=sph(0.11,mat('#ff5d8f',0.7),0.13*side,0.68,0.12,headG);
-      wing.scale.set(1.35,0.65,0.5);wing.rotation.z=side*0.5;
-    });
-    sph(0.06,mat('#c9184a',0.7),0,0.68,0.14,headG);
-  }
-  if(o.acc==='earrings'){
-    [-1,1].forEach(function(side){sph(0.04,mat('#ffd166',0.3,0.7),0.33*side,0.24,0.05,headG);});
-  }
-  if(o.acc==='oud'){
-    var oud=new THREE.Group();oud.position.set(0.42,0.18,0.28);oud.rotation.z=-0.6;torso.add(oud);
-    var bodyO=sph(0.24,mat('#a9713f',0.75),0,0,0,oud);bodyO.scale.set(1,1.25,0.5);
-    box(0.07,0.55,0.05,mat('#6d4c2f',0.8),0,0.45,0,oud);
-  }
-  root.scale.setScalar(s*1.28);
+  var s=o.small?0.72:1;
   scene.add(root);
   var counter=counterSprite();counter.position.y=2.62*s;root.add(counter);
   var name=nameSprite(o.name,o.hero?'#c9184a':'#26324a');
   name.position.y=-0.18;root.add(name);
-  return{root:root,torso:torso,head:headG,legL:legL,legR:legR,armL:armL,armR:armR,
-         counter:counter,lastCount:null,lastGold:null,face:0,s:s};
+  var c={root:root,counter:counter,lastCount:null,lastGold:null,face:0,s:s,
+         meshy:null,prevX:null,prevY:null,modelName:o.model};
+  loadMeshy(o.model).then(function(def){
+    c.meshy=cloneMeshy(def,o.tint,s);
+    root.add(c.meshy.group);
+    setMeshyAnim(c,'idle');
+  }).catch(function(e){console.warn('meshy load failed',o.model,e);});
+  return c;
 }
-var hero3d=makeCharacter({name:'سامي (أنت)',shirt:'#ff5d8f',hair:'#26324a',skin:'#ffd9b3',
-  pants:'#2b50aa',hero:true,pattern:'hearts',acc:'cap',mood:'grin',blush:true});
+var hero3d=makeCharacter({name:'سامي (أنت)',hero:true,model:'keeper',tint:0xffd9e8});
 var npc3d={};
 Object.keys(NPCS).forEach(function(id){
   var n=NPCS[id],st=NPC_STYLE[id]||{};
-  npc3d[id]=makeCharacter({name:n.name,shirt:n.shirt,hair:n.hair,skin:n.skin,small:n.small,
-    pants:st.pants,acc:st.acc,pattern:st.pattern,mood:st.mood,blush:n.blush,
-    longHair:['reem','layla','salma','mona','mom'].indexOf(id)>=0,ribbon:id==='reem'});
+  var mm=NPC_MESHY[id]||['woman',0xffffff];
+  npc3d[id]=makeCharacter({name:n.name,small:n.small,model:mm[0],tint:mm[1]});
 });
 /* سكان المدينة: 140 مواطنًا متجولًا بعدّادات قلوب (instanced) */
 var citizens=[];
@@ -657,7 +673,7 @@ function cityCollides(x,y){
     }
     return{x:20,y:24};
   }
-  var N=140;
+  var N=28;
   for(var i=0;i<N;i++){
     var p=spawn(i<44);
     var hearts=Math.floor(Math.pow(rnd(),1.6)*29);
@@ -670,23 +686,17 @@ function cityCollides(x,y){
     sp.position.set(X(c.x),2.5,Z(c.y));scene.add(sp);c.sprite=sp;
     citizens.push(c);
   }
-  function part(geo,material,colorKey){
-    var im=new THREE.InstancedMesh(geo,material,N);
-    im.castShadow=true;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    citizens.forEach(function(c,i){im.setColorAt(i,new THREE.Color(c[colorKey]));});
-    if(im.instanceColor)im.instanceColor.needsUpdate=true;
-    scene.add(im);return im;
-  }
-  citizenParts={
-    torso:part(new THREE.CylinderGeometry(0.30,0.24,0.62,10),mat('#ffffff',0.85),'shirt'),
-    dress:part(new THREE.ConeGeometry(0.42,0.85,10),mat('#ffffff',0.85),'shirt'),
-    head:part(new THREE.SphereGeometry(0.335,10,8),mat('#ffffff',0.65),'skin'),
-    hair:part(new THREE.SphereGeometry(0.355,10,8),mat('#ffffff',0.9),'hair'),
-    armL:part(new THREE.CylinderGeometry(0.09,0.075,0.72,8),mat('#ffffff',0.85),'shirt'),
-    armR:part(new THREE.CylinderGeometry(0.09,0.075,0.72,8),mat('#ffffff',0.85),'shirt'),
-    legL:part(new THREE.CylinderGeometry(0.115,0.09,0.92,8),mat('#ffffff',0.85),'pants'),
-    legR:part(new THREE.CylinderGeometry(0.115,0.09,0.92,8),mat('#ffffff',0.85),'pants')
-  };
+  var citizenModels=['woman','farmer','grandma','keeper'];
+  var citizenTints=[0xffffff,0xffd9e8,0xdfe8ff,0xfff0c2,0xd8ecd2,0xffe3c2];
+  citizens.forEach(function(c,i){
+    c.meshy=null;c.prevX=c.x;c.prevY=c.y;
+    loadMeshy(citizenModels[i%4]).then(function(def){
+      c.meshy=cloneMeshy(def,citizenTints[i%citizenTints.length],c.scale);
+      c.meshy.group.position.set(X(c.x),0,Z(c.y));
+      scene.add(c.meshy.group);
+      var holder={meshy:c.meshy};setMeshyAnim(holder,'idle');
+    }).catch(function(){});
+  });
   /* سيارات متحركة على الشوارع الرئيسية */
   var carCols=['#e63946','#457b9d','#ffb703','#2a9d8f','#f4f1de','#9d4edd','#fb8500','#4cc9f0'];
   for(var k=0;k<22;k++){
@@ -740,22 +750,23 @@ function updateCitizens(t){
       if(moved){c.moving=true;c.walk+=dt*2.1;c.face=Math.atan2(dx,dy);}
       else{c.tx=c.x;c.ty=c.y;c.wait=0.4;}
     }
-    var s=c.scale*1.28,bob=c.moving?Math.abs(Math.sin(c.walk*3.7))*0.07:Math.sin(t*2+i)*0.015;
-    var swing=c.moving?Math.sin(c.walk*3.7)*0.55:0;
-    var fx=Math.sin(c.face),fz=Math.cos(c.face),px=fz,pz=-fx;
-    var bx=X(c.x),bz=Z(c.y);
-    setPart(citizenParts.torso,i,bx,(1.24+bob)*s,bz,0,c.face,0,s,s,s);
-    setPart(citizenParts.dress,i,bx,(0.72+bob)*s,bz,0,c.face,0,c.dress?s:0.001,s,s);
-    setPart(citizenParts.head,i,bx,(1.95+bob)*s,bz,0,c.face,0,s,s,s);
-    setPart(citizenParts.hair,i,bx-fx*0.15*s,(2.2+bob)*s,bz-fz*0.15*s,0,c.face,0,s,s*0.5,s);
-    setPart(citizenParts.armL,i,bx-px*0.4*s+fx*Math.sin(swing)*0.3*s,(1.18+bob)*s,bz-pz*0.4*s+fz*Math.sin(swing)*0.3*s,swing,c.face,0.14,s,s,s);
-    setPart(citizenParts.armR,i,bx+px*0.4*s-fx*Math.sin(swing)*0.3*s,(1.18+bob)*s,bz+pz*0.4*s-fz*Math.sin(swing)*0.3*s,-swing,c.face,-0.14,s,s,s);
-    setPart(citizenParts.legL,i,bx-px*0.17*s-fx*Math.sin(swing)*0.34*s,(0.48+bob*0.4)*s,bz-pz*0.17*s-fz*Math.sin(swing)*0.34*s,-swing,c.face,0,s,s,s);
-    setPart(citizenParts.legR,i,bx+px*0.17*s+fx*Math.sin(swing)*0.34*s,(0.48+bob*0.4)*s,bz+pz*0.17*s+fz*Math.sin(swing)*0.34*s,swing,c.face,0,s,s,s);
-    c.sprite.position.set(bx,(2.62*c.scale+bob)+Math.sin(t*2.4+i)*0.04,bz);
+    /* v28: مواطن Meshy — الوجه مع متجه الحركة الفعلي لا الهدف */
+    var mvx=c.x-c.prevX,mvy=c.y-c.prevY;
+    if(Math.hypot(mvx,mvy)>0.0005)c.face=Math.atan2(mvx,mvy);
+    c.prevX=c.x;c.prevY=c.y;
+    if(c.meshy){
+      var near=Math.hypot(c.x-player.x,c.y-player.y)<55;
+      c.meshy.group.visible=near;
+      if(near){
+        c.meshy.group.position.set(X(c.x),0,Z(c.y));
+        c.meshy.group.rotation.y=c.face;
+        setMeshyAnim(c,c.moving?'walk':'idle');
+        c.meshy.mixer.update(dt);
+      }
+    }
+    c.sprite.position.set(X(c.x),2.62*c.scale+Math.sin(t*2.4+i)*0.04,Z(c.y));
     c.sprite.visible=Math.hypot(c.x-player.x,c.y-player.y)<50;
   });
-  Object.keys(citizenParts).forEach(function(k){citizenParts[k].instanceMatrix.needsUpdate=true;});
   cars.forEach(function(car,i){
     car.pos+=car.dir*car.speed*dt;
     if(car.pos>98)car.pos=-58;if(car.pos<-58)car.pos=98;
@@ -772,38 +783,29 @@ function updateCitizens(t){
 function poseCharacter(c,rt,t,animKind,animP){
   c.root.position.set(X(rt.x),0,Z(rt.y));
   var moving=!!rt.moving;
-  var ph=rt.walk*7.5;
-  var swing=moving?Math.sin(ph)*0.75:0;
-  c.legL.hip.rotation.x=swing;c.legR.hip.rotation.x=-swing;
-  c.legL.shin.rotation.x=moving?Math.max(0,-Math.cos(ph))*0.9:0.04;
-  c.legR.shin.rotation.x=moving?Math.max(0,Math.cos(ph))*0.9:0.04;
-  c.armL.sh.rotation.x=-swing*0.85;c.armR.sh.rotation.x=swing*0.85;
-  c.armL.el.rotation.x=-0.25-Math.max(0,swing)*0.4;
-  c.armR.el.rotation.x=-0.25-Math.max(0,-swing)*0.4;
-  var bob=moving?Math.abs(Math.sin(ph))*0.07:Math.sin(t*2+rt.x)*0.018;
-  if(animKind&&animP>0&&animP<1){
-    if(animKind==='jump')bob+=Math.sin(animP*Math.PI)*0.42;
-    else if(animKind==='dance'){bob+=Math.abs(Math.sin(animP*Math.PI*4))*0.14;
-      c.armL.sh.rotation.z=2.4;c.armR.sh.rotation.z=-2.4;}
-    else if(animKind==='wave'){c.armR.sh.rotation.z=-2.75+Math.sin(animP*Math.PI*6)*0.4;}
-    else if(animKind==='spin')c.root.rotation.y+=0; /* الدوران أدناه */
-    else if(animKind==='bow')c.torso.rotation.x=Math.sin(animP*Math.PI)*0.5;
+  /* v28 إصلاح «بيمشى بضهره»: الوجه يتبع متجه الحركة الفعلي (الفرق بين
+     الموضعين) في كل الاتجاهات، لا هدفًا ثابتًا ولا dir يمين/شمال فقط.
+     نموذج Meshy وجهه +Z، وrotation.y=atan2(dx,dy) يوجّه +Z نحو الحركة. */
+  if(c.prevX!=null){
+    var mvx=rt.x-c.prevX,mvy=rt.y-c.prevY;
+    if(Math.hypot(mvx,mvy)>0.0005){
+      var targetFace=Math.atan2(mvx,mvy);
+      var diff=((targetFace-c.face+Math.PI*3)%(Math.PI*2))-Math.PI;
+      c.face+=diff*0.35;
+    }
   }
-  if(animKind!=='dance'){c.armL.sh.rotation.z=0.14;}
-  if(animKind!=='wave'&&animKind!=='dance')c.armR.sh.rotation.z=-0.14;
-  if(animKind!=='bow')c.torso.rotation.x=moving?0.07:0;
+  c.prevX=rt.x;c.prevY=rt.y;
+  var face=c.face;
+  if(animKind==='spin'&&animP>0&&animP<1)face+=animP*Math.PI*2;
+  c.root.rotation.y=face;
+  var bob=0;
+  if(animKind==='jump'&&animP>0&&animP<1)bob=Math.sin(animP*Math.PI)*0.42;
   c.root.position.y=bob;
-  c.torso.rotation.y=moving?Math.sin(ph)*0.1:Math.sin(t*0.8+rt.y)*0.05;
-  c.head.rotation.y=Math.sin(t*0.6+rt.x*1.7)*0.14;
-  /* اتجاه الوجه نحو الحركة أو نحو سامي عند القرب */
-  var targetFace=c.face;
-  if(moving&&rt.tx!=null&&Math.hypot(rt.tx-rt.x,rt.ty-rt.y)>0.1)
-    targetFace=Math.atan2(rt.tx-rt.x,rt.ty-rt.y);
-  else if(rt.dir)targetFace=rt.dir>0?0.65:-0.65;
-  if(animKind==='spin'&&animP>0&&animP<1)targetFace+=animP*Math.PI*2;
-  var diff=((targetFace-c.face+Math.PI*3)%(Math.PI*2))-Math.PI;
-  c.face+=diff*0.16;
-  c.root.rotation.y=c.face;
+  if(c.meshy){
+    var want=(animKind==='wave'||animKind==='dance')?'wave':(moving?'walk':'idle');
+    setMeshyAnim(c,want);
+    c.meshy.mixer.update(1/60);
+  }
 }
 function syncCounter(c,count,gold){
   if(c.lastCount!==count||c.lastGold!==!!gold){
@@ -979,7 +981,7 @@ render=function(t){
   try{render3d(t);}
   catch(e){cv2d.style.opacity='1';render=render2d;render2d(t);}
 };
-window.__heart3d={renderer:renderer,scene:scene,camera:camera,hero:hero3d,npcs:npc3d,
+window.__heart3d={renderer:renderer,scene:scene,camera:camera,hero:hero3d,npcs:npc3d,poseCharacter:poseCharacter,
   buildings:buildingMeshes,citizens:citizens,cars:cars,districts:DISTRICTS,
   city:{min:CITY_MIN3,max:CITY_MAX3,avenues:AVENUES,parks:Object.keys(PARK_BLOCKS).length},
   render3d:render3d};

@@ -1,6 +1,6 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v27-horizon23';
+const CACHE = 'heart-counter-v28-meshy-people';
 const ASSETS = [
   './',
   'index.html',
@@ -10,7 +10,11 @@ const ASSETS = [
   'icon-512.png',
   'three.min.js',
   'heart3d.js',
-  '../shared3d/pack.js'
+  '../shared3d/pack.js',
+  'meshy-people/grandma.glb',
+  'meshy-people/farmer.glb',
+  'meshy-people/woman.glb',
+  'meshy-people/keeper.glb'
 ];
 
 self.addEventListener('install', event => {
