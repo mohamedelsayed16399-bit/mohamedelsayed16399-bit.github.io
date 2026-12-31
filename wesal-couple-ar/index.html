@@ -106,8 +106,34 @@ form.f textarea{min-height:96px;resize:vertical}
 @media(max-width:560px){.hero{min-height:560px}.stats b{font-size:24px}nav.tabs button{font-size:11px}}
 @media(min-width:900px){.hero{min-height:560px}.chatbox{max-height:56dvh}}
 @media(max-height:500px){.hero{min-height:300px}.hero h1{font-size:34px}.hero p{font-size:14px;margin-bottom:10px}.btn{padding:10px 17px}.wrap{padding-bottom:86px}}
+
+/* v3 redesign */
+body{background:radial-gradient(1000px 620px at 85% -5%,#ff8fab40,transparent),radial-gradient(800px 600px at -10% 105%,#ffb35c2e,transparent),linear-gradient(180deg,var(--bg2),var(--bg))}
+.hero{min-height:min(78dvh,720px);border-radius:34px;box-shadow:0 28px 70px #000a}
+.hero img.bg{animation:kenburns 18s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translateY(-8px)}}
+.hero .in{background:linear-gradient(0deg,#16041ae8,#16041a66 70%,transparent);backdrop-filter:blur(2px)}
+.card,.stat,.letter,.mem,.stkcard{box-shadow:0 14px 36px #0006;transition:transform .25s,box-shadow .25s}
+.card:active,.quick button:active,.stkcard:active{transform:scale(.98)}
+.banner{position:relative;border-radius:26px;overflow:hidden;margin:0 0 14px;border:1px solid var(--line);min-height:190px;display:flex;align-items:flex-end;box-shadow:0 20px 50px #0008}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.banner .bin{position:relative;width:100%;padding:18px;background:linear-gradient(0deg,#16041ae6,transparent)}
+.banner h2{margin:0;font-size:30px;text-shadow:0 3px 18px #000}.banner p{margin:4px 0 0;color:#ffe9f2;line-height:1.7}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}.hearts i{position:absolute;bottom:-40px;font-style:normal;opacity:.5;animation:floatUp linear infinite}
+@keyframes floatUp{to{transform:translateY(-110dvh) rotate(24deg);opacity:0}}
+.wrap{position:relative;z-index:2}
+.jar{display:flex;gap:8px;flex-wrap:wrap}.jar span{background:#ffffff16;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px}
+.idea{font-size:19px;line-height:1.9;color:var(--ink)}
+.streak{font-size:15px;color:var(--acc2);font-weight:900}
+.timeline{border-inline-start:3px solid var(--acc);padding-inline-start:14px;display:grid;gap:10px}
+.timeline div{background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:11px 13px;line-height:1.7}
+.moodhist{display:flex;gap:6px;align-items:flex-end;height:74px;margin-top:10px}
+.moodhist div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.moodhist i{display:block;background:linear-gradient(180deg,var(--acc),var(--acc2));border-radius:8px 8px 3px 3px;margin-bottom:5px}
+nav.tabs{border-radius:28px}nav.tabs button.on{box-shadow:0 8px 24px #ff8fab55}
+@media(max-width:560px){.hero{min-height:640px}.banner{min-height:210px}.wrap{padding:10px 10px 96px}}
+@media(max-height:500px){.hero{min-height:238px}.hero .in{padding:10px 16px}.hero h1{font-size:26px;margin-bottom:6px}.hero p{display:none}#tourBtn{display:none}.top{padding-bottom:6px}.banner{min-height:130px}.banner h2{font-size:23px}}
 </style></head><body>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div><div class="hearts" id="hearts" aria-hidden="true"></div>
 <div class="wrap">
 <header class="top">
  <div class="logo"><img src="icon-192.png" alt=""><div>وِصال<small data-i="tag">بيتنا الصغير، لينا احنا الاتنين</small></div></div>
@@ -115,7 +141,7 @@ form.f textarea{min-height:96px;resize:vertical}
 </header>
 
 <section class="page on" id="p-home">
- <div class="hero"><img class="bg" src="assets/hero.webp" alt="زوجان على بلكونة تطل على النيل وقت الغروب"><div class="shade"></div>
+ <div class="hero"><img class="bg" src="assets/hero-v3.webp" alt="زوجان على بلكونة تطل على النيل وقت الغروب"><div class="shade"></div>
   <div class="in">
    <h1>كل حكايتنا<br><em>في بيت واحد صغير</em></h1>
    <p>كلامنا وذكرياتنا وجواباتنا وأيامنا الحلوة، متجمعة في مكان دافي يخصنا احنا الاتنين بس.</p>
@@ -158,12 +184,27 @@ form.f textarea{min-height:96px;resize:vertical}
    <button class="btn small" type="submit">احفظ حكايتنا</button>
   </form>
  </div>
- <div class="grid" id="featGrid"></div>
- <div class="note">جديد في v2: ابعت جواب أو يوم مميز أو ذكرى لشريكك برابط مشاركة يفتحه فيستوردها عنده، واستورد النسخة المشفرة بوضع الدمج من غير ما تمسح اللي عنده. حدود واضحة: لسه مفيش خادم ولا مزامنة لحظية بين موبايلين، فالشات والمكالمات تجربة محلية، والنقل بيتم برابط أو ملف مشفر تنقله بنفسك.</div>
+ 
+ <div class="card" style="margin-bottom:12px"><h3>🎲 خروجة النهارده</h3>
+  <p class="idea" id="dateIdea"></p>
+  <div class="row" style="margin-top:10px"><button class="btn small" id="ideaBtn" type="button">فكرة تانية</button>
+  <button class="btn small ghost" id="ideaSave" type="button">حطها في أيامنا 🗓️</button></div>
+  <p class="streak" id="streakNote" style="margin-top:10px"></p>
+ </div>
+ <div class="card" style="margin-bottom:12px"><h3>🫙 برطمان الامتنان</h3>
+  <p>كل يوم حاجة صغيرة شاكرين بعض عليها، وتتفتح وقت الزعل.</p>
+  <form class="f" id="gratForm" style="margin:10px 0"><input id="gratInput" placeholder="شكرًا عشان...">
+  <button class="btn small" type="submit">حطها في البرطمان</button></form>
+  <div class="jar" id="gratJar"></div>
+ </div>
+ <div class="card" style="margin-bottom:12px"><h3>📈 مزاجنا آخر ٧ أيام</h3><div class="moodhist" id="moodHist"></div></div>
+ <div class="card" style="margin-bottom:12px"><h3>🧭 خط حكايتنا</h3><div class="timeline" id="storyLine"></div></div>
+<div class="grid" id="featGrid"></div>
+ <div class="note">جديد في v3: صور مولدة أصلية وحركة ناعمة وبنرات لكل قسم وخروجة يومية وبرطمان امتنان وسلسلة أيام ومزاج أسبوع وخط حكاية. ومن v2: ابعت جواب أو يوم مميز أو ذكرى لشريكك برابط مشاركة يفتحه فيستوردها عنده، واستورد النسخة المشفرة بوضع الدمج من غير ما تمسح اللي عنده. حدود واضحة: لسه مفيش خادم ولا مزامنة لحظية بين موبايلين، فالشات والمكالمات تجربة محلية، والنقل بيتم برابط أو ملف مشفر تنقله بنفسك.</div>
 </section>
 
 <section class="page" id="p-chat">
- <h2 class="pt">💬 كلامنا</h2><p class="sub">مساحة كلام خاصة على الجهاز ده. بدّل بينك وبين شريكك عشان تجربوا المحادثة، وابعت ملصق أو رسالة صوتية حقيقية من ميكروفونك.</p>
+ <div class="banner"><img src="assets/hero-v3.webp" alt=""><div class="bin"><h2>💬 كلامنا</h2><p>كلمة حلوة، ملصق، صوتك الحقيقي، وقلب على كل رسالة.</p></div></div><p class="sub">مساحة كلام خاصة على الجهاز ده. بدّل بينك وبين شريكك عشان تجربوا المحادثة، وابعت ملصق أو رسالة صوتية حقيقية من ميكروفونك.</p>
  <div class="seg"><button id="whoMe" class="on">أنا</button><button id="whoPartner">شريكي</button></div>
  <div class="row" style="margin-bottom:10px">
   <button class="btn small" id="callBtn">📞 مكالمة تجريبية</button>
@@ -183,7 +224,7 @@ form.f textarea{min-height:96px;resize:vertical}
 </section>
 
 <section class="page" id="p-mem">
- <h2 class="pt">📸 ذكرياتنا</h2><p class="sub">صور وفيديوهات وملاحظات من أيامكم، محفوظة على الجهاز وتفضل موجودة بعد قفل التطبيق.</p>
+ <div class="banner"><img src="assets/memories-v3.webp" alt="ألبوم ذكريات وصور على النيل وكورنيش إسكندرية"><div class="bin"><h2>📸 ذكرياتنا</h2><p>ألبومنا الحي: صور وفيديو وحكاية كل يوم.</p></div></div><p class="sub">صور وفيديوهات وملاحظات من أيامكم، محفوظة على الجهاز وتفضل موجودة بعد قفل التطبيق.</p>
  <form class="f card" id="memForm" style="margin-bottom:14px">
   <input id="memTitle" placeholder="عنوان الذكرى" required>
   <textarea id="memNote" placeholder="احكي عن اليوم ده..."></textarea>
@@ -196,7 +237,7 @@ form.f textarea{min-height:96px;resize:vertical}
 </section>
 
 <section class="page" id="p-letters">
- <h2 class="pt">💌 جوابات الحب</h2><p class="sub">اكتب جواب وحدد يوم فتحه، وهيفضل مقفول لحد ما ييجي معاده.</p>
+ <div class="banner"><img src="assets/letters-v3.webp" alt="جوابات مختومة بالشمع وتقويم قلب"><div class="bin"><h2>💌 جوابات الحب</h2><p>كلام يتقفل بالشمع ويتفتح في يومه.</p></div></div><p class="sub">اكتب جواب وحدد يوم فتحه، وهيفضل مقفول لحد ما ييجي معاده.</p>
  <form class="f card" id="letterForm" style="margin-bottom:14px">
   <select id="letTemplate"><option value="">ابدأ من قالب جاهز (اختياري)</option>
    <option value="sorry">لما تزعل مني</option><option value="miss">لما أوحشك</option>
@@ -210,7 +251,7 @@ form.f textarea{min-height:96px;resize:vertical}
 </section>
 
 <section class="page" id="p-cal">
- <h2 class="pt">🗓️ أيامنا المميزة</h2><p class="sub">عيد ميلاد، ذكرى، خروجة مخططة... وعدّاد بيقربك من كل يوم حلو.</p>
+ <div class="banner"><img src="assets/letters-v3.webp" alt=""><div class="bin"><h2>🗓️ أيامنا المميزة</h2><p>كل يوم حلو له عدّاد يقربنا منه.</p></div></div><p class="sub">عيد ميلاد، ذكرى، خروجة مخططة... وعدّاد بيقربك من كل يوم حلو.</p>
  <div class="row" style="justify-content:space-between;margin-bottom:10px">
   <button class="pill" id="calPrev">‹ اللي قبله</button><b id="calTitle"></b><button class="pill" id="calNext">اللي بعده ›</button>
  </div>
@@ -225,7 +266,7 @@ form.f textarea{min-height:96px;resize:vertical}
 </section>
 
 <section class="page" id="p-stickers">
- <h2 class="pt">💗 ملصقاتنا</h2><p class="sub"><span id="stkCount"></span> ملصق بالعربي والإنجليزي. دوس على أي ملصق يتبعت في الشات على طول.</p>
+ <div class="banner"><img src="assets/memories-v3.webp" alt=""><div class="bin"><h2>💗 ملصقاتنا</h2><p>١٢٢ ملصق عربي وإنجليزي بضغطة واحدة.</p></div></div><p class="sub"><span id="stkCount"></span> ملصق بالعربي والإنجليزي. دوس على أي ملصق يتبعت في الشات على طول.</p>
  <input class="search" id="stkSearch" placeholder="🔎 دور على ملصق...">
  <div class="chips"><button class="chip on" data-stkfilter="all">الكل</button><button class="chip" data-stkfilter="ar">عربي</button><button class="chip" data-stkfilter="en">English</button><button class="chip" data-stkfilter="fav">المفضلة ⭐</button><button class="chip" data-stkfilter="recent">الأخيرة 🕘</button></div>
  <div class="stkgrid" id="stkGrid"></div>
@@ -297,7 +338,7 @@ let S=JSON.parse(localStorage.getItem(KEY)||'null')||{
  letters:[{title:'افتحه لما تزعل',body:'لو اليوم تقيل، افتكر إنك مش لوحدك. أنا هنا، وبحبك في كل حالاتك.',date:new Date().toISOString().slice(0,10),open:false}],
  events:[{title:'ذكرى أول لقاء',date:new Date(Date.now()+864e5*12).toISOString().slice(0,10)}]
 };
-S=Object.assign({mood:{},answers:{},favStk:[],recentStk:[]},S);
+S=Object.assign({mood:{},answers:{},favStk:[],recentStk:[],gratitude:[],ideaIdx:0,visits:[]},S);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('مساحة الحفظ مليانة، امسح ذكرى كبيرة')}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2600)}
@@ -584,7 +625,29 @@ $('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const
   S=Object.assign({mood:{},answers:{},favStk:[],recentStk:[]},S);save();init();
  }catch(err){toast('كلمة السر غلط أو الملف مش سليم')}};
 
-function init(){applyTheme();renderHome();renderChat();renderMem();renderLetters();renderCal();renderPin();renderMood();renderAnswer();renderStk();importShare();renderHome();renderMem();renderLetters();renderCal();
+
+/* v3 depth */
+const IDEAS=['شاي على الكورنيش وقت الغروب وصورة جديدة لينا 📸','تمشية على النيل من غير موبايلات نص ساعة 🌅','نطبخ أكلة بنحبها سوا ونسميها على اسمنا 🍲','فيلم قديم وفشار وبطانية واحدة 🎬','نزور مكان أول لقاء ونعيد الصورة 📍','قهوة في كافيه جديد وكل واحد يطلب للتاني ☕','نكتب جواب لبعض بعد سنة ونقفله 💌','لعبة أسئلة: ٢٠ سؤال عن بعض من غير زعل ❓','خروجة إسكندرية: بحر وذرة وآيس كريم 🌊','نعمل بلاي ليست أغاني حكايتنا 🎵'];
+function renderV3(){
+ $('#dateIdea').textContent=IDEAS[(new Date().getDate()+ (S.ideaIdx||0))%IDEAS.length];
+ const today=todayKey; if(!S.visits.includes(today)){S.visits.push(today);save()}
+ let streak=0; for(let i=0;i<365;i++){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10); if(S.visits.includes(d)||S.answers[d]||S.mood[d+'me'])streak++; else if(i>0)break}
+ $('#streakNote').textContent='🔥 سلسلة قربنا: '+streak+' يوم ورا بعض بنفتح بيتنا';
+ $('#gratJar').innerHTML=(S.gratitude||[]).slice(-12).reverse().map(g=>`<span>💗 ${esc(g)}</span>`).join('')||'<span>البرطمان فاضي، حط أول شكر</span>';
+ const score={'😍':7,'😊':6,'😌':5,'🥱':4,'😔':3,'😤':2,'🤒':1};
+ $('#moodHist').innerHTML=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5),k=d.toISOString().slice(0,10);
+  const m=S.mood[k+'me']||'·',h=(score[m]||1)*9;return `<div><i style="height:${h}px"></i>${m}<br>${d.toLocaleDateString('ar-EG',{weekday:'narrow'})}</div>`}).join('');
+ const items=[];
+ if(S.start)items.push(['💞 بداية حكايتنا',fmtD(S.start)]);
+ S.mem.slice(0,3).forEach(m=>items.push(['📸 '+m.title,fmtD(m.t)]));
+ S.events.slice(0,2).forEach(e=>items.push(['🗓️ '+e.title,fmtD(nextOcc(e))]));
+ $('#storyLine').innerHTML=items.map(x=>`<div><b>${esc(x[0])}</b><br><span style="color:var(--mut)">${esc(x[1])}</span></div>`).join('')||'<div>حط يوم بداية حكايتنا وذكرياتكم وهتظهر هنا.</div>';
+}
+$('#ideaBtn').onclick=()=>{S.ideaIdx=(S.ideaIdx||0)+1;save();renderV3()};
+$('#ideaSave').onclick=()=>{S.events.push({title:$('#dateIdea').textContent,date:new Date(Date.now()+864e5).toISOString().slice(0,10)});save();renderCal();toast('الخروجة اتحطت في أيامنا بكره 🗓️')};
+$('#gratForm').onsubmit=e=>{e.preventDefault();const v=$('#gratInput').value.trim();if(!v)return;S.gratitude.push(v);save();$('#gratInput').value='';renderV3();toast('اتحطت في برطمان الامتنان 🫙')};
+$('#hearts').innerHTML=[...Array(14)].map((_,i)=>`<i style="left:${(i*71)%100}%;font-size:${13+(i%4)*6}px;animation-duration:${11+(i%5)*3}s;animation-delay:${-i*1.7}s">💗</i>`).join('');
+function init(){renderV3();applyTheme();renderHome();renderChat();renderMem();renderLetters();renderCal();renderPin();renderMood();renderAnswer();renderStk();importShare();renderHome();renderMem();renderLetters();renderCal();
  if(S.lang==='en')setLang('en')}
 init();
 addEventListener('hashchange',()=>{importShare();renderHome();renderMem();renderLetters();renderCal()});
