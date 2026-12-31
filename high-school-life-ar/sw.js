@@ -1,4 +1,4 @@
-const CACHE="high-school-life-ar-v28-songs";
+const CACHE="high-school-life-ar-v29-resonance";
 const ASSETS=["./","index.html","three.min.js","chars/Casual.glb","chars/CREDITS.txt","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","../shared3d/pack.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
