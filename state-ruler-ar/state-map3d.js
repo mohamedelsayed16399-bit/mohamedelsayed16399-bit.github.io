@@ -4,7 +4,7 @@
    لا تغيّر منطق اللعب ولا الحفظ ولا زر APK. */
 (function(){
 "use strict";
-var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:3,assets:false,quality:'auto',pixelRatio:1.2,shadows:true};
+var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:4,assets:false,quality:'auto',pixelRatio:1.2,shadows:true};
 function qualityMode(){try{var q=window.__srQuality||localStorage.getItem('srQuality');return ['auto','high','light'].indexOf(q)>=0?q:'auto';}catch(e){return 'auto';}}
 function qualityPR(q){return q==='light'?.75:q==='high'?1.25:1.1;}
 function tintOf(h,amt){return new THREE.Color(happyColor(h)).lerp(new THREE.Color(0xffffff),amt==null?.42:amt).getHex();}
@@ -19,7 +19,7 @@ function labelSprite(text,color){
   x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=8;x.fillStyle=color||"#fff";x.fillText(text,160,40);
   var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
-  s.scale.set(3.1,.78,1);return s;
+  s.scale.set(3.6,.9,1);return s;
 }
 function happyColor(h){return h<42?0xc94f4c:h<55?0xd99a2b:h<68?0x3fae8a:0x2ec4a6;}
 function provs(){
@@ -46,7 +46,7 @@ function init(){
     '<button type="button" id="sr3dZoomIn" aria-label="تكبير المشهد" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-width:44px;min-height:44px;font:inherit;cursor:pointer">+</button>'+
     '<button type="button" id="sr3dFull" aria-label="ملء الشاشة" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-width:44px;min-height:44px;font:inherit;cursor:pointer">⛶</button>'+
     '<button type="button" id="sr3dToggle" aria-pressed="true" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 12px;min-height:44px;font:inherit;cursor:pointer">إخفاء 3D</button></span></div>'+
-    '<div id="sr3dHost" style="position:relative;height:min(58dvh,500px);min-height:400px;touch-action:pan-y"></div>'+
+    '<div id="sr3dHost" style="position:relative;height:min(54dvh,500px);min-height:400px;touch-action:pan-y"></div>'+
     '<div id="sr3dInfo" style="padding:8px 12px;color:#cfe8dc;font-size:13px">اسحب للتدوير · المس محافظة أو وزيرًا · ارتفاع المحافظة = التنمية ولونها = رضا السكان · حلقة الوزير = ولاؤه · خامات Poly Haven CC0 وانعكاس HDRI</div>';
   view.parentNode.insertBefore(wrap,view);
   var host=document.getElementById("sr3dHost"),info=document.getElementById("sr3dInfo");
@@ -60,7 +60,7 @@ function init(){
   renderer.domElement.setAttribute("aria-label","خريطة ثلاثية الأبعاد مجسمة لمحافظات نيراليا");
   host.appendChild(renderer.domElement);
   var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07333b,18,34);
-  var camera=new THREE.PerspectiveCamera(46,1,.1,120);var CAMY=9.6,CAMZ=12.4;camera.position.set(0,CAMY,CAMZ);camera.lookAt(0,0,.9);
+  var camera=new THREE.PerspectiveCamera(46,1,.1,120);var CAMY=10.2,CAMZ=13.4;camera.position.set(0,CAMY,CAMZ);camera.lookAt(0,0,.9);
   scene.add(new THREE.HemisphereLight(0xd8fff2,0x1a4a40,1.4));
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
   if(window.Shared3D){api.assets=true;Shared3D.env(scene,renderer,'day',.55,false);if(q0==='auto')Shared3D.adaptive(renderer);}
