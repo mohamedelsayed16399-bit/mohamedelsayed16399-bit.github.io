@@ -186,6 +186,17 @@ body.hc #beyondLine,body.hc #pentaLine{background:#000;border:2px solid #ffff00;
 @keyframes waveJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media (prefers-reduced-motion: reduce){.waveSun,.waveFlag,.waveKid{animation:none}}
 .echoArt{width:min(420px,94vw);margin:8px auto;border-radius:16px;overflow:hidden;border:1px solid #fbbf24}
+/* v23: واجهة أصغر لا تحجب المشهد */
+#hud{padding:5px 7px}.bar{height:12px;margin-bottom:3px}.bar span{font-size:10px;line-height:11px}
+#stats{font-size:11px;padding:3px 7px;line-height:1.4}#mission{font-size:12px;padding:4px 9px;margin-top:3px}
+#joy{width:104px;height:104px;bottom:18px;right:16px}#joyKnob{width:46px;height:46px;left:29px;top:29px}
+.cbtn{width:60px;height:60px;font-size:12px}#fireBtn{width:74px;height:74px}
+#weaponBtn,#shieldBtn,#dashBtn{width:54px;height:54px;font-size:11px}
+.ctl{bottom:18px;left:12px;gap:7px}.ctlRow{gap:7px}
+#v9map{width:80px;height:80px}
+#toast{bottom:190px;font-size:13px;padding:6px 12px}
+.heroPick{display:flex;gap:6px;flex-wrap:wrap}.heroPick button{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid #38bdf8;background:#0f2748;color:#bae6fd;font-weight:800;cursor:pointer}.heroPick button.on{background:#38bdf8;color:#06121f}
+.accentPick button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer}.accentPick button.on{border-color:#fff}
 </style>
 </head>
 <body>
@@ -304,7 +315,11 @@ body.hc #beyondLine,body.hc #pentaLine{background:#000;border:2px solid #ffff00;
 <div class="panel hidden" id="setPanel">
   <h1 style="font-size:27px">⚙ الإعدادات</h1>
   <div class="card">
-    <div class="row"><span>الصعوبة</span><select id="diffSel" class="sortSel"><option value="0">سهلة</option><option value="1">متوسطة</option><option value="2">صعبة</option></select></div>
+    <div class="row"><span>🧑 شخصية البطل (Meshy — ألوان طبيعية)</span><span class="heroPick" id="heroPick">
+<button data-hero="hero-woman">ست المقاومة</button><button data-hero="hero-farmer">الفلاح</button><button data-hero="hero-keeper">عامل المزلقان</button></span></div>
+<div class="row"><span>🎨 لون هالة البطل وطلقاته</span><span class="accentPick" id="accentPick">
+<button data-accent="#38bdf8" style="background:#38bdf8" aria-label="سماوي"></button><button data-accent="#f472b6" style="background:#f472b6" aria-label="وردي"></button><button data-accent="#4ade80" style="background:#4ade80" aria-label="أخضر"></button><button data-accent="#fbbf24" style="background:#fbbf24" aria-label="ذهبي"></button></span></div>
+<div class="row"><span>الصعوبة</span><select id="diffSel" class="sortSel"><option value="0">سهلة</option><option value="1">متوسطة</option><option value="2">صعبة</option></select></div>
     <div class="row"><span>الصوت</span><input type="checkbox" id="soundChk" style="width:44px;height:44px"></div>
     <div class="row"><span>مستوى الصوت</span><input type="range" id="volRange" min="0" max="100" value="60" style="height:44px;width:170px" aria-label="مستوى الصوت العام"></div>
     <div class="row"><span>🎵 مستوى الموسيقى</span><input type="range" id="musicVolRange" min="0" max="100" value="70" style="height:44px;width:170px" aria-label="مستوى الموسيقى"></div>
@@ -4256,5 +4271,13 @@ window.__deferred3d=window.__deferred3d||{state:'مؤجل حتى أول رسم',
    if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:1200});
    else setTimeout(start,350);});});
 })();
-</script></body>
+</script><script>
+(function(){function mark(){var c=localStorage.getItem('robotHeroChar')||'hero-woman',a=localStorage.getItem('robotHeroAccent')||'#38bdf8';
+ document.querySelectorAll('#heroPick button').forEach(function(b){b.classList.toggle('on',b.dataset.hero===c)});
+ document.querySelectorAll('#accentPick button').forEach(function(b){b.classList.toggle('on',b.dataset.accent===a)});}
+ document.querySelectorAll('#heroPick button').forEach(function(b){b.onclick=function(){localStorage.setItem('robotHeroChar',b.dataset.hero);mark();if(window.__scene3d&&window.__scene3d.setHero)window.__scene3d.setHero();}});
+ document.querySelectorAll('#accentPick button').forEach(function(b){b.onclick=function(){localStorage.setItem('robotHeroAccent',b.dataset.accent);mark();if(window.__scene3d&&window.__scene3d.setHero)window.__scene3d.setHero();}});
+ mark();})();
+</script>
+</body>
 </html>
