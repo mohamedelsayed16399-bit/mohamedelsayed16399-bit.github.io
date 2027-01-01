@@ -363,15 +363,16 @@ const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
 
 /* الشخصيات: مدرسة وطلاب من شخصيات الأنيميشن (Tripo) */
 const loader=new GLTFLoader(),mixers=[],people={};
-function loadPerson(key,file,x,z,ry,seated,animName){
+function loadPerson(key,file,x,z,ry,seated,animName,opt={}){
  return new Promise(res=>{loader.load('people/'+file,g=>{
   const inner=g.scene;inner.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(inner);const h=box.max.y-box.min.y;
-  const target=seated?1.72:1.74;const sc=target/h;inner.scale.setScalar(sc);
+  const target=(seated?1.72:1.74)*(opt.scale||1);const sc=target/h;inner.scale.setScalar(sc);
   const ctr=new THREE.Vector3();box.getCenter(ctr);inner.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
   const m=new THREE.Group();m.add(inner);
   m.position.set(x,seated?-.30:0,z);m.rotation.y=ry;
-  inner.traverse(o=>{if(o.isMesh){o.castShadow=(key==='proctor'||key==='player');o.frustumCulled=false;}});
+  inner.traverse(o=>{if(o.isMesh){o.castShadow=(key==='proctor'||key==='player');o.frustumCulled=false;
+   if(opt.tint&&o.material){o.material=o.material.clone();o.material.color=new THREE.Color(opt.tint);}}});
   scene.add(m);
   const mx=new THREE.AnimationMixer(inner);mixers.push(mx);
   const clips={};g.animations.forEach(c=>clips[c.name.toLowerCase()]=c);
@@ -386,13 +387,13 @@ function loadPerson(key,file,x,z,ry,seated,animName){
 }
 function playAnim(p,name){if(!p||!p.actions[name]||p.cur===name)return;
  const old=p.actions[p.cur];p.actions[name].reset().fadeIn(.25).play();if(old)old.fadeOut(.25);p.cur=name;}
+// كل الديسكات الـ١٢ مليانة: لاعب + ١١ زميلًا بتنويع لون/حجم/توقيت
+const TINTS=[0xffffff,0xf3e2d3,0xdfe9f5,0xf7d9d9,0xe2f0d9,0xf5ecd7,0xe8ddf3,0xd9f0ee,0xfbe3c5,0xe6e6fa,0xfde8e8,0xdff3e4];
 const ready=Promise.all([
  loadPerson('player','student-boy.glb',PLAYER.x,PLAYER.z+.55,Math.PI,true,'idle'),
- loadPerson('mate','student-girl.glb',-1.45,-.15,Math.PI,true,'idle'),
- loadPerson('mate2','student-boy.glb',-4.2,-.15,Math.PI,true,'idle'),
- loadPerson('mate3','student-girl.glb',4.2,-.15,Math.PI,true,'idle'),
- loadPerson('mate4','student-boy.glb',-1.45,2.05,Math.PI,true,'idle'),
- loadPerson('mate5','student-girl.glb',-4.2,2.05,Math.PI,true,'idle'),
+ ...seats.filter(st=>!(st.x===PLAYER.x&&st.z===PLAYER.z)).map((st,i)=>
+  loadPerson('mate'+i,i%2?'student-boy.glb':'student-girl.glb',st.x,st.z+.55,Math.PI,true,'idle',
+   {tint:TINTS[i%TINTS.length],scale:.94+(i%5)*.03})),
  loadPerson('proctor','teacher-woman.glb',-2.85,-3.55,Math.PI,false,'idle')
 ]);
 // حلقة ذهبية تحت ديسك اللاعب عشان يعرف مكانه
