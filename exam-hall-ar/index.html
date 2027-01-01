@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>لجنة الامتحان v2 — لعبة 3D</title>
+<title>لجنة الامتحان v3 — لعبة 3D</title>
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -82,7 +82,7 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
       <button class="btn-ghost" id="btnSettings">⚙️ الإعدادات</button>
     </div>
     <p class="sub" id="bestLine" style="margin-top:10px"></p>
-    <p class="credits">شخصيات ثلاثية الأبعاد مولّدة بـ Meshy (CC BY 4.0) — لعبة أصلية، تعمل أوفلاين، بلا لعب جماعي أو مايك.</p>
+    <p class="credits">شخصيات ثلاثية الأبعاد من شخصيات استوديو الأنيميشن، مولّدة بـ Tripo من مراجع أصلية — لعبة أصلية، تعمل أوفلاين، بلا لعب جماعي أو مايك.</p>
   </div>
 </div>
 
@@ -309,7 +309,7 @@ const PLAYER={x:1.45,z:-.7};
 // مكتب المراقب
 const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
 
-/* الشخصيات Meshy */
+/* الشخصيات: مدرسة وطلاب من شخصيات الأنيميشن (Tripo) */
 const loader=new GLTFLoader(),mixers=[],people={};
 function loadPerson(key,file,x,z,ry,seated,animName){
  return new Promise(res=>{loader.load('people/'+file,g=>{
@@ -319,7 +319,7 @@ function loadPerson(key,file,x,z,ry,seated,animName){
   const ctr=new THREE.Vector3();box.getCenter(ctr);inner.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
   const m=new THREE.Group();m.add(inner);
   m.position.set(x,seated?.14:0,z);m.rotation.y=ry;
-  inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});
+  inner.traverse(o=>{if(o.isMesh){o.castShadow=(key==='proctor'||key==='player');o.frustumCulled=false;}});
   scene.add(m);
   const mx=new THREE.AnimationMixer(inner);mixers.push(mx);
   const clips={};g.animations.forEach(c=>clips[c.name.toLowerCase()]=c);
@@ -334,13 +334,13 @@ function loadPerson(key,file,x,z,ry,seated,animName){
 function playAnim(p,name){if(!p||!p.actions[name]||p.cur===name)return;
  const old=p.actions[p.cur];p.actions[name].reset().fadeIn(.25).play();if(old)old.fadeOut(.25);p.cur=name;}
 const ready=Promise.all([
- loadPerson('player','farmer.glb',PLAYER.x,PLAYER.z+.55,Math.PI,true,'idle'),
- loadPerson('mate','woman.glb',-1.45,-.15,Math.PI,true,'idle'),
- loadPerson('mate2','woman.glb',-4.2,-.15,Math.PI,true,'idle'),
- loadPerson('mate3','farmer.glb',4.2,-.15,Math.PI,true,'idle'),
- loadPerson('mate4','woman.glb',-1.45,2.05,Math.PI,true,'idle'),
- loadPerson('mate5','farmer.glb',-4.2,2.05,Math.PI,true,'idle'),
- loadPerson('proctor','grandma.glb',.6,-3.8,Math.PI,false,'idle')
+ loadPerson('player','student-boy.glb',PLAYER.x,PLAYER.z+.55,Math.PI,true,'idle'),
+ loadPerson('mate','student-girl.glb',-1.45,-.15,Math.PI,true,'idle'),
+ loadPerson('mate2','student-boy.glb',-4.2,-.15,Math.PI,true,'idle'),
+ loadPerson('mate3','student-girl.glb',4.2,-.15,Math.PI,true,'idle'),
+ loadPerson('mate4','student-boy.glb',-1.45,2.05,Math.PI,true,'idle'),
+ loadPerson('mate5','student-girl.glb',-4.2,2.05,Math.PI,true,'idle'),
+ loadPerson('proctor','teacher-woman.glb',.6,-3.8,Math.PI,false,'idle')
 ]);
 // حلقة ذهبية تحت ديسك اللاعب عشان يعرف مكانه
 const ring=new THREE.Mesh(new THREE.RingGeometry(.72,.88,40),new THREE.MeshBasicMaterial({color:0xf59e0b,side:THREE.DoubleSide}));
@@ -493,7 +493,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 
 /* الحلقة */
 const clockT=new THREE.Clock();let cheatUiT=0;
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),.1),t=clockT.elapsedTime;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),.25),t=clockT.elapsedTime;
  mixers.forEach(m=>m.update(dt));
  updateProctor(dt,t);
  if(G&&G.playing&&!G.paused){G.time-=dt;if(G.time<=0){G.time=0;updateHud();endGame(G.correct>=6,'time');}
