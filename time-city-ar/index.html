@@ -274,6 +274,15 @@ html.w3d-on #cv{visibility:hidden!important}
 #startScr{background:radial-gradient(ellipse 90% 55% at 50% 108%,rgba(251,191,36,.30),transparent 65%),rgba(11,18,32,.33)!important}#startScr h1,#startScr h2,#startScr p{text-shadow:0 2px 10px rgba(0,0,0,.85)}
 
 </style>
+<style id="v33-hudfix">
+/* v33: واجهة أصغر بكتير — المشهد هو البطل */
+#hudStack{transform:scale(.82);transform-origin:top right}
+#btns{transform:scale(.72);transform-origin:center left}
+#questBar{font-size:12px!important;padding:4px 8px!important;line-height:1.4!important}
+#ticker,#sideChip,#escortChip{font-size:11px!important;padding:3px 8px!important}
+@media(max-width:520px){#hudStack{transform:scale(.74)}}
+</style>
+<script>try{window.__tcHero=JSON.parse(localStorage.getItem('tcHeroChoice')||'null')}catch(e){}</script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -482,7 +491,7 @@ const HAIRC=['#111827','#3b2314','#6b4423','#9ca3af','#d6c08a','#7c2d12'];
 let S=null;
 function newState(){return{
   balance:5*DAY,food:80,energy:85,health:92,rep:0,day:1,clock:8*HOUR,
-  px:1300,py:1050,dir:1,walk:0,moving:false,running:false,
+  px:720,py:760,dir:1,walk:0,moving:false,running:false,
   inv:{},journal:[],questsDone:[],questIdx:0,loan:0,loanDue:0,deposit:0,
   fine:0,wanted:0,rentPaidDay:1,clothes:0,survived:0,earned:0,spent:0,given:0,
   helped:0,stolen:0,worked:0,traded:0,dead:false,won:false,sound:soundOn,started:Date.now(),version:31,
@@ -6689,9 +6698,9 @@ function character(opt){
     box(0.38,0.5,0.11,0xffffff,0.58,1.18,0.33,g,false); }
   var sc=(opt.scale||1)*0.60; g.scale.setScalar(sc); /* بديل إجرائي بطول إنسان ~1.78م */
   scene.remove(g);
-  var modelName=opt.model||'Farmer';
+  var modelName=opt.model||'Hero';
   var actor=makeActor(modelName,{height:1.78*(opt.scale||1),
-    anims:{idle:'Idle',walk:modelName==='Grandma'?'Casual_Walk':'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},g);
+    tint:opt.tint,anims:{idle:'Idle',walk:modelName==='Grandma'?'Casual_Walk':'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},g);
   scene.add(actor.g);
   return {g:actor.g,actor:actor,legL:legL,legR:legR,armL:armL,armR:armR,head:head,phase:rnd(0,6.28),speed:0};
 }
@@ -6711,7 +6720,7 @@ function animateChar(ch,dt,t,moving){
   ch.bobY=Math.abs(Math.sin(ch.phase))*0.09*ch.speed + Math.sin(t*1.7+ch.phase)*0.012;
 }
 var playerCh=character({shirt:CFG.playerShirt||0xff2e63,cap:CFG.playerCap||0xffd23f,
-  backpack:CFG.backpack?0x2563eb:null,scale:1.0,model:'Farmer'});
+  backpack:CFG.backpack?0x2563eb:null,scale:1.0,model:(window.__tcHero&&__tcHero.model)||'Hero',tint:(window.__tcHero&&__tcHero.tint)?{'*':__tcHero.tint}:null});
 playerCh.g.position.set(4,0,7);
 var ring=new THREE.Mesh(new THREE.RingGeometry(0.45,0.58,32),
   new THREE.MeshBasicMaterial({color:CFG.accent||0xff5d8f,transparent:true,opacity:0.9,side:THREE.DoubleSide}));
@@ -6725,7 +6734,7 @@ var npcs=[];
 for(var ni=0;ni<(CFG.npcCount||11);ni++){
   var female=Math.random()<0.5;
   var ch=character({dress:female&&Math.random()<0.6,longHair:female,hijab:female&&Math.random()<0.35?pick([0xf6c9d4,0xcfe3f5,0xffffff,0xd8ecd2]):null,
-    backpack:CFG.backpack?pick(shirts):null,book:CFG.books&&Math.random()<0.4,scale:rnd(0.92,1.03),model:['Woman','Grandma','Keeper','Farmer'][ni%4]});
+    backpack:CFG.backpack?pick(shirts):null,book:CFG.books&&Math.random()<0.4,scale:rnd(0.92,1.03),model:['Teacher','Boy','Girl','Woman','Hero','Grandma'][ni%6]});
   var na=rnd(0,Math.PI*2), nr=rnd(5,26);
   ch.g.position.set(Math.cos(na)*nr,0,Math.sin(na)*nr);
   ch.tx=ch.g.position.x; ch.tz=ch.g.position.z; ch.wait=rnd(0,3); ch.heading=rnd(0,6.28);
@@ -6802,7 +6811,7 @@ function syncNpcs(dt,t){
 
 /* الكاميرا: تتبع / حرة + سينمائية في القائمة */
 var mode=localStorage.getItem('w3dCamMode')==='free'?'free':'follow';
-var yaw=0.7, pitch=0.86, distCam=26, yawOff=0, lastDrag=0, menuMode=true;
+var yaw=0.7, pitch=0.52, distCam=13, yawOff=0, lastDrag=0, menuMode=true;
 var btn=document.createElement('button');
 btn.id='w3dCamBtn'; btn.type='button';
 btn.setAttribute('aria-label','تبديل الكاميرا ثلاثية الأبعاد');
@@ -6834,7 +6843,7 @@ window.addEventListener('pointermove',function(e){
   var ids=Object.keys(pointers);
   if(ids.length===2){
     var a=pointers[ids[0]],b=pointers[ids[1]], d=Math.hypot(a.x-b.x,a.y-b.y);
-    if(pinchD>0) distCam=Math.max(11,Math.min(46,distCam*pinchD/Math.max(20,d)));
+    if(pinchD>0) distCam=Math.max(7,Math.min(30,distCam*pinchD/Math.max(20,d)));
     pinchD=d; lastDrag=performance.now(); return;
   }
   if(Math.abs(dx)+Math.abs(dy)<1) return;
@@ -6848,7 +6857,7 @@ window.addEventListener('pointerup',endPointer,{passive:true});
 window.addEventListener('pointercancel',endPointer,{passive:true});
 window.addEventListener('wheel',function(e){
   if(isUiTarget(e.target)) return;
-  distCam=Math.max(11,Math.min(46,distCam+e.deltaY*0.02));
+  distCam=Math.max(7,Math.min(30,distCam+e.deltaY*0.02));
 },{passive:true});
 
 function startVisible(){
@@ -6866,7 +6875,7 @@ function updateCamera(dt,t){
   if(menuMode){
     focus=new THREE.Vector3(0,2.2,0);
     if(performance.now()-lastDrag>2500) yaw+=dt*0.11;
-    wantYaw=yaw; wantDist=Math.max(distCam,28); wantPitch=Math.max(pitch,0.72);
+    wantYaw=yaw; wantDist=Math.max(distCam,17); wantPitch=Math.max(pitch,0.55);
   }else if(mode==='free'){
     focus=playerCh.g.position.clone(); focus.y=1.15;
     if(performance.now()-lastDrag>4000) yaw+=dt*0.05;
@@ -7014,6 +7023,42 @@ window.__W3D={ready:true,frames:function(){return frames;},
 
 };
 setTimeout(function(){var s=document.createElement('script');s.src='three.min.js';s.onload=function(){var p=document.createElement('script');p.src='../shared3d/pack.js';p.onload=p.onerror=function(){try{window.__W3D_BOOT();}catch(e){window.__W3D_ERR=String(e&&e.message||e);}};document.body.appendChild(p);};s.onerror=function(){window.__W3D_ERR='three load failed';};document.body.appendChild(s);},250);
+</script>
+
+<script>
+(function(){
+ var models=[['Hero','🧑 شاب عصري'],['Boy','👦 ولد'],['Girl','👧 بنت'],['Teacher','🧕 معلمة'],['Woman','👩 ست'],['Grandma','👵 جدة']];
+ var skins=[['#ffffff','طبيعية'],['#f1c27d','فاتحة'],['#c68642','مصرية'],['#8d5524','سمراء']];
+ var outfits=[['#ffffff','الأصلي'],['#ffd9d9','أحمر خفيف'],['#d9e8ff','أزرق خفيف'],['#d9ffd9','أخضر خفيف'],['#fff3c4','ذهبي خفيف']];
+ var cur=window.__tcHero||{model:'Hero',tint:'#ffffff'};
+ function show(){
+  if(document.getElementById('tcPick'))return;
+  var d=document.createElement('div');d.id='tcPick';
+  d.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(4,10,20,.88);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:inherit';
+  var sel={model:cur.model,tint:cur.tint||'#ffffff'};
+  function row(title,items,key){
+   return '<div style="margin:10px 0"><b style="color:#fde047">'+title+'</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">'+
+   items.map(function(it){var on=sel[key]===it[0];
+     return '<button data-k="'+key+'" data-v="'+it[0]+'" style="padding:10px 14px;border-radius:14px;border:2px solid '+(on?'#facc15':'rgba(255,255,255,.35)')+';background:'+(on?'#854d0e':'#1e293b')+';color:#fff;font-size:16px;cursor:pointer">'+it[1]+'</button>'}).join('')+'</div></div>';
+  }
+  function draw(){
+   d.innerHTML='<div style="background:#0b1626;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:18px;max-width:520px;width:100%;color:#fff;max-height:92vh;overflow:auto">'+
+   '<h2 style="margin:0 0 4px">🎨 اختار شخصيتك</h2><p style="margin:0;color:#cbd5e1">شكلك في مدينة الوقت — اختيارك بيتحفظ ويتطبق على طول.</p>'+
+   row('الشخصية',models,'model')+row('لون البشرة',skins,'tint')+row('لون اللبس',outfits,'tint')+
+   '<button id="tcPickGo" style="width:100%;padding:14px;border:0;border-radius:14px;background:#22c55e;color:#fff;font-size:19px;font-weight:800;cursor:pointer;margin-top:8px">تمام، دي شخصيتي ▶</button></div>';
+   d.querySelectorAll('button[data-k]').forEach(function(b){b.onclick=function(){sel[b.dataset.k]=b.dataset.v;draw()}});
+   d.querySelector('#tcPickGo').onclick=function(){
+     try{localStorage.setItem('tcHeroChoice',JSON.stringify(sel))}catch(e){}
+     location.reload();
+   };
+  }
+  draw();document.body.appendChild(d);
+ }
+ var b=document.createElement('button');b.textContent='🎨 شخصيتي';
+ b.style.cssText='position:fixed;z-index:99990;bottom:calc(96px + env(safe-area-inset-bottom));inset-inline-start:10px;min-height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(8,24,34,.85);color:#fff;padding:6px 12px;cursor:pointer';
+ b.onclick=show;document.body.appendChild(b);
+ if(!window.__tcHero){show();setInterval(function(){if(!localStorage.getItem('tcHeroChoice')&&!document.getElementById('tcPick'))show()},1000)}
+})();
 </script>
 </body>
 </html>
