@@ -42,7 +42,10 @@ function pbrMats(){if(M.grass||!window.Shared3D)return;
  M.snow=Shared3D.mat('snow',0xffffff,2,2);
  M.plaster=Shared3D.mat('plaster',0xfff2d8,1.5,3);
  M.wood=Shared3D.mat('wood',0xffffff,3,1);
- M.sand=Shared3D.mat('sand',0xffffff,8,3);}
+ M.sand=Shared3D.mat('sand',0xffffff,8,3);
+ /* أرض لا تسودّ أبدًا لو تأخرت/فشلت الخامة الخارجية */
+ if(M.grass&&M.grass.emissive){M.grass.emissive.set(0x1d4a24);M.grass.emissiveIntensity=.55}
+ if(M.lane&&M.lane.emissive){M.lane.emissive.set(0x4a3d24);M.lane.emissiveIntensity=.5}}
 function decor(name,x,y,z,scale,ry){if(!window.Shared3D)return;
  Shared3D.model(name,function(g){g.position.set(x,y||0,z);g.scale.set(scale,scale,scale);g.rotation.y=ry||0;scene.add(g)});}
 function box(w,h,d,c,x,y,z,parent){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;(parent||scene).add(o);return o}
@@ -151,12 +154,12 @@ window.__chars={cache:__charCache,load:__loadChar,make:makeActor};
 
 function charCredits(){
  if(document.getElementById('charCredits'))return;
- var b=document.createElement('button');b.id='charCredits';b.textContent='© شخصيات CC0';
+ var b=document.createElement('button');b.id='charCredits';b.textContent='© الشخصيات';
  b.style.cssText='position:fixed;z-index:99990;bottom:calc(54px + env(safe-area-inset-bottom));inset-inline-start:10px;min-height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(8,24,34,.8);color:#fff;font-weight:800;font-size:12px;padding:4px 10px';
  b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
   d=document.createElement('div');d.id='charCreditsBox';
   d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,24,34,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
-  d.innerHTML='<b>شخصيات ثلاثية الأبعاد مرخصة CC0 (ملك عام)</b><br>البطل والأعداء والرفقاء: KayKit Adventurers — Kay Lousberg (kaylousberg.com) CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  d.innerHTML='<b>الشخصيات ثلاثية الأبعاد</b><br>البطل والرفقاء: شخصيات استوديو الأنيميشن الموحد (تصميم مرجعي ثم تحويل Tripo AI، خطة مجانية).<br>الأعداء: KayKit Adventurers — Kay Lousberg CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
   document.body.appendChild(d)});
  document.body.appendChild(b);
 }
@@ -177,7 +180,7 @@ function buildWorld(){
  var zones=[{c:0xbfe8ff,g:0x7fb069},{c:0x2ea8ff,g:0x3d8b6b},{c:0x7ac74f,g:0x5d7a35},{c:0xff7a2e,g:0x6b4a35}];
  zones.forEach(function(zn,zi){
    var cx=zi*63+31;
-   var tintMat=M.grass?M.grass.clone():null;if(tintMat)tintMat.color.set(zn.g).multiplyScalar(1.5);
+   var tintMat=M.grass?M.grass.clone():null;if(tintMat){tintMat.color.set(zn.g).multiplyScalar(1.5);if(tintMat.emissive){tintMat.emissive.set(zn.g);tintMat.emissiveIntensity=.45}}
    var tint=new THREE.Mesh(new THREE.BoxGeometry(63,.14,25),tintMat||mat(zn.g,.95,0));
    tint.position.set(cx,.02,-2);tint.receiveShadow=true;scene.add(tint);
    // mountains backdrop
@@ -254,9 +257,20 @@ function init(){
  applyQuality3D();
  charCredits();
  var LK=window.__look||{skin:'#e8b07d',hair:'#292524',robe:'#0f766e'};
- heroActor=makeActor('Casual',{height:1.9,tint:{Skin:LK.skin,Hair:LK.hair,Shirt:LK.robe},
-   anims:{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',hit:'Idle',cheer:'Victory'}},
+ var HEROES=['teacher-man','teacher-woman','student-boy','student-girl'];
+ var heroChar=HEROES.includes(LK.char)?LK.char:'teacher-man';
+ window.__heroChar=heroChar;
+ heroActor=makeActor(heroChar,{height:1.75,
+   anims:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',hit:'Idle',cheer:'Wave'}},
    makeFigure(0x1e6b7a,0xbfe8ff,false));
+ window.__setHeroChar=function(c){if(!HEROES.includes(c)||c===window.__heroChar)return;
+   window.__heroChar=c;var old=heroActor;
+   heroActor=makeActor(c,{height:1.75,anims:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',hit:'Idle',cheer:'Wave'}},
+     makeFigure(0x1e6b7a,0xbfe8ff,false));
+   heroActor.g.position.copy(old.g.position);heroActor.g.rotation.copy(old.g.rotation);
+   heroActor.g.visible=old.g.visible;
+   if(heroOrb)heroActor.g.add(heroOrb);if(heroGlow)heroActor.g.add(heroGlow);
+   scene.remove(old.g);hero=heroActor.g;scene.add(hero);};
  window.__applyLook3D=function(l){window.__look=l;
    if(heroActor&&heroActor.model)heroActor.model.traverse(function(o){
      if(o.isMesh&&o.material){var m={Skin:l.skin,Hair:l.hair,Shirt:l.robe}[o.material.name];
@@ -269,13 +283,14 @@ function init(){
  var enemyKinds=['Barbarian','Knight','Rogue_Hooded'];
  var enemyTints=[0xb88888,0x8888b8,0xb8a888];
  for(var k=0;k<16;k++){
-   var ea=makeActor(enemyKinds[k%3],{height:2.05,tint:{'*':enemyTints[k%3]}},
+   var ea=makeActor(enemyKinds[k%3],{height:1.8,tint:{'*':enemyTints[k%3]}},
      makeFigure(0x5a2e3a,0xff5566,true));
    ea.g.visible=false;scene.add(ea.g);enemyPool.push(ea)}
- var compKinds=['Rogue','Casual'];
+ var compKinds=['student-girl','student-boy'];
+ var compHeights=[1.62,1.68];
  for(var ci=0;ci<2;ci++){
-   var ca=makeActor(compKinds[ci],{height:1.95,
-     anims:ci===1?{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',cheer:'Victory'}:undefined},
+   var ca=makeActor(compKinds[ci],{height:compHeights[ci],
+     anims:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',hit:'Idle',cheer:'Wave'}},
      makeFigure(ci?0x7a4a2e:0x2e6b4a,0xffd166,false));
    ca.g.visible=false;scene.add(ca.g);compPool.push(ca)}
  for(var q=0;q<24;q++){var p=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),new THREE.MeshBasicMaterial({color:0xbfe8ff}));
@@ -325,7 +340,7 @@ function tick(now){
      ca.setAnim(spd>.08?'run':'idle');ca.update(dt);
    });
    var camTx=px+2.6;
-   camera.position.lerp(new THREE.Vector3(camTx,4.8,14.2),.07);
+   camera.position.lerp(new THREE.Vector3(camTx,4.1,11.6),.07);
    camera.lookAt(px+0.3,1.6,0);
    if(scene.userData.sunL){scene.userData.sunL.position.set(px+18,30,16);scene.userData.sunL.target.position.set(px,0,0);scene.userData.sunL.target.updateMatrixWorld()}
    if(scene.userData.sun)scene.userData.sun.position.x=px+26;
@@ -334,7 +349,7 @@ function tick(now){
      if(!e){g.visible=false;return}
      g.visible=true;g.position.x=X(e.x);g.position.z=0;
      g.position.y=Math.min(2.4,Math.max(0,-(e.y||0)*SC*.55));
-     var s=e.boss?1.7:1;g.scale.set(s,s,s);
+     var s=e.boss?1.3:1;g.scale.set(s,s,s);
      g.rotation.y=(e.face||-1)>0?Math.PI/2:-Math.PI/2;
      if(ea.fallback)animateFigure(ea.fallback,t+i*.8,.85,e.face||-1);
      ea.setAnim(e.hurtT>0?'hit':'run');ea.update(dt);
@@ -349,7 +364,7 @@ function tick(now){
  }else{
    // menu attract: slow dolly across nations, hero + foes sparring from first second
    var cx=26+Math.sin(t*.11)*22;
-   camera.position.lerp(new THREE.Vector3(cx,4.9,14.6),.04);
+   camera.position.lerp(new THREE.Vector3(cx,4.2,11.8),.04);
    camera.lookAt(cx-2,2.2,-3);
    hero.visible=true;
    var hx=cx-3+Math.sin(t*.7)*2.2;
@@ -394,5 +409,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{quality:qualityMode,qualityLite:qualityLite,pixelRatio:renderer?renderer.getPixelRatio():null,shadows:renderer?renderer.shadowMap.enabled:null,crystalsVisible:crystals.length?crystals[0].visible:null,hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),enemiesReady:enemyPool.filter(function(r){return r.ready}).length,compReady:compPool.filter(function(r){return r.ready}).length}}};
+window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{quality:qualityMode,qualityLite:qualityLite,pixelRatio:renderer?renderer.getPixelRatio():null,shadows:renderer?renderer.shadowMap.enabled:null,crystalsVisible:crystals.length?crystals[0].visible:null,hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),enemiesReady:enemyPool.filter(function(r){return r.ready}).length,compReady:compPool.filter(function(r){return r.ready}).length,heroChar:window.__heroChar,heights:(function(){function hh(a){if(!a||!a.model)return null;var b=new THREE.Box3().setFromObject(a.model);return Math.round((b.max.y-b.min.y)*100)/100}return{hero:hh(heroActor),comp:compPool.map(hh),enemy:enemyPool.slice(0,3).map(hh)}})()}}};
 })();
