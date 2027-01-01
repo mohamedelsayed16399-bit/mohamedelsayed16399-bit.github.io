@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>لجنة الامتحان v6 — لعبة 3D</title>
+<title>لجنة الامتحان v9 — لعبة 3D</title>
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -19,6 +19,7 @@ h1{margin:0 0 2px;font-size:34px;color:#14532d;text-align:center}
 .steps span{background:#e7f3e4;border:1px solid #b9d8ae;padding:6px 10px;border-radius:999px}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 16px;font-size:17px;font-weight:700;transition:transform .08s,filter .15s}
 button:active{transform:scale(.97)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 .btn-main{background:#16a34a;color:#fff;width:100%;font-size:20px;padding:15px}
 .btn-install{background:#f59e0b;color:#3a2400;width:100%;font-size:19px;padding:15px;margin-bottom:10px;box-shadow:0 6px 0 #b45309}
 .btn-ghost{background:#e7f3e4;color:#14532d}
@@ -59,14 +60,14 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" role="img" aria-label="فصل امتحان ثلاثي الأبعاد: طلاب قاعدون على ديسكات ومراقب يدور بينهم"></canvas>
 <div id="hud">
   <span class="chip" id="hTime">⏱ 3:00</span><span class="chip" id="hScore">⭐ 0</span>
   <span class="chip" id="hQ">سؤال 1/10</span><span class="chip" id="hStrike">⚠️ 0/3</span>
   <span class="chip">👁 المراقب</span><div id="eyeWrap"><div id="eyeBar"></div></div>
-  <button class="chip" id="btnPause" style="pointer-events:auto;color:#fff">⏸</button>
+  <button class="chip" id="btnPause" aria-label="إيقاف مؤقت" style="pointer-events:auto;color:#fff">⏸</button>
 </div>
-<div id="toast"></div>
+<div id="toast" aria-live="polite"></div>
 
 <div class="panel" id="menu">
   <div class="card">
@@ -83,7 +84,7 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
       <button class="btn-ghost" id="btnSettings">⚙️ الإعدادات</button>
     </div>
     <p class="sub" id="bestLine" style="margin-top:10px"></p>
-    <p class="credits">شخصيات ثلاثية الأبعاد من شخصيات استوديو الأنيميشن، مولّدة بـ Tripo من مراجع أصلية — لعبة أصلية، تعمل أوفلاين، بلا لعب جماعي أو مايك.</p>
+    <p class="credits">شخصيات ثلاثية الأبعاد من شخصيات استوديو الأنيميشن، مولّدة بـ Tripo من مراجع أصلية — ١٤٤ سؤالًا، مراقبة في الابتدائي وأستاذ في الإعدادي والاثنان في الثانوي. لعبة أصلية، تعمل أوفلاين، بلا لعب جماعي أو مايك.</p>
   </div>
 </div>
 
@@ -142,7 +143,13 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 const $=id=>document.getElementById(id);
-const save=JSON.parse(localStorage.getItem('examHallSave')||'{"unlocked":1,"best":{},"sound":true,"quality":"high","cam":true}');
+let save;try{save=JSON.parse(localStorage.getItem('examHallSave')||'{}')}catch(e){save={}}
+if(!save||typeof save!=='object')save={};
+save={unlocked:Math.min(3,Math.max(1,save.unlocked|0||1)),
+ best:(save.best&&typeof save.best==='object'&&!Array.isArray(save.best))?save.best:{},
+ sound:save.sound!==false,quality:save.quality==='low'?'low':'high',cam:save.cam!==false,
+ seen:Array.isArray(save.seen)?save.seen.filter(x=>typeof x==='string').slice(-200):[],
+ progress:(save.progress&&Array.isArray(save.progress.qs)&&save.progress.qs.length===10&&save.progress.idx>=0&&save.progress.idx<10&&save.progress.level>=1&&save.progress.level<=3)?save.progress:undefined};
 const persist=()=>localStorage.setItem('examHallSave',JSON.stringify(save));
 
 /* ---------- الأسئلة ---------- */
@@ -211,6 +218,43 @@ BANK[2].qs.push(
 ['ثقافة عامة','سنة حرب أكتوبر؟',['١٩٦٧','١٩٧٣','١٩٥٦','١٩٨٢'],1],['ثقافة عامة','أعمق محيطات العالم؟',['الأطلسي','الهادي','الهندي','المتجمد الشمالي'],1],
 ['ثقافة عامة','مؤسس الدولة الأيوبية؟',['عمرو بن العاص','صلاح الدين الأيوبي','قطز','الظاهر بيبرس'],1],['ثقافة عامة','أكبر دولة في العالم مساحة؟',['كندا','روسيا','الصين','أمريكا'],1]);
 
+/* بنك v9 الإضافي: ٣٦ سؤالًا فوق ١٠٨ = ١٤٤ */
+BANK[0].qs.push(
+['رياضيات','٨ + ٥ = ؟',['١٢','١٣','١٤','١١'],1],['رياضيات','٢٠ − ٧ = ؟',['١٢','١٣','١٤','١٥'],1],
+['رياضيات','٣ × ٤ = ؟',['١٠','١٢','١٤','١٦'],1],['عربي','جمع كلمة «باب»؟',['بابان','أبواب','بابات','بوب'],1],
+['عربي','ضد كلمة «ليل»؟',['قمر','نهار','ظلام','نجم'],1],['عربي','«هو» ضمير؟',['متكلم','غائب','مخاطب','إشارة'],1],
+['علوم','أكبر حيوان في العالم؟',['الفيل','الحوت الأزرق','الزرافة','فرس النهر'],1],
+['علوم','السمك بيتنفس بإيه؟',['الرئة','الخياشيم','الأنف','الجلد'],1],
+['علوم','كام رجل للعنكبوت؟',['٦','٨','٤','١٠'],1],
+['ثقافة عامة','كام لون في قوس قزح؟',['٥','٧','٦','٩'],1],
+['ثقافة عامة','أكبر هرم في مصر فين؟',['سقارة','الجيزة','الأقصر','دهشور'],1],
+['ثقافة عامة','كام دقيقة في الساعة؟',['١٠٠','٦٠','٩٠','٣٠'],1]);
+BANK[1].qs.push(
+['رياضيات','قيمة ٢⁵ = ؟',['١٠','٣٢','١٦','٦٤'],1],['رياضيات','متوسط ٤ و٦ و٨؟',['٥','٦','٧','٨'],1],
+['رياضيات','لو ٣س = ٢١، س = ؟',['٦','٧','٨','٩'],1],
+['عربي','«لن أتأخرَ» — أتأخر فعل مضارع؟',['مرفوع','منصوب','مجزوم','مبني'],1],
+['عربي','مرادف كلمة «سريع»؟',['بطيء','عاجل','ثقيل','هادئ'],1],
+['عربي','جمع «كتاب» جمع تكسير؟',['كتابات','كُتب','كاتبون','مكاتب'],1],
+['علوم','وحدة قياس الحرارة في النظام الدولي؟',['الدرجة المئوية','الكلفن','الفهرنهايت','الجول'],1],
+['علوم','أي عضو بينقي الدم من السموم؟',['القلب','الكبد','المعدة','العظام'],1],
+['علوم','سرعة الصوت في الهواء تقريبًا؟',['٣٤٣ م/ث','٣٠٠ م/ث','١٠٠٠ م/ث','١٥٠ م/ث'],0],
+['ثقافة عامة','أطول نهر في أفريقيا؟',['الكونغو','النيل','النيجر','زامبيزي'],1],
+['ثقافة عامة','عاصمة كندا؟',['تورونتو','أوتاوا','فانكوفر','مونتريال'],1],
+['ثقافة عامة','مين أول من وضع علم الجبر؟',['ابن سينا','الخوارزمي','الرازي','ابن الهيثم'],1]);
+BANK[2].qs.push(
+['رياضيات','قيمة جا²θ + جتا²θ = ؟',['صفر','١','٢','نصف'],1],
+['رياضيات','عدد حلول المعادلة س² + ١ = ٠ في الحقيقي؟',['حل واحد','لا حل','حلان','ثلاثة'],1],
+['رياضيات','متتابعة ٢،٥،٨،١١ حدها التالي؟',['١٣','١٤','١٥','١٦'],1],
+['عربي','«لا تهملْ دروسك» — لا هنا؟',['نافية','ناهية','زائدة','عاطفة'],1],
+['عربي','مؤلف «أولاد حارتنا»؟',['طه حسين','نجيب محفوظ','يوسف إدريس','إحسان عبد القدوس'],1],
+['عربي','البلاغة: «العلم نور» تشبيه؟',['مؤكد','بليغ','تمثيلي','ضمني'],1],
+['علوم','عدد إلكترونات ذرة الكربون؟',['٤','٦','٨','١٢'],1],
+['علوم','أي فيتامين بيصنعه الجلد مع الشمس؟',['أ','د','ج','ب١٢'],1],
+['علوم','قانون نيوتن الثاني: القوة = ؟',['الكتلة ÷ العجلة','الكتلة × العجلة','السرعة × الزمن','الكتلة + العجلة'],1],
+['ثقافة عامة','أقدم جامعة في العالم ما زالت تعمل؟',['الأزهر','القرويين','بولونيا','أكسفورد'],1],
+['ثقافة عامة','سنة تأميم قناة السويس؟',['١٩٥٢','١٩٥٦','١٩٦٧','١٩٤٨'],1],
+['ثقافة عامة','أكبر جزيرة في العالم؟',['مدغشقر','جرينلاند','بورنيو','سومطرة'],1]);
+
 /* ---------- الصوت ---------- */
 let AC=null;
 function beep(f,d=.15,type='sine',g=.12,slide=0){ if(!save.sound)return; try{ AC=AC||new(window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),gn=AC.createGain(); o.type=type;o.frequency.value=f; if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d); gn.gain.setValueAtTime(g,AC.currentTime); gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d); o.connect(gn).connect(AC.destination); o.start();o.stop(AC.currentTime+d);}catch(e){} }
@@ -224,6 +268,8 @@ function startAmbience(){if(!save.sound||ambNodes)return;try{AC=AC||new(window.A
  const gn=AC.createGain();gn.gain.value=.028;src.connect(f).connect(gn).connect(AC.destination);src.start();
  ambNodes={src,gn};}catch(e){}}
 function footstep(){noise(.09,.045,300);}
+function speakAr(txt){if(!save.sound||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(txt);u.lang='ar-EG';u.rate=1.05;u.pitch=.85;speechSynthesis.speak(u);}catch(e){}}
 const sfx={click:()=>beep(660,.07,'triangle',.08),right:()=>{beep(784,.12,'triangle',.12);setTimeout(()=>beep(1047,.18,'triangle',.12),110)},
 wrong:()=>beep(220,.3,'sawtooth',.07,140),whisper:()=>noise(.5,.06,2400),paper:()=>noise(.35,.09,900),scratch:()=>noise(.4,.05,3200),
 caught:()=>{beep(1500,.5,'square',.06,900)},bell:()=>{beep(1180,.7,'sine',.14);setTimeout(()=>beep(1180,.9,'sine',.14),500)}};
@@ -367,10 +413,24 @@ const PLAYER={x:1.32,z:-1.0};
 const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
 
 /* الشخصيات: مدرسة وطلاب من شخصيات الأنيميشن (Tripo) */
-const loader=new GLTFLoader(),mixers=[],people={};
+const loader=new GLTFLoader(),mixers=[],people={},gltfCache={};
+function loadGLTF(file){return gltfCache[file]||(gltfCache[file]=new Promise(res=>loader.load('people/'+file,res,undefined,()=>res(null))));}
+function cloneSkinned(src){const clone=src.clone(true),cb={};
+ clone.traverse(o=>{if(o.isBone)cb[o.name]=o});
+ clone.traverse(o=>{if(o.isSkinnedMesh){const bones=o.skeleton.bones.map(b=>cb[b.name]);
+  o.bind(new THREE.Skeleton(bones,o.skeleton.boneInverses),o.matrixWorld);}});
+ return clone;}
+const ACC_COLORS=[0xc0392b,0x2471a3,0x229954,0xf39c12,0x7d3c98,0xe84393,0x16a085];
+function addAccessory(bones,kind,color){const head=bones&&bones.Head;if(!head)return;
+ const mat=new THREE.MeshStandardMaterial({color,roughness:.8});const g=new THREE.Group();
+ if(kind==='hat'){const top=new THREE.Mesh(new THREE.CylinderGeometry(.062,.072,.075,18),mat);top.position.y=.075;g.add(top);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.012,22),mat);brim.position.y=.042;g.add(brim);}
+ else{const band=new THREE.Mesh(new THREE.TorusGeometry(.07,.014,10,26),mat);
+  band.rotation.x=Math.PI/2.35;band.position.y=.038;g.add(band);}
+ g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});head.add(g);}
 function loadPerson(key,file,x,z,ry,seated,animName,opt={}){
- return new Promise(res=>{loader.load('people/'+file,g=>{
-  const inner=g.scene;inner.updateMatrixWorld(true);
+ return loadGLTF(file).then(g=>{if(!g)return null;
+  const inner=cloneSkinned(g.scene);inner.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(inner);const h=box.max.y-box.min.y;
   const target=(seated?1.72:1.74)*(opt.scale||1);const sc=target/h;inner.scale.setScalar(sc);
   const ctr=new THREE.Vector3();box.getCenter(ctr);inner.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
@@ -386,9 +446,10 @@ function loadPerson(key,file,x,z,ry,seated,animName,opt={}){
   ['idle','walk','wave'].forEach(n=>{const k=pick(n);if(k)actions[n]=mx.clipAction(clips[k]);});
   if(actions[animName])actions[animName].play();else if(actions.idle)actions.idle.play();
   const bones={};inner.traverse(o=>{if(o.isBone)bones[o.name]=o;});
+  if(opt.acc)addAccessory(bones,opt.acc,opt.accColor);
   people[key]={model:m,actions,cur:animName,baseY:m.position.y,baseRy:ry,bones,seated,phase:Math.random()*6.28};
-  res(people[key]);
- },undefined,()=>res(null));});
+  return people[key];
+ });
 }
 function playAnim(p,name){if(!p||!p.actions[name]||p.cur===name)return;
  const old=p.actions[p.cur];p.actions[name].reset().fadeIn(.25).play();if(old)old.fadeOut(.25);p.cur=name;}
@@ -398,33 +459,40 @@ const ready=Promise.all([
  loadPerson('player','student-boy.glb',PLAYER.x,PLAYER.z+.55,Math.PI,true,'idle'),
  ...seats.filter(st=>!(st.x===PLAYER.x&&st.z===PLAYER.z)).map((st,i)=>
   loadPerson('mate'+i,i%2?'student-boy.glb':'student-girl.glb',st.x,st.z+.55,Math.PI,true,'idle',
-   {tint:TINTS[i%TINTS.length],scale:.94+(i%5)*.03})),
- loadPerson('proctor','teacher-woman.glb',-2.85,-3.55,Math.PI,false,'idle')
+   {tint:TINTS[i%TINTS.length],scale:.94+(i%5)*.03,
+    acc:i%3===0?'hat':(i%3===1&&!(i%2)?'band':null),accColor:ACC_COLORS[i%ACC_COLORS.length]})),
+ loadPerson('proctor','teacher-woman.glb',-2.85,-3.55,Math.PI,false,'idle'),
+ loadPerson('proctor2','teacher-man.glb',2.85,2.6,Math.PI,false,'idle')
 ]);
+ready.then(()=>{if(people.proctor2)people.proctor2.model.visible=false;});
 // حلقة ذهبية تحت ديسك اللاعب عشان يعرف مكانه
 const ring=new THREE.Mesh(new THREE.RingGeometry(.72,.88,40),new THREE.MeshBasicMaterial({color:0xf59e0b,side:THREE.DoubleSide}));
 ring.rotation.x=-Math.PI/2;ring.position.set(PLAYER.x,.035,PLAYER.z+.3);scene.add(ring);
 
 /* المراقب: دورية ونظر */
 const WAYPOINTS=[[-2.85,-3.55],[0,-3.6],[3.4,-3.6],[-2.85,-3.6],[-2.85,2.6],[0,2.6],[0,-3.6],[2.85,-3.6],[2.85,2.6],[-5.6,2.6],[-5.6,-3.6],[5.6,-3.6],[5.6,1.2]];
-let wpIdx=0,proctorState='pause',stateT=.5,attention=0,waveT=0;
+let attention=0,waveT=0,anyWalking=false;
+const agents=[{key:'proctor',wp:0,state:'pause',t:.5,active:true,seed:0},
+              {key:'proctor2',wp:8,state:'pause',t:.6,active:false,seed:2.6}];
+function setProctors(level){agents[0].active=level!==2;agents[1].active=level>=2;
+ agents.forEach(a=>{const p=people[a.key];if(p)p.model.visible=a.active;});}
 function updateProctor(dt,t){
- const p=people.proctor;if(!p)return;const m=p.model;
- if(waveT>0){waveT-=dt;playAnim(p,'wave');}
- else if(proctorState==='pause'){stateT-=dt;playAnim(p,'idle');
-   m.rotation.y=p.baseRy+Math.sin(t*.55)*.85;               // يبص يمين وشمال
-   if(stateT<=0){proctorState='walk';wpIdx=(wpIdx+1)%WAYPOINTS.length;}
- }else{const[tx,tz]=WAYPOINTS[wpIdx],dx=tx-m.position.x,dz=tz-m.position.z,d=Math.hypot(dx,dz);
-   if(d<.15){proctorState='pause';stateT=.8+Math.random()*1.1;p.baseRy=m.rotation.y;}
-   else{playAnim(p,'walk');const sp=1.4*dt;m.position.x+=dx/d*sp;m.position.z+=dz/d*sp;
-     const targetRy=Math.atan2(dx,dz);let diff=targetRy-m.rotation.y;
-     while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;m.rotation.y+=diff*Math.min(1,dt*6);}}
- // الانتباه للاعب: قرب + نظر
- const dx=PLAYER.x-m.position.x,dz=(PLAYER.z+.6)-m.position.z,dist=Math.hypot(dx,dz);
- const facing=Math.atan2(dx,dz);let fd=Math.abs(facing-m.rotation.y);
- while(fd>Math.PI)fd=Math.PI*2-fd;
- const look=Math.max(0,1-fd/1.15),near=Math.max(0,1-dist/8.5);
- attention=Math.min(1,look*(0.25+near*1.15));
+ attention=0;anyWalking=false;if(waveT>0)waveT-=dt;
+ for(const a of agents){const p=people[a.key];if(!p||!a.active)continue;const m=p.model;
+  if(waveT>0)playAnim(p,'wave');
+  else if(a.state==='pause'){a.t-=dt;playAnim(p,'idle');
+    m.rotation.y=p.baseRy+Math.sin(t*.55+a.seed)*.85;
+    if(a.t<=0){a.state='walk';a.wp=(a.wp+1)%WAYPOINTS.length;}
+  }else{anyWalking=true;const[tx,tz]=WAYPOINTS[a.wp],dx=tx-m.position.x,dz=tz-m.position.z,d=Math.hypot(dx,dz);
+    if(d<.15){a.state='pause';a.t=.8+Math.random()*1.1;p.baseRy=m.rotation.y;}
+    else{playAnim(p,'walk');const sp=1.4*dt;m.position.x+=dx/d*sp;m.position.z+=dz/d*sp;
+      const targetRy=Math.atan2(dx,dz);let diff=targetRy-m.rotation.y;
+      while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;m.rotation.y+=diff*Math.min(1,dt*6);}}
+  const dx=PLAYER.x-m.position.x,dz=(PLAYER.z+.6)-m.position.z,dist=Math.hypot(dx,dz);
+  const facing=Math.atan2(dx,dz);let fd=Math.abs(facing-m.rotation.y);
+  while(fd>Math.PI)fd=Math.PI*2-fd;
+  const look=Math.max(0,1-fd/1.15),near=Math.max(0,1-dist/8.5);
+  attention=Math.max(attention,Math.min(1,look*(0.25+near*1.15)));}
 }
 
 
@@ -450,9 +518,9 @@ function updateLife(t){
    if(k==='player'&&reactT>0){const r=Math.sin(Math.min(1,(1.15-reactT)/1.15)*Math.PI);
     if(reactKind==='right'){addRot(b.RArm,-2.4*r,0,1.2*r);addRot(b.LArm,-2.4*r,0,-1.2*r);addRot(b.Head,-.35*r,0,0);}
     else if(reactKind==='wrong'){addRot(b.Head,.45*r,Math.sin(t*22)*.28*r,0);addRot(b.Chest,.3*r,0,0);}}
-  }else if(k==='proctor'&&proctorState==='pause'){
-   addRot(b.Head,Math.sin(t*.7)*.06,Math.sin(t*.55)*.35,0);        // نظر يمين وشمال
-   addRot(b.Chest,0,Math.sin(t*.55)*.10,0);
+  }else if((k==='proctor'||k==='proctor2')&&agents.some(a=>a.key===k&&a.active&&a.state==='pause')){
+   addRot(b.Head,Math.sin(t*.7+ph)*.06,Math.sin(t*.55+ph)*.35,0);
+   addRot(b.Chest,0,Math.sin(t*.55+ph)*.10,0);
   }
  }
 }
@@ -477,11 +545,15 @@ function toast(msg,bad=false){const t=$('toast');t.textContent=msg;t.className=b
 
 function startGame(){
  const bank=BANK[selLevel-1];
- const qs=[...bank.qs].sort(()=>Math.random()-.5).slice(0,10).map(q=>{
+ const seenSet=new Set(save.seen||[]);
+ const pool=[...bank.qs].sort(()=>Math.random()-.5);
+ pool.sort((a,b)=>(seenSet.has(a[1])?1:0)-(seenSet.has(b[1])?1:0));
+ const qs=pool.slice(0,10).map(q=>{
    const opts=q[2].map((t,i)=>({t,ok:i===q[3]})).sort(()=>Math.random()-.5);
    return{subject:q[0],text:q[1],opts};});
  G={level:selLevel,qs,idx:0,score:0,correct:0,strikes:0,papers:3,time:bank.time,playing:true,paused:false,
-    usedWhisper:false,usedDesk:false,deskBonus:false,locked:false,cheats:0,streak:0,bestStreak:0};
+    usedWhisper:false,usedDesk:false,deskBonus:false,locked:false,cheats:0,streak:0,bestStreak:0,log:[]};
+ save.seen=[...(save.seen||[]),...qs.map(q=>q.text)].slice(-200);persist();setProctors(selLevel);
  $('menu').classList.add('hidden');$('endPanel').classList.add('hidden');
  $('hud').style.display='flex';$('gameUI').style.display='block';
  sfx.bell();startAmbience();toast('🔔 بدأ الامتحان! ممنوع الكلام… رسميًا 😉');showQ();
@@ -526,6 +598,7 @@ function cheat(kind){
    if(kind==='whisper')G.usedWhisper=true;if(kind==='desk')G.usedDesk=true;
    const msgs=['👁 المراقب شافك! «عينك في ورقتك يا ابني!»','👁 اتكشفت تاني! «آخر تحذير… هتنقل لجنة تانية!»','🚨 محضر غش! خلص الامتحان يا بطل.'];
    toast(msgs[Math.min(2,G.strikes-1)],true);
+   speakAr(['عينك في ورقتك يا ابني','آخر تحذير، هتنقل لجنة تانية','محضر غش، خلص الامتحان'][Math.min(2,G.strikes-1)]);
    waveT=1.6;react('caught');
    updateHud();updateCheats();
    if(G.strikes>=3)setTimeout(()=>endGame(false,'caught'),900);
@@ -540,6 +613,7 @@ function cheat(kind){
    $('qCheatInfo').textContent='✍️ كتبتها على الديسك: الصح مميز + نقطتين لو جاوبت صح';toast('✍️ كتبت على الديسك وعدّت!');}
  updateCheats();}
 function answer(i,el){if(!G||G.locked||G.paused)return;G.locked=true;const q=G.qs[G.idx];
+ (G.log=G.log||[]).push({subject:q.subject,text:q.text,ok:!!q.opts[i].ok,correct:(q.opts.find(o=>o.ok)||{}).t});
  document.querySelectorAll('.ans').forEach((e,j)=>{e.disabled=true;if(q.opts[j].ok)e.classList.add('right');});
  if(q.opts[i].ok){G.correct++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);let pts=10+(G.deskBonus?2:0)+(G.streak>=3?2:0);G.score+=pts;sfx.right();react('right');toast(`✅ صح! +${pts} نقطة${G.streak>=3?' 🔥 سلسلة '+G.streak:''}`);}
  else{G.streak=0;el.classList.add('wrong');sfx.wrong();react('wrong');toast('❌ غلط! الإجابة الصح مميزة بالأخضر',true);}
@@ -554,18 +628,23 @@ function endGame(passed,why){if(!G||!G.playing)return;G.playing=false;delete sav
  $('hud').style.display='none';$('gameUI').style.display='none';
  $('endEmoji').textContent=why==='caught'?'🚨':passed?'🎓':'📉';
  $('endTitle').textContent=why==='caught'?'اتعملك محضر غش!':passed?'نجحت يا بطل! 🎉':'للأسف… رسبت';
- $('endText').innerHTML=`جاوبت صح على <b>${G.correct} من ${G.qs.length}</b><br>نتيجتك: <b>${G.score} ⭐</b>${timeBonus?` (منها ${timeBonus} نقاط سرعة)`:''}<br>أطول سلسلة صح: ${G.bestStreak||0} 🔥<br>محاولات غش: ${G.cheats} • اتكشفت: ${G.strikes} مرة${passed&&G.level<3?'<br>🔓 اتفتح المستوى اللي بعده!':''}`;
+ const pct=Math.round(G.correct/G.qs.length*100);
+ const grade=why==='caught'?'محضر غش':pct>=90?'امتياز 🏆':pct>=80?'جيد جدًا 🌟':pct>=70?'جيد 👍':pct>=60?'مقبول ✅':'راسب 📉';
+ const bySub={};(G.log||[]).forEach(l=>{bySub[l.subject]=bySub[l.subject]||[0,0];bySub[l.subject][1]++;if(l.ok)bySub[l.subject][0]++;});
+ const subLine=Object.entries(bySub).map(([k,v])=>`${k} ${v[0]}/${v[1]}`).join(' • ');
+ const wrong=(G.log||[]).filter(l=>!l.ok);
+ $('endText').innerHTML=`التقدير: <b>${grade}</b> (${pct}٪)<br>جاوبت صح على <b>${G.correct} من ${G.qs.length}</b><br>نتيجتك: <b>${G.score} ⭐</b>${timeBonus?` (منها ${timeBonus} نقاط سرعة)`:''}<br>أطول سلسلة صح: ${G.bestStreak||0} 🔥<br>محاولات غش: ${G.cheats} • اتكشفت: ${G.strikes} مرة${subLine?'<br><span style="font-size:14px">'+subLine+'</span>':''}${passed&&G.level<3?'<br>🔓 اتفتح المستوى اللي بعده!':''}${wrong.length?'<br><span style="display:block;text-align:right;font-size:14px;line-height:1.7;margin-top:8px"><b>راجع أخطاءك:</b><br>'+wrong.map(l=>'❌ '+l.text+' ← الصح: <b>'+l.correct+'</b>').join('<br>')+'</span>':''}`;
  $('endPanel').classList.remove('hidden');renderLevels();}
 
 /* أزرار */
 $('btnStart').onclick=()=>{sfx.click();delete save.progress;persist();startGame();};
 $('btnResumeSaved').onclick=()=>{sfx.click();const pr=save.progress;if(!pr)return;selLevel=pr.level;
  G={level:pr.level,qs:pr.qs,idx:pr.idx,score:pr.score,correct:pr.correct,strikes:pr.strikes,papers:pr.papers,
- time:pr.time,playing:true,paused:false,usedWhisper:false,usedDesk:false,deskBonus:false,locked:false,cheats:pr.cheats||0,streak:0,bestStreak:0};
+ time:pr.time,playing:true,paused:false,usedWhisper:false,usedDesk:false,deskBonus:false,locked:false,cheats:pr.cheats||0,streak:0,bestStreak:0,log:[]};setProctors(pr.level);
  $('menu').classList.add('hidden');$('hud').style.display='flex';$('gameUI').style.display='block';
  startAmbience();toast('⏩ كمّلنا من حيث وقفت!');showQ();};
 $('btnAgain').onclick=()=>{sfx.click();startGame();};
-$('btnMenu').onclick=()=>{$('endPanel').classList.add('hidden');$('menu').classList.remove('hidden');renderLevels();};
+$('btnMenu').onclick=()=>{$('endPanel').classList.add('hidden');$('menu').classList.remove('hidden');setProctors(1);renderLevels();};
 $('btnHow').onclick=()=>$('howPanel').classList.remove('hidden');
 $('btnSettings').onclick=()=>{$('setSound').checked=save.sound;$('setQuality').value=save.quality;$('setCam').checked=save.cam;$('setPanel').classList.remove('hidden');};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).classList.add('hidden');sfx.click();});
@@ -575,7 +654,7 @@ $('setQuality').onchange=e=>{save.quality=e.target.value;persist();applyQuality(
 $('btnReset').onclick=()=>{save.unlocked=1;save.best={};persist();selLevel=1;renderLevels();toast('اتمسح التقدم، بداية جديدة!');};
 $('btnPause').onclick=()=>{if(G&&G.playing){G.paused=true;$('pausePanel').classList.remove('hidden');}};
 $('btnResume').onclick=()=>{if(G)G.paused=false;$('pausePanel').classList.add('hidden');};
-$('btnQuit').onclick=()=>{if(G){saveProgress();G.playing=false;}$('pausePanel').classList.add('hidden');$('hud').style.display='none';$('gameUI').style.display='none';$('menu').classList.remove('hidden');renderLevels();};
+$('btnQuit').onclick=()=>{if(G){saveProgress();G.playing=false;}$('pausePanel').classList.add('hidden');$('hud').style.display='none';$('gameUI').style.display='none';$('menu').classList.remove('hidden');setProctors(1);renderLevels();};
 $('cheatWhisper').onclick=()=>cheat('whisper');
 $('cheatPaper').onclick=()=>cheat('paper');
 $('cheatDesk').onclick=()=>cheat('desk');
@@ -590,7 +669,8 @@ $('btnInstall').onclick=async()=>{sfx.click();
  else location.href='apk/exam-hall-ar.apk';};
 
 /* الحجم والجودة */
-function applyQuality(){const dpr=save.quality==='low'?1:Math.min(devicePixelRatio||1,2);
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function applyQuality(){const dpr=save.quality==='low'?1:Math.min(devicePixelRatio||1,1.75);
  renderer.setPixelRatio(dpr);renderer.shadowMap.enabled=save.quality!=='low';resize();}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
  camera.fov=w<h?66:52;
@@ -601,23 +681,26 @@ addEventListener('resize',resize);applyQuality();renderLevels();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* الحلقة */
-const clockT=new THREE.Clock();let cheatUiT=0;
+const clockT=new THREE.Clock();let cheatUiT=0,fpsAcc=0,fpsN=0,autoDegraded=false;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),.25),t=clockT.elapsedTime;
  mixers.forEach(m=>m.update(dt));if(reactT>0)reactT-=dt;
- updateProctor(dt,t);updateLife(t);fanBlades.rotation.y+=dt*7;
+ updateProctor(dt,t);updateLife(t);fanBlades.rotation.y+=dt*(REDUCED?1.5:7);
+ fpsAcc+=dt;fpsN++;if(fpsAcc>=4){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;
+  if(fps<24&&save.quality!=='low'&&!autoDegraded){autoDegraded=true;renderer.setPixelRatio(1.15);resize();
+   toast('خففنا الرسوم تلقائيًا عشان اللعبة تجري بسلاسة على موبايلك ⚡');}}
  if(G&&G.playing&&!G.paused){G.time-=dt;if(G.time<=0){G.time=0;updateHud();endGame(G.correct>=6,'time');}
    else if(Math.floor(G.time)!==loop._s){loop._s=Math.floor(G.time);updateHud();}}
- stepT+=dt;if(proctorState==='walk'&&G&&G.playing&&!G.paused&&stepT>.42){stepT=0;footstep();}
+ stepT+=dt;if(anyWalking&&G&&G.playing&&!G.paused&&stepT>.42){stepT=0;footstep();}
  cheatUiT+=dt;if(G&&G.playing&&cheatUiT>.35){cheatUiT=0;updateCheats();if(Math.random()<.16)noise(.3,.018,1500);
    const bar=$('eyeBar');bar.style.width=Math.round(attention*100)+'%';
    bar.style.background=attention>.65?'#ef4444':attention>.35?'#facc15':'#4ade80';}
- const sway=save.cam?Math.sin(t*.6)*.12:0;
+ const sway=(save.cam&&!REDUCED)?Math.sin(t*.6)*.12:0;
  const portrait=innerWidth<innerHeight;
  if(portrait){camera.position.set(4.55+sway,2.05,3.55);camera.lookAt(-1.75,1.0,-2.1);}
  else{camera.position.set(5.9+sway,1.95,2.0);camera.lookAt(-1.7,1.0,-1.6);}
  renderer.render(scene,camera);}
 loop();
-window.__exam={get G(){return G},get attention(){return attention},get proctorState(){return proctorState+'/'+stateT.toFixed(2)+'/wp'+wpIdx+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready};
+window.__exam={get G(){return G},get attention(){return attention},get proctorState(){return agents.map(a=>a.key+':'+(a.active?a.state:'off')+'/wp'+a.wp).join(' ')+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready,agents,setProctors,BANK};
 </script>
 </body>
 </html>
