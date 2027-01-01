@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>لجنة الامتحان v3 — لعبة 3D</title>
+<title>لجنة الامتحان v4 — لعبة 3D</title>
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -28,24 +28,24 @@ button:active{transform:scale(.97)}
 .level small{display:block;font-weight:400;color:#5b7263;font-size:12px;margin-top:3px}
 .level.sel{border-color:#16a34a;background:#e7f3e4}
 .level.locked{opacity:.45}
-#hud{position:fixed;top:0;right:0;left:0;z-index:6;display:none;justify-content:center;gap:4px;padding:6px;pointer-events:none;flex-wrap:nowrap}
-.chip{background:rgba(6,40,24,.85);border:1px solid rgba(255,255,255,.3);padding:4px 6px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+#hud{position:fixed;top:0;right:0;left:0;z-index:6;display:none;justify-content:center;gap:3px;padding:4px;pointer-events:none;flex-wrap:nowrap}
+.chip{background:rgba(6,40,24,.85);border:1px solid rgba(255,255,255,.3);padding:2px 5px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
 .chip.warn{background:#b91c1c}
-#eyeWrap{width:44px;flex:none;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;align-self:center}
+#eyeWrap{width:34px;flex:none;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;align-self:center}
 #eyeBar{height:100%;width:0%;background:#facc15;transition:width .2s,background .2s}
-#gameUI{position:fixed;right:0;left:0;bottom:0;z-index:6;display:none;padding:6px}
-.qcard{background:rgba(255,253,245,.97);color:#17301f;border-radius:16px;padding:9px 11px;width:min(680px,99vw);margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.qmeta{display:flex;justify-content:space-between;font-size:13px;color:#5b7263;font-weight:700}
-#qText{font-size:18px;font-weight:800;margin:2px 0 7px;line-height:1.35}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.ans{background:#fff;border:2px solid #cfe3c8;color:#17301f;font-size:16px;padding:9px 6px}
+#gameUI{position:fixed;right:0;left:0;bottom:0;z-index:6;display:none;padding:4px}
+.qcard{background:rgba(255,253,245,.97);color:#17301f;border-radius:14px;padding:6px 8px;width:min(680px,99vw);margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.qmeta{display:flex;justify-content:space-between;font-size:11px;color:#5b7263;font-weight:700}
+#qText{font-size:16px;font-weight:800;margin:1px 0 4px;line-height:1.25}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ans{background:#fff;border:2px solid #cfe3c8;color:#17301f;font-size:14.5px;padding:6px 4px;border-radius:10px}
 .ans.right{background:#16a34a;color:#fff;border-color:#16a34a}
 .ans.wrong{background:#dc2626;color:#fff;border-color:#dc2626}
 .ans.elim{opacity:.3;text-decoration:line-through}
 .ans.hint{border-color:#f59e0b;background:#fff7e0}
-.cheats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:7px}
-.cheat{font-size:14px;padding:8px 2px;color:#fff}
-.cheat small{display:block;font-size:11px;font-weight:400;opacity:.92}
+.cheats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px}
+.cheat{font-size:13px;padding:5px 2px;color:#fff;border-radius:10px;white-space:nowrap}
+.cheat small{display:inline;font-size:10.5px;font-weight:700;opacity:.95}
 .cheat:disabled{opacity:.4}
 #toast{position:fixed;top:64px;right:50%;transform:translateX(50%);z-index:9;background:rgba(6,40,24,.92);padding:10px 18px;border-radius:999px;font-size:16px;font-weight:700;display:none;max-width:94vw;text-align:center}
 #toast.bad{background:#b91c1c}
@@ -130,9 +130,9 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
   <div id="qText"></div>
   <div class="answers" id="answers"></div>
   <div class="cheats">
-    <button class="cheat" id="cheatWhisper" style="background:#0284c7">🤫 همس لزميل<small>يشيل إجابتين غلط</small></button>
-    <button class="cheat" id="cheatPaper" style="background:#9333ea">📄 برشامة<small id="paperCount">تكشف الصح — ٣ مرات</small></button>
-    <button class="cheat" id="cheatDesk" style="background:#dc2626">✍️ كتابة على الديسك<small>الصح + نقطتين</small></button>
+    <button class="cheat" id="cheatWhisper" style="background:#0284c7">🤫 همس <small></small></button>
+    <button class="cheat" id="cheatPaper" style="background:#9333ea">📄 برشامة <small id="paperCount"></small></button>
+    <button class="cheat" id="cheatDesk" style="background:#dc2626">✍️ ديسك <small></small></button>
   </div>
 </div></div>
 
@@ -340,14 +340,14 @@ const ready=Promise.all([
  loadPerson('mate3','student-girl.glb',4.2,-.15,Math.PI,true,'idle'),
  loadPerson('mate4','student-boy.glb',-1.45,2.05,Math.PI,true,'idle'),
  loadPerson('mate5','student-girl.glb',-4.2,2.05,Math.PI,true,'idle'),
- loadPerson('proctor','teacher-woman.glb',.6,-3.8,Math.PI,false,'idle')
+ loadPerson('proctor','teacher-woman.glb',-2.85,-3.55,Math.PI,false,'idle')
 ]);
 // حلقة ذهبية تحت ديسك اللاعب عشان يعرف مكانه
 const ring=new THREE.Mesh(new THREE.RingGeometry(.72,.88,40),new THREE.MeshBasicMaterial({color:0xf59e0b,side:THREE.DoubleSide}));
 ring.rotation.x=-Math.PI/2;ring.position.set(PLAYER.x,.035,PLAYER.z+.3);scene.add(ring);
 
 /* المراقب: دورية ونظر */
-const WAYPOINTS=[[.6,-3.8],[3.4,-3.6],[-2.85,-3.6],[-2.85,2.6],[0,2.6],[0,-3.6],[2.85,-3.6],[2.85,2.6],[-5.6,2.6],[-5.6,-3.6],[5.6,-3.6],[5.6,1.2]];
+const WAYPOINTS=[[-2.85,-3.55],[0,-3.6],[3.4,-3.6],[-2.85,-3.6],[-2.85,2.6],[0,2.6],[0,-3.6],[2.85,-3.6],[2.85,2.6],[-5.6,2.6],[-5.6,-3.6],[5.6,-3.6],[5.6,1.2]];
 let wpIdx=0,proctorState='pause',stateT=2,attention=0;
 function updateProctor(dt,t){
  const p=people.proctor;if(!p)return;const m=p.model;
@@ -410,9 +410,9 @@ function updateCheats(){if(!G)return;
   el.style.filter=`saturate(${dis?.3:1})`;el.title='خطر الكشف '+r+'٪';
   const sm=el.querySelector('small');if(sm)sm.dataset.risk=r;};
  set('cheatWhisper',16,G.usedWhisper);set('cheatPaper',36,G.papers<=0);set('cheatDesk',52,G.usedDesk);
- $('cheatWhisper').querySelector('small').textContent=G.usedWhisper?'استخدمته خلاص':`يشيل إجابتين غلط • خطر ${riskOf(16)}٪`;
- $('paperCount').textContent=G.papers>0?`تكشف الصح — باقي ${G.papers} • خطر ${riskOf(36)}٪`:'خلصت البرشامات!';
- $('cheatDesk').querySelector('small').textContent=G.usedDesk?'استخدمته خلاص':`الصح + نقطتين • خطر ${riskOf(52)}٪`;}
+ $('cheatWhisper').querySelector('small').textContent=G.usedWhisper?'تم':`خطر ${riskOf(16)}٪`;
+ $('paperCount').textContent=G.papers>0?`×${G.papers} خطر ${riskOf(36)}٪`:'خلصت';
+ $('cheatDesk').querySelector('small').textContent=G.usedDesk?'تم':`خطر ${riskOf(52)}٪`;}
 function lean(dir){const p=people.player;if(!p)return;p.model.rotation.z=dir*.28;p.model.position.y=p.baseY-.06;
  setTimeout(()=>{p.model.rotation.z=0;p.model.position.y=p.baseY;},900);}
 function cheat(kind){
@@ -487,7 +487,10 @@ $('btnInstall').onclick=async()=>{sfx.click();
 function applyQuality(){const dpr=save.quality==='low'?1:Math.min(devicePixelRatio||1,2);
  renderer.setPixelRatio(dpr);renderer.shadowMap.enabled=save.quality!=='low';resize();}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
- camera.fov=w<h?60:50;camera.updateProjectionMatrix();}
+ camera.fov=w<h?64:52;
+ // إزاحة المشهد لأعلى: اللوحة تحت، فالشخصيات والسبورة في الجزء الظاهر فوقها
+ if(w<h)camera.setViewOffset(w,h,0,Math.round(h*.16),w,h);else camera.clearViewOffset();
+ camera.updateProjectionMatrix();}
 addEventListener('resize',resize);applyQuality();renderLevels();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
@@ -503,8 +506,8 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),
    bar.style.background=attention>.65?'#ef4444':attention>.35?'#facc15':'#4ade80';}
  const sway=save.cam?Math.sin(t*.6)*.12:0;
  const portrait=innerWidth<innerHeight;
- if(portrait){camera.position.set(1.85+sway,2.9,5.35);camera.lookAt(-.45,.25,-3.0);}
- else{camera.position.set(5.4+sway,2.75,5.6);camera.lookAt(-.9,.95,-2.2);}
+ if(portrait){camera.position.set(3.1+sway,2.15,4.9);camera.lookAt(-.7,.95,-2.6);}
+ else{camera.position.set(5.2+sway,2.3,5.2);camera.lookAt(-.9,.9,-2.4);}
  renderer.render(scene,camera);}
 loop();
 window.__exam={get G(){return G},get attention(){return attention},people,startGame,cheat,answer,ready};
