@@ -1,4 +1,4 @@
-/* عدّاد القلوب v37 — كاميرا قريبة منخفضة وشخصيات متنوعة Meshy+Tripo وقلوب ناعمة، مدينة 160×160 بأحياء وشوارع ومحلات وحدائق وسكان متجولين بعدّادات قلوب،
+/* عدّاد القلوب v38 — كاميرا قريبة منخفضة وشخصيات متنوعة Meshy+Tripo وقلوب ناعمة، مدينة 160×160 بأحياء وشوارع ومحلات وحدائق وسكان متجولين بعدّادات قلوب،
    وشخصيات 3D حقيقية بمحرك Three.js (MIT).
    خامات PBR وHDRI من Poly Haven ومجسمات Kenney — كلها CC0 عبر ../shared3d/ (زر © أصول CC0).
    العمق يحسمه WebGL depth buffer، والمباني تصبح شفافة إذا وقفت الشخصية خلفها. */
@@ -81,9 +81,9 @@ var PARK_BLOCKS={};
 var groundTex=canvasTex(2048,2048,function(g,W,H){
   var s=W/160;
   function px(x){return (x+60)*s;} function py(y){return (y+60)*s;}
-  g.fillStyle='#79c46a';g.fillRect(0,0,W,H);
+  g.fillStyle='#4e9e45';g.fillRect(0,0,W,H);
   /* تدرجات أحياء: كل منطقة بلون أرضية مختلف قليلًا */
-  var tints=['#82cb72','#74bd63','#8fd07e','#6fb45c','#7cc46a','#86c96f'];
+  var tints=['#55a84b','#478f3e','#63b455','#3f8438','#52a047','#5cab4f'];
   for(var bx=-60;bx<100;bx+=16)for(var by=-60;by<100;by+=16){
     g.fillStyle=tints[Math.abs(((bx+60)/16)*3+((by+60)/16)*7)%tints.length];
     g.fillRect(px(bx),py(by),16*s,16*s);
@@ -96,9 +96,9 @@ var groundTex=canvasTex(2048,2048,function(g,W,H){
     if(x1-x0<4||y1-y0<4)continue;
     var park=((i*7+j*13)%9===4)&&!(x0>-8&&x0<44&&y0>-8&&y0<44);
     if(park)PARK_BLOCKS[i+','+j]={x0:x0,x1:x1,y0:y0,y1:y1};
-    g.fillStyle=park?'#5faf52':'#e6d7b8';
+    g.fillStyle=park?'#3f8f3a':'#d9b98a';
     g.fillRect(px(x0),py(y0),(x1-x0)*s,(y1-y0)*s);
-    g.fillStyle=park?'#6cbf5e':'#dcc9a4';
+    g.fillStyle=park?'#4da344':'#cda978';
     g.fillRect(px(x0+0.7),py(y0+0.7),(x1-x0-1.4)*s,(y1-y0-1.4)*s);
     if(park){ /* ممرات الحديقة */
       g.fillStyle='#f2e2bd';
@@ -125,9 +125,9 @@ var groundTex=canvasTex(2048,2048,function(g,W,H){
     var dc=Math.hypot(x+.5-20,y+.5-20),col;
     if(dc<4.6)col=(x+y)%2?'#f2d8b3':'#eac79b';
     else if((x>=19&&x<=20)||(y>=19&&y<=20))col=(x+y)%2?'#f6e3bb':'#eed3a1';
-    else if(x>=13&&x<=27&&y>=13&&y<=27)col=(x+y)%2?'#79c96f':'#6dbd63';
+    else if(x>=13&&x<=27&&y>=13&&y<=27)col=(x+y)%2?'#4da344':'#438f3a';
     else if(x>=27&&y<=11)col=(x+y)%2?'#f7e7c3':'#f1d9a8';
-    else col=(x+y)%2?'#8fd07e':'#82c473';
+    else col=(x+y)%2?'#63b455':'#55a84b';
     g.fillStyle=col;g.fillRect(px(x),py(y),s+1,s+1);
   }
   g.fillStyle='rgba(255,255,255,.5)';
@@ -153,37 +153,76 @@ ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;s
 /* ---------- واجهة مبنى بخامة مرسومة: نوافذ وباب ولافتة ---------- */
 function facadeTex(b){
   return canvasTex(512,512,function(g,W,H){
+    /* واجهة مصرية غنية: حجر/طوب، شيش أخضر، بلكونات بسور وغسيل، تكييف، مظلة مخططة */
+    var seed=0;for(var i=0;i<(b.sign||'').length;i++)seed+=b.sign.charCodeAt(i)*(i+3);
+    function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
     g.fillStyle=b.wall;g.fillRect(0,0,W,H);
-    g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,0,W,26);
-    g.fillStyle='rgba(0,0,0,.10)';g.fillRect(0,H-40,W,40);
+    /* نسيج طوب/حجر خفيف */
+    g.strokeStyle='rgba(90,50,25,.16)';g.lineWidth=2;
+    for(var y=0;y<H;y+=26){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
+      for(var x=((y/26)%2)*34;x<W;x+=68){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+26);g.stroke();}}
+    /* كورنيش علوي وقاعدة حجرية */
+    g.fillStyle=b.roof;g.fillRect(0,0,W,20);
+    g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,20,W,6);
+    g.fillStyle='#8a6a4a';g.fillRect(0,H-46,W,46);
+    g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,H-46,W,6);
     var cols=Math.max(2,Math.round(b.w)),rows=2;
+    var shutter=['#1f7a5c','#0f766e','#2563eb','#b45309'][seed%4];
     for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
-      if(r===rows-1&&c===Math.floor(cols/2))continue; /* مكان الباب */
-      var wx=34+c*(W-68)/cols,wy=66+r*112,ww=(W-68)/cols-30,wh=82;
-      g.fillStyle='#ffffff';g.fillRect(wx-5,wy-5,ww+10,wh+10);
+      if(r===rows-1&&c===Math.floor(cols/2))continue;
+      var wx=30+c*(W-60)/cols,wy=64+r*118,ww=(W-60)/cols-26,wh=86;
+      /* شيش جانبي */
+      g.fillStyle=shutter;
+      g.fillRect(wx-16,wy-4,13,wh+8);g.fillRect(wx+ww+3,wy-4,13,wh+8);
+      g.fillStyle='rgba(0,0,0,.25)';
+      for(var sl=0;sl<6;sl++){g.fillRect(wx-16,wy+6+sl*14,13,3);g.fillRect(wx+ww+3,wy+6+sl*14,13,3);}
+      /* إطار وزجاج أزرق عميق بستارة */
+      g.fillStyle='#fff7ea';g.fillRect(wx-5,wy-5,ww+10,wh+10);
       var grad=g.createLinearGradient(wx,wy,wx+ww,wy+wh);
-      grad.addColorStop(0,'#dff4ff');grad.addColorStop(.55,'#9fd4f2');grad.addColorStop(1,'#6fb6dd');
+      grad.addColorStop(0,'#bfe6ff');grad.addColorStop(.5,'#4aa3d8');grad.addColorStop(1,'#1d6fa8');
       g.fillStyle=grad;g.fillRect(wx,wy,ww,wh);
-      g.fillStyle='rgba(255,255,255,.75)';
-      g.beginPath();g.moveTo(wx+8,wy+wh-8);g.lineTo(wx+ww*.55,wy+8);g.lineTo(wx+ww*.8,wy+8);g.lineTo(wx+ww*.32,wy+wh-8);g.fill();
-      g.fillStyle='#ffffff';g.fillRect(wx+ww/2-3,wy,6,wh);g.fillRect(wx,wy+wh/2-3,ww,6);
-      g.fillStyle='#eba9bd';
-      for(var f=0;f<4;f++){g.beginPath();g.arc(wx+10+f*(ww-20)/3,wy+wh+16,7,0,7);g.fill();}
-      g.fillStyle='#7a4a2b';g.fillRect(wx-2,wy+wh+20,ww+4,12);
+      g.fillStyle='rgba(255,244,214,.85)';
+      g.beginPath();g.moveTo(wx,wy);g.lineTo(wx+ww*.34,wy);g.lineTo(wx+ww*.18,wy+wh);g.lineTo(wx,wy+wh);g.fill();
+      g.beginPath();g.moveTo(wx+ww,wy);g.lineTo(wx+ww*.66,wy);g.lineTo(wx+ww*.82,wy+wh);g.lineTo(wx+ww,wy+wh);g.fill();
+      g.fillStyle='#fff7ea';g.fillRect(wx+ww/2-3,wy,6,wh);
+      /* بلكونة بسور حديد وزرع أو غسيل */
+      if(r===0&&rnd()<0.85){
+        g.fillStyle='#6b4a2f';g.fillRect(wx-12,wy+wh+16,ww+24,9);
+        g.strokeStyle='#334155';g.lineWidth=3;
+        for(var bar=0;bar<=6;bar++){g.beginPath();g.moveTo(wx-10+bar*(ww+20)/6,wy+wh-6);g.lineTo(wx-10+bar*(ww+20)/6,wy+wh+16);g.stroke();}
+        g.beginPath();g.moveTo(wx-12,wy+wh-6);g.lineTo(wx+ww+12,wy+wh-6);g.stroke();
+        if(rnd()<0.55){ /* غسيل ملون */
+          var lc=['#e63946','#ffd166','#2a9d8f','#4361ee','#ff8fa3'];
+          for(var cl=0;cl<3;cl++){g.fillStyle=lc[(seed+cl)%5];
+            g.fillRect(wx+4+cl*(ww-8)/3,wy+wh-4,(ww-16)/3,22);}
+        }else{ /* أصص زرع */
+          for(var f=0;f<4;f++){g.fillStyle='#2e8b57';g.beginPath();
+            g.arc(wx+8+f*(ww-16)/3,wy+wh+8,8,0,7);g.fill();
+            g.fillStyle='#e63946';g.beginPath();g.arc(wx+8+f*(ww-16)/3,wy+wh+4,3.4,0,7);g.fill();}
+        }
+      }
+      /* وحدة تكييف */
+      if(rnd()<0.5){g.fillStyle='#e5e7eb';g.fillRect(wx+ww-26,wy+wh+26,30,20);
+        g.strokeStyle='#9ca3af';g.lineWidth=2;g.strokeRect(wx+ww-26,wy+wh+26,30,20);
+        g.beginPath();g.arc(wx+ww-11,wy+wh+36,6,0,7);g.stroke();}
     }
-    /* باب طويل ~2.1م: الشخص 1.72م يقف تحته براحته */
-    var dw=88,dh=222,dx=W/2-dw/2,dy=H-dh;
-    g.fillStyle='#ffffff';g.fillRect(dx-8,dy-8,dw+16,dh+8);
-    g.fillStyle=b.roof;g.fillRect(dx,dy,dw,dh);
-    g.fillStyle='rgba(255,255,255,.28)';g.fillRect(dx+10,dy+12,dw-20,58);
+    /* باب خشبي مقوس + مظلة مخططة فوقه */
+    var dw=92,dh=224,dx=W/2-dw/2,dy=H-dh;
+    for(var st=0;st<6;st++){g.fillStyle=st%2?'#fff7ea':b.roof;
+      g.beginPath();g.moveTo(dx-26+st*(dw+52)/6,dy-34);g.lineTo(dx-26+(st+1)*(dw+52)/6,dy-34);
+      g.lineTo(dx-18+(st+1)*(dw+36)/6,dy-6);g.lineTo(dx-18+st*(dw+36)/6,dy-6);g.fill();}
+    g.fillStyle='#fff7ea';g.fillRect(dx-8,dy-8,dw+16,dh+8);
+    g.fillStyle='#7c4a21';g.fillRect(dx,dy,dw,dh);
+    g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=3;
+    for(var pl=1;pl<4;pl++){g.beginPath();g.moveTo(dx+pl*dw/4,dy);g.lineTo(dx+pl*dw/4,dy+dh);g.stroke();}
+    g.fillStyle='rgba(255,255,255,.16)';g.fillRect(dx+8,dy+10,dw-16,54);
     g.fillStyle='#ffd166';g.beginPath();g.arc(dx+dw-16,dy+dh/2+14,8,0,7);g.fill();
-    /* لافتة */
-    g.fillStyle='#ffffff';
-    var tw=300;g.beginPath();
-    if(g.roundRect)g.roundRect(W/2-tw/2,6,tw,48,24);else g.rect(W/2-tw/2,6,tw,48);
-    g.fill();g.strokeStyle=b.roof;g.lineWidth=6;g.stroke();
-    g.fillStyle='#26324a';g.font='900 33px "Noto Sans Arabic",Tahoma';
-    g.textAlign='center';g.textBaseline='middle';g.fillText(b.sign,W/2,31);
+    /* لافتة ملونة */
+    var tw=310;g.fillStyle=b.roof;
+    g.beginPath();if(g.roundRect)g.roundRect(W/2-tw/2,24,tw,46,14);else g.rect(W/2-tw/2,24,tw,46);g.fill();
+    g.strokeStyle='#ffd166';g.lineWidth=4;g.stroke();
+    g.fillStyle='#ffffff';g.font='900 32px "Noto Sans Arabic",Tahoma';
+    g.textAlign='center';g.textBaseline='middle';g.fillText(b.sign,W/2,48);
   });
 }
 var buildingMeshes=[];
@@ -197,8 +236,8 @@ function makeBuilding(b,decorative){
   var grp=new THREE.Group();
   var h=b.h*1.75,w=b.w,d=b.d;
   var sideMat=facadeMat(b);
-  var plainMat=pmat('plaster',tint(b.wall,0.35),2,2).clone();plainMat.transparent=true;
-  var roofMat=pmat('roof',tint(b.roof,0.45),3,3).clone();roofMat.transparent=true;
+  var plainMat=pmat('plaster',tint(b.wall,0.08),2,2).clone();plainMat.transparent=true;
+  var roofMat=pmat('roof',tint(b.roof,0.12),3,3).clone();roofMat.transparent=true;
   var body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
     decorative?[sideMat,sideMat,roofMat,plainMat,sideMat,sideMat]
               :[sideMat,plainMat,roofMat,plainMat,sideMat,plainMat]);
@@ -229,8 +268,8 @@ var SHOP_SIGNS=['مخبز النور','مقهى الياسمين','محل الو
 var HOME_SIGNS=['عمارة النور','بيت الياسمين','عمارة الورد','بيت السلام','عمارة الأمل','بيت الشمس',
   'عمارة القمر','بيت الربيع','عمارة الصفا','بيت المروة','عمارة الحديقة','بيت النجوم'];
 (function(){
-  var walls=['#ffe3c2','#ffd6e7','#d7f0ff','#e6ffd9','#fff3b0','#f3d9ff','#ffe0d6','#d9f2e6'];
-  var roofs=['#c96f52','#4f9186','#8577c9','#b04a68','#5b84a6','#d99a55','#6d9464','#9a7bb8'];
+  var walls=['#e8b06a','#e5989b','#7fb5b5','#a7c957','#f2cc8f','#c77d5a','#81b29a','#e07a5f','#f4d35e','#90be6d'];
+  var roofs=['#b3402a','#0f766e','#6d28d9','#9d174d','#1d6fa8','#b45309','#386641','#7c2d12'];
   var seed=1234567;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
   var placed=0;
   /* مبانٍ إضافية داخل وسط البلد في الفراغات، بلا سدّ أبواب أو أدلة */
@@ -634,7 +673,10 @@ function cloneMeshy(def,tint,scale,custom){
     else if(key.indexOf('wave')>=0)actions.wave=mixer.clipAction(c);
     else if(key.indexOf('walk')>=0&&!actions.walk)actions.walk=mixer.clipAction(c);
   });
-  return{group:g,mixer:mixer,actions:actions,current:null,material:material};
+  var boneMap={};bones.forEach(function(b){if(b.name)boneMap[b.name]=b;});
+  var _hb=boneMap['Head']||boneMap['mixamorig:Head'];if(_hb)_hb.scale.multiplyScalar(0.9);
+  g.userData.isCharModel=true;
+  return{group:g,mixer:mixer,actions:actions,current:null,material:material,bones:boneMap};
 }
 function setMeshyAnim(c,want){
   if(!c.meshy)return;
@@ -652,6 +694,16 @@ var NPC_MESHY={omar:['teacher-man',0xd9ece2,1.02],layla:['student-girl',0xffffff
   youssef:['farmer',0xfff0c2,1.0],fadi:['farmer',0xdfe9d4,0.96],
   mona:['student-girl',0xfff3cf,1.0],mom:['grandma',0xffffff,0.94]};
 
+/* طبقة نموذج واحدة فقط لكل شخصية: أي طبقة قديمة تُحذف من الجذر قبل إضافة الجديدة
+   (سبب «٤ دراعات» في v37: تأكيد اختيار الشخصية قبل اكتمال التحميل الأول
+   كان يضيف نموذجًا ثانيًا فوق الأول فتظهر أربع أيدٍ). */
+function attachMeshy(c,m){
+  for(var i=c.root.children.length-1;i>=0;i--){
+    var ch=c.root.children[i];
+    if(ch.userData&&ch.userData.isCharModel)c.root.remove(ch);
+  }
+  c.meshy=m;c.root.add(m.group);setMeshyAnim(c,'idle');
+}
 function makeCharacter(o){
   var root=new THREE.Group();
   var s=(o.small?0.7:1)*(o.scaleMul||1);
@@ -660,11 +712,11 @@ function makeCharacter(o){
   var name=nameSprite(o.name,o.hero?'#a83e5f':'#26324a');
   name.position.y=1.9*s;root.add(name);
   var c={root:root,counter:counter,lastCount:null,lastGold:null,face:0,s:s,
-         meshy:null,prevX:null,prevY:null,modelName:o.model};
+         meshy:null,prevX:null,prevY:null,modelName:o.model,gen:0};
+  var gen=++c.gen;
   loadMeshy(o.model).then(function(def){
-    c.meshy=cloneMeshy(def,o.tint,s,o.custom);
-    root.add(c.meshy.group);
-    setMeshyAnim(c,'idle');
+    if(gen!==c.gen)return; /* تحميل قديم وصل متأخرًا — يُرمى ولا يتراكب فوق الجديد */
+    attachMeshy(c,cloneMeshy(def,o.tint,s,o.custom));
   }).catch(function(e){console.warn('meshy load failed',o.model,e);});
   return c;
 }
@@ -683,12 +735,11 @@ function setHeroLook(model,skin,cloth){
     return;
   }
   hero3d.modelName=model;
+  var gen=++hero3d.gen; /* يبطل أي تحميل سابق لم يصل بعد */
   if(hero3d.meshy){hero3d.root.remove(hero3d.meshy.group);hero3d.meshy=null;}
   loadMeshy(model).then(function(def){
-    if(hero3d.modelName!==model)return;
-    hero3d.meshy=cloneMeshy(def,0xffffff,hero3d.s,{skin:heroLook.skin,cloth:heroLook.cloth});
-    hero3d.root.add(hero3d.meshy.group);
-    setMeshyAnim(hero3d,'idle');
+    if(gen!==hero3d.gen||hero3d.modelName!==model)return;
+    attachMeshy(hero3d,cloneMeshy(def,0xffffff,hero3d.s,{skin:heroLook.skin,cloth:heroLook.cloth}));
   }).catch(function(e){console.warn('hero model load failed',model,e);});
 }
 var npc3d={};
@@ -811,6 +862,7 @@ function updateCitizens(t){
         c.meshy.group.rotation.y=c.face;
         setMeshyAnim(c,c.moving?'walk':'idle');
         c.meshy.mixer.update(dt);
+        naturalArms(c.meshy,c.moving,t,i*1.7);
       }
     }
     c.sprite.position.set(X(c.x),2.4*c.scale+Math.sin(t*2.4+i)*0.03,Z(c.y));
@@ -831,6 +883,24 @@ function updateCitizens(t){
   Object.keys(carParts).forEach(function(k){carParts[k].instanceMatrix.needsUpdate=true;});
 }
 
+/* تصحيح وقفة: كليب Idle في الهيكل المحلي رافع الدراعات لبره وكفوف لفوق
+   (وقفة «مش عارف»). بعد تحديث الميكسر ننزّل الدراعين جنب الجسم مع تأرجح
+   خفيف، وفي المشي تأرجح طبيعي عكس الرجلين. المحور مضبوط بلقطات فحص. */
+var _armQ=new THREE.Quaternion(),_armE=new THREE.Euler();
+function naturalArms(m,moving,t,phase){
+  if(!m||!m.bones)return;
+  var sway=moving?Math.sin(t*7.2+(phase||0))*0.38:Math.sin(t*1.6+(phase||0))*0.045;
+  var drop=moving?0.28:0.26; /* تنزيل الدراع من وضع الرفع لجنب الجسم */
+  var L=m.bones['LArm']||m.bones['mixamorig:LeftArm'];
+  var R=m.bones['RArm']||m.bones['mixamorig:RightArm'];
+  var LF=m.bones['LForeArm']||m.bones['mixamorig:LeftForeArm'];
+  var RF=m.bones['RForeArm']||m.bones['mixamorig:RightForeArm'];
+  if(L){_armE.set(sway,0,-drop);_armQ.setFromEuler(_armE);L.quaternion.multiply(_armQ);}
+  if(R){_armE.set(-sway,0,drop);_armQ.setFromEuler(_armE);R.quaternion.multiply(_armQ);}
+  var bend=moving?0.18:0.12;
+  if(LF){_armE.set(-bend,0,0.06);_armQ.setFromEuler(_armE);LF.quaternion.multiply(_armQ);}
+  if(RF){_armE.set(-bend,0,-0.06);_armQ.setFromEuler(_armE);RF.quaternion.multiply(_armQ);}
+}
 function poseCharacter(c,rt,t,animKind,animP){
   c.root.position.set(X(rt.x),0,Z(rt.y));
   var moving=!!rt.moving;
@@ -856,6 +926,7 @@ function poseCharacter(c,rt,t,animKind,animP){
     var want=(animKind==='wave'||animKind==='dance')?'wave':(moving?'walk':'idle');
     setMeshyAnim(c,want);
     c.meshy.mixer.update(1/60);
+    if(want!=='wave')naturalArms(c.meshy,moving,t,c.s*7);
   }
 }
 function syncCounter(c,count,gold){
