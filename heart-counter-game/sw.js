@@ -1,6 +1,6 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v35-turquoise-city';
+const CACHE = 'heart-counter-v36-ruby-city';
 const ASSETS = [
   './',
   'index.html',
