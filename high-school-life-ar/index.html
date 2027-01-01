@@ -232,10 +232,22 @@ body.bigtouch input[type=range].volRange{height:60px}
 <div id="startScreen">
  <div class="startWrap">
   <div class="schoolArt">🏫</div>
-  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v32</div>
+  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v33</div>
   <h1>أيام المدرسة</h1>
   <p class="tagline">ترم كامل مضغوط في مدرسة ثانوية: ٤ أسابيع وحصص وبطولات ورحلات وصداقات تتذكرك!</p>
   <div id="firstGoal">🎯 <b>هدفك الأول:</b> ابدأ يومك الأول، اختر قرارك في حدث الصباح، ثم ادخل حصتك الأولى وتعرّف على زملائك.</div>
+  <div id="lookCard" style="background:rgba(255,255,255,.88);border-radius:18px;padding:12px 14px;margin:10px 0;text-align:right">
+   <div style="font-weight:900;font-size:17px;margin-bottom:8px">🎨 اختار شخصيتك وشكلها</div>
+   <div class="optRow" id="lookGenderRow">
+     <button class="opt" data-look-gender="boy">👦 طالب</button>
+     <button class="opt" data-look-gender="girl">👧 طالبة</button>
+   </div>
+   <div style="font-weight:800;margin:8px 0 4px">لون البشرة</div>
+   <div class="optRow" id="lookSkinRow"></div>
+   <div style="font-weight:800;margin:8px 0 4px">لون الزي</div>
+   <div class="optRow" id="lookUniformRow"></div>
+   <p class="sub" style="margin:8px 0 0">اختيارك يتحفظ ويتطبق على شخصيتك ثلاثية الأبعاد في اللعبة.</p>
+  </div>
   <button id="quickBtn" class="btn-primary bigBtn">🎒 العب فورًا — ابدأ الترم الآن</button>
   <button id="continueBtn" class="btn-green bigBtn" style="display:none">▶️ استكمل لعبك المحفوظ</button>
   <a id="apkBtn" href="apk/high-school-life-ar.apk" download>⬇️ نزّل التطبيق APK وثبّته</a>
@@ -4628,7 +4640,8 @@ if(typeof document!=="undefined"&&document.getElementById("gameCanvas")){
 const $=id=>document.getElementById(id);
 const UNIFORMS=["#2563eb","#16a34a","#dc2626","#7c3aed","#f59e0b","#ec4899","#0f766e","#334155"];
 const HAIRCOLORS=["#111827","#451a03","#92400e","#d97706","#ec4899","#2563eb","#f8fafc"];
-let custom={name:"",gender:"girl",outfit:"skirt",uniform:"#2563eb",hair:"long",hairColor:"#111827",skin:"#f2c49b",accessory:"none"};
+let custom={name:"",gender:"boy",outfit:"pants",uniform:"#2563eb",hair:"short",hairColor:"#111827",skin:"#d99e6a",accessory:"none"};
+try{const _lk=JSON.parse(localStorage.getItem("hsl_look")||"null");if(_lk)Object.assign(custom,_lk);}catch(e){}
 let soundOn=true;try{soundOn=localStorage.getItem(SOUND_KEY)!=="0"}catch(e){}
 let volumeLevel=70;try{const _v=parseInt(localStorage.getItem("hsl_volume")||"70",10);if(isFinite(_v))volumeLevel=Math.max(0,Math.min(100,_v))}catch(e){}
 const vols={music:volumeLevel,sfx:volumeLevel,amb:volumeLevel};
@@ -5201,7 +5214,15 @@ document.querySelectorAll("#genderRow .opt").forEach(b=>b.onclick=()=>{custom.ge
 document.querySelectorAll("#outfitRow .opt").forEach(b=>b.onclick=()=>{custom.outfit=b.dataset.outfit;sfx.click();refreshCustom()});
 document.querySelectorAll("#hairRow .opt").forEach(b=>b.onclick=()=>{custom.hair=b.dataset.hair;sfx.click();refreshCustom()});
 $("nameInput").addEventListener("input",e=>custom.name=e.target.value);
-function refreshCustom(){
+function saveLook(){try{localStorage.setItem("hsl_look",JSON.stringify({gender:custom.gender,outfit:custom.outfit,uniform:custom.uniform,hair:custom.hair,hairColor:custom.hairColor,skin:custom.skin,accessory:custom.accessory}))}catch(e){}
+ if(window.__W3D&&__W3D.setLook)__W3D.setLook({gender:custom.gender,skin:custom.skin,uniform:custom.uniform});
+ document.querySelectorAll("#lookGenderRow .opt").forEach(b=>b.classList.toggle("sel",b.dataset.lookGender===custom.gender));
+ document.querySelectorAll("#lookSkinRow .swatch").forEach(b=>b.classList.toggle("sel",b.dataset.color===custom.skin));
+ document.querySelectorAll("#lookUniformRow .swatch").forEach(b=>b.classList.toggle("sel",b.dataset.color===custom.uniform));}
+document.querySelectorAll("#lookGenderRow .opt").forEach(b=>b.onclick=()=>{custom.gender=b.dataset.lookGender;custom.outfit=custom.gender==="girl"?"skirt":"pants";custom.hair=custom.gender==="girl"?"long":"short";sfx.click();refreshCustom()});
+buildSwatches("lookSkinRow",["#f7d7b5","#f2c49b","#d99e6a","#c68642","#a9713f","#7c4a21"],"skin");
+buildSwatches("lookUniformRow",UNIFORMS,"uniform");
+function refreshCustom(){saveLook();
  document.querySelectorAll("#genderRow .opt").forEach(b=>b.classList.toggle("sel",b.dataset.gender===custom.gender));
  document.querySelectorAll("#outfitRow .opt").forEach(b=>b.classList.toggle("sel",b.dataset.outfit===custom.outfit));
  document.querySelectorAll("#hairRow .opt").forEach(b=>b.classList.toggle("sel",b.dataset.hair===custom.hair));
@@ -6051,7 +6072,7 @@ function openTales(){
  showPanel("tales",h);
 }
 function runOfflineCheck(){
- const ASSETS=["index.html","three.min.js","chars/Casual.glb","chars/CREDITS.txt","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","../shared3d/pack.js"];
+ const ASSETS=["index.html","three.min.js","chars/student-boy.glb","chars/student-girl.glb","chars/CREDITS.txt","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","../shared3d/pack.js"];
  if(!("caches" in window)){offlineStatus="⚠️ متصفحك لا يدعم كاش الأوفلاين هنا — اللعبة تعمل متصلة، والحفظ على جهازك كما هو.";panelHelp();return Promise.resolve(null)}
  return caches.keys().then(ks=>{
   const mine=ks.filter(k=>k.includes("high-school-life-ar"));
@@ -7985,10 +8006,10 @@ function building(x,z,w,d,h,ry,label){
   var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry||0; scene.add(g);
   var body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),pick(facadeMats).clone());body.userData.fade=1;
   body.position.y=h/2; body.castShadow=true; body.receiveShadow=true; g.add(body); colliders.push(body); solids.push({x:x,z:z,r:Math.max(w,d)*0.58});
-  var roof=box(w+0.7,0.55,d+0.7,pick(roofColors),0,h+0.28,0,g); roof.material=pmat('roof',0xffffff,3,3);
-  box(w*0.34,0.9,d*0.34,0xe8e2d4,w*0.2,h+0.95,0,g);
-  var door=box(1.6,2.9,0.18,0x5b3a24,0,1.45,d/2+0.06,g,false); door.material=pmat('wood',0xb98a5e,1,1);
-  var awn=box(2.8,0.16,1.1,CFG.accent||0xff5d8f,0,3.25,d/2+0.55,g); awn.rotation.x=0.35;
+  var roof=box(w+0.7,0.55,d+0.7,pick(roofColors),0,h+0.28,0,g); roof.material=pmat('roof',0xffffff,3,3).clone(); roof.userData.fade=1; colliders.push(roof);
+  var topBox=box(w*0.34,0.9,d*0.34,0xe8e2d4,w*0.2,h+0.95,0,g); topBox.material=topBox.material.clone(); topBox.userData.fade=1; colliders.push(topBox);
+  var door=box(1.6,2.9,0.18,0x5b3a24,0,1.45,d/2+0.06,g,false); door.material=pmat('wood',0xb98a5e,1,1).clone(); door.userData.fade=1; colliders.push(door);
+  var awn=box(2.8,0.16,1.1,CFG.accent||0xff5d8f,0,3.25,d/2+0.55,g); awn.rotation.x=0.35; awn.material=awn.material.clone(); awn.userData.fade=1; colliders.push(awn);
   if(label){ var sp=labelSprite(label,'rgba(18,22,38,.9)','#fff',Math.max(0.85,w/8)); sp.position.set(0,h+2.1,0); g.add(sp); }
   return g;
 }
@@ -8264,8 +8285,10 @@ function makeActor(name,opts,fallback){
       var bb=new THREE.Box3().setFromObject(model);
       var h=Math.max(0.01,bb.max.y-bb.min.y);
       var target=opts.height||1.95;
+      /* هيكل Tripo أطول من صندوق الجسم ~1.85 مرة (مقاس: يد على 3.28م لهدف 1.78) */
+      if(name.indexOf('student-')===0)target=target/1.85;
       model.scale.setScalar(target/h);
-      model.position.y=-bb.min.y*(target/h);
+      model.position.set(-(bb.min.x+bb.max.x)/2*(target/h),-bb.min.y*(target/h),-(bb.min.z+bb.max.z)/2*(target/h));
       model.traverse(function(o){
         if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false;
           if(o.material){
@@ -8292,12 +8315,12 @@ window.__chars={cache:__charCache,load:__loadChar,make:makeActor};
 
 function charCredits(){
  if(document.getElementById('charCredits'))return;
- var b=document.createElement('button');b.id='charCredits';b.textContent='© شخصيات CC0';
+ var b=document.createElement('button');b.id='charCredits';b.textContent='© الشخصيات';
  b.style.cssText='position:fixed;z-index:99990;bottom:calc(66px + env(safe-area-inset-bottom));inset-inline-start:8px;min-height:30px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(8,24,34,.8);color:#fff;font-weight:800;font-size:11px;padding:3px 8px';
  b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
   d=document.createElement('div');d.id='charCreditsBox';
   d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,24,34,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
-  d.innerHTML='<b>شخصيات ثلاثية الأبعاد مرخصة CC0 (ملك عام)</b><br>الشخصيات: Quaternius (Ultimate Animated Character Pack) CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  d.innerHTML='<b>شخصيات ثلاثية الأبعاد مرخصة CC0 (ملك عام)</b><br>الشخصيات: طالب وطالبة ثلاثية الأبعاد (Tripo) بهوية استوديو الأنيميشن، وأصول CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
   document.body.appendChild(d)});
  document.body.appendChild(b);
 }
@@ -8348,8 +8371,9 @@ function character(opt){
   if(opt.book){ box(0.44,0.58,0.1,0x2f7fd0,0.55,1.15,0.3,g); }
   var sc=opt.scale||1; g.scale.setScalar(sc*0.6);
   scene.remove(g);
-  var actor=makeActor('Casual',{height:1.68*sc,tint:{Skin:skin,Face:skin,Shirt:shirt,Pants:pants,Hair:opt.hair||pick(hairs)},
-    anims:{idle:'Idle',walk:'Walk',run:'Run',attack:'Victory',cheer:'Victory'}},g);
+  var actor=makeActor(opt.female?'student-girl':'student-boy',{height:1.68*sc,
+    tint:opt.player?{'*':lookTint(opt.look)}:{},
+    anims:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},g);
   scene.add(actor.g);
   return {g:actor.g,actor:actor,legL:legL,legR:legR,armL:armL,armR:armR,head:head,phase:rnd(0,6.28),speed:0};
 }
@@ -8364,27 +8388,40 @@ function animateChar(ch,dt,t,moving){
   ch.g.children.forEach(function(){});
   ch.bobY=Math.abs(Math.sin(ch.phase))*0.09*ch.speed + Math.sin(t*1.7+ch.phase)*0.012;
 }
-var playerCh=character({shirt:CFG.playerShirt||0xff2e63,cap:CFG.playerCap||0xffd23f,
+function lookTint(look){
+  function rgb(h){h=String(h||'#ffffff').replace('#','');return [parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];}
+  var sk=rgb(look&&look.skin), base=rgb('#f2c49b'), un=rgb(look&&look.uniform);
+  var c=[0,1,2].map(function(i){
+    var skinF=Math.min(1.15,sk[i]/Math.max(0.05,base[i]));
+    var uniF=0.72+0.28*un[i];
+    return Math.max(0.25,Math.min(1,skinF*uniF));
+  });
+  return new THREE.Color(c[0],c[1],c[2]);
+}
+var playerLook={gender:'boy',skin:'#d99e6a',uniform:'#2563eb'};
+try{var _pl=JSON.parse(localStorage.getItem('hsl_look')||'null');if(_pl)playerLook=Object.assign(playerLook,_pl);}catch(e){}
+var playerCh=character({female:playerLook.gender==='girl',player:true,look:playerLook,
+  shirt:CFG.playerShirt||0xff2e63,cap:CFG.playerCap||0xffd23f,
   backpack:CFG.backpack?0x2563eb:null,scale:1.06});
 playerCh.g.position.set(4,0,7);
 var ring=new THREE.Mesh(new THREE.RingGeometry(0.5,0.64,32),
   new THREE.MeshBasicMaterial({color:CFG.accent||0xff5d8f,transparent:true,opacity:0.9,side:THREE.DoubleSide}));
 ring.rotation.x=-Math.PI/2; ring.position.y=0.05; playerCh.g.add(ring);
-var pIcon=iconSprite(CFG.playerIcon||'⭐',1.5); pIcon.position.y=2.12; playerCh.g.add(pIcon);
-var pLabel=labelSprite(CFG.playerLabel||'أنت','rgba(18,22,38,.85)','#ffd23f',0.36);
-pLabel.position.y=2.62; playerCh.g.add(pLabel);
+var pIcon=iconSprite(CFG.playerIcon||'⭐',0.55); pIcon.position.y=2.48; playerCh.g.add(pIcon);
+var pLabel=labelSprite(CFG.playerLabel||'أنت','rgba(18,22,38,.85)','#ffd23f',0.17);
+pLabel.position.y=2.14; playerCh.g.add(pLabel);
 
 var npcNames=CFG.npcNames||[];
 var npcs=[];
 for(var ni=0;ni<(CFG.npcCount||11);ni++){
   var female=Math.random()<0.5;
-  var ch=character({dress:female&&Math.random()<0.6,longHair:female,hijab:female&&Math.random()<0.35?pick([0xf6c9d4,0xcfe3f5,0xffffff,0xd8ecd2]):null,
+  var ch=character({female:female,dress:female&&Math.random()<0.6,longHair:female,hijab:female&&Math.random()<0.35?pick([0xf6c9d4,0xcfe3f5,0xffffff,0xd8ecd2]):null,
     backpack:CFG.backpack?pick(shirts):null,book:CFG.books&&Math.random()<0.4,scale:rnd(0.92,1.03)});
   var na=rnd(0,Math.PI*2), nr=rnd(10,27);
   ch.g.position.set(Math.cos(na)*nr,0,Math.sin(na)*nr);
   ch.tx=ch.g.position.x; ch.tz=ch.g.position.z; ch.wait=rnd(0,3); ch.heading=rnd(0,6.28);
-  if(npcNames[ni]){ var nl=labelSprite(npcNames[ni],'rgba(18,22,38,.72)','#fff',0.30); nl.position.y=2.05; ch.g.add(nl); }
-  if(CFG.npcIcon){ var ic=iconSprite(CFG.npcIcon,0.95); ic.position.y=2.55; ch.g.add(ic); ch.icon=ic; }
+  if(npcNames[ni]){ var nl=labelSprite(npcNames[ni],'rgba(18,22,38,.72)','#fff',0.15); nl.position.y=2.02; ch.g.add(nl); }
+  if(CFG.npcIcon){ var ic=iconSprite(CFG.npcIcon,0.5); ic.position.y=2.38; ch.g.add(ic); ch.icon=ic; }
   npcs.push(ch);
 }
 
@@ -8448,13 +8485,13 @@ function syncNpcs(dt,t){
     resolvePos(ch.g.position,0.7);
     animateChar(ch,dt,t,moving);
     ch.g.position.y=ch.bobY||0;
-    if(ch.icon) ch.icon.position.y=2.55+Math.sin(t*2.4+i)*0.14;
+    if(ch.icon) ch.icon.position.y=2.38+Math.sin(t*2.4+i)*0.07;
   });
 }
 
 /* الكاميرا: تتبع / حرة + سينمائية في القائمة */
 var mode='follow';try{mode=localStorage.getItem('w3dCamMode')==='free'?'free':'follow';}catch(e){}
-var yaw=0.7, pitch=0.64, distCam=22, yawOff=0, lastDrag=0, menuMode=true;
+var yaw=0.7, pitch=0.34, distCam=8.5, yawOff=0, lastDrag=0, menuMode=true;
 var btn=document.createElement('button');
 btn.id='w3dCamBtn'; btn.type='button';
 btn.setAttribute('aria-label','تبديل الكاميرا ثلاثية الأبعاد');
@@ -8486,21 +8523,21 @@ window.addEventListener('pointermove',function(e){
   var ids=Object.keys(pointers);
   if(ids.length===2){
     var a=pointers[ids[0]],b=pointers[ids[1]], d=Math.hypot(a.x-b.x,a.y-b.y);
-    if(pinchD>0) distCam=Math.max(11,Math.min(48,distCam*pinchD/Math.max(20,d)));
+    if(pinchD>0) distCam=Math.max(6,Math.min(20,distCam*pinchD/Math.max(20,d)));
     pinchD=d; lastDrag=performance.now(); return;
   }
   if(Math.abs(dx)+Math.abs(dy)<1) return;
   lastDrag=performance.now();
   if(mode==='free'||menuMode){ yaw-=dx*0.0055; }
   else{ yawOff-=dx*0.0055; }
-  pitch=Math.max(0.18,Math.min(1.25,pitch+dy*0.004));
+  pitch=Math.max(0.16,Math.min(1.05,pitch+dy*0.004));
 },{passive:true});
 function endPointer(e){ delete pointers[e.pointerId]; pinchD=0; }
 window.addEventListener('pointerup',endPointer,{passive:true});
 window.addEventListener('pointercancel',endPointer,{passive:true});
 window.addEventListener('wheel',function(e){
   if(isUiTarget(e.target)) return;
-  distCam=Math.max(11,Math.min(48,distCam+e.deltaY*0.02));
+  distCam=Math.max(6,Math.min(20,distCam+e.deltaY*0.02));
 },{passive:true});
 
 function startVisible(){
@@ -8518,7 +8555,7 @@ function updateCamera(dt,t){
   if(menuMode){
     focus=new THREE.Vector3(0,2.2,0);
     if(performance.now()-lastDrag>2500) yaw+=dt*0.11;
-    wantYaw=yaw; wantDist=Math.max(distCam,26); wantPitch=Math.max(pitch,0.55);
+    wantYaw=yaw; wantDist=Math.max(distCam,15); wantPitch=Math.max(pitch,0.46);
   }else if(mode==='free'){
     focus=playerCh.g.position.clone(); focus.y=1.1;
     if(performance.now()-lastDrag>4000) yaw+=dt*0.05;
@@ -8531,15 +8568,23 @@ function updateCamera(dt,t){
   var cx=focus.x+Math.sin(wantYaw)*Math.cos(wantPitch)*wantDist;
   var cz=focus.z+Math.cos(wantYaw)*Math.cos(wantPitch)*wantDist;
   var cy=focus.y+Math.sin(wantPitch)*wantDist;
-  var desired=new THREE.Vector3(cx,Math.max(2.2,cy),cz);
-  /* تلاشي أي مبنى حاجب بين الكاميرا واللاعب — لا شخصية مختفية تحت مبنى */
+  var desired=new THREE.Vector3(cx,Math.max(1.6,cy),cz);
+  /* تصادم كاميرا: لا تدخل مبنى/سطحًا أبدًا — تقترب قبل أول حائط + تلاشي الحاجب */
   if(colliders.length){
     var dir=desired.clone().sub(focus); var len=dir.length();
     var hitSet={};
     if(len>0.1){
-      raycaster.set(focus,dir.normalize()); raycaster.far=len;
+      var dirN=dir.clone().normalize();
+      raycaster.set(focus,dirN); raycaster.far=len;
       var hits=raycaster.intersectObjects(colliders,false);
       hits.forEach(function(hh){ if(hh.distance>1.2) hitSet[hh.object.uuid]=1; });
+      var firstHit=null;
+      for(var hi=0;hi<hits.length;hi++){ if(hits[hi].distance>1.6){ firstHit=hits[hi]; break; } }
+      if(firstHit){
+        var pull=Math.max(2.4,firstHit.distance-0.7);
+        desired.copy(focus).add(dirN.multiplyScalar(pull));
+        if(desired.y<1.4) desired.y=1.4;
+      }
     }
     colliders.forEach(function(bd){
       var want=hitSet[bd.uuid]?0.16:1;
@@ -8549,9 +8594,11 @@ function updateCamera(dt,t){
       bd.material.depthWrite=op>0.6;
     });
   }
-  var k=1-Math.pow(0.0025,dt);
+  var dtCam=Math.min(0.3,dt*4);
+  if(camPos.distanceTo(desired)>7)camPos.copy(desired);
+  var k=1-Math.pow(0.0025,dtCam);
   camPos.lerp(desired,Math.min(1,k));
-  camTarget.lerp(focus,Math.min(1,1-Math.pow(0.0008,dt)));
+  camTarget.lerp(focus,Math.min(1,1-Math.pow(0.0008,dtCam)));
   camera.position.copy(camPos);
   camera.lookAt(camTarget);
   sun.position.set(camTarget.x+38,55,camTarget.z+24);
@@ -8611,7 +8658,7 @@ function loop(now){
   syncPlayer(dt);
   animateChar(playerCh,dt,elapsed,playerMoving);
   playerCh.g.position.y=playerCh.bobY||0;
-  pIcon.position.y=2.12+Math.sin(elapsed*2.6)*0.16;
+  pIcon.position.y=2.48+Math.sin(elapsed*2.6)*0.08;
   ring.scale.setScalar(1+Math.sin(elapsed*3.2)*0.09);
   syncNpcs(dt,elapsed);
   vehicles.forEach(function(v){
@@ -8648,7 +8695,33 @@ window.__W3D={ready:true,frames:function(){return frames;},
   player:function(){return {x:playerCh.g.position.x,z:playerCh.g.position.z,moving:playerMoving};},
   setMode:function(m){ if(m==='free'||m==='follow'){mode=m;paintBtn();} },
   toggle:function(){ btn.click(); },
-  npcs:npcs.length,scaleInfo:function(){return {charH:1.68,hMin:CFG.hMin,hMax:CFG.hMax,distCam:distCam,pitch:pitch,heading:playerHeading};},actorsReady:function(){var n=playerCh.actor&&playerCh.actor.ready?1:0;npcs.forEach(function(c){if(c.actor&&c.actor.ready)n++});return n;},faded:function(){return colliders.filter(function(b){return b.userData.fade<0.5}).length;},havePos:function(){return havePos;},quality:function(){return {mode:qMode,pixelRatio:renderer.getPixelRatio(),particlesVisible:particles.filter(function(p){return p.visible;}).length,particlesTotal:particles.length,shadows:renderer.shadowMap.enabled};},drawCalls:function(){return renderer.info.render.calls;},tris:function(){return renderer.info.render.triangles;},groundInfo:function(){function gi(m){return {hasMap:!!(m.material&&m.material.map),color:m.material&&m.material.color?m.material.color.getHexString():null,mapSize:m.material&&m.material.map&&m.material.map.image?[m.material.map.image.width,m.material.map.image.height]:null};}return {ground:gi(ground),plaza:gi(plaza),hemi:hemi.intensity,sun:sun.intensity};}};
+  npcs:npcs.length,scaleInfo:function(){return {charH:1.68,hMin:CFG.hMin,hMax:CFG.hMax,distCam:distCam,pitch:pitch,heading:playerHeading};},actorsReady:function(){var n=playerCh.actor&&playerCh.actor.ready?1:0;npcs.forEach(function(c){if(c.actor&&c.actor.ready)n++});return n;},faded:function(){return colliders.filter(function(b){return b.userData.fade<0.5}).length;},havePos:function(){return havePos;},quality:function(){return {mode:qMode,pixelRatio:renderer.getPixelRatio(),particlesVisible:particles.filter(function(p){return p.visible;}).length,particlesTotal:particles.length,shadows:renderer.shadowMap.enabled};},setLook:function(look){
+    if(!look)return;
+    var key=look.gender+'|'+look.skin+'|'+look.uniform;
+    if(window.__lookKey===key)return; window.__lookKey=key;
+    var genderChanged=(look.gender==='girl')!==(playerLook.gender==='girl');
+    playerLook=Object.assign({},playerLook,look);
+    if(!genderChanged){
+      if(playerCh.actor&&playerCh.actor.model)playerCh.actor.model.traverse(function(o){
+        if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.color.copy(lookTint(playerLook));}});
+      return;
+    }
+    var oldG=playerCh.g, oldActor=playerCh.actor;
+    var na=makeActor(playerLook.gender==='girl'?'student-girl':'student-boy',
+      {height:1.68*1.06,tint:{'*':lookTint(playerLook)},
+       anims:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}});
+    na.g.position.copy(oldG.position); na.g.rotation.y=oldG.rotation.y;
+    [ring,pIcon,pLabel].forEach(function(o){if(o.parent)o.parent.remove(o);na.g.add(o);});
+    scene.remove(oldG); scene.add(na.g);
+    playerCh.g=na.g; playerCh.actor=na;
+  },
+  lookInfo:function(){return Object.assign({},playerLook,{actorName:playerCh.actor?playerCh.actor.name:null,ready:!!(playerCh.actor&&playerCh.actor.ready)});},
+  camInfo:function(){return {x:camera.position.x,y:camera.position.y,z:camera.position.z,dist:camera.position.distanceTo(camTarget)};},
+  charInfo:function(){var a=playerCh.actor;var out={ready:!!(a&&a.ready),name:a?a.name:null,cur:a&&a.cur?a.cur.getClip().name:null,py:playerCh.g.position.y};
+    if(a&&a.model){var bb=new THREE.Box3().setFromObject(a.model);out.minY=bb.min.y;out.maxY=bb.max.y;
+      a.model.traverse(function(o){if(o.isBone&&(o.name==='LHand'||o.name==='RHand'||o.name==='LFoot')){var v=new THREE.Vector3();o.getWorldPosition(v);out[o.name]=[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2)];}});}
+    return out;},
+  drawCalls:function(){return renderer.info.render.calls;},tris:function(){return renderer.info.render.triangles;},groundInfo:function(){function gi(m){return {hasMap:!!(m.material&&m.material.map),color:m.material&&m.material.color?m.material.color.getHexString():null,mapSize:m.material&&m.material.map&&m.material.map.image?[m.material.map.image.width,m.material.map.image.height]:null};}return {ground:gi(ground),plaza:gi(plaza),hemi:hemi.intensity,sun:sun.intensity};}};
 })();
 
 };
