@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>لجنة الامتحان — لعبة 3D</title>
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0b2e1f;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px;background:linear-gradient(180deg,rgba(4,32,20,.25),rgba(4,32,20,.05) 40%,rgba(4,32,20,.82));z-index:5}
+.card{background:rgba(255,253,245,.97);color:#17301f;border-radius:20px;padding:16px;width:min(560px,96vw);box-shadow:0 18px 50px rgba(0,0,0,.45);max-height:92dvh;overflow:auto}
+h1{margin:0 0 2px;font-size:34px;color:#14532d;text-align:center}
+.sub{text-align:center;color:#4b6353;margin:0 0 12px;font-size:15px}
+.steps{display:flex;gap:8px;justify-content:center;margin:8px 0 14px;font-size:13px;color:#33513d}
+.steps span{background:#e7f3e4;border:1px solid #b9d8ae;padding:6px 10px;border-radius:999px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 16px;font-size:17px;font-weight:700;transition:transform .08s,filter .15s}
+button:active{transform:scale(.97)}
+.btn-main{background:#16a34a;color:#fff;width:100%;font-size:20px;padding:15px}
+.btn-install{background:#f59e0b;color:#3a2400;width:100%;font-size:19px;padding:15px;margin-bottom:10px;box-shadow:0 6px 0 #b45309}
+.btn-ghost{background:#e7f3e4;color:#14532d}
+.row{display:flex;gap:9px}.row>*{flex:1}
+.levels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:10px 0}
+.level{background:#fff;border:2px solid #cfe3c8;color:#17301f;padding:12px 6px;font-size:16px}
+.level small{display:block;font-weight:400;color:#5b7263;font-size:12px;margin-top:3px}
+.level.sel{border-color:#16a34a;background:#e7f3e4}
+.level.locked{opacity:.45}
+#hud{position:fixed;top:0;right:0;left:0;z-index:6;display:none;justify-content:center;gap:6px;padding:8px;pointer-events:none;flex-wrap:wrap}
+.chip{background:rgba(6,40,24,.82);border:1px solid rgba(255,255,255,.25);padding:5px 11px;border-radius:999px;font-size:14px;font-weight:700;backdrop-filter:blur(4px)}
+.chip.warn{background:#b91c1c}
+#eyeWrap{width:110px;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;align-self:center}
+#eyeBar{height:100%;width:0%;background:#facc15;transition:width .2s,background .2s}
+#gameUI{position:fixed;right:0;left:0;bottom:0;z-index:6;display:none;padding:10px}
+.qcard{background:rgba(255,253,245,.97);color:#17301f;border-radius:18px;padding:13px;width:min(680px,98vw);margin:auto;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.qmeta{display:flex;justify-content:space-between;font-size:13px;color:#5b7263;font-weight:700}
+#qText{font-size:20px;font-weight:800;margin:6px 0 11px;line-height:1.5}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ans{background:#fff;border:2px solid #cfe3c8;color:#17301f;font-size:17px;padding:12px 8px}
+.ans.right{background:#16a34a;color:#fff;border-color:#16a34a}
+.ans.wrong{background:#dc2626;color:#fff;border-color:#dc2626}
+.ans.elim{opacity:.3;text-decoration:line-through}
+.ans.hint{border-color:#f59e0b;background:#fff7e0}
+.cheats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:10px}
+.cheat{font-size:15px;padding:11px 4px;color:#fff}
+.cheat small{display:block;font-size:11px;font-weight:400;opacity:.92}
+.cheat:disabled{opacity:.4}
+#toast{position:fixed;top:64px;right:50%;transform:translateX(50%);z-index:9;background:rgba(6,40,24,.92);padding:10px 18px;border-radius:999px;font-size:16px;font-weight:700;display:none;max-width:94vw;text-align:center}
+#toast.bad{background:#b91c1c}
+.hidden{display:none!important}
+label.set{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid #e3ead9;font-size:16px;font-weight:700}
+select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
+.credits{font-size:11px;color:#7a8b7e;text-align:center;margin-top:10px}
+.big{font-size:52px;text-align:center;margin:4px}
+.result{text-align:center;font-size:17px;line-height:1.9}
+@media (max-height:500px){h1{font-size:25px}.card{padding:11px}.steps{display:none}#qText{font-size:17px;margin:3px 0 7px}.ans{padding:8px}.cheat{padding:7px 4px}.qcard{padding:9px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <span class="chip" id="hTime">⏱ 3:00</span><span class="chip" id="hScore">⭐ 0</span>
+  <span class="chip" id="hQ">سؤال 1/10</span><span class="chip" id="hStrike">⚠️ 0/3</span>
+  <span class="chip">👁 المراقب</span><div id="eyeWrap"><div id="eyeBar"></div></div>
+  <button class="chip" id="btnPause" style="pointer-events:auto;color:#fff">⏸</button>
+</div>
+<div id="toast"></div>
+
+<div class="panel" id="menu">
+  <div class="card">
+    <div class="big">📝</div>
+    <h1>لجنة الامتحان</h1>
+    <p class="sub">جاوب صح… ولو عرفت تغش من غير ما المراقب يشوفك، دي شطارة تانية خالص 😏</p>
+    <button class="btn-install" id="btnInstall">📲 ثبّت اللعبة على موبايلك</button>
+    <div class="steps"><span>١ اختار المستوى</span><span>٢ جاوب ١٠ أسئلة</span><span>٣ راقب عين المراقب</span></div>
+    <div class="levels" id="levels"></div>
+    <button class="btn-main" id="btnStart">▶ ابدأ الامتحان</button>
+    <div class="row" style="margin-top:9px">
+      <button class="btn-ghost" id="btnHow">❓ إزاي ألعب؟</button>
+      <button class="btn-ghost" id="btnSettings">⚙️ الإعدادات</button>
+    </div>
+    <p class="sub" id="bestLine" style="margin-top:10px"></p>
+    <p class="credits">شخصيات ثلاثية الأبعاد مولّدة بـ Meshy (CC BY 4.0) — لعبة أصلية، تعمل أوفلاين، بلا لعب جماعي أو مايك.</p>
+  </div>
+</div>
+
+<div class="panel hidden" id="howPanel"><div class="card">
+  <h1 style="font-size:26px">إزاي تلعب؟</h1>
+  <p style="line-height:2;font-size:16px">
+  🎯 ١٠ أسئلة في كل مستوى، ولازم تجيب ٦٠٪ على الأقل عشان تنجح.<br>
+  👁 شريط «عين المراقب» فوق بيقولك هو مركز معاك قد إيه. كل ما يقرب وينظر ناحيتك، الخطر يعلى.<br>
+  🤫 <b>همس لزميل:</b> يشيل إجابتين غلط — خطر قليل.<br>
+  📄 <b>برشامة:</b> تكشف الإجابة الصح — خطر متوسط، ٣ مرات بس.<br>
+  ✍️ <b>كتابة على الديسك:</b> تكشف الصح وتزود نقطتين لو جاوبت صح — خطر عالي!<br>
+  ⚠️ لو اتكشفت ٣ مرات: محضر غش وخلص الامتحان.<br>
+  ⏱ خلّص قبل الوقت ما يخلص عشان تاخد نقاط سرعة.</p>
+  <button class="btn-main" data-close="howPanel">فهمت، يلا بينا</button>
+</div></div>
+
+<div class="panel hidden" id="setPanel"><div class="card">
+  <h1 style="font-size:26px">الإعدادات</h1>
+  <label class="set">الصوت <input type="checkbox" id="setSound" style="width:24px;height:24px"></label>
+  <label class="set">جودة الرسوم <select id="setQuality"><option value="high">عالية</option><option value="low">خفيفة (أسرع)</option></select></label>
+  <label class="set">حركة الكاميرا <input type="checkbox" id="setCam" style="width:24px;height:24px"></label>
+  <div class="row" style="margin-top:14px">
+    <button class="btn-ghost" id="btnReset">🗑 مسح التقدم</button>
+    <button class="btn-main" data-close="setPanel" style="flex:1">حفظ ورجوع</button>
+  </div>
+</div></div>
+
+<div class="panel hidden" id="endPanel"><div class="card">
+  <div class="big" id="endEmoji">🎓</div>
+  <h1 id="endTitle" style="font-size:28px">نجحت!</h1>
+  <p class="result" id="endText"></p>
+  <button class="btn-main" id="btnAgain">🔁 العب تاني</button>
+  <button class="btn-ghost" id="btnMenu" style="width:100%;margin-top:9px">🏠 القائمة الرئيسية</button>
+</div></div>
+
+<div class="panel hidden" id="pausePanel"><div class="card">
+  <h1 style="font-size:26px">⏸ استراحة</h1>
+  <p class="sub">الوقت واقف، والمراقب مستنيك…</p>
+  <button class="btn-main" id="btnResume">▶ كمّل الامتحان</button>
+  <button class="btn-ghost" id="btnQuit" style="width:100%;margin-top:9px">🚪 اخرج للقائمة</button>
+</div></div>
+
+<div id="gameUI"><div class="qcard">
+  <div class="qmeta"><span id="qSubject"></span><span id="qCheatInfo"></span></div>
+  <div id="qText"></div>
+  <div class="answers" id="answers"></div>
+  <div class="cheats">
+    <button class="cheat" id="cheatWhisper" style="background:#0284c7">🤫 همس لزميل<small>يشيل إجابتين غلط</small></button>
+    <button class="cheat" id="cheatPaper" style="background:#9333ea">📄 برشامة<small id="paperCount">تكشف الصح — ٣ مرات</small></button>
+    <button class="cheat" id="cheatDesk" style="background:#dc2626">✍️ كتابة على الديسك<small>الصح + نقطتين</small></button>
+  </div>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+const $=id=>document.getElementById(id);
+const save=JSON.parse(localStorage.getItem('examHallSave')||'{"unlocked":1,"best":{},"sound":true,"quality":"high","cam":true}');
+const persist=()=>localStorage.setItem('examHallSave',JSON.stringify(save));
+
+/* ---------- الأسئلة ---------- */
+const BANK=[
+{level:1,name:'ابتدائي',time:180,qs:[
+['رياضيات','٧ × ٨ = ؟',['٥٤','٥٦','٦٣','٤٨'],1],['رياضيات','١٠٠ ÷ ٤ = ؟',['٢٠','٢٥','٣٠','٤٠'],1],
+['عربي','جمع كلمة «كتاب»؟',['كتابات','كُتب','كاتب','مكتبة'],1],['عربي','ضد كلمة «سعيد»؟',['فرحان','حزين','نشيط','هادئ'],1],
+['علوم','إيه أكبر كوكب في المجموعة الشمسية؟',['الأرض','زحل','المشتري','المريخ'],2],['علوم','النبات بيصنع أكله بعملية إيه؟',['التنفس','البناء الضوئي','الهضم','التبخر'],1],
+['ثقافة عامة','عاصمة مصر إيه؟',['الإسكندرية','القاهرة','الجيزة','الأقصر'],1],['ثقافة عامة','كام يوم في السنة الكبيسة؟',['٣٦٥','٣٦٦','٣٦٠','٣٦٤'],1],
+['رياضيات','٩ + ٦ × ٢ = ؟',['٣٠','٢١','٢٤','١٨'],1],['علوم','الماء بيغلي عند كام درجة؟',['٩٠','١٠٠','٨٠','١٢٠'],1],
+['عربي','«الشمس» نوعها إيه في الجملة؟',['فعل','اسم','حرف','ظرف'],1],['ثقافة عامة','أطول نهر في العالم؟',['الأمازون','النيل','الفرات','الدانوب'],1]]},
+{level:2,name:'إعدادي',time:170,qs:[
+['رياضيات','جذر ١٤٤ = ؟',['١١','١٢','١٤','١٦'],1],['رياضيات','٣ أس ٣ = ؟',['٩','٢٧','٨١','١٢'],1],
+['عربي','فاعل جملة «كتبَ الطالبُ الدرسَ»؟',['كتب','الطالب','الدرس','لا يوجد'],1],['عربي','مثنى كلمة «قلم»؟',['أقلام','قلمان','قلمين فقط','قلمات'],1],
+['علوم','الرمز الكيميائي للذهب؟',['Gd','Au','Ag','Go'],1],['علوم','وحدة قياس القوة؟',['الجول','النيوتن','الواط','الأمبير'],1],
+['ثقافة عامة','مين بنى الهرم الأكبر؟',['خفرع','خوفو','منقرع','زوسر'],1],['ثقافة عامة','أكبر محيط في العالم؟',['الأطلسي','الهادي','الهندي','المتجمد'],1],
+['رياضيات','لو س + ٥ = ١٢، س = ؟',['٦','٧','٨','٥'],1],['علوم','غاز بنتنفسه عشان نعيش؟',['ثاني أكسيد الكربون','الأكسجين','النيتروجين','الهيدروجين'],1],
+['عربي','همزة «استغفر» همزة إيه؟',['قطع','وصل','مد','استفهام'],1],['ثقافة عامة','عملة اليابان إيه؟',['الوان','الين','اليوان','الروبية'],1]]},
+{level:3,name:'ثانوي',time:160,qs:[
+['رياضيات','مشتقة س² بالنسبة لـ س؟',['س','٢س','س²','٢'],1],['رياضيات','جا ٣٠° = ؟',['١','نصف','جذر٣ على٢','صفر'],1],
+['عربي','«إنَّ العلمَ نافعٌ» — خبر إنَّ؟',['العلم','نافع','إنَّ','محذوف'],1],['عربي','صاحب «الأيام»؟',['نجيب محفوظ','طه حسين','العقاد','توفيق الحكيم'],1],
+['علوم','سرعة الضوء تقريبًا؟',['٣٠٠ ألف كم/ث','١٥٠ ألف كم/ث','٣٠ ألف كم/ث','مليون كم/ث'],0],['علوم','الحمض النووي اختصاره؟',['RNA','DNA','ATP','ADP'],1],
+['ثقافة عامة','سنة افتتاح قناة السويس؟',['١٨٦٩','١٨٥٩','١٨٨٢','١٩١٤'],0],['ثقافة عامة','أول رئيس لجمهورية مصر؟',['جمال عبد الناصر','محمد نجيب','السادات','مبارك'],1],
+['رياضيات','لوغاريتم ١٠٠ للأساس ١٠؟',['١٠','٢','١٠٠','١'],1],['علوم','أقوى عضلة بالنسبة لحجمها؟',['القلب','عضلة الفك','الساق','الذراع'],1],
+['عربي','بحر «قفا نبكِ من ذكرى حبيبٍ ومنزلِ»؟',['الكامل','الطويل','الوافر','البسيط'],1],['ثقافة عامة','أصغر دولة في العالم؟',['موناكو','الفاتيكان','مالطا','سان مارينو'],1]]}
+];
+
+/* ---------- الصوت ---------- */
+let AC=null;
+function beep(f,d=.15,type='sine',g=.12,slide=0){ if(!save.sound)return; try{ AC=AC||new(window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),gn=AC.createGain(); o.type=type;o.frequency.value=f; if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d); gn.gain.setValueAtTime(g,AC.currentTime); gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d); o.connect(gn).connect(AC.destination); o.start();o.stop(AC.currentTime+d);}catch(e){} }
+function noise(d=.3,g=.05,fc=1200){ if(!save.sound)return; try{ AC=AC||new(window.AudioContext||window.webkitAudioContext)(); const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),ch=b.getChannelData(0); for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length); const s=AC.createBufferSource();s.buffer=b; const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fc; const gn=AC.createGain();gn.gain.value=g; s.connect(f).connect(gn).connect(AC.destination); s.start();}catch(e){} }
+const sfx={click:()=>beep(660,.07,'triangle',.08),right:()=>{beep(784,.12,'triangle',.12);setTimeout(()=>beep(1047,.18,'triangle',.12),110)},
+wrong:()=>beep(220,.3,'sawtooth',.07,140),whisper:()=>noise(.5,.06,2400),paper:()=>noise(.35,.09,900),scratch:()=>noise(.4,.05,3200),
+caught:()=>{beep(1500,.5,'square',.06,900)},bell:()=>{beep(1180,.7,'sine',.14);setTimeout(()=>beep(1180,.9,'sine',.14),500)}};
+
+/* ---------- المشهد 3D ---------- */
+const canvas=$('c'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe3f2);scene.fog=new THREE.Fog(0xbfe3f2,25,60);
+const camera=new THREE.PerspectiveCamera(58,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,1.05));
+const sun=new THREE.DirectionalLight(0xfff2d8,2.2);sun.position.set(8,10,4);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=10;sun.shadow.camera.bottom=-10;scene.add(sun);
+
+function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
+const floorTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#d9c9a3';g.fillRect(0,0,w,h);
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)%2?'#e6d8b4':'#cdbb90';g.fillRect(x*128,y*128,128,128);
+ g.strokeStyle='#a89368';g.lineWidth=3;g.strokeRect(x*128,y*128,128,128);}});
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(4,3);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,11),new THREE.MeshStandardMaterial({map:floorTex,roughness:.9}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+const wallMat=new THREE.MeshStandardMaterial({color:0xf3ead2,roughness:.95});
+const trimMat=new THREE.MeshStandardMaterial({color:0x2e7d4f,roughness:.8});
+function wall(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.2),wallMat);m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;scene.add(m);return m;}
+wall(14,4.2,0,2.1,-5.5,0); wall(14,4.2,0,2.1,5.5,0); wall(11,4.2,-7,2.1,0,Math.PI/2); wall(11,4.2,7,2.1,0,Math.PI/2);
+const ceil=new THREE.Mesh(new THREE.BoxGeometry(14,.15,11),new THREE.MeshStandardMaterial({color:0xf7f2e2,roughness:.95}));
+ceil.position.set(0,4.25,0);scene.add(ceil);
+for(let i=0;i<3;i++){const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.2,.07,.5),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff6d8,emissiveIntensity:.9}));
+lamp.position.set(-3.6+i*3.6,4.14,0);scene.add(lamp);}
+const trim=new THREE.Mesh(new THREE.BoxGeometry(14,1.1,.24),trimMat);trim.position.set(0,.55,-5.48);scene.add(trim);
+// السبورة
+const boardTex=canvasTex(1024,384,(g,w,h)=>{g.fillStyle='#175c38';g.fillRect(0,0,w,h);g.strokeStyle='#8a5a2b';g.lineWidth=18;g.strokeRect(0,0,w,h);
+ g.fillStyle='#fff';g.textAlign='center';g.font='bold 74px Tahoma';g.fillText('لجنة الامتحان',w/2,110);
+ g.font='44px Tahoma';g.fillStyle='#ffe9a8';g.fillText('ممنوع الكلام — ممنوع الغش — بالتوفيق يا أبطال',w/2,200);
+ g.font='38px Tahoma';g.fillStyle='#cfe8d4';g.fillText('الزمن: ثلاث ساعات   •   الأسئلة في ورقة واحدة',w/2,285);});
+const board=new THREE.Mesh(new THREE.BoxGeometry(6.4,2.4,.12),[trimMat,trimMat,trimMat,trimMat,new THREE.MeshStandardMaterial({map:boardTex,roughness:.6}),trimMat]);
+board.position.set(0,2.3,-5.35);scene.add(board);
+// شبابيك
+const winMat=new THREE.MeshStandardMaterial({color:0xbfe6ff,emissive:0x9fd4ff,emissiveIntensity:.55,roughness:.2});
+for(let i=0;i<3;i++){const win=new THREE.Mesh(new THREE.BoxGeometry(.1,2,2),winMat);win.position.set(6.9,2.5,-3.4+i*3.4);scene.add(win);
+ const fr=new THREE.Mesh(new THREE.BoxGeometry(.14,2.15,2.15),new THREE.MeshStandardMaterial({color:0xffffff}));fr.position.set(6.95,2.5,-3.4+i*3.4);scene.add(fr);}
+// ساعة حائط
+const clockTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(128,128,120,0,7);g.fill();g.strokeStyle='#333';g.lineWidth=8;g.stroke();
+ g.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.fillRect(124+Math.sin(a)*98,124-Math.cos(a)*98,8,8);}
+ g.strokeStyle='#222';g.lineWidth=10;g.beginPath();g.moveTo(128,128);g.lineTo(128,60);g.stroke();g.lineWidth=7;g.beginPath();g.moveTo(128,128);g.lineTo(185,150);g.stroke();});
+const clock=new THREE.Mesh(new THREE.CircleGeometry(.42,32),new THREE.MeshStandardMaterial({map:clockTex}));
+clock.position.set(4.6,3.4,-5.38);scene.add(clock);
+// علم وبوستر
+const posterTex=canvasTex(384,512,(g,w,h)=>{g.fillStyle='#fff7e0';g.fillRect(0,0,w,h);g.fillStyle='#c0392b';g.fillRect(0,0,w,110);
+ g.fillStyle='#fff';g.textAlign='center';g.font='bold 52px Tahoma';g.fillText('اجتهد تنجح',w/2,75);
+ g.fillStyle='#14532d';g.font='bold 44px Tahoma';g.fillText('العلم نور',w/2,230);g.font='36px Tahoma';g.fillStyle='#555';
+ g.fillText('والغش…',w/2,330);g.fillText('آخرته محضر 😄',w/2,400);});
+const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.55),new THREE.MeshStandardMaterial({map:posterTex}));
+poster.position.set(-5.2,2.4,-5.38);scene.add(poster);
+
+// الديسكات
+const woodMat=new THREE.MeshStandardMaterial({color:0xb07a3f,roughness:.75});
+const woodDark=new THREE.MeshStandardMaterial({color:0x7c5226,roughness:.8});
+const metalMat=new THREE.MeshStandardMaterial({color:0x5b6570,roughness:.45,metalness:.6});
+const paperMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
+function desk(x,z){const g=new THREE.Group();
+ const top=new THREE.Mesh(new THREE.BoxGeometry(1.15,.07,.62),woodMat);top.position.y=.74;top.castShadow=top.receiveShadow=true;g.add(top);
+ const front=new THREE.Mesh(new THREE.BoxGeometry(1.15,.5,.05),woodDark);front.position.set(0,.45,-.28);g.add(front);
+ [[-.52,-.26],[.52,-.26],[-.52,.26],[.52,.26]].forEach(p=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.06,.74,.06),metalMat);l.position.set(p[0],.37,p[1]);g.add(l);});
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(1.0,.06,.42),woodMat);seat.position.set(0,.46,.62);seat.castShadow=true;g.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(1.0,.36,.05),woodDark);back.position.set(0,.72,.84);g.add(back);
+ [[-.45,.48],[.45,.48]].forEach(p=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.06,.46,.06),metalMat);l.position.set(p[0],.23,p[1]);g.add(l);});
+ const paper=new THREE.Mesh(new THREE.BoxGeometry(.42,.012,.56),paperMat);paper.position.set(-.12,.785,0);paper.rotation.y=.06;g.add(paper);
+ const pen=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.2,8),new THREE.MeshStandardMaterial({color:0x1d4ed8}));
+ pen.rotation.z=Math.PI/2;pen.rotation.y=.5;pen.position.set(.28,.79,.05);g.add(pen);
+ g.position.set(x,0,z);scene.add(g);return g;}
+const COLS=[-4.2,-1.45,1.45,4.2],ROWS=[-2.9,-.7,1.5];
+const seats=[];ROWS.forEach(z=>COLS.forEach(x=>{desk(x,z);seats.push({x,z});}));
+const PLAYER={x:-1.45,z:1.5};
+// مكتب المراقب
+const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
+
+/* الشخصيات Meshy */
+const loader=new GLTFLoader(),mixers=[],people={};
+function loadPerson(key,file,x,z,ry,seated,animName){
+ return new Promise(res=>{loader.load('people/'+file,g=>{
+  const inner=g.scene;inner.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(inner);const h=box.max.y-box.min.y;
+  const target=seated?1.68:1.76;const sc=target/h;inner.scale.setScalar(sc);
+  const ctr=new THREE.Vector3();box.getCenter(ctr);inner.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
+  const m=new THREE.Group();m.add(inner);
+  m.position.set(x,seated?-.08:0,z);m.rotation.y=ry;
+  inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});
+  scene.add(m);
+  const mx=new THREE.AnimationMixer(inner);mixers.push(mx);
+  const clips={};g.animations.forEach(c=>clips[c.name.toLowerCase()]=c);
+  const pick=n=>Object.keys(clips).find(k=>k.includes(n));
+  const actions={};
+  ['idle','walk','wave'].forEach(n=>{const k=pick(n);if(k)actions[n]=mx.clipAction(clips[k]);});
+  if(actions[animName])actions[animName].play();else if(actions.idle)actions.idle.play();
+  people[key]={model:m,actions,cur:animName,baseY:m.position.y,baseRy:ry};
+  res(people[key]);
+ },undefined,()=>res(null));});
+}
+function playAnim(p,name){if(!p||!p.actions[name]||p.cur===name)return;
+ const old=p.actions[p.cur];p.actions[name].reset().fadeIn(.25).play();if(old)old.fadeOut(.25);p.cur=name;}
+const ready=Promise.all([
+ loadPerson('player','farmer.glb',PLAYER.x,PLAYER.z+.62,Math.PI,true,'idle'),
+ loadPerson('mate','woman.glb',1.45,-.08,Math.PI,true,'idle'),
+ loadPerson('mate2','grandma.glb',-4.2,-2.28,Math.PI,true,'idle'),
+ loadPerson('mate3','farmer.glb',4.2,-.08,Math.PI,true,'idle'),
+ loadPerson('mate4','woman.glb',-4.2,-.08,Math.PI,true,'idle'),
+ loadPerson('proctor','keeper.glb',.6,-3.8,Math.PI,false,'idle')
+]);
+
+/* المراقب: دورية ونظر */
+const WAYPOINTS=[[.6,-3.8],[3.4,-3.6],[-2.85,-3.6],[-2.85,2.6],[0,2.6],[0,-3.6],[2.85,-3.6],[2.85,2.6],[-5.6,2.6],[-5.6,-3.6],[5.6,-3.6],[5.6,1.2]];
+let wpIdx=0,proctorState='pause',stateT=2,attention=0;
+function updateProctor(dt,t){
+ const p=people.proctor;if(!p)return;const m=p.model;
+ if(proctorState==='pause'){stateT-=dt;playAnim(p,'idle');
+   m.rotation.y=p.baseRy+Math.sin(t*.55)*.85;               // يبص يمين وشمال
+   if(stateT<=0){proctorState='walk';wpIdx=(wpIdx+1)%WAYPOINTS.length;}
+ }else{const[tx,tz]=WAYPOINTS[wpIdx],dx=tx-m.position.x,dz=tz-m.position.z,d=Math.hypot(dx,dz);
+   if(d<.15){proctorState='pause';stateT=1.1+Math.random()*1.6;p.baseRy=m.rotation.y;}
+   else{playAnim(p,'walk');const sp=1.4*dt;m.position.x+=dx/d*sp;m.position.z+=dz/d*sp;
+     const targetRy=Math.atan2(dx,dz);let diff=targetRy-m.rotation.y;
+     while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;m.rotation.y+=diff*Math.min(1,dt*6);}}
+ // الانتباه للاعب: قرب + نظر
+ const dx=PLAYER.x-m.position.x,dz=(PLAYER.z+.6)-m.position.z,dist=Math.hypot(dx,dz);
+ const facing=Math.atan2(dx,dz);let fd=Math.abs(facing-m.rotation.y);
+ while(fd>Math.PI)fd=Math.PI*2-fd;
+ const look=Math.max(0,1-fd/1.15),near=Math.max(0,1-dist/8.5);
+ attention=Math.min(1,look*(0.25+near*1.15));
+}
+
+/* ---------- حالة اللعبة ---------- */
+let selLevel=1,G=null;
+function renderLevels(){$('levels').innerHTML=BANK.map(b=>{
+ const locked=b.level>save.unlocked,best=save.best[b.level];
+ return `<button class="level ${selLevel===b.level?'sel':''} ${locked?'locked':''}" data-lv="${b.level}">${locked?'🔒':'📚'} ${b.name}<small>${locked?'انجح في اللي قبله':(best?'أحسن نتيجة: '+best+' ⭐':'١٠ أسئلة')}</small></button>`;}).join('');
+ document.querySelectorAll('.level').forEach(el=>el.onclick=()=>{const lv=+el.dataset.lv;
+  if(lv>save.unlocked){toast('🔒 المستوى ده مقفول — انجح في اللي قبله الأول',true);return;}
+  selLevel=lv;sfx.click();renderLevels();});
+ const tot=Object.values(save.best).reduce((a,b)=>a+b,0);
+ $('bestLine').textContent=tot?`مجموع أحسن نتائجك: ${tot} ⭐`:'لسه ما دخلتش ولا امتحان… يلا يا بطل!';}
+let toastTimer=null;
+function toast(msg,bad=false){const t=$('toast');t.textContent=msg;t.className=bad?'bad':'';t.style.display='block';
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2600);}
+
+function startGame(){
+ const bank=BANK[selLevel-1];
+ const qs=[...bank.qs].sort(()=>Math.random()-.5).slice(0,10).map(q=>{
+   const opts=q[2].map((t,i)=>({t,ok:i===q[3]})).sort(()=>Math.random()-.5);
+   return{subject:q[0],text:q[1],opts};});
+ G={level:selLevel,qs,idx:0,score:0,correct:0,strikes:0,papers:3,time:bank.time,playing:true,paused:false,
+    usedWhisper:false,usedDesk:false,deskBonus:false,locked:false,cheats:0};
+ $('menu').classList.add('hidden');$('endPanel').classList.add('hidden');
+ $('hud').style.display='flex';$('gameUI').style.display='block';
+ sfx.bell();toast('🔔 بدأ الامتحان! ممنوع الكلام… رسميًا 😉');showQ();
+}
+function showQ(){const q=G.qs[G.idx];G.usedWhisper=false;G.usedDesk=false;G.deskBonus=false;G.locked=false;
+ $('qSubject').textContent='📚 '+q.subject;$('qCheatInfo').textContent='';
+ $('qText').textContent=q.text;
+ $('answers').innerHTML=q.opts.map((o,i)=>`<button class="ans" data-i="${i}">${'أبجد'[i]}) ${o.t}</button>`).join('');
+ document.querySelectorAll('.ans').forEach(el=>el.onclick=()=>answer(+el.dataset.i,el));
+ updateCheats();updateHud();}
+function updateHud(){$('hScore').textContent='⭐ '+G.score;
+ $('hQ').textContent=`سؤال ${G.idx+1}/${G.qs.length}`;
+ $('hStrike').textContent=`⚠️ ${G.strikes}/3`;$('hStrike').className='chip'+(G.strikes>=2?' warn':'');
+ const m=Math.floor(Math.max(0,G.time)/60),s=Math.floor(Math.max(0,G.time)%60);
+ $('hTime').textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`;
+ $('hTime').className='chip'+(G.time<30?' warn':'');}
+function riskOf(base){return Math.min(95,Math.round(base*(0.35+attention*1.4)));}
+function updateCheats(){if(!G)return;
+ const set=(id,base,dis)=>{const el=$(id),r=riskOf(base);el.disabled=dis||G.locked;
+  el.style.filter=`saturate(${dis?.3:1})`;el.title='خطر الكشف '+r+'٪';
+  const sm=el.querySelector('small');if(sm)sm.dataset.risk=r;};
+ set('cheatWhisper',16,G.usedWhisper);set('cheatPaper',36,G.papers<=0);set('cheatDesk',52,G.usedDesk);
+ $('cheatWhisper').querySelector('small').textContent=G.usedWhisper?'استخدمته خلاص':`يشيل إجابتين غلط • خطر ${riskOf(16)}٪`;
+ $('paperCount').textContent=G.papers>0?`تكشف الصح — باقي ${G.papers} • خطر ${riskOf(36)}٪`:'خلصت البرشامات!';
+ $('cheatDesk').querySelector('small').textContent=G.usedDesk?'استخدمته خلاص':`الصح + نقطتين • خطر ${riskOf(52)}٪`;}
+function lean(dir){const p=people.player;if(!p)return;p.model.rotation.z=dir*.28;p.model.position.y=p.baseY-.06;
+ setTimeout(()=>{p.model.rotation.z=0;p.model.position.y=p.baseY;},900);}
+function cheat(kind){
+ if(!G||G.locked||G.paused)return;
+ const base={whisper:16,paper:36,desk:52}[kind],risk=riskOf(base);G.cheats++;
+ if(kind==='whisper'){sfx.whisper();lean(1);}else if(kind==='paper'){sfx.paper();lean(0);}else{sfx.scratch();lean(-1);}
+ const caught=Math.random()*100<risk;
+ if(caught){G.strikes++;sfx.caught();
+   if(kind==='paper')G.papers--;
+   if(kind==='whisper')G.usedWhisper=true;if(kind==='desk')G.usedDesk=true;
+   const msgs=['👁 المراقب شافك! «عينك في ورقتك يا ابني!»','👁 اتكشفت تاني! «آخر تحذير… هتنقل لجنة تانية!»','🚨 محضر غش! خلص الامتحان يا بطل.'];
+   toast(msgs[Math.min(2,G.strikes-1)],true);
+   if(people.proctor)playAnim(people.proctor,'wave');
+   updateHud();updateCheats();
+   if(G.strikes>=3)setTimeout(()=>endGame(false,'caught'),900);
+   return;}
+ const q=G.qs[G.idx],ansEls=[...document.querySelectorAll('.ans')];
+ if(kind==='whisper'){G.usedWhisper=true;let n=0;
+   ansEls.forEach((el,i)=>{if(!q.opts[i].ok&&n<2){el.classList.add('elim');el.disabled=true;n++;}});
+   toast('🤫 زميلك همسلك… شال إجابتين غلط');}
+ if(kind==='paper'){G.papers--;ansEls.forEach((el,i)=>{if(q.opts[i].ok)el.classList.add('hint');});
+   $('qCheatInfo').textContent='📄 البرشامة بتقول: الإجابة المميزة بالأصفر';toast('📄 فتحت البرشامة ومحدش شافك!');}
+ if(kind==='desk'){G.usedDesk=true;G.deskBonus=true;ansEls.forEach((el,i)=>{if(q.opts[i].ok)el.classList.add('hint');});
+   $('qCheatInfo').textContent='✍️ كتبتها على الديسك: الصح مميز + نقطتين لو جاوبت صح';toast('✍️ كتبت على الديسك وعدّت!');}
+ updateCheats();}
+function answer(i,el){if(!G||G.locked||G.paused)return;G.locked=true;const q=G.qs[G.idx];
+ document.querySelectorAll('.ans').forEach((e,j)=>{e.disabled=true;if(q.opts[j].ok)e.classList.add('right');});
+ if(q.opts[i].ok){G.correct++;let pts=10+(G.deskBonus?2:0);G.score+=pts;sfx.right();toast(`✅ صح! +${pts} نقطة`);}
+ else{el.classList.add('wrong');sfx.wrong();toast('❌ غلط! الإجابة الصح مميزة بالأخضر',true);}
+ updateHud();updateCheats();
+ setTimeout(()=>{if(!G||!G.playing)return;G.idx++;
+   if(G.idx>=G.qs.length)endGame(G.correct>=6,'done');else showQ();},1300);}
+function endGame(passed,why){if(!G||!G.playing)return;G.playing=false;
+ const timeBonus=passed?Math.floor(Math.max(0,G.time)/10):0;G.score+=timeBonus;
+ const prev=save.best[G.level]||0;if(G.score>prev)save.best[G.level]=G.score;
+ if(passed&&G.level>=save.unlocked&&save.unlocked<3)save.unlocked=G.level+1;
+ persist();sfx.bell();
+ $('hud').style.display='none';$('gameUI').style.display='none';
+ $('endEmoji').textContent=why==='caught'?'🚨':passed?'🎓':'📉';
+ $('endTitle').textContent=why==='caught'?'اتعملك محضر غش!':passed?'نجحت يا بطل! 🎉':'للأسف… رسبت';
+ $('endText').innerHTML=`جاوبت صح على <b>${G.correct} من ${G.qs.length}</b><br>نتيجتك: <b>${G.score} ⭐</b>${timeBonus?` (منها ${timeBonus} نقاط سرعة)`:''}<br>محاولات غش: ${G.cheats} • اتكشفت: ${G.strikes} مرة${passed&&G.level<3?'<br>🔓 اتفتح المستوى اللي بعده!':''}`;
+ $('endPanel').classList.remove('hidden');renderLevels();}
+
+/* أزرار */
+$('btnStart').onclick=()=>{sfx.click();startGame();};
+$('btnAgain').onclick=()=>{sfx.click();startGame();};
+$('btnMenu').onclick=()=>{$('endPanel').classList.add('hidden');$('menu').classList.remove('hidden');renderLevels();};
+$('btnHow').onclick=()=>$('howPanel').classList.remove('hidden');
+$('btnSettings').onclick=()=>{$('setSound').checked=save.sound;$('setQuality').value=save.quality;$('setCam').checked=save.cam;$('setPanel').classList.remove('hidden');};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).classList.add('hidden');sfx.click();});
+$('setSound').onchange=e=>{save.sound=e.target.checked;persist();};
+$('setCam').onchange=e=>{save.cam=e.target.checked;persist();};
+$('setQuality').onchange=e=>{save.quality=e.target.value;persist();applyQuality();};
+$('btnReset').onclick=()=>{save.unlocked=1;save.best={};persist();selLevel=1;renderLevels();toast('اتمسح التقدم، بداية جديدة!');};
+$('btnPause').onclick=()=>{if(G&&G.playing){G.paused=true;$('pausePanel').classList.remove('hidden');}};
+$('btnResume').onclick=()=>{if(G)G.paused=false;$('pausePanel').classList.add('hidden');};
+$('btnQuit').onclick=()=>{if(G)G.playing=false;$('pausePanel').classList.add('hidden');$('hud').style.display='none';$('gameUI').style.display='none';$('menu').classList.remove('hidden');renderLevels();};
+$('cheatWhisper').onclick=()=>cheat('whisper');
+$('cheatPaper').onclick=()=>cheat('paper');
+$('cheatDesk').onclick=()=>cheat('desk');
+
+/* زر التثبيت */
+const inApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+if(inApp)$('btnInstall').style.display='none';
+$('btnInstall').onclick=async()=>{sfx.click();
+ if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}
+ else location.href='apk/exam-hall-ar.apk';};
+
+/* الحجم والجودة */
+function applyQuality(){const dpr=save.quality==='low'?1:Math.min(devicePixelRatio||1,2);
+ renderer.setPixelRatio(dpr);renderer.shadowMap.enabled=save.quality!=='low';resize();}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
+ camera.fov=w<h?74:52;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);applyQuality();renderLevels();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* الحلقة */
+const clockT=new THREE.Clock();let cheatUiT=0;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),.1),t=clockT.elapsedTime;
+ mixers.forEach(m=>m.update(dt));
+ updateProctor(dt,t);
+ if(G&&G.playing&&!G.paused){G.time-=dt;if(G.time<=0){G.time=0;updateHud();endGame(G.correct>=6,'time');}
+   else if(Math.floor(G.time)!==loop._s){loop._s=Math.floor(G.time);updateHud();}}
+ cheatUiT+=dt;if(G&&G.playing&&cheatUiT>.35){cheatUiT=0;updateCheats();
+   const bar=$('eyeBar');bar.style.width=Math.round(attention*100)+'%';
+   bar.style.background=attention>.65?'#ef4444':attention>.35?'#facc15':'#4ade80';}
+ const sway=save.cam?Math.sin(t*.6)*.14:0;
+ const inGame=G&&G.playing;
+ const portrait=innerWidth<innerHeight;camera.position.set(PLAYER.x+(portrait?.55:.95)+sway,inGame?(portrait?3.15:2.45):2.9,PLAYER.z+(inGame?3.5:3.7));
+ camera.lookAt(PLAYER.x-.15,1.05,-4.8);
+ renderer.render(scene,camera);}
+loop();
+window.__exam={get G(){return G},get attention(){return attention},people,startGame,cheat,answer,ready};
+</script>
+</body>
+</html>
