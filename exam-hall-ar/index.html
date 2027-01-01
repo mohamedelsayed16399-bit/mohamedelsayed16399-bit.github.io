@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>لجنة الامتحان v10 — لعبة 3D</title>
+<title>لجنة الامتحان v11 — لعبة 3D</title>
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -61,7 +61,7 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
 .credits{font-size:11px;color:#7a8b7e;text-align:center;margin-top:10px}
 .big{font-size:52px;text-align:center;margin:4px}
 .result{text-align:center;font-size:17px;line-height:1.9}
-@media (max-height:500px){h1{font-size:25px}.card{padding:11px}.steps{display:none}#qText{font-size:16px;margin:2px 0 5px}.ans{padding:7px;font-size:15px}.cheat{padding:6px 2px;font-size:13px}.qcard{padding:7px 9px}.qmeta{display:none}}
+@media (max-height:500px){h1{font-size:25px}.card{padding:11px}.steps{display:none}#qText{font-size:14px;margin:1px 0 3px}.ans{padding:3px;font-size:13px;min-height:34px}.cheat{padding:3px 2px;font-size:12px;min-height:32px}.qcard{padding:5px 8px}.qmeta{display:none}}
 </style>
 </head>
 <body>
@@ -490,7 +490,7 @@ seats.forEach((st,i)=>{const isPlayer=(st.x===1.32&&st.z===-1.0);
   g.strokeStyle=isPlayer?'#b45309':'#2e7d4f';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
   g.fillStyle='#17301f';g.font='bold 38px Tahoma';g.textAlign='center';g.fillText(nm,w/2,50);});
  const card=new THREE.Mesh(new THREE.PlaneGeometry(.54,.155),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
- card.position.set(st.x,.88,st.z+.30);card.rotation.x=-.18;card.rotation.y=.45;scene.add(card);});
+ card.position.set(st.x,.80,st.z-.31);card.rotation.x=-.12;card.rotation.y=-.45;scene.add(card);});
 const PLAYER={x:1.32,z:-1.0};
 // مكتب المراقب
 const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
@@ -527,11 +527,11 @@ function loadPerson(key,file,x,z,ry,seated,animName,opt={}){
  return loadGLTF(file).then(g=>{if(!g)return null;
   const inner=cloneSkinned(g.scene);inner.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(inner);const h=box.max.y-box.min.y;
-  const target=(seated?1.72:1.74)*(opt.scale||1);const sc=target/h;inner.scale.setScalar(sc);
+  const target=(seated?1.62:1.74)*(opt.scale||1);const sc=target/h;inner.scale.setScalar(sc);
   const ctr=new THREE.Vector3();box.getCenter(ctr);inner.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
   const m=new THREE.Group();m.add(inner);
-  m.position.set(x,seated?-.30:0,z);m.rotation.y=ry;
-  inner.traverse(o=>{if(o.isMesh){o.castShadow=(key==='proctor'||key==='player');o.frustumCulled=false;
+  m.position.set(x,seated?-.36:0,z);m.rotation.y=ry;
+  inner.traverse(o=>{if(o.isMesh){o.castShadow=(key==='proctor'||key==='proctor2');o.frustumCulled=false;
    if(opt.tint&&o.material){o.material=o.material.clone();o.material.color=new THREE.Color(opt.tint);}}});
   scene.add(m);
   const mx=new THREE.AnimationMixer(inner);mixers.push(mx);
@@ -542,7 +542,8 @@ function loadPerson(key,file,x,z,ry,seated,animName,opt={}){
   if(actions[animName])actions[animName].play();else if(actions.idle)actions.idle.play();
   const bones={};inner.traverse(o=>{if(o.isBone)bones[o.name]=o;});
   if(opt.acc)addAccessory(bones,opt.acc,opt.accColor);
-  people[key]={model:m,actions,cur:animName,baseY:m.position.y,baseRy:ry,bones,seated,phase:Math.random()*6.28};
+  const rest={};for(const n in bones)rest[n]=bones[n].quaternion.clone();
+  people[key]={model:m,mixer:mx,actions,cur:animName,baseY:m.position.y,baseRy:ry,bones,rest,seated,phase:Math.random()*6.28};
   return people[key];
  });
 }
@@ -556,8 +557,8 @@ const ready=Promise.all([
   loadPerson('mate'+i,i%2?'student-boy.glb':'student-girl.glb',st.x,st.z+.55,Math.PI,true,'idle',
    {tint:TINTS[i%TINTS.length],scale:.94+(i%5)*.03,
     acc:['hat','band','cap','bow','glasses','hat','bow','cap','band','glasses','cap'][i%11],accColor:ACC_COLORS[i%ACC_COLORS.length]})),
- loadPerson('proctor','teacher-woman.glb',-2.85,-3.55,Math.PI,false,'idle'),
- loadPerson('proctor2','teacher-man.glb',2.85,2.6,Math.PI,false,'idle'),
+ loadPerson('proctor','teacher-woman.glb',-4.9,-4.05,Math.PI/2,false,'idle'),
+ loadPerson('proctor2','teacher-man.glb',5.35,2.35,-Math.PI/2,false,'idle'),
  loadPerson('supervisor','woman.glb',-5.75,-4.05,.35,false,'idle')
 ]);
 ready.then(()=>{if(people.proctor2)people.proctor2.model.visible=false;
@@ -571,24 +572,34 @@ const ring=new THREE.Mesh(new THREE.RingGeometry(.72,.88,40),new THREE.MeshBasic
 ring.rotation.x=-Math.PI/2;ring.position.set(PLAYER.x,.035,PLAYER.z+.3);scene.add(ring);
 
 /* المراقب: دورية ونظر */
-const WAYPOINTS=[[-2.85,-3.55],[0,-3.6],[3.4,-3.6],[-2.85,-3.6],[-2.85,2.6],[0,2.6],[0,-3.6],[2.85,-3.6],[2.85,2.6],[-5.6,2.6],[-5.6,-3.6],[5.6,-3.6],[5.6,1.2]];
+const WAYPOINTS=[[-4.9,-4.05],[0,-4.05],[4.9,-4.05],[5.35,-2.2],[5.35,0.2],[5.35,2.35],[2.6,2.55],[0,2.55],[-2.6,2.55],[-5.35,2.35],[-5.35,0.2],[-5.35,-2.2]];
 let attention=0,waveT=0,anyWalking=false;
-const agents=[{key:'proctor',wp:0,state:'pause',t:.5,active:true,seed:0},
-              {key:'proctor2',wp:8,state:'pause',t:.6,active:false,seed:2.6}];
-function setProctors(level){agents[0].active=level!==2;agents[1].active=level>=2;
- agents.forEach(a=>{const p=people[a.key];if(p)p.model.visible=a.active;});}
+const agents=[{key:'proctor',wp:1,state:'walk',t:0,active:true,seed:0},
+              {key:'proctor2',wp:7,state:'walk',t:0,active:false,seed:2.6}];
+function setProctors(level){const want=[level!==2,level>=2];
+ agents.forEach((a,i)=>{const p=people[a.key];if(!p)return;
+  if(want[i]&&!a.active){a.active=true;a.state='enter';p.model.visible=true;
+   p.model.position.set(6.15,0,4.3);p.model.rotation.y=-Math.PI/2;}
+  else if(!want[i]&&a.active){a.state='exit';}
+  else if(want[i]){a.active=true;p.model.visible=true;}});}
 function updateProctor(dt,t){
  attention=0;anyWalking=false;if(waveT>0)waveT-=dt;
  for(const a of agents){const p=people[a.key];if(!p||!a.active)continue;const m=p.model;
-  if(waveT>0)playAnim(p,'wave');
+  if(waveT>0&&a.state!=='enter'&&a.state!=='exit')playAnim(p,'wave');
   else if(a.state==='pause'){a.t-=dt;playAnim(p,'idle');
-    m.rotation.y=p.baseRy+Math.sin(t*.55+a.seed)*.85;
+    const targetRy=p.baseRy+Math.sin(t*.55+a.seed)*.7;let diff=targetRy-m.rotation.y;
+    while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;m.rotation.y+=diff*Math.min(1,dt*2.2);
     if(a.t<=0){a.state='walk';a.wp=(a.wp+1)%WAYPOINTS.length;}
-  }else{anyWalking=true;const[tx,tz]=WAYPOINTS[a.wp],dx=tx-m.position.x,dz=tz-m.position.z,d=Math.hypot(dx,dz);
-    if(d<.15){a.state='pause';a.t=.8+Math.random()*1.1;p.baseRy=m.rotation.y;}
-    else{playAnim(p,'walk');const sp=1.4*dt;m.position.x+=dx/d*sp;m.position.z+=dz/d*sp;
+  }else{anyWalking=true;
+    const target=a.state==='enter'?[5.35,2.35]:a.state==='exit'?[6.15,4.3]:WAYPOINTS[a.wp];
+    const[tx,tz]=target,dx=tx-m.position.x,dz=tz-m.position.z,d=Math.hypot(dx,dz);
+    if(d<.16){
+      if(a.state==='enter'){a.state='walk';a.wp=7;}
+      else if(a.state==='exit'){a.active=false;a.state='pause';m.visible=false;}
+      else{a.state='pause';a.t=.7+Math.random()*.9;p.baseRy=m.rotation.y;}
+    }else{playAnim(p,'walk');const sp=Math.min(d,1.05*dt);m.position.x+=dx/d*sp;m.position.z+=dz/d*sp;
       const targetRy=Math.atan2(dx,dz);let diff=targetRy-m.rotation.y;
-      while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;m.rotation.y+=diff*Math.min(1,dt*6);}}
+      while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;m.rotation.y+=diff*Math.min(1,dt*3.2);}}
   const dx=PLAYER.x-m.position.x,dz=(PLAYER.z+.6)-m.position.z,dist=Math.hypot(dx,dz);
   const facing=Math.atan2(dx,dz);let fd=Math.abs(facing-m.rotation.y);
   while(fd>Math.PI)fd=Math.PI*2-fd;
@@ -600,25 +611,26 @@ function updateProctor(dt,t){
 /* طبقة حياة: كتابة وتنفس والتفات فوق حركات Idle الخفيفة */
 const _e=new THREE.Euler(),_q=new THREE.Quaternion();
 function addRot(bone,x,y,z){if(!bone)return;_q.setFromEuler(_e.set(x,y,z));bone.quaternion.multiply(_q);}
+function setRot(p,name,x,y,z){const bone=p.bones[name];if(!bone||!p.rest[name])return;
+ _q.setFromEuler(_e.set(x,y,z));bone.quaternion.copy(p.rest[name]).multiply(_q);}
 function updateLife(t){
  for(const k in people){const p=people[k],b=p.bones;if(!b)continue;const ph=p.phase;
   if(p.seated){
-   // وضعية جلوس حقيقية: فخذ أفقي وساق عمودية وذراعان على الديسك
-   addRot(b.LUpLeg,-1.45,0,.06);addRot(b.RUpLeg,-1.45,0,-.06);
-   addRot(b.LLeg,1.42,0,0);addRot(b.RLeg,1.42,0,0);
-   addRot(b.LFoot,-.1,0,0);addRot(b.RFoot,-.1,0,0);
-   addRot(b.LArm,-.55,0,-.95);addRot(b.RArm,-.7,0,.55);
-   addRot(b.LForeArm,-.75,0,0);
-   const write=Math.sin(t*7+ph)*.5+Math.sin(t*11.3+ph*2)*.5;      // إيد بتكتب
-   addRot(b.RForeArm,write*.16,0,write*.10);
-   addRot(b.RArm,write*.05,0,0);
-   addRot(b.Chest,.10+Math.sin(t*1.6+ph)*.035,Math.sin(t*.9+ph)*.03,0); // انحناء وتنفس
-   const glance=Math.sin(t*.45+ph*3);                              // التفات دوري
-   addRot(b.Head,.22+Math.sin(t*1.6+ph)*.04,glance>.86?.55:glance<-.86?-.55:Math.sin(t*.8+ph)*.08,0);
-   p.model.position.y=p.baseY+Math.sin(t*1.6+ph)*.008;            // تنفس
+   // v11: وضعية جلوس ثابتة من وضع الراحة كل إطار — لا تراكم دوران، فخذ أفقي وساق عمودية وقدم على الأرض
+   setRot(p,'LUpLeg',-1.70,0,.05);setRot(p,'RUpLeg',-1.70,0,-.05);
+   setRot(p,'LLeg',1.68,0,0);setRot(p,'RLeg',1.68,0,0);
+   setRot(p,'LFoot',.12,0,0);setRot(p,'RFoot',.12,0,0);
+   setRot(p,'Hips',.06,0,0);setRot(p,'Spine',.05,0,0);
+   const write=Math.sin(t*7+ph)*.5+Math.sin(t*11.3+ph*2)*.5;
+   setRot(p,'LArm',-1.22,0,-.18);setRot(p,'RArm',-1.30+write*.05,0,.12);
+   setRot(p,'LForeArm',-.18,0,0);setRot(p,'RForeArm',-.28+write*.16,0,write*.10);
+   setRot(p,'Chest',.10+Math.sin(t*1.6+ph)*.03,Math.sin(t*.9+ph)*.03,0);
+   const glance=Math.sin(t*.45+ph*3);
+   setRot(p,'Head',.13+Math.sin(t*1.6+ph)*.04,glance>.86?.5:glance<-.86?-.5:Math.sin(t*.8+ph)*.08,0);
+   p.model.position.y=p.baseY; // ثابت تمامًا: لا وميض رجلين ولا قصّ مع الديسك
    if(k==='player'&&reactT>0){const r=Math.sin(Math.min(1,(1.15-reactT)/1.15)*Math.PI);
-    if(reactKind==='right'){addRot(b.RArm,-2.4*r,0,1.2*r);addRot(b.LArm,-2.4*r,0,-1.2*r);addRot(b.Head,-.35*r,0,0);}
-    else if(reactKind==='wrong'){addRot(b.Head,.45*r,Math.sin(t*22)*.28*r,0);addRot(b.Chest,.3*r,0,0);}}
+    if(reactKind==='right'){setRot(p,'RArm',-1.30-1.1*r,0,.12+1.0*r);setRot(p,'LArm',-1.22-1.1*r,0,-.18-1.0*r);setRot(p,'Head',.13-.5*r,0,0);}
+    else if(reactKind==='wrong'){setRot(p,'Head',.13+.35*r,Math.sin(t*22)*.28*r,0);setRot(p,'Chest',.10+.22*r,0,0);}}
   }else if((k==='proctor'||k==='proctor2')&&agents.some(a=>a.key===k&&a.active&&a.state==='pause')){
    addRot(b.Head,Math.sin(t*.7+ph)*.06,Math.sin(t*.55+ph)*.35,0);
    addRot(b.Chest,0,Math.sin(t*.55+ph)*.10,0);
@@ -867,7 +879,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 /* الحلقة */
 const clockT=new THREE.Clock();let cheatUiT=0,fpsAcc=0,fpsN=0,autoDegraded=0,frameN=0,lastTickSec=-1,heartT=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),.25),t=clockT.elapsedTime;
- frameN++;mixers.forEach((m,i)=>{if(i<3||frameN%2===0)m.update(dt*(i<3?1:2));});if(reactT>0)reactT-=dt;
+ frameN++;for(const k in people){const pp=people[k];if(!pp.seated&&pp.mixer)pp.mixer.update(dt);} // القاعدون بلا خلاط: وضعية ثابتة لا تومضif(reactT>0)reactT-=dt;
  dust.rotation.y=t*.008;dust.position.y=Math.sin(t*.25)*.06;
  const now=new Date(),mins=now.getMinutes()+now.getSeconds()/60;
  minHand.rotation.z=-mins/60*Math.PI*2;hourHand.rotation.z=-((now.getHours()%12)+mins/60)/12*Math.PI*2;
@@ -888,8 +900,8 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),
    bar.style.background=attention>.65?'#ef4444':attention>.35?'#facc15':'#4ade80';}
  const sway=(save.cam&&!REDUCED)?Math.sin(t*.6)*.12:0;
  const portrait=innerWidth<innerHeight;
- if(portrait){camera.position.set(4.55+sway,2.05,3.55);camera.lookAt(-1.75,1.0,-2.1);}
- else{camera.position.set(5.9+sway,1.95,2.0);camera.lookAt(-1.7,1.0,-1.6);}
+ if(portrait){camera.position.set(-3.85+sway,1.62,-3.95);camera.lookAt(1.25,.78,.15);}
+ else{camera.position.set(-5.25+sway,1.78,-3.85);camera.lookAt(.85,.8,0);}
  renderer.render(scene,camera);}
 loop();
 window.__exam={get G(){return G},get save(){return save},showStory,EVENTS,INTRO,get attention(){return attention},get proctorState(){return agents.map(a=>a.key+':'+(a.active?a.state:'off')+'/wp'+a.wp).join(' ')+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready,agents,setProctors,BANK};
