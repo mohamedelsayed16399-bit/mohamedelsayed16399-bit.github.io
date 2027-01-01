@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>لجنة الامتحان v11 — لعبة 3D</title>
+<title>لجنة الامتحان v13 — لعبة 3D</title>
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -29,7 +29,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .level small{display:block;font-weight:400;color:#5b7263;font-size:12px;margin-top:3px}
 .level.sel{border-color:#16a34a;background:#e7f3e4}
 .level.locked{opacity:.45}
-#hud{position:fixed;top:0;right:0;left:0;z-index:6;display:none;justify-content:center;gap:3px;padding:4px;pointer-events:none;flex-wrap:nowrap}
+#hud{position:fixed;top:0;right:0;left:0;z-index:6;display:none;justify-content:center;align-items:center;gap:3px;padding:4px;pointer-events:none;flex-wrap:nowrap}
 .chip{background:rgba(6,40,24,.85);border:1px solid rgba(255,255,255,.3);padding:2px 5px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
 .chip.warn{background:#b91c1c}
 #eyeWrap{width:34px;flex:none;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;align-self:center}
@@ -59,9 +59,16 @@ body.bigfont #qText{font-size:20px}body.bigfont .ans{font-size:17px;min-height:5
 label.set{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid #e3ead9;font-size:16px;font-weight:700}
 select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
 .credits{font-size:11px;color:#7a8b7e;text-align:center;margin-top:10px}
-.big{font-size:52px;text-align:center;margin:4px}
+.big{font-size:40px;text-align:center;margin:4px}
 .result{text-align:center;font-size:17px;line-height:1.9}
-@media (max-height:500px){h1{font-size:25px}.card{padding:11px}.steps{display:none}#qText{font-size:14px;margin:1px 0 3px}.ans{padding:3px;font-size:13px;min-height:34px}.cheat{padding:3px 2px;font-size:12px;min-height:32px}.qcard{padding:5px 8px}.qmeta{display:none}}
+.look{margin:4px 0 10px;background:#f2f8ee;border:1px solid #cfe3c8;border-radius:14px;padding:8px}
+.look h2{margin:0 0 6px;font-size:16px;color:#14532d;text-align:center}
+.look .lrow{display:flex;gap:6px;align-items:center;margin-top:6px}
+.look .lab{flex:0 0 52px;font-size:13px;font-weight:800;color:#33513d}
+.look button{flex:1;padding:9px 4px;font-size:14px;min-height:44px;background:#fff;border:2px solid #cfe3c8;color:#17301f}
+.look button.sel{border-color:#16a34a;background:#dcfce7}
+#btnPause{min-width:44px;min-height:44px;font-size:16px}
+@media (max-height:500px){h1{font-size:25px}.card{padding:11px}.steps{display:none}#qText{font-size:13px;margin:1px 0 3px}.ans{padding:3px;font-size:13px;min-height:44px}.cheat{padding:3px 2px;font-size:12px;min-height:44px}.qcard{padding:5px 8px}.qmeta{display:none}}
 </style>
 </head>
 <body>
@@ -81,8 +88,8 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
     <h1>لجنة الامتحان</h1>
     <p class="sub">جاوب صح… ولو عرفت تغش من غير ما المراقب يشوفك، دي شطارة تانية خالص 😏</p>
     <button class="btn-install" id="btnInstall">📲 ثبّت اللعبة على موبايلك</button>
-    <div class="steps"><span>١ اختار المستوى</span><span>٢ جاوب ١٠ أسئلة</span><span>٣ راقب عين المراقب</span></div>
     <div class="levels" id="levels"></div>
+    <div class="look" id="lookBox" aria-label="اختيار الشخصية والمظهر والمقعد"></div>
     <button class="btn-main" id="btnStart">▶ ابدأ الامتحان</button>
     <button class="btn-ghost hidden" id="btnResumeSaved" style="width:100%;margin-top:9px;background:#fef3c7;color:#92400e"></button>
     <div class="row" style="margin-top:9px">
@@ -91,7 +98,7 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
     </div>
     <p class="sub" id="bestLine" style="margin-top:10px"></p>
     <p class="sub" id="storyLine" style="margin-top:-6px;color:#b45309;font-weight:700"></p>
-    <p class="credits">حكاية لجنة حية بشخصيات لها أسماء ومواقف واختيارات تغيّر نهايتك — ١٨٠ سؤالًا، أستاذة منى في الابتدائي وأستاذ حسام في الإعدادي والاثنان في الثانوي ومشرفة الدور أستاذة سلوى واقفة عند السبورة. شخصيات استوديو الأنيميشن مولّدة بـ Tripo وMeshy من مراجع أصلية. لعبة أصلية، أوفلاين، بلا لعب جماعي أو مايك.</p>
+    <p class="credits">حكاية لجنة حية بشخصيات لها أسماء ومواقف واختيارات تغيّر نهايتك — ٢١٦ سؤالًا، واختار شخصيتك ومظهرك ومقعدك قبل ما تبدأ، أستاذة منى في الابتدائي وأستاذ حسام في الإعدادي والاثنان في الثانوي ومشرفة الدور أستاذة سلوى واقفة عند السبورة. شخصيات استوديو الأنيميشن مولّدة بـ Tripo وMeshy من مراجع أصلية. لعبة أصلية، أوفلاين، بلا لعب جماعي أو مايك.</p>
   </div>
 </div>
 
@@ -104,7 +111,8 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
   📄 <b>برشامة:</b> تكشف الإجابة الصح — خطر متوسط، ٣ مرات بس.<br>
   ✍️ <b>كتابة على الديسك:</b> تكشف الصح وتزود نقطتين لو جاوبت صح — خطر عالي!<br>
   ⚠️ لو اتكشفت ٣ مرات: محضر غش وخلص الامتحان.<br>
-  ⏱ خلّص قبل الوقت ما يخلص عشان تاخد نقاط سرعة.</p>
+  ⏱ خلّص قبل الوقت ما يخلص عشان تاخد نقاط سرعة.<br>
+  🪑 من القائمة اختار شخصيتك ومظهرك ومقعدك: المقعد القدام خطر كشفه أعلى، والورا أأمن شوية.</p>
   <button class="btn-main" data-close="howPanel">فهمت، يلا بينا</button>
 </div></div>
 
@@ -144,7 +152,7 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
 
 <div id="gameUI"><div class="qcard">
   <div class="qmeta"><span id="qSubject"></span><span id="qCheatInfo"></span></div>
-  <div id="qText"></div>
+  <div id="qText" aria-live="polite"></div>
   <div class="answers" id="answers"></div>
   <div class="cheats">
     <button class="cheat" id="cheatWhisper" style="background:#0284c7">🤫 همس <small></small></button>
@@ -159,17 +167,37 @@ import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 const $=id=>document.getElementById(id);
 let save;try{save=JSON.parse(localStorage.getItem('examHallSave')||'{}')}catch(e){save={}}
-if(!save||typeof save!=='object')save={};
+if(!save||typeof save!=='object'||Array.isArray(save))save={};
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const _str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const _num=(v,lo,hi)=>{v=+v;return Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):lo;};
+function cleanProgress(pr){if(!pr||typeof pr!=='object'||Array.isArray(pr))return undefined;
+ if(!(pr.level>=1&&pr.level<=3)||!Array.isArray(pr.qs)||pr.qs.length!==10)return undefined;
+ const qs=[];for(const q of pr.qs){if(!q||typeof q!=='object'||!Array.isArray(q.opts)||q.opts.length!==4)return undefined;
+  const opts=q.opts.map(o=>({t:_str(o&&o.t,120),ok:!!(o&&o.ok)}));
+  if(opts.filter(o=>o.ok).length!==1||!_str(q.text,200)||opts.some(o=>!o.t))return undefined;
+  qs.push({subject:_str(q.subject,40)||'عام',text:_str(q.text,200),opts});}
+ const log=Array.isArray(pr.log)?pr.log.slice(-10).filter(l=>l&&typeof l==='object')
+  .map(l=>({subject:_str(l.subject,40),text:_str(l.text,200),ok:!!l.ok,correct:_str(l.correct,120)})):[];
+ return{level:pr.level|0,idx:_num(pr.idx,0,9),score:_num(pr.score,0,9999),correct:_num(pr.correct,0,10),
+  strikes:_num(pr.strikes,0,2),papers:_num(pr.papers,0,3),time:_num(pr.time,1,600),cheats:_num(pr.cheats,0,99),
+  streak:_num(pr.streak,0,10),bestStreak:_num(pr.bestStreak,0,10),shield:!!pr.shield,
+  eventsDone:Array.isArray(pr.eventsDone)?pr.eventsDone.filter(x=>x===3||x===7):[],qs,log};}
 save={unlocked:Math.min(3,Math.max(1,save.unlocked|0||1)),
- best:(save.best&&typeof save.best==='object'&&!Array.isArray(save.best))?save.best:{},
+ best:(()=>{const b=(save.best&&typeof save.best==='object'&&!Array.isArray(save.best))?save.best:{},o={};
+  [1,2,3].forEach(k=>{const v=_num(b[k],0,9999);if(v>0)o[k]=v;});return o;})(),
+ look:(()=>{const l=(save.look&&typeof save.look==='object'&&!Array.isArray(save.look))?save.look:{};
+  return{char:l.char==='girl'?'girl':'boy',tint:_num(l.tint,0,4),
+   acc:['none','glasses','bow','band'].includes(l.acc)?l.acc:'none',
+   seat:['front','mid','back'].includes(l.seat)?l.seat:'mid'};})(),
  sound:save.sound!==false,quality:save.quality==='low'?'low':'high',cam:save.cam!==false,
- seen:Array.isArray(save.seen)?save.seen.filter(x=>typeof x==='string').slice(-200):[],
+ seen:Array.isArray(save.seen)?save.seen.filter(x=>typeof x==='string'&&x.length<200).slice(-200):[],
  font:save.font==='big'?'big':'normal',
  story:(()=>{const st=(save.story&&typeof save.story==='object'&&!Array.isArray(save.story))?save.story:{};
   const num=v=>Math.max(0,Math.min(999,v|0||0));
   return{friend:num(st.friend),helped:num(st.helped),ignored:num(st.ignored),honest:num(st.honest),caught:num(st.caught),
    titles:Array.isArray(st.titles)?[...new Set(st.titles.filter(x=>typeof x==='string'&&x.length<40))].slice(0,12):[]};})(),
- progress:(save.progress&&Array.isArray(save.progress.qs)&&save.progress.qs.length===10&&save.progress.idx>=0&&save.progress.idx<10&&save.progress.level>=1&&save.progress.level<=3)?save.progress:undefined};
+ progress:cleanProgress(save.progress)};
 const persist=()=>localStorage.setItem('examHallSave',JSON.stringify(save));
 
 /* ---------- الأسئلة ---------- */
@@ -311,6 +339,43 @@ BANK[2].qs.push(
 ['ثقافة عامة','سنة انتهاء الحرب العالمية الثانية؟',['١٩٤٣','١٩٤٥','١٩٤٧','١٩٥٠'],1],
 ['ثقافة عامة','أطول جسر معلق مشهور في أمريكا؟',['برج لندن','جسر البوابة الذهبية','جسر بروكلين','جسر البوسفور'],1],
 ['ثقافة عامة','مؤسس علم الاجتماع في «المقدمة»؟',['الغزالي','ابن خلدون','ابن سينا','الفارابي'],1]);
+
+/* بنك v13 الإضافي: ٣٦ سؤالًا فوق ١٨٠ = ٢١٦ (٧٢/مستوى) */
+BANK[0].qs.push(
+['رياضيات','٥ × ٩ = ؟',['٤٠','٤٥','٥٠','٣٥'],1],['رياضيات','٣٦ ÷ ٦ = ؟',['٥','٦','٧','٨'],1],
+['رياضيات','ضعف العدد ١٤؟',['٢٤','٢٨','٣٢','١٨'],1],['عربي','جمع كلمة «ولد»؟',['ولدان','أولاد','ولدات','وُلد'],1],
+['عربي','ضد كلمة «سريع»؟',['عاجل','بطيء','قوي','خفيف'],1],['عربي','«أنت» ضمير؟',['غائب','مخاطب','متكلم','إشارة'],1],
+['علوم','الحيوان اللي بيغير لونه؟',['الأرنب','الحرباء','السلحفاة','البطة'],1],
+['علوم','الشجرة بتشرب الماء بإيه؟',['الورق','الجذور','الثمار','الزهور'],1],
+['علوم','كام أسبوع في الشهر تقريبًا؟',['٢','٤','٦','٨'],1],
+['ثقافة عامة','عاصمة إيطاليا؟',['مدريد','روما','باريس','لندن'],1],
+['ثقافة عامة','كام لون أساسي في علم مصر؟',['٢','٣','٤','٥'],1],
+['ثقافة عامة','أكبر كوكب قريب من الأرض؟',['المريخ','الزهرة','عطارد','زحل'],1]);
+BANK[1].qs.push(
+['رياضيات','قيمة ٢⁶ = ؟',['٣٢','٦٤','١٢٨','١٦'],1],['رياضيات','مساحة دائرة نصف قطرها ٧ تقريبًا (ط≈٢٢/٧)؟',['٤٤','١٥٤','٧٧','٣٠٨'],1],
+['رياضيات','حل المعادلة ٢س − ٤ = ١٠؟',['٥','٧','٦','٨'],1],
+['عربي','«لم ينجحْ الكسولُ» — الفاعل؟',['ينجح','الكسول','لم','محذوف'],1],
+['عربي','مرادف «حزين»؟',['سعيد','كئيب','نشيط','هادئ'],1],
+['عربي','جمع «طالبة» جمع مؤنث سالم؟',['طالبات','طوالب','طالبون','طلبة'],0],
+['علوم','الوحدة الأساسية للوراثة؟',['الخلية','الجين','النواة','البروتين'],1],
+['علوم','أي كوكب يسمى الكوكب الأحمر؟',['الزهرة','المريخ','المشتري','عطارد'],1],
+['علوم','انكسار الضوء بيحصل لما يعدي من؟',['مرآة','وسط لوسط مختلف','حائط','ظل'],1],
+['ثقافة عامة','مين قائد معركة عين جالوت؟',['صلاح الدين','قطز','عمرو بن العاص','بيبرس'],1],
+['ثقافة عامة','عاصمة المغرب؟',['الدار البيضاء','الرباط','مراكش','فاس'],1],
+['ثقافة عامة','أطول نهر في آسيا؟',['الجانج','اليانجتسي','الفرات','الميكونج'],1]);
+BANK[2].qs.push(
+['رياضيات','مشتقة هـ^س بالنسبة لـ س؟',['هـ^س','س هـ^س','هـ^(س−١)','١/س'],0],
+['رياضيات','مجموع متتابعة هندسية ١+٢+٤+٨؟',['١٣','١٥','١٦','١٤'],1],
+['رياضيات','احتمال ظهور ٦ في رمية نرد واحدة؟',['نصف','سدس','ثلث','ربع'],1],
+['عربي','«جاء الطلابُ كلُّهم» — كلهم؟',['بدل','توكيد معنوي','نعت','حال'],1],
+['عربي','صاحب «البخلاء»؟',['ابن المقفع','الجاحظ','أبو العلاء','ابن خلدون'],1],
+['عربي','أسلوب «لا تتأخرْ»؟',['نفي','نهي','استفهام','تعجب'],1],
+['علوم','العدد الذري للأكسجين؟',['٦','٨','١٦','٤'],1],
+['علوم','أي غاز مسؤول عن الاحتباس الحراري أساسًا؟',['الأكسجين','ثاني أكسيد الكربون','النيتروجين','الأرجون'],1],
+['علوم','وحدة قياس التردد؟',['الوات','الهرتز','الأوم','الجول'],1],
+['ثقافة عامة','سنة إعلان قيام الأمم المتحدة؟',['١٩٤٣','١٩٤٥','١٩٤٨','١٩٥٠'],1],
+['ثقافة عامة','أكبر دولة عربية مساحة؟',['السعودية','الجزائر','السودان','ليبيا'],1],
+['ثقافة عامة','مؤسس علم البصريات في «المناظر»؟',['ابن سينا','ابن الهيثم','الخوارزمي','الرازي'],1]);
 
 /* ---------- الصوت ---------- */
 let AC=null;
@@ -484,14 +549,18 @@ function desk(x,z){const g=new THREE.Group();
 const COLS=[-3.95,-1.32,1.32,3.95],ROWS=[-3.0,-1.0,1.0];
 const seats=[];ROWS.forEach(z=>COLS.forEach(x=>{desk(x,z);seats.push({x,z});}));
 const MATE_NAMES=['سارة','كريم','نور','عمر','مريم','يوسف','هنا','آدم','ليلى','حسن','فريدة','أنت'];
-seats.forEach((st,i)=>{const isPlayer=(st.x===1.32&&st.z===-1.0);
+const SEAT_POS={front:[1.32,-3.0],mid:[1.32,-1.0],back:[1.32,1.0]};
+const SEAT_RISK={front:1.15,mid:1,back:.85};
+const PLAYER={x:SEAT_POS[save.look.seat][0],z:SEAT_POS[save.look.seat][1]};
+const seatCards=[];
+seats.forEach((st,i)=>{const isPlayer=(st.x===PLAYER.x&&st.z===PLAYER.z);
  const nm=isPlayer?'أنت ⭐':MATE_NAMES[i%MATE_NAMES.length];
  const tex=canvasTex(256,72,(g,w,h)=>{g.fillStyle=isPlayer?'#fef3c7':'#ffffff';g.fillRect(0,0,w,h);
   g.strokeStyle=isPlayer?'#b45309':'#2e7d4f';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
   g.fillStyle='#17301f';g.font='bold 38px Tahoma';g.textAlign='center';g.fillText(nm,w/2,50);});
  const card=new THREE.Mesh(new THREE.PlaneGeometry(.54,.155),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
- card.position.set(st.x,.80,st.z-.31);card.rotation.x=-.12;card.rotation.y=.38;scene.add(card);});
-const PLAYER={x:1.32,z:-1.0};
+ card.position.set(st.x,.80,st.z-.31);card.rotation.x=-.12;card.rotation.y=.38;scene.add(card);
+ seatCards.push({x:st.x,z:st.z,card,isPlayer});});
 // مكتب المراقب
 const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
 
@@ -544,25 +613,30 @@ function loadPerson(key,file,x,z,ry,seated,animName,opt={}){
   if(seated&&bones.Head)bones.Head.scale.setScalar(.92);
   if(opt.acc)addAccessory(bones,opt.acc,opt.accColor);
   const rest={};for(const n in bones)rest[n]=bones[n].quaternion.clone();
-  people[key]={model:m,mixer:mx,actions,cur:animName,baseY:m.position.y,baseRy:ry,bones,rest,seated,phase:Math.random()*6.28};
+  people[key]={model:m,mixer:mx,actions,cur:animName,baseY:m.position.y,baseRy:ry,bones,rest,seated,phase:Math.random()*6.28,file};
   return people[key];
  });
 }
 function playAnim(p,name){if(!p||!p.actions[name]||p.cur===name)return;
  const old=p.actions[p.cur];p.actions[name].reset().fadeIn(.25).play();if(old)old.fadeOut(.25);p.cur=name;}
 // كل الديسكات الـ١٢ مليانة: لاعب + ١١ زميلًا بتنويع لون/حجم/توقيت
-const TINTS=[0xffffff,0xf7eee6,0xeaf0f7,0xf8ecec,0xeaf3e6,0xf8f1e2,0xefeaf6,0xe7f3f1,0xfbeedd,0xeeeef8,0xfdeeee,0xe8f5eb];
+const TINTS=[0xffffff,0xe8f0fe,0xfde8e8,0xe6f4ea,0xfff4d6,0xf3e8fd,0xe0f2f1,0xfce4ec,0xe8eaf6,0xf1f8e9,0xfff3e0,0xe3f2fd];
+const LOOK_TINTS=[0xffffff,0xdbeafe,0xdcfce7,0xfce7f3,0xfef3c7];
+const LOOK_ACC_COLORS=[0x2563eb,0x2563eb,0x16a34a,0xdb2777,0xd97706];
+const lookFile=()=>save.look.char==='girl'?'student-girl.glb':'student-boy.glb';
+const lookOpt=()=>({tint:LOOK_TINTS[save.look.tint],acc:save.look.acc==='none'?null:save.look.acc,accColor:LOOK_ACC_COLORS[save.look.tint]});
 const ready=Promise.all([
- loadPerson('player','student-boy.glb',PLAYER.x,PLAYER.z+.55,Math.PI,true,'idle'),
+ loadPerson('player',lookFile(),PLAYER.x,PLAYER.z+.55,Math.PI,true,'idle',lookOpt()),
  ...seats.filter(st=>!(st.x===PLAYER.x&&st.z===PLAYER.z)).map((st,i)=>
   loadPerson('mate'+i,i%2?'student-boy.glb':'student-girl.glb',st.x,st.z+.55,Math.PI,true,'idle',
-   {tint:TINTS[i%TINTS.length],scale:.97+(i%4)*.02,
-    acc:[null,'bow',null,'glasses',null,'bow',null,null,'glasses',null,'bow'][i%11],accColor:ACC_COLORS[i%ACC_COLORS.length]})),
+   {tint:TINTS[i%TINTS.length],scale:.94+(i%5)*.025,
+    acc:[null,'glasses','bow',null,'band','glasses',null,'bow',null,'band','glasses'][i%11],accColor:ACC_COLORS[i%ACC_COLORS.length]})),
  loadPerson('proctor','teacher-woman.glb',-4.9,-4.05,Math.PI/2,false,'idle'),
  loadPerson('proctor2','teacher-man.glb',5.35,2.35,-Math.PI/2,false,'idle'),
  loadPerson('supervisor','woman.glb',-3.55,-4.12,.25,false,'idle')
 ]);
 ready.then(()=>{if(people.proctor2)people.proctor2.model.visible=false;
+ enforceSeat();if(people.player&&people.player.file!==lookFile())applyLookModel();
  const lc=$('loadChip');if(lc)lc.style.display='none';
  // أداء A16: تجميد مصفوفات الثوابت (فصل/ديسكات/زينة) فلا تُحسب كل إطار
  const peopleSet=new Set(Object.values(people).map(p=>p.model));
@@ -658,6 +732,41 @@ let toastTimer=null;
 function toast(msg,bad=false){const t=$('toast');t.textContent=msg;t.className=bad?'bad':'';t.style.display='block';
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2600);}
 
+/* ---------- اختيار الشخصية والمظهر والمقعد ---------- */
+let lookBusy=false;
+async function applyLookModel(){if(lookBusy||!people.player)return;lookBusy=true;
+ const old=people.player;scene.remove(old.model);
+ const mi=mixers.indexOf(old.mixer);if(mi>=0)mixers.splice(mi,1);delete people.player;
+ try{await loadPerson('player',lookFile(),PLAYER.x,PLAYER.z+.55,Math.PI,true,'idle',lookOpt());}catch(e){}
+ lookBusy=false;}
+function enforceSeat(){const p=people.player;if(!p)return;
+ if(Math.abs(p.model.position.x-PLAYER.x)<.01&&Math.abs(p.model.position.z-(PLAYER.z+.55))<.01)return;
+ const mate=Object.entries(people).find(([k,v])=>k.startsWith('mate')&&v.seated&&
+  Math.abs(v.model.position.x-PLAYER.x)<.01&&Math.abs(v.model.position.z-(PLAYER.z+.55))<.01);
+ const ox=p.model.position.x,oz=p.model.position.z;
+ p.model.position.set(PLAYER.x,p.baseY,PLAYER.z+.55);
+ if(mate)mate[1].model.position.set(ox,mate[1].baseY,oz);}
+function applySeat(seat){if(!SEAT_POS[seat])return;save.look.seat=seat;persist();
+ const[tx,tz]=SEAT_POS[seat];
+ const pCard=seatCards.find(c=>c.isPlayer),tCard=seatCards.find(c=>c.x===tx&&c.z===tz&&!c.isPlayer);
+ if(pCard&&tCard){const px=pCard.card.position.x,pz=pCard.card.position.z;
+  pCard.card.position.set(tCard.card.position.x,.80,tCard.card.position.z);
+  tCard.card.position.set(px,.80,pz);
+  pCard.x=tx;pCard.z=tz;tCard.x=px;tCard.z=pz+.31;}
+ PLAYER.x=tx;PLAYER.z=tz;ring.position.set(PLAYER.x,.035,PLAYER.z+.3);
+ enforceSeat();renderLook();}
+function renderLook(){const box=$('lookBox');if(!box)return;const L=save.look;
+ const btn=(act,val,label,sel)=>`<button data-look="${act}" data-val="${val}" class="${sel?'sel':''}" aria-pressed="${!!sel}">${label}</button>`;
+ box.innerHTML='<h2>🎒 اختار شخصيتك ومظهرك ومقعدك</h2>'
+ +'<div class="lrow"><span class="lab">الشخصية</span>'+btn('char','boy','🧒 ولد',L.char==='boy')+btn('char','girl','👧 بنت',L.char==='girl')+'</div>'
+ +'<div class="lrow"><span class="lab">المظهر</span>'+btn('acc','none','بدون',L.acc==='none')+btn('acc','glasses','👓 نظارة',L.acc==='glasses')+btn('acc','bow','🎀 فيونكة',L.acc==='bow')+btn('acc','band','🎽 شريط',L.acc==='band')+'</div>'
+ +'<div class="lrow"><span class="lab">لون اللبس</span>'+['أبيض','أزرق','أخضر','وردي','أصفر'].map((n,i)=>btn('tint',i,n,L.tint===i)).join('')+'</div>'
+ +'<div class="lrow"><span class="lab">المقعد</span>'+btn('seat','front','قدام ⚠️',L.seat==='front')+btn('seat','mid','وسط',L.seat==='mid')+btn('seat','back','ورا 🛡️',L.seat==='back')+'</div>';
+ box.querySelectorAll('[data-look]').forEach(el=>el.onclick=()=>{const act=el.dataset.look,val=el.dataset.val;sfx.click();
+  if(act==='seat'){applySeat(val);toast(val==='front'?'🪑 قعدت قدام: خطر الكشف أعلى شوية':val==='back'?'🪑 قعدت ورا: أأمن شوية من عين المراقب':'🪑 قعدت في الوسط');return;}
+  if(act==='tint')save.look.tint=+val;else save.look[act]=val;
+  persist();renderLook();applyLookModel();});}
+
 /* ---------- حكاية اللجنة: شخصيات ومواقف واختيارات ---------- */
 const PROCTOR_NAME={1:'أستاذة منى',2:'أستاذ حسام',3:'أستاذة منى وأستاذ حسام'};
 const INTRO={1:[['🎬','أستاذة سلوى (مشرفة الدور)','صباح الخير يا بطل! دي أول لجنة في حياتك… الابتدائي. أستاذة منى هتراقب عليكم، وقلبها طيب بس عينها صقر.'],
@@ -748,7 +857,7 @@ function updateHud(){$('hScore').textContent='⭐ '+G.score;
  const m=Math.floor(Math.max(0,G.time)/60),s=Math.floor(Math.max(0,G.time)%60);
  $('hTime').textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`;
  $('hTime').className='chip'+(G.time<30?' warn':'');}
-function riskOf(base){const r=Math.min(95,Math.round(base*(0.35+attention*1.4)));return (G&&G.shield)?Math.max(2,Math.round(r/2)):r;}
+function riskOf(base){const r=Math.min(95,Math.round(base*(0.35+attention*1.4)*(SEAT_RISK[save.look.seat]||1)));return (G&&G.shield)?Math.max(2,Math.round(r/2)):r;}
 function updateCheats(){if(!G)return;
  const set=(id,base,dis)=>{const el=$(id),r=riskOf(base);el.disabled=dis||G.locked;
   el.style.filter=`saturate(${dis?.3:1})`;el.title='خطر الكشف '+r+'٪';
@@ -816,9 +925,9 @@ function endGame(passed,why){if(!G||!G.playing)return;G.playing=false;delete sav
  const pct=Math.round(G.correct/G.qs.length*100);
  const grade=why==='caught'?'محضر غش':pct>=90?'امتياز 🏆':pct>=80?'جيد جدًا 🌟':pct>=70?'جيد 👍':pct>=60?'مقبول ✅':'راسب 📉';
  const bySub={};(G.log||[]).forEach(l=>{bySub[l.subject]=bySub[l.subject]||[0,0];bySub[l.subject][1]++;if(l.ok)bySub[l.subject][0]++;});
- const subLine=Object.entries(bySub).map(([k,v])=>`${k} ${v[0]}/${v[1]}`).join(' • ');
+ const subLine=Object.entries(bySub).map(([k,v])=>`${esc(k)} ${v[0]}/${v[1]}`).join(' • ');
  const wrong=(G.log||[]).filter(l=>!l.ok);
- $('endText').innerHTML=`التقدير: <b>${grade}</b> (${pct}٪)<br>جاوبت صح على <b>${G.correct} من ${G.qs.length}</b><br>نتيجتك: <b>${G.score} ⭐</b>${timeBonus?` (منها ${timeBonus} نقاط سرعة)`:''}<br>أطول سلسلة صح: ${G.bestStreak||0} 🔥<br>محاولات غش: ${G.cheats} • اتكشفت: ${G.strikes} مرة${subLine?'<br><span style="font-size:14px">'+subLine+'</span>':''}${passed&&G.level<3?'<br>🔓 اتفتح المستوى اللي بعده!':''}${wrong.length?'<br><span style="display:block;text-align:right;font-size:14px;line-height:1.7;margin-top:8px"><b>راجع أخطاءك:</b><br>'+wrong.map(l=>'❌ '+l.text+' ← الصح: <b>'+l.correct+'</b>').join('<br>')+'</span>':''}<br><span style="display:block;font-size:15px;line-height:1.8;margin-top:8px">📖 <b>نهاية الحكاية:</b> ${epilogue(passed,why)}</span>${newTitles.length?'<br>🏅 لقب جديد: <b>'+newTitles.join(' • ')+'</b>':''}`;
+ $('endText').innerHTML=`التقدير: <b>${grade}</b> (${pct}٪)<br>جاوبت صح على <b>${G.correct} من ${G.qs.length}</b><br>نتيجتك: <b>${G.score} ⭐</b>${timeBonus?` (منها ${timeBonus} نقاط سرعة)`:''}<br>أطول سلسلة صح: ${G.bestStreak||0} 🔥<br>محاولات غش: ${G.cheats} • اتكشفت: ${G.strikes} مرة${subLine?'<br><span style="font-size:14px">'+subLine+'</span>':''}${passed&&G.level<3?'<br>🔓 اتفتح المستوى اللي بعده!':''}${wrong.length?'<br><span style="display:block;text-align:right;font-size:14px;line-height:1.7;margin-top:8px"><b>راجع أخطاءك:</b><br>'+wrong.map(l=>'❌ '+esc(l.text)+' ← الصح: <b>'+esc(l.correct)+'</b>').join('<br>')+'</span>':''}<br><span style="display:block;font-size:15px;line-height:1.8;margin-top:8px">📖 <b>نهاية الحكاية:</b> ${epilogue(passed,why)}</span>${newTitles.length?'<br>🏅 لقب جديد: <b>'+newTitles.join(' • ')+'</b>':''}`;
  $('endPanel').classList.remove('hidden');renderLevels();}
 
 function epilogue(passed,why){const st=save.story;
@@ -845,8 +954,14 @@ $('setCam').onchange=e=>{save.cam=e.target.checked;persist();};
 $('setQuality').onchange=e=>{save.quality=e.target.value;persist();applyQuality();};
 $('setFont').onchange=e=>{save.font=e.target.value==='big'?'big':'normal';document.body.classList.toggle('bigfont',save.font==='big');persist();};
 document.body.classList.toggle('bigfont',save.font==='big');
-addEventListener('keydown',e=>{if(!G||!G.playing)return;
- if(e.key==='Escape'&&!G.paused){$('btnPause').click();return;}
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){let closed=false;
+  ['howPanel','setPanel'].forEach(id=>{if(!$(''+id).classList.contains('hidden')){$(id).classList.add('hidden');closed=true;}});
+  if(closed)return;
+  if(G&&G.playing&&G.paused){$('btnResume').click();return;}
+  if(G&&G.playing&&!G.paused){$('btnPause').click();return;}
+  return;}
+ if(!G||!G.playing)return;
  const i=['1','2','3','4'].indexOf(e.key);if(i>=0&&!G.paused&&!G.locked){const el=document.querySelectorAll('.ans')[i];if(el&&!el.disabled)el.click();}});
 $('btnReset').onclick=()=>{save.unlocked=1;save.best={};persist();selLevel=1;renderLevels();toast('اتمسح تقدم المستويات، وألقاب حكايتك محفوظة!');};
 $('btnPause').onclick=()=>{if(G&&G.playing){G.paused=true;$('pausePanel').classList.remove('hidden');}};
@@ -874,7 +989,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.
  // إزاحة المشهد لأعلى: اللوحة تحت، فالشخصيات والسبورة في الجزء الظاهر فوقها
  if(w<h)camera.setViewOffset(w,h,0,Math.round(h*.055),w,h);else camera.clearViewOffset();
  camera.updateProjectionMatrix();}
-addEventListener('resize',resize);applyQuality();renderLevels();
+addEventListener('resize',resize);applyQuality();renderLevels();renderLook();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* الحلقة */
@@ -901,11 +1016,11 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),
    bar.style.background=attention>.65?'#ef4444':attention>.35?'#facc15':'#4ade80';}
  const sway=(save.cam&&!REDUCED)?Math.sin(t*.6)*.12:0;
  const portrait=innerWidth<innerHeight;
- if(portrait){camera.position.set(5.9+sway,2.75,5.12);camera.lookAt(-.9,1.0,-2.35);}
- else{camera.position.set(6.25+sway,2.5,4.95);camera.lookAt(-.8,.98,-2.1);}
+ if(portrait){camera.position.set(6.05+sway,2.95,5.15);camera.lookAt(-1.3,.92,-2.45);}
+ else{camera.position.set(6.55+sway,2.75,5.25);camera.lookAt(-.9,.95,-2.2);}
  renderer.render(scene,camera);}
 loop();
-window.__exam={get G(){return G},get save(){return save},showStory,EVENTS,INTRO,get attention(){return attention},get proctorState(){return agents.map(a=>a.key+':'+(a.active?a.state:'off')+'/wp'+a.wp).join(' ')+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready,agents,setProctors,BANK,camera,scene,board};
+window.__exam={get G(){return G},get save(){return save},get PLAYER(){return PLAYER},applySeat,renderLook,showStory,EVENTS,INTRO,get attention(){return attention},get proctorState(){return agents.map(a=>a.key+':'+(a.active?a.state:'off')+'/wp'+a.wp).join(' ')+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready,agents,setProctors,BANK,camera,scene,board};
 </script>
 </body>
 </html>
