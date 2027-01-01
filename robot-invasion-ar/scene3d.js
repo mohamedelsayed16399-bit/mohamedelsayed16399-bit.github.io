@@ -256,10 +256,14 @@ function buildCity(){
  var bs=(typeof buildings!=='undefined'&&buildings)||[];
  var winMat=new THREE.MeshBasicMaterial({color:0xffd98a});
  bs.slice(0,130).forEach(function(b,bi){
-   var h=4.2+Math.max(0,Math.min(1,((b.ht||40)-26)/48))*7.8,w=b.w*SC,d=b.h*SC; /* v23: مبنى ٤٫٢–١٢م قدام بطل ١٫٧٢م */ /* بصمة بصرية = بصمة التصادم بالضبط: لا شخصية تحت مبنى */
+   var h=12+Math.max(0,Math.min(1,((b.ht||40)-26)/48))*12,w=b.w*SC,d=b.h*SC; /* v32: مبنى ١٢–٢٤م (٤–٨ أدوار) قدام بطل ١٫٧م */
    var wallMat=makeFacadeMats()[bi%8].clone();
+   if(wallMat.map){wallMat.map=wallMat.map.clone();wallMat.map.wrapT=THREE.RepeatWrapping;wallMat.map.repeat.set(1,Math.max(1,Math.round(h/3)/5));wallMat.map.needsUpdate=true;}
+   if(wallMat.emissiveMap){wallMat.emissiveMap=wallMat.emissiveMap.clone();wallMat.emissiveMap.wrapT=THREE.RepeatWrapping;wallMat.emissiveMap.repeat.set(1,Math.max(1,Math.round(h/3)/5));wallMat.emissiveMap.needsUpdate=true;}
    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);
    m.position.set(X(b.x+b.w/2),h/2,Z(b.y+b.h/2));m.castShadow=true;m.receiveShadow=true;cityGroup.add(m);cityGroup.userData.occluders.push(m);
+   var door=box(1.15,2.2,.14,mat(0x3a2a1c,.85,.05),m.position.x,1.1,m.position.z+d/2+.05,cityGroup);door.castShadow=false;
+   box(1.7,.14,.7,mat(0xb8a888,.95,0),m.position.x,.07,m.position.z+d/2+.4,cityGroup).castShadow=false;
    var roofM=box(w*1.04,.14,d*1.04,mat(0x6b4a3a,.9,.05),m.position.x,h+.07,m.position.z,cityGroup);cityGroup.userData.occluders.push(roofM);
    // v24: سور سطح وخزان مياه وتكييفات وهوائي بنقطة حمراء وامضة
    box(w*1.02,.34,.12,mat(0x9a7d5f,.9,0),m.position.x,h+.28,m.position.z+d/2,cityGroup);
@@ -320,12 +324,14 @@ function buildCity(){
  for(var pi2=0;pi2<12;pi2++){var pa2=pi2/12*Math.PI*2;
    decor('planter',Math.cos(pa2)*61.5,Math.sin(pa2)*61.5,2.6,pa2,cityGroup);}
 }
-var HERO_CHARS={'hero-woman':'ست المقاومة','hero-farmer':'الفلاح','hero-keeper':'عامل المزلقان'};
-function heroChoice(){try{var c=localStorage.getItem('robotHeroChar');return HERO_CHARS[c]?c:'hero-woman'}catch(e){return 'hero-woman'}}
+var HERO_CHARS={'anim-man':'راجل','anim-woman':'ست','anim-boy':'شاب','anim-girl':'بنت','hero-woman':'ست المقاومة','hero-farmer':'الفلاح','hero-keeper':'عامل المزلقان'};
+function heroLook(){try{return JSON.parse(localStorage.getItem('robotHeroLook')||'{}')}catch(e){return{}}}
+function heroChoice(){try{var c=localStorage.getItem('robotHeroChar');return HERO_CHARS[c]?c:'anim-man'}catch(e){return 'anim-man'}}
 function heroAccent(){try{return localStorage.getItem('robotHeroAccent')||'#38bdf8'}catch(e){return '#38bdf8'}}
 function buildHero(){
  if(hero&&scene)scene.remove(hero);
- heroActor=makeActor(heroChoice(),{height:1.72,
+ var lk=heroLook();
+ heroActor=makeActor(heroChoice(),{height:1.70,tint:{'*':lk.skin||'#ffffff'},
    anims:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},
    makeFigure(0x0f7a5c,0xffd166,false));
  hero=heroActor.g;
@@ -457,11 +463,11 @@ function tick(now){
    if(heroActor.fallback)animateFigure(heroActor.fallback,t,Math.max(spd,.12));
    heroActor.setAnim(spd>.55?'run':(spd>.08?'walk':'idle'));heroActor.update(dt);
    var portrait=innerHeight>innerWidth;
-   var back=portrait?21:17,up=portrait?16.5:13;
+   var back=portrait?12.5:11,up=portrait?7.5:6.5;
    var want=new THREE.Vector3(px,up,pz+back*.82);
    if(camera.position.distanceTo(want)>40)camera.position.copy(want);
    else camera.position.lerp(want,1-Math.pow(0.001,dt));
-   camera.lookAt(px,0.9,pz-1.5);
+   camera.lookAt(px,1.25,pz-2.2);
    if(shakeT>0){shakeT-=dt;camera.position.x+=(Math.random()-.5)*shakeT*.9;camera.position.y+=(Math.random()-.5)*shakeT*.6;}
    /* تلاشي أي مبنى بين الكاميرا والبطل: لا شخصية مختفية تحت/خلف مبنى */
    if(cityGroup&&cityGroup.userData.occluders){
@@ -473,7 +479,7 @@ function tick(now){
      cityGroup.userData.occluders.forEach(function(m){
        var fade=!!hitSet[m.uuid];
        if(m.userData.faded!==fade){m.userData.faded=fade;
-         m.material.transparent=fade;m.material.opacity=fade?0.22:1;m.material.needsUpdate=true;
+         m.material.transparent=fade;m.material.opacity=fade?0.10:1;m.material.depthWrite=!fade;m.material.needsUpdate=true;
          m.castShadow=!fade;}
      });
    }
@@ -613,5 +619,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get pixelRatio(){return renderer?renderer.getPixelRatio():null},get shadows(){return renderer?renderer.shadowMap.enabled:null},get stars(){return stars?stars.visible:null},applyQuality3D:applyQuality3D,setHero:function(){if(scene)buildHero()},heroChoice:heroChoice,get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length,civReady:civPool.filter(function(r){return r.ready}).length,fxActive:fxParts.filter(function(p){return p.m.visible}).length,blinkers:blinkers.length}}};
+window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get pixelRatio(){return renderer?renderer.getPixelRatio():null},get shadows(){return renderer?renderer.shadowMap.enabled:null},get stars(){return stars?stars.visible:null},applyQuality3D:applyQuality3D,setHero:function(){if(scene)buildHero()},heroChoice:heroChoice,get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{heroH:1.70,heroChoice:heroChoice(),heroLook:heroLook(),buildingH:cityGroup?cityGroup.children.filter(function(o){return o.geometry&&o.geometry.parameters&&o.geometry.parameters.height>=12&&o.geometry.parameters.height<=24}).map(function(o){return o.geometry.parameters.height}).slice(0,5):[],hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length,civReady:civPool.filter(function(r){return r.ready}).length,fxActive:fxParts.filter(function(p){return p.m.visible}).length,blinkers:blinkers.length}}};
 })();

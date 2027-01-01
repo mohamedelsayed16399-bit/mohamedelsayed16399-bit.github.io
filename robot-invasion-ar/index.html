@@ -378,6 +378,7 @@ body.hc #wafaLine,body.hc #duodecaLine{background:#000;border:2px solid #ffff00;
   <p class="sub">استيقظ <b>العقل المركزي</b> وسيطر على روبوتات مدينة «نور» ودرونزها. أنت قائد المقاومة الأخير: تسلل، اخترق، عطّل بالنبضات الكهرومغناطيسية، حرّر القطاعات وأنقذ الأهالي — لكن احذر: العقل يتعلم من أسلوبك ويغيّر تكتيكه!</p>
   <button class="btn" id="apkBtn">📲 ثبّت التطبيق على موبايلك</button>
   <div class="steps123" aria-label="خطوات اللعب"><div><b>١</b>حرّك بالعصا وأنقذ الأهالي من الأقفاص</div><div><b>٢</b>أطلق واخترق وعطّل بالنبضة</div><div><b>٣</b>حرّر القطاعات وواجه العقل المركزي</div></div>
+  <button class="btn alt" id="heroChooserBtn">🧑 اختر شخصيتك وشكلها</button>
   <button class="btn" id="continueBtn">▶ أكمل المقاومة</button>
   <button class="btn warn" id="newBtn">🆕 مقاومة جديدة</button>
   <button class="btn alt" id="storyBtn">📖 القصة والمهام</button>
@@ -436,7 +437,7 @@ body.hc #wafaLine,body.hc #duodecaLine{background:#000;border:2px solid #ffff00;
   <h1 style="font-size:27px">⚙ الإعدادات</h1>
   <div class="card">
     <div class="row"><span>🧑 شخصية البطل (Meshy — ألوان طبيعية)</span><span class="heroPick" id="heroPick">
-<button data-hero="hero-woman">ست المقاومة</button><button data-hero="hero-farmer">الفلاح</button><button data-hero="hero-keeper">عامل المزلقان</button></span></div>
+<button data-hero="anim-man">راجل</button><button data-hero="anim-woman">ست</button><button data-hero="anim-boy">شاب</button><button data-hero="anim-girl">بنت</button><button data-hero="hero-woman">ست المقاومة</button><button data-hero="hero-farmer">الفلاح</button><button data-hero="hero-keeper">عامل المزلقان</button></span></div>
 <div class="row"><span>🎨 لون هالة البطل وطلقاته</span><span class="accentPick" id="accentPick">
 <button data-accent="#38bdf8" style="background:#38bdf8" aria-label="سماوي"></button><button data-accent="#f472b6" style="background:#f472b6" aria-label="وردي"></button><button data-accent="#4ade80" style="background:#4ade80" aria-label="أخضر"></button><button data-accent="#fbbf24" style="background:#fbbf24" aria-label="ذهبي"></button></span></div>
 <div class="row"><span>الصعوبة</span><select id="diffSel" class="sortSel"><option value="0">سهلة</option><option value="1">متوسطة</option><option value="2">صعبة</option></select></div>
@@ -2795,7 +2796,7 @@ function showPanel(id){
 function refreshMenu(){
  $('continueBtn').style.display=S.started&&(S.chapter>0||S.kills>0||S.ending)?'block':'none';
  $('continueBtn').textContent=S.ending?'▶ العب مجددًا بعد النهاية':'▶ أكمل المقاومة — '+(CHAPTERS[S.chapter]?CHAPTERS[S.chapter].t:'');
- $('menuInfo').textContent='النسخة المطورة v31: «مدينة الوفاء» أربع محطات بعد «مدينة الأمانة» بمشهد منارة وقارب متحرك ولقب، قدرة عاشرة «جذور النور»، العقل يقرأ إيقاعك الاثني عشري الأطول (سلاح+عشر قدرات+سلاح ختامي) ويحذّرك وكسره +٣٦٠ خردة — فوق مدينة الأمانة وإيقاع أحد عشري ومدينة 3D حية ونهاية سرية «فجر نور» — روبوتات معطلة: '+S.kills+' — أهالٍ منقذون: '+S.rescued+' — رفقاء: '+(S.allies||0)+'/٣ — قطاعات: '+S.sectorsFree.filter(Boolean).length+'/٤ — الصعوبة: '+DIFF[S.diff].label;
+ $('menuInfo').textContent='النسخة المطورة v32: شخصية ١٫٧م قدام مباني ١٢–٢٤م وشاشة اختيار شخصية وشكلها من أول فتح — فوق v31: «مدينة الوفاء» أربع محطات بعد «مدينة الأمانة» بمشهد منارة وقارب متحرك ولقب، قدرة عاشرة «جذور النور»، العقل يقرأ إيقاعك الاثني عشري الأطول (سلاح+عشر قدرات+سلاح ختامي) ويحذّرك وكسره +٣٦٠ خردة — فوق مدينة الأمانة وإيقاع أحد عشري ومدينة 3D حية ونهاية سرية «فجر نور» — روبوتات معطلة: '+S.kills+' — أهالٍ منقذون: '+S.rescued+' — رفقاء: '+(S.allies||0)+'/٣ — قطاعات: '+S.sectorsFree.filter(Boolean).length+'/٤ — الصعوبة: '+DIFF[S.diff].label;
  const installed=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://');
  $('apkBtn').style.display=installed?'none':'block';
 }
@@ -5344,6 +5345,53 @@ window.__deferred3d=window.__deferred3d||{state:'مؤجل حتى أول رسم',
  document.querySelectorAll('#heroPick button').forEach(function(b){b.onclick=function(){localStorage.setItem('robotHeroChar',b.dataset.hero);mark();if(window.__scene3d&&window.__scene3d.setHero)window.__scene3d.setHero();}});
  document.querySelectorAll('#accentPick button').forEach(function(b){b.onclick=function(){localStorage.setItem('robotHeroAccent',b.dataset.accent);mark();if(window.__scene3d&&window.__scene3d.setHero)window.__scene3d.setHero();}});
  mark();})();
+</script>
+
+<div id="heroChooser" style="display:none;position:fixed;inset:0;z-index:99995;background:rgba(6,10,24,.88);overflow:auto;padding:18px 14px calc(18px + env(safe-area-inset-bottom));direction:rtl">
+ <div style="max-width:520px;margin:auto;background:#101a33;border:2px solid #38bdf8;border-radius:20px;padding:18px;color:#fff;font-family:system-ui">
+  <h1 style="font-size:25px;margin:0 0 6px">🧑 اختر شخصيتك وشكلها</h1>
+  <p style="opacity:.85;margin:0 0 14px">اختيارك بيتحفظ وبيظهر في اللعب، وتقدر تغيّره أي وقت من القائمة.</p>
+  <b>الشخصية</b>
+  <div id="hcChars" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px"></div>
+  <b>لون البشرة</b>
+  <div id="hcSkin" style="display:flex;gap:10px;margin:8px 0 16px;flex-wrap:wrap"></div>
+  <b>لون اللبس والهالة</b>
+  <div id="hcCloth" style="display:flex;gap:10px;margin:8px 0 18px;flex-wrap:wrap"></div>
+  <button id="hcDone" style="width:100%;min-height:56px;font-size:20px;font-weight:900;border:0;border-radius:14px;background:linear-gradient(180deg,#4ade80,#22c55e);color:#06280f">تمام، دي شخصيتي ▶</button>
+ </div>
+</div>
+<script>
+(function(){
+ var CHARS=[['anim-man','👨 راجل'],['anim-woman','🧕 ست'],['anim-boy','🧑 شاب'],['anim-girl','👧 بنت'],['hero-woman','🦸‍♀️ ست المقاومة'],['hero-farmer','👨‍🌾 الفلاح'],['hero-keeper','🧑‍✈️ عامل المزلقان']];
+ var SKINS=[['#ffffff','#e8b088','طبيعي'],['#f7d7b8','#f2c9a0','فاتح'],['#e8b088','#c68642','مصري'],['#c68642','#8d5524','قمحي'],['#9c6a44','#6b4226','غامق']];
+ var CLOTH=[['#38bdf8','سماوي'],['#f472b6','وردي'],['#4ade80','أخضر'],['#fbbf24','ذهبي'],['#a78bfa','بنفسجي'],['#f87171','أحمر']];
+ function look(){try{return JSON.parse(localStorage.getItem('robotHeroLook')||'{}')}catch(e){return{}}}
+ function apply(){if(window.__scene3d&&window.__scene3d.setHero)window.__scene3d.setHero();}
+ function mark(){
+  var c=localStorage.getItem('robotHeroChar')||'anim-man',lk=look(),a=localStorage.getItem('robotHeroAccent')||'#38bdf8';
+  document.querySelectorAll('#hcChars button').forEach(function(b){b.style.outline=b.dataset.v===c?'3px solid #4ade80':'2px solid rgba(255,255,255,.25)'});
+  document.querySelectorAll('#hcSkin button').forEach(function(b){b.style.outline=b.dataset.v===(lk.skin||'#ffffff')?'3px solid #4ade80':'2px solid rgba(255,255,255,.35)'});
+  document.querySelectorAll('#hcCloth button').forEach(function(b){b.style.outline=b.dataset.v===a?'3px solid #fff':'2px solid rgba(255,255,255,.35)'});
+ }
+ var cc=document.getElementById('hcChars');
+ CHARS.forEach(function(x){var b=document.createElement('button');b.dataset.v=x[0];b.textContent=x[1];
+  b.style.cssText='min-height:54px;font-size:17px;font-weight:800;border-radius:14px;border:0;background:#1c2b4d;color:#fff';
+  b.onclick=function(){localStorage.setItem('robotHeroChar',x[0]);mark();apply();};cc.appendChild(b);});
+ var sc=document.getElementById('hcSkin');
+ SKINS.forEach(function(x){var b=document.createElement('button');b.dataset.v=x[0];b.title=x[2];b.setAttribute('aria-label','بشرة '+x[2]);
+  b.style.cssText='width:52px;height:52px;border-radius:50%;border:0;background:'+x[1];
+  b.onclick=function(){var lk=look();lk.skin=x[0];localStorage.setItem('robotHeroLook',JSON.stringify(lk));mark();apply();};sc.appendChild(b);});
+ var kc=document.getElementById('hcCloth');
+ CLOTH.forEach(function(x){var b=document.createElement('button');b.dataset.v=x[0];b.title=x[1];b.setAttribute('aria-label','لبس '+x[1]);
+  b.style.cssText='width:52px;height:52px;border-radius:14px;border:0;background:'+x[0];
+  b.onclick=function(){localStorage.setItem('robotHeroAccent',x[0]);var lk=look();lk.cloth=x[0];localStorage.setItem('robotHeroLook',JSON.stringify(lk));mark();apply();};kc.appendChild(b);});
+ var box=document.getElementById('heroChooser');
+ document.getElementById('hcDone').onclick=function(){localStorage.setItem('robotHeroChosen','1');box.style.display='none';apply();};
+ var openBtn=document.getElementById('heroChooserBtn');
+ if(openBtn)openBtn.onclick=function(){box.style.display='block';mark();};
+ if(!localStorage.getItem('robotHeroChosen'))box.style.display='block';
+ mark();
+})();
 </script>
 </body>
 </html>
