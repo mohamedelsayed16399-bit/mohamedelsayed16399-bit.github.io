@@ -1,6 +1,6 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v36-ruby-city';
+const CACHE = 'heart-counter-v37-close-camera';
 const ASSETS = [
   './',
   'index.html',
@@ -14,7 +14,11 @@ const ASSETS = [
   'meshy-people/grandma.glb',
   'meshy-people/farmer.glb',
   'meshy-people/woman.glb',
-  'meshy-people/keeper.glb'
+  'meshy-people/keeper.glb',
+  'meshy-people/student-boy.glb',
+  'meshy-people/student-girl.glb',
+  'meshy-people/teacher-man.glb',
+  'meshy-people/teacher-woman.glb'
 ];
 
 self.addEventListener('install', event => {
