@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>حلبة الأعلام — حرب الكرات</title>
+<meta name="description" content="لعبة عربية أصلية: كرات دول بأعلامها داخل حلبة دائرية، روابط حياة تتقطع بعبور المنافسين، توقّع الفائز وبطولة وإحصائيات محفوظة.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07332e">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#04211d;color:#fff8e7;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;background:radial-gradient(120% 90% at 50% 0%,#0a4a3f 0%,#06332c 45%,#031a17 100%)}
+#app{max-width:560px;margin:0 auto;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px}
+.logo{font-size:34px;line-height:1}
+h1{margin:0;font-size:26px;letter-spacing:.2px}
+h1 .gold{color:#f2c14e}
+.sub{margin:2px 0 0;color:#bfe3d8;font-size:13px}
+#btnInstall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;padding:14px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd76a,#f0a832);color:#3a2403;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(240,168,50,.35)}
+#btnInstall:active{transform:translateY(1px)}
+#btnInstall[hidden]{display:none}
+.card{background:rgba(255,248,231,.06);border:1px solid rgba(242,193,78,.35);border-radius:18px;padding:12px;margin-top:12px}
+.card h2{margin:0 0 8px;font-size:16px;color:#ffd76a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1.5px solid rgba(255,248,231,.35);background:rgba(0,0,0,.25);color:#fff8e7;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer}
+.chip.on{border-color:#f2c14e;background:rgba(242,193,78,.22);font-weight:700}
+.chip:disabled{opacity:.35}
+select,input[type=range]{accent-color:#f2c14e}
+select{background:#0a3d34;color:#fff8e7;border:1px solid rgba(242,193,78,.5);border-radius:10px;padding:8px;font-size:15px}
+#arenaWrap{position:relative;margin-top:12px}
+canvas{display:block;width:100%;border-radius:20px;background:radial-gradient(90% 90% at 50% 45%,#0b4f42,#04211d 75%);border:1px solid rgba(242,193,78,.45);touch-action:none}
+#hud{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{background:rgba(0,0,0,.35);border:1px solid rgba(255,248,231,.25);border-radius:999px;padding:6px 12px;font-size:13.5px}
+.pill b{color:#ffd76a}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{border:0;border-radius:16px;padding:15px 10px;font-size:16.5px;font-weight:800;cursor:pointer}
+.btn-main{background:linear-gradient(180deg,#2fd08c,#159a63);color:#03251a}
+.btn-alt{background:rgba(255,248,231,.12);color:#fff8e7;border:1px solid rgba(255,248,231,.35)}
+.btn:active{transform:translateY(1px)}
+#feed{min-height:44px;font-size:14.5px;line-height:1.55;color:#e8f6f0}
+#feed .elim{color:#ffb3a7;font-weight:700}
+#feed .win{color:#ffd76a;font-weight:800;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid rgba(255,248,231,.14);text-align:right}
+th{color:#ffd76a}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
+.hint{font-size:12.5px;color:#9fd0c2;line-height:1.6}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#0a3d34;border:1px solid #f2c14e;color:#fff8e7;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media (orientation:landscape) and (max-height:500px){
+ #app{max-width:980px}
+ #layout{display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:14px;align-items:start}
+ h1{font-size:21px}.logo{font-size:26px}
+ #btnInstall{padding:10px;font-size:15px}
+ canvas{width:min(100%,calc(100dvh - 205px));margin:0 auto}
+ .card{padding:9px;margin-top:9px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <div class="logo">🏟️</div>
+  <div>
+   <h1>حلبة <span class="gold">الأعلام</span></h1>
+   <p class="sub">كرات الدول تتصارع داخل الحلبة… اقطع روابط خصمك وابقَ الأخير!</p>
+  </div>
+ </header>
+ <button id="btnInstall">⬇️ ثبّت اللعبة APK على موبايلك</button>
+
+ <div id="layout">
+  <div>
+   <div id="arenaWrap"><canvas id="cv" width="640" height="640"></canvas></div>
+   <div id="hud">
+    <span class="pill">🟢 الباقي: <b id="hudAlive">—</b></span>
+    <span class="pill">🎯 توقعك: <b id="hudPick">لسه</b></span>
+    <span class="pill">⭐ نقاط التوقع: <b id="hudPts">0</b></span>
+    <span class="pill" id="hudTourn" hidden>🏆 <b id="hudTournTxt"></b></span>
+   </div>
+   <div class="controls">
+    <button class="btn btn-main" id="btnStart">▶️ ابدأ المعركة</button>
+    <button class="btn btn-alt" id="btnPause">⏸️ إيقاف</button>
+    <button class="btn btn-alt" id="btnAgain">🔄 جولة جديدة</button>
+    <button class="btn btn-alt" id="btnSound">🔊 الصوت: شغال</button>
+   </div>
+  </div>
+
+  <div>
+   <section class="card">
+    <h2>١) اختار الدول المتنافسة</h2>
+    <div class="row" style="margin-bottom:9px">
+     <label>عدد الكرات:
+      <select id="selCount">
+       <option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option>
+      </select>
+     </label>
+     <button class="chip" id="btnRandom">🎲 اختيار عشوائي</button>
+    </div>
+    <div class="row" id="countryChips"></div>
+    <p class="hint">دوس على دولة لتفعيلها أو إلغائها. لازم العدد المختار يساوي عدد الكرات.</p>
+   </section>
+
+   <section class="card">
+    <h2>٢) توقّع الفائز قبل البدء</h2>
+    <div class="row" id="pickChips"></div>
+    <p class="hint">توقع صح = +١٠٠ نقطة، ولو كرتك وصلت للنهائي وخسرت = +٢٥. النقاط محفوظة على جهازك.</p>
+   </section>
+
+   <section class="card">
+    <h2>٣) إعدادات المعركة</h2>
+    <div class="row">
+     <span>السرعة:</span>
+     <button class="chip spd" data-v="0.5">🐢 بطيء</button>
+     <button class="chip spd on" data-v="1">⚡ عادي</button>
+     <button class="chip spd" data-v="2">🚀 سريع</button>
+     <button class="chip spd" data-v="4">🔥 صاروخ</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+     <button class="chip" id="btnTourn">🏆 وضع البطولة: مقفول</button>
+     <span class="hint">البطولة = ٥ جولات، الفائز بنقاط الترتيب.</span>
+    </div>
+   </section>
+
+   <section class="card">
+    <h2>📣 أحداث الحلبة</h2>
+    <div id="feed">اختار دولك وتوقعك ودوس «ابدأ المعركة».</div>
+   </section>
+
+   <section class="card" id="tournCard" hidden>
+    <h2>🏆 ترتيب البطولة</h2>
+    <div id="tournTable"></div>
+   </section>
+
+   <section class="card">
+    <h2>📊 إحصائيات الفوز المحفوظة</h2>
+    <div id="statsTable"></div>
+    <div class="row" style="margin-top:9px"><button class="chip" id="btnResetStats">🗑️ صفّر الإحصائيات</button></div>
+   </section>
+   <p class="hint">كل كرة مربوطة بخيوط حياة لنقاط على محيط الحلبة. لو كرة منافسة عدّت على خيطك بيُقطع، واللي خيوطه تخلص بيخرج. آخر كرة باقية هي البطلة. لعبة أصلية بهوية مصرية، الأعلام مرسومة بالكود.</p>
+  </div>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ===== الدول وأعلامها المرسومة بالكود =====
+   spec: h=شرائط أفقية, v=عمودية, emblem=رمز في النص */
+const COUNTRIES=[
+ {id:'eg',name:'مصر',color:'#e23b3b',flag:{h:['#ce1126','#ffffff','#000000'],emblem:'eagle'}},
+ {id:'sa',name:'السعودية',color:'#1d9e57',flag:{h:['#006c35'],emblem:'shahada'}},
+ {id:'ae',name:'الإمارات',color:'#c8102e',flag:{h:['#00732f','#ffffff','#000000'],side:'#ff0000'}},
+ {id:'ma',name:'المغرب',color:'#c1272d',flag:{h:['#c1272d'],emblem:'star-green'}},
+ {id:'dz',name:'الجزائر',color:'#2e9e5b',flag:{v:['#006233','#ffffff'],emblem:'crescent-red'}},
+ {id:'tn',name:'تونس',color:'#e70013',flag:{h:['#e70013'],emblem:'disc-crescent'}},
+ {id:'jo',name:'الأردن',color:'#007a3d',flag:{h:['#000000','#ffffff','#007a3d'],side:'#ce1126',emblem:'star-white-side'}},
+ {id:'ps',name:'فلسطين',color:'#009639',flag:{h:['#000000','#ffffff','#009639'],side:'#ee1a35'}},
+ {id:'kw',name:'الكويت',color:'#007a3d',flag:{h:['#007a3d','#ffffff','#ce1126'],side:'#000000'}},
+ {id:'qa',name:'قطر',color:'#8a1538',flag:{v:['#ffffff','#8a1538'],serrated:true}},
+ {id:'br',name:'البرازيل',color:'#009c3b',flag:{h:['#009c3b'],emblem:'diamond'}},
+ {id:'ar',name:'الأرجنتين',color:'#74acdf',flag:{h:['#74acdf','#ffffff','#74acdf'],emblem:'sun'}},
+ {id:'fr',name:'فرنسا',color:'#0055a4',flag:{v:['#0055a4','#ffffff','#ef4135']}},
+ {id:'de',name:'ألمانيا',color:'#dd0000',flag:{h:['#000000','#dd0000','#ffce00']}},
+ {id:'jp',name:'اليابان',color:'#bc002d',flag:{h:['#ffffff'],emblem:'disc-red'}},
+ {id:'kr',name:'كوريا',color:'#cd2e3a',flag:{h:['#ffffff'],emblem:'taegeuk'}},
+];
+const byId=id=>COUNTRIES.find(c=>c.id===id);
+
+/* ===== حالة محفوظة ===== */
+const LS='flagArenaSaveV1';
+let save={points:0,wins:{},played:0,predicted:0,predictedOk:0};
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&typeof s==='object')save=Object.assign(save,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(save))}catch(e){}};
+
+/* ===== عناصر ===== */
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let toastT=0;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* زر التثبيت: يختفي داخل الـAPK/المثبتة */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||document.referrer.startsWith('android-app://');
+if(standalone)$('btnInstall').hidden=true;
+$('btnInstall').addEventListener('click',()=>{
+ toast('جاري تنزيل APK… لو المتصفح سألك، وافق على التثبيت');
+ const a=document.createElement('a');a.href='apk/flag-arena-ar.apk';a.download='flag-arena-ar.apk';
+ document.body.appendChild(a);a.click();a.remove();
+});
+
+/* ===== الصوت ===== */
+let AC=null,soundOn=true,lastBlip=0;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,dur,type,vol,slideTo){
+ if(!soundOn)return;const ac=audio();if(!ac)return;
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,ac.currentTime+dur);
+ g.gain.setValueAtTime(vol||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+ o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);
+}
+const sHit=()=>{const n=performance.now();if(n-lastBlip<70)return;lastBlip=n;tone(180+Math.random()*220,.07,'triangle',.06)};
+const sCut=()=>tone(900,.12,'sawtooth',.05,240);
+const sOut=()=>tone(420,.45,'square',.08,70);
+const sWin=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.35,'triangle',.14),i*140))};
+
+/* ===== اختيار الدول والتوقع ===== */
+let selected=new Set(['eg','sa','ma','dz','br']);
+let pick=null;
+function renderChips(){
+ const box=$('countryChips');box.innerHTML='';
+ COUNTRIES.forEach(c=>{
+  const b=document.createElement('button');b.className='chip'+(selected.has(c.id)?' on':'');
+  b.innerHTML='<span class="dot" style="background:'+c.color+'"></span>'+c.name;
+  b.onclick=()=>{
+   if(selected.has(c.id)){if(selected.size<=2){toast('لازم كرتين على الأقل');return}selected.delete(c.id);if(pick===c.id)pick=null}
+   else{const want=+$('selCount').value;if(selected.size>=want){toast('وصلت لعدد الكرات المختار ('+want+') — شيل دولة الأول أو زوّد العدد');return}selected.add(c.id)}
+   renderChips();resetArena(false);
+  };
+  box.appendChild(b);
+ });
+ const pb=$('pickChips');pb.innerHTML='';
+ [...selected].forEach(id=>{const c=byId(id);
+  const b=document.createElement('button');b.className='chip'+(pick===id?' on':'');
+  b.innerHTML='<span class="dot" style="background:'+c.color+'"></span>'+c.name;
+  b.onclick=()=>{pick=(pick===id?null:id);renderChips();updateHud()};
+  pb.appendChild(b);
+ });
+ updateHud();
+}
+$('selCount').addEventListener('change',()=>{
+ const want=+$('selCount').value;
+ while(selected.size>want){const arr=[...selected].filter(x=>x!=='eg');selected.delete(arr[arr.length-1]||[...selected].pop())}
+ if(pick&&!selected.has(pick))pick=null;
+ renderChips();resetArena(false);
+});
+$('btnRandom').onclick=()=>{
+ const want=+$('selCount').value;const pool=COUNTRIES.map(c=>c.id).filter(x=>x!=='eg');
+ selected=new Set(['eg']);
+ while(selected.size<want&&pool.length)selected.add(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ if(pick&&!selected.has(pick))pick=null;
+ renderChips();resetArena(false);toast('اتختارت دول عشوائية ومصر ثابتة 🇪🇬');
+};
+
+/* ===== السرعة والبطولة ===== */
+let speedMul=1;
+document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.spd').forEach(x=>x.classList.remove('on'));b.classList.add('on');speedMul=+b.dataset.v;
+});
+let tournOn=false,tourn={round:0,total:5,scores:{},active:false};
+$('btnTourn').onclick=()=>{
+ tournOn=!tournOn;
+ $('btnTourn').textContent='🏆 وضع البطولة: '+(tournOn?'شغال (٥ جولات)':'مقفول');
+ $('btnTourn').classList.toggle('on',tournOn);
+ if(!tournOn){tourn.active=false;$('tournCard').hidden=true;$('hudTourn').hidden=true}
+};
+
+/* ===== الفيزياء ===== */
+const W=640,H=640,CX=320,CY=320,ARENA_R=288,BALL_R=30,LINKS=12;
+let balls=[],particles=[],state='idle'; // idle|running|paused|done
+let winner=null,winT=0,elapsed=0,lastTs=0,cutCooldown={};
+function makeBalls(){
+ balls=[];particles=[];winner=null;winT=0;elapsed=0;cutCooldown={};
+ const ids=[...selected];
+ ids.forEach((id,i)=>{
+  const c=byId(id),ang=(i/ids.length)*Math.PI*2-Math.PI/2;
+  const dist=ARENA_R*0.55;
+  const va=ang+Math.PI/2+(Math.random()-.5)*1.2,sp=175+Math.random()*55;
+  const links=[];
+  for(let k=0;k<LINKS;k++){
+   const la=(k/LINKS)*Math.PI*2+ (i%2?Math.PI/LINKS:0);
+   links.push({x:CX+Math.cos(la)*ARENA_R,y:CY+Math.sin(la)*ARENA_R,alive:true});
+  }
+  balls.push({id,c,linkColor:['#ff5a46','#2fd08c','#ffd76a','#4db8ff','#ff7ad9','#b78bff','#ff9f43','#3ee6d8','#a3e635','#f472b6'][i%10],x:CX+Math.cos(ang)*dist,y:CY+Math.sin(ang)*dist,
+   vx:Math.cos(va)*sp,vy:Math.sin(va)*sp,r:BALL_R,links,alive:true,scale:1,spin:Math.random()*6.28,cutFlash:0});
+ });
+}
+function resetArena(announce){
+ makeBalls();state='idle';$('btnPause').textContent='⏸️ إيقاف';
+ if(announce!==false)feed('جاهزين! دوس «ابدأ المعركة».');
+ updateHud();draw(0);
+}
+function feed(html){$('feed').innerHTML=html}
+function aliveBalls(){return balls.filter(b=>b.alive)}
+function updateHud(){
+ $('hudAlive').textContent=balls.length?aliveBalls().length+' / '+balls.length:'—';
+ $('hudPick').textContent=pick?byId(pick).name:'لسه';
+ $('hudPts').textContent=save.points;
+ if(tourn.active){$('hudTourn').hidden=false;$('hudTournTxt').textContent='جولة '+tourn.round+' من '+tourn.total}
+ else $('hudTourn').hidden=true;
+}
+function segDist(px,py,x1,y1,x2,y2){
+ const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;
+ let t=((px-x1)*dx+(py-y1)*dy)/L2;t=Math.max(0,Math.min(1,t));
+ return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
+}
+function burst(x,y,color,n){
+ for(let i=0;i<(n||22);i++){const a=Math.random()*6.28,s=60+Math.random()*260;
+  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.9,color,r:2+Math.random()*4})}
+}
+function eliminate(b,byBall){
+ b.alive=false;burst(b.x,b.y,b.c.color,34);sOut();
+ feed('<span class="elim">💥 خرجت '+b.c.name+'</span>'+(byBall?' — آخر خيط قطعه '+byBall.c.name:'')+'! الباقي '+aliveBalls().length+' كرات.');
+ if(tourn.active){tourn.scores[b.id]=(tourn.scores[b.id]||0)+(balls.length-aliveBalls().length)}
+ updateHud();
+}
+function finish(w){
+ state='done';winner=w;winT=0;sWin();burst(w.x,w.y,'#ffd76a',60);
+ save.played++;save.wins[w.id]=(save.wins[w.id]||0)+1;
+ let msg='<span class="win">🏆 البطلة: '+w.c.name+'!</span>';
+ if(pick){
+  save.predicted++;
+  if(pick===w.id){save.points+=100;save.predictedOk++;msg+='<br>🎯 توقعك صح! +١٠٠ نقطة.'}
+  else if(aliveBalls().length===1&&balls.find(b=>b.id===pick)){
+   const finalist=balls.filter(b=>b.id===pick)[0];
+   msg+='<br>توقعك كان '+byId(pick).name+' والبطلة '+w.c.name+'.';
+  }
+ }
+ if(tourn.active){
+  tourn.scores[w.id]=(tourn.scores[w.id]||0)+balls.length+5;
+  renderTourn();
+  if(tourn.round>=tourn.total){
+   const champ=Object.entries(tourn.scores).sort((a,b)=>b[1]-a[1])[0];
+   msg+='<br><span class="win">🏆 بطل البطولة: '+byId(champ[0]).name+' ('+champ[1]+' نقطة ترتيب)</span>';
+   tourn.active=false;
+  }else msg+='<br>دوس «جولة جديدة» للجولة '+(tourn.round+1)+' من البطولة.';
+ }
+ persist();feed(msg);renderStats();updateHud();
+}
+function step(dt){
+ elapsed+=dt;
+ const alive=aliveBalls();
+ for(const b of alive){
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.spin+=dt*2.2;if(b.cutFlash>0)b.cutFlash-=dt;
+  /* ارتداد الحائط الدائري */
+  const dx=b.x-CX,dy=b.y-CY,d=Math.hypot(dx,dy)||1,maxD=ARENA_R-b.r;
+  if(d>maxD){
+   const nx=dx/d,ny=dy/d;b.x=CX+nx*maxD;b.y=CY+ny*maxD;
+   const dot=b.vx*nx+b.vy*ny;
+   if(dot>0){b.vx-=2*dot*nx;b.vy-=2*dot*ny;sHit()}
+  }
+  /* سرعة ثابتة تقريبًا عشان المعركة ما تهداش */
+  const sp=Math.hypot(b.vx,b.vy)||1,target=205;
+  const ns=sp+(target-sp)*Math.min(1,dt*.6);
+  b.vx*=ns/sp;b.vy*=ns/sp;
+ }
+ /* اصطدام الكرات */
+ for(let i=0;i<alive.length;i++)for(let j=i+1;j<alive.length;j++){
+  const a=alive[i],b=alive[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;
+  if(d>0&&d<min){
+   const nx=dx/d,ny=dy/d,overlap=(min-d)/2;
+   a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+   const p=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+   if(p>0){a.vx-=p*nx;a.vy-=p*ny;b.vx+=p*nx;b.vy+=p*ny;sHit();
+    burst((a.x+b.x)/2,(a.y+b.y)/2,'#fff3c4',5)}
+  }
+ }
+ /* قطع الروابط بعبور المنافس */
+ for(const owner of alive){
+  for(let li=0;li<owner.links.length;li++){
+   const L=owner.links[li];if(!L.alive)continue;
+   for(const opp of alive){
+    if(opp===owner)continue;
+    const key=owner.id+':'+li+':'+opp.id;
+    if(cutCooldown[key]&&elapsed-cutCooldown[key]<.35)continue;
+    if(segDist(opp.x,opp.y,owner.x,owner.y,L.x,L.y)<opp.r*.82){
+     L.alive=false;cutCooldown[key]=elapsed;owner.cutFlash=.25;sCut();
+     burst((owner.x+L.x)/2,(owner.y+L.y)/2,owner.c.color,7);
+     const left=owner.links.filter(x=>x.alive).length;
+     if(left===0){eliminate(owner,opp)}
+     else if(left<=3)feed('⚠️ '+owner.c.name+' على آخر '+left+' خيوط! قطعه '+opp.c.name+'.');
+     break;
+    }
+   }
+   if(!owner.alive)break;
+  }
+ }
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}
+ particles=particles.filter(p=>p.life>0);
+ if(aliveBalls().length===1&&state==='running')finish(aliveBalls()[0]);
+ if(aliveBalls().length===0&&state==='running'&&balls.length)finish(balls[balls.length-1]);
+}
+
+/* ===== رسم العلم داخل الكرة ===== */
+function drawFlag(c,x,y,r,spin){
+ ctx.save();
+ ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.clip();
+ const f=c.flag,x0=x-r,y0=y-r,w=r*2,h=r*2;
+ if(f.h){const n=f.h.length;f.h.forEach((col,i)=>{ctx.fillStyle=col;ctx.fillRect(x0,y0+h*i/n,w,h/n+1)})}
+ if(f.v){const n=f.v.length;f.v.forEach((col,i)=>{ctx.fillStyle=col;ctx.fillRect(x0+w*i/n,y0,w/n+1,h)})}
+ if(f.side){ctx.fillStyle=f.side;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+w*.42,y0+h/2);ctx.lineTo(x0,y0+h);ctx.closePath();ctx.fill()}
+ if(f.serrated){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(x0,y0);
+  for(let i=0;i<=8;i++)ctx.lineTo(x0+w*.34+(i%2?w*.07:0),y0+h*i/8);
+  ctx.lineTo(x0,y0+h);ctx.closePath();ctx.fill()}
+ ctx.translate(x,y);ctx.rotate(Math.sin(spin)*.12);
+ const star=(sx,sy,sr,col)=>{ctx.fillStyle=col;ctx.beginPath();
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?sr*.45:sr;
+   ctx[i?'lineTo':'moveTo'](sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}ctx.closePath();ctx.fill()};
+ const crescent=(sx,sy,sr,col,bg)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(sx,sy,sr,0,6.29);ctx.fill();
+  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(sx+sr*.42,sy,sr*.82,0,6.29);ctx.fill()};
+ switch(f.emblem){
+  case 'eagle':ctx.fillStyle='#c09300';ctx.beginPath();ctx.ellipse(0,0,r*.34,r*.24,0,0,6.29);ctx.fill();
+   ctx.beginPath();ctx.moveTo(-r*.55,-r*.1);ctx.lineTo(0,-r*.42);ctx.lineTo(r*.55,-r*.1);ctx.lineTo(0,r*.18);ctx.closePath();ctx.fill();break;
+  case 'shahada':ctx.strokeStyle='#ffffff';ctx.lineWidth=r*.09;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(-r*.5,-r*.22);ctx.quadraticCurveTo(0,-r*.5,r*.5,-r*.22);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(-r*.55,r*.28);ctx.lineTo(r*.55,r*.28);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(r*.1,r*.28);ctx.lineTo(r*.42,r*.02);ctx.stroke();break;
+  case 'star-green':star(0,0,r*.42,'#006233');break;
+  case 'crescent-red':crescent(0,0,r*.46,'#d21034','#ffffff');star(r*.12,0,r*.24,'#d21034');break;
+  case 'disc-crescent':ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,r*.52,0,6.29);ctx.fill();
+   crescent(0,0,r*.4,'#e70013','#ffffff');star(r*.14,0,r*.2,'#e70013');break;
+  case 'star-white-side':star(-r*.62,0,r*.17,'#ffffff');break;
+  case 'diamond':ctx.fillStyle='#ffdf00';ctx.beginPath();ctx.moveTo(0,-r*.62);ctx.lineTo(r*.8,0);ctx.lineTo(0,r*.62);ctx.lineTo(-r*.8,0);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#002776';ctx.beginPath();ctx.arc(0,0,r*.34,0,6.29);ctx.fill();break;
+  case 'sun':ctx.fillStyle='#f6b40e';ctx.beginPath();ctx.arc(0,0,r*.3,0,6.29);ctx.fill();
+   ctx.strokeStyle='#f6b40e';ctx.lineWidth=r*.07;
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.36,Math.sin(a)*r*.36);ctx.lineTo(Math.cos(a)*r*.52,Math.sin(a)*r*.52);ctx.stroke()}break;
+  case 'disc-red':ctx.fillStyle='#bc002d';ctx.beginPath();ctx.arc(0,0,r*.44,0,6.29);ctx.fill();break;
+  case 'taegeuk':ctx.fillStyle='#cd2e3a';ctx.beginPath();ctx.arc(0,0,r*.46,Math.PI,0);ctx.fill();
+   ctx.fillStyle='#0047a0';ctx.beginPath();ctx.arc(0,0,r*.46,0,Math.PI);ctx.fill();
+   ctx.fillStyle='#cd2e3a';ctx.beginPath();ctx.arc(-r*.23,0,r*.23,0,6.29);ctx.fill();
+   ctx.fillStyle='#0047a0';ctx.beginPath();ctx.arc(r*.23,0,r*.23,0,6.29);ctx.fill();break;
+ }
+ ctx.restore();
+ /* لمعة الكرة وحدها */
+ const g=ctx.createRadialGradient(x-r*.4,y-r*.45,r*.1,x,y,r*1.15);
+ g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.28)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();
+ ctx.strokeStyle='rgba(255,248,231,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r-1,0,6.29);ctx.stroke();
+}
+function draw(now){
+ ctx.clearRect(0,0,W,H);
+ /* أرضية الحلبة: دوائر رملية خفيفة */
+ for(let i=4;i>=1;i--){ctx.strokeStyle='rgba(242,193,78,'+(0.05+ (4-i)*0.03)+')';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(CX,CY,ARENA_R*i/4,0,6.29);ctx.stroke()}
+ /* نجمة مركزية زخرفية */
+ ctx.save();ctx.translate(CX,CY);ctx.rotate(now/9000);ctx.strokeStyle='rgba(242,193,78,.28)';ctx.lineWidth=2;
+ ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2?34:58;ctx[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.stroke();ctx.restore();
+ /* روابط الحياة */
+ for(const b of balls){if(!b.alive)continue;
+  for(const L of b.links){if(!L.alive)continue;
+   ctx.strokeStyle=b.linkColor;ctx.globalAlpha=.8;ctx.lineWidth=2.4;
+   ctx.shadowColor=b.linkColor;ctx.shadowBlur=7;
+   ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(L.x,L.y);ctx.stroke();
+   ctx.globalAlpha=1;ctx.shadowBlur=0;
+   ctx.fillStyle=b.linkColor;ctx.beginPath();ctx.arc(L.x,L.y,4.5,0,6.29);ctx.fill();
+  }
+ }
+ /* إطار الحلبة الذهبي */
+ ctx.strokeStyle='#f2c14e';ctx.lineWidth=7;ctx.shadowColor='#f2c14e';ctx.shadowBlur=16;
+ ctx.beginPath();ctx.arc(CX,CY,ARENA_R+4,0,6.29);ctx.stroke();ctx.shadowBlur=0;
+ ctx.strokeStyle='rgba(255,248,231,.5)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(CX,CY,ARENA_R-5,0,6.29);ctx.stroke();
+ /* الكرات */
+ for(const b of balls){
+  if(!b.alive)continue;
+  let x=b.x,y=b.y,r=b.r;
+  if(state==='done'&&winner===b){
+   const t=Math.min(1,winT/1.1),e=1-Math.pow(1-t,3);
+   x=b.x+(CX-b.x)*e;y=b.y+(CY-b.y)*e;r=b.r*(1+e*1.15);
+   /* أشعة احتفالية */
+   ctx.save();ctx.translate(CX,CY);ctx.rotate(now/1400);
+   for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.fillStyle=i%2?'rgba(255,215,106,.5)':'rgba(47,208,140,.4)';
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(ARENA_R*.96,-16);ctx.lineTo(ARENA_R*.96,16);ctx.closePath();ctx.fill()}
+   ctx.restore();
+  }
+  if(b.cutFlash>0){ctx.strokeStyle='rgba(255,90,70,.9)';ctx.lineWidth=4;
+   ctx.beginPath();ctx.arc(x,y,r+5,0,6.29);ctx.stroke()}
+  drawFlag(b.c,x,y,r,b.spin);
+  /* شريط حياة فوق الكرة */
+  const left=b.links.filter(l=>l.alive).length,bw=r*1.7;
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-bw/2,y-r-15,bw,7);
+  ctx.fillStyle=left>6?'#2fd08c':left>3?'#ffd76a':'#ff5a46';
+  ctx.fillRect(x-bw/2+1,y-r-14,(bw-2)*left/LINKS,5);
+  ctx.font='bold 15px system-ui';ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,0,0,.55)';const tw=ctx.measureText(b.c.name).width+14;
+  ctx.beginPath();ctx.roundRect(x-tw/2,y+r+4,tw,21,10);ctx.fill();
+  ctx.fillStyle='#fff8e7';ctx.fillText(b.c.name,x,y+r+19);
+ }
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);ctx.fill()}
+ ctx.globalAlpha=1;
+ if(state==='idle'){
+  ctx.fillStyle='rgba(3,26,23,.45)';ctx.beginPath();ctx.arc(CX,CY,ARENA_R,0,6.29);ctx.fill();
+  ctx.fillStyle='#ffd76a';ctx.font='800 34px system-ui';ctx.textAlign='center';
+  ctx.fillText('جاهز للمعركة؟',CX,CY-8);
+  ctx.fillStyle='#fff8e7';ctx.font='18px system-ui';
+  ctx.fillText('توقّع الفائز ودوس ابدأ',CX,CY+28);
+ }
+}
+function loop(ts){
+ requestAnimationFrame(loop);
+ const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
+ if(state==='running'){
+  let remain=dt*speedMul;
+  while(remain>0&&state==='running'){const h=Math.min(remain,1/120);step(h);remain-=h}
+ }
+ if(state==='done')winT+=dt;
+ if(state!=='running'){for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0)}
+ draw(ts);
+}
+
+/* ===== التحكم ===== */
+function startBattle(){
+ if(selected.size<2){toast('اختار دولتين على الأقل');return}
+ if(selected.size!==+$('selCount').value){toast('عدد الدول المختارة '+selected.size+' ولازم يساوي عدد الكرات '+$('selCount').value);return}
+ audio();
+ if(tournOn&&!tourn.active){tourn={round:1,total:5,scores:{},active:true};[...selected].forEach(id=>tourn.scores[id]=0);$('tournCard').hidden=false;renderTourn()}
+ else if(tourn.active&&state==='done'){tourn.round++}
+ makeBalls();state='running';$('btnPause').textContent='⏸️ إيقاف';
+ feed('🔔 بدأت المعركة! '+(pick?'توقعك: '+byId(pick).name+'.':'من غير توقع المرة دي.')+(tourn.active?' جولة '+tourn.round+' من '+tourn.total+' في البطولة.':''));
+ updateHud();
+}
+$('btnStart').onclick=startBattle;
+$('btnAgain').onclick=()=>{
+ if(tourn.active&&state==='done'&&tourn.round<tourn.total){startBattle()}
+ else{resetArena(true);if(tournOn&&!tourn.active)toast('دوس ابدأ لبدء بطولة جديدة من ٥ جولات')}
+};
+$('btnPause').onclick=()=>{
+ if(state==='running'){state='paused';$('btnPause').textContent='▶️ كمّل';feed('⏸️ المعركة واقفة مؤقتًا.')}
+ else if(state==='paused'){state='running';$('btnPause').textContent='⏸️ إيقاف';feed('▶️ كمّلنا!')}
+};
+$('btnSound').onclick=()=>{soundOn=!soundOn;$('btnSound').textContent=soundOn?'🔊 الصوت: شغال':'🔇 الصوت: ساكت';if(soundOn)tone(660,.12,'triangle',.1)};
+
+/* ===== الإحصائيات والبطولة ===== */
+function renderStats(){
+ const rows=Object.entries(save.wins).sort((a,b)=>b[1]-a[1]);
+ let html='<p class="hint" style="margin:0 0 6px">جولات اتلعبت: '+save.played+' • توقعات صح: '+save.predictedOk+' من '+save.predicted+' • نقاطك: '+save.points+'</p>';
+ if(!rows.length)html+='<p class="hint">لسه مفيش بطلة مسجلة. العب أول جولة!</p>';
+ else{html+='<table><tr><th>الدولة</th><th>مرات الفوز</th></tr>';
+  rows.forEach(([id,n])=>{const c=byId(id);if(c)html+='<tr><td><span class="dot" style="background:'+c.color+'"></span>'+c.name+'</td><td>'+n+'</td></tr>'});
+  html+='</table>'}
+ $('statsTable').innerHTML=html;
+}
+function renderTourn(){
+ const rows=Object.entries(tourn.scores).sort((a,b)=>b[1]-a[1]);
+ let html='<table><tr><th>#</th><th>الدولة</th><th>نقاط الترتيب</th></tr>';
+ rows.forEach(([id,n],i)=>{const c=byId(id);html+='<tr><td>'+(i+1)+'</td><td><span class="dot" style="background:'+c.color+'"></span>'+c.name+'</td><td>'+n+'</td></tr>'});
+ $('tournTable').innerHTML=html+'</table>';
+}
+$('btnResetStats').onclick=()=>{save={points:0,wins:{},played:0,predicted:0,predictedOk:0};persist();renderStats();updateHud();toast('اتصفّرت الإحصائيات')};
+
+/* ===== إقلاع ===== */
+renderChips();renderStats();resetArena(false);
+requestAnimationFrame(loop);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* خطاف محاكاة */
+window.__flag={get state(){return state},get balls(){return balls},get winner(){return winner},
+ get save(){return save},start:startBattle,select(ids){selected=new Set(ids);$('selCount').value=String(ids.length);renderChips();resetArena(false)},
+ setPick(id){pick=id;renderChips()},setSpeed(v){speedMul=v}};
+</script>
+</body>
+</html>
