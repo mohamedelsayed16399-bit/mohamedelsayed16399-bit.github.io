@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>لجنة الامتحان — لعبة 3D</title>
+<title>لجنة الامتحان v2 — لعبة 3D</title>
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -28,23 +28,23 @@ button:active{transform:scale(.97)}
 .level small{display:block;font-weight:400;color:#5b7263;font-size:12px;margin-top:3px}
 .level.sel{border-color:#16a34a;background:#e7f3e4}
 .level.locked{opacity:.45}
-#hud{position:fixed;top:0;right:0;left:0;z-index:6;display:none;justify-content:center;gap:6px;padding:8px;pointer-events:none;flex-wrap:wrap}
-.chip{background:rgba(6,40,24,.82);border:1px solid rgba(255,255,255,.25);padding:5px 11px;border-radius:999px;font-size:14px;font-weight:700;backdrop-filter:blur(4px)}
+#hud{position:fixed;top:0;right:0;left:0;z-index:6;display:none;justify-content:center;gap:4px;padding:6px;pointer-events:none;flex-wrap:nowrap}
+.chip{background:rgba(6,40,24,.85);border:1px solid rgba(255,255,255,.3);padding:4px 6px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .chip.warn{background:#b91c1c}
-#eyeWrap{width:110px;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;align-self:center}
+#eyeWrap{width:44px;flex:none;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;align-self:center}
 #eyeBar{height:100%;width:0%;background:#facc15;transition:width .2s,background .2s}
-#gameUI{position:fixed;right:0;left:0;bottom:0;z-index:6;display:none;padding:10px}
-.qcard{background:rgba(255,253,245,.97);color:#17301f;border-radius:18px;padding:13px;width:min(680px,98vw);margin:auto;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+#gameUI{position:fixed;right:0;left:0;bottom:0;z-index:6;display:none;padding:6px}
+.qcard{background:rgba(255,253,245,.97);color:#17301f;border-radius:16px;padding:9px 11px;width:min(680px,99vw);margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .qmeta{display:flex;justify-content:space-between;font-size:13px;color:#5b7263;font-weight:700}
-#qText{font-size:20px;font-weight:800;margin:6px 0 11px;line-height:1.5}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.ans{background:#fff;border:2px solid #cfe3c8;color:#17301f;font-size:17px;padding:12px 8px}
+#qText{font-size:18px;font-weight:800;margin:2px 0 7px;line-height:1.35}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ans{background:#fff;border:2px solid #cfe3c8;color:#17301f;font-size:16px;padding:9px 6px}
 .ans.right{background:#16a34a;color:#fff;border-color:#16a34a}
 .ans.wrong{background:#dc2626;color:#fff;border-color:#dc2626}
 .ans.elim{opacity:.3;text-decoration:line-through}
 .ans.hint{border-color:#f59e0b;background:#fff7e0}
-.cheats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:10px}
-.cheat{font-size:15px;padding:11px 4px;color:#fff}
+.cheats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:7px}
+.cheat{font-size:14px;padding:8px 2px;color:#fff}
 .cheat small{display:block;font-size:11px;font-weight:400;opacity:.92}
 .cheat:disabled{opacity:.4}
 #toast{position:fixed;top:64px;right:50%;transform:translateX(50%);z-index:9;background:rgba(6,40,24,.92);padding:10px 18px;border-radius:999px;font-size:16px;font-weight:700;display:none;max-width:94vw;text-align:center}
@@ -55,7 +55,7 @@ select{font-family:inherit;font-size:16px;padding:7px;border-radius:10px}
 .credits{font-size:11px;color:#7a8b7e;text-align:center;margin-top:10px}
 .big{font-size:52px;text-align:center;margin:4px}
 .result{text-align:center;font-size:17px;line-height:1.9}
-@media (max-height:500px){h1{font-size:25px}.card{padding:11px}.steps{display:none}#qText{font-size:17px;margin:3px 0 7px}.ans{padding:8px}.cheat{padding:7px 4px}.qcard{padding:9px}}
+@media (max-height:500px){h1{font-size:25px}.card{padding:11px}.steps{display:none}#qText{font-size:16px;margin:2px 0 5px}.ans{padding:7px;font-size:15px}.cheat{padding:6px 2px;font-size:13px}.qcard{padding:7px 9px}.qmeta{display:none}}
 </style>
 </head>
 <body>
@@ -169,6 +169,47 @@ const BANK=[
 ['عربي','بحر «قفا نبكِ من ذكرى حبيبٍ ومنزلِ»؟',['الكامل','الطويل','الوافر','البسيط'],1],['ثقافة عامة','أصغر دولة في العالم؟',['موناكو','الفاتيكان','مالطا','سان مارينو'],1]]}
 ];
 
+/* بنك v2 الإضافي: ٧٢ سؤالًا فوق ٣٦ = ١٠٨ */
+BANK[0].qs.push(
+['رياضيات','١٥ + ٢٧ = ؟',['٤٠','٤٢','٤٤','٣٢'],1],['رياضيات','٩ × ٦ = ؟',['٤٥','٥٤','٦٣','٤٨'],1],
+['رياضيات','نصف العدد ١٨؟',['٧','٩','١٢','٦'],1],['رياضيات','٤٥ − ١٨ = ؟',['٢٥','٢٧','٣٣','١٧'],1],
+['رياضيات','كام ضلع للمثلث؟',['٤','٣','٥','٦'],1],['رياضيات','كام ضلع للمربع؟',['٣','٤','٥','٨'],1],
+['عربي','جمع كلمة «مدرسة»؟',['مدرسات','مدارس','دارس','تدريس'],1],['عربي','ضد كلمة «كبير»؟',['ضخم','صغير','طويل','واسع'],1],
+['عربي','«كتبَ» فعل نوعه إيه؟',['مضارع','ماضٍ','أمر','مصدر'],1],['عربي','أنهي حرف جر؟',['في','هو','هذا','الذي'],0],
+['عربي','مؤنث كلمة «طالب»؟',['طالبة','طلاب','طالبون','طلبة'],0],['عربي','جمع كلمة «قمر»؟',['قمرات','أقمار','قمران','قمور'],1],
+['علوم','الشمس بتطلع من جهة إيه؟',['الغرب','الشرق','الشمال','الجنوب'],1],['علوم','التلج بيسيح لما إيه؟',['يبرد','يسخن','يتحرك','ينام'],1],
+['علوم','النبات محتاج إيه عشان يكبر؟',['ضلمة','ضوء الشمس','تلج','رمل بس'],1],['علوم','أنهي حيوان بيبيض؟',['الكلب','الدجاجة','القطة','الحصان'],1],
+['علوم','إيه أسرع حيوان بري؟',['الأسد','الفهد','الغزال','الحصان'],1],['علوم','بنقيس الحرارة بإيه؟',['المسطرة','الترمومتر','الميزان','الساعة'],1],
+['ثقافة عامة','عاصمة السعودية إيه؟',['جدة','الرياض','مكة','الدمام'],1],['ثقافة عامة','كام يوم في الأسبوع؟',['٥','٧','٦','١٠'],1],
+['ثقافة عامة','أول شهر في السنة الهجرية؟',['رمضان','محرم','رجب','صفر'],1],['ثقافة عامة','كام أركان الإسلام؟',['٤','٥','٦','٣'],1],
+['ثقافة عامة','أكبر قارة في العالم؟',['أفريقيا','آسيا','أوروبا','أمريكا'],1],['ثقافة عامة','لون علم مصر اللي في النص؟',['أحمر','أبيض','أسود','أخضر'],1]);
+BANK[1].qs.push(
+['رياضيات','١٥٪ من ٢٠٠ = ؟',['٢٠','٣٠','٤٥','١٥'],1],['رياضيات','محيط مربع ضلعه ٦؟',['١٢','٢٤','٣٦','١٨'],1],
+['رياضيات','مساحة مستطيل ٥×٨؟',['١٣','٤٠','٢٦','٤٥'],1],['رياضيات','٢/٤ تساوي كام؟',['ربع','نصف','ثلث','واحد'],1],
+['رياضيات','العدد الأولي من دول؟',['٩','١١','١٥','٢١'],1],['رياضيات','زاوية قائمة قياسها؟',['٤٥°','٩٠°','١٨٠°','٣٦٠°'],1],
+['عربي','جمع «مهندس» جمع مذكر سالم؟',['مهندسون','مهندسين فقط','مهندسات','هندسة'],0],['عربي','«الجوُّ صافٍ» — المبتدأ؟',['صافٍ','الجو','محذوف','لا يوجد'],1],
+['عربي','ضد كلمة «شجاع»؟',['بطل','جبان','قوي','سريع'],1],['عربي','مصدر فعل «لعب»؟',['لاعب','لعبٌ','ملعب','يلعب'],1],
+['عربي','أنهي كلمة فيها همزة قطع؟',['استخرج','أحمد','انتصر','العب'],1],['عربي','نوع «هذا» في النحو؟',['ضمير','اسم إشارة','اسم موصول','حرف'],1],
+['علوم','وحدة قياس التيار الكهربي؟',['الفولت','الأمبير','الأوم','الواط'],1],['علوم','أقرب كوكب للشمس؟',['الزهرة','عطارد','الأرض','المريخ'],1],
+['علوم','الخلية النباتية فيها إيه مش في الحيوانية؟',['نواة','بلاستيدات خضراء','غشاء','سيتوبلازم'],1],['علوم','رمز عنصر الحديد؟',['Ir','Fe','F','In'],1],
+['علوم','درجة تجمد الماء؟',['١٠٠','صفر','١٠','−١٠'],1],['علوم','القلب بيضخ إيه؟',['الهواء','الدم','الماء','العصارة'],1],
+['ثقافة عامة','أطول سور في العالم موجود فين؟',['اليابان','الصين','الهند','مصر'],1],['ثقافة عامة','عملة بريطانيا؟',['اليورو','الجنيه الإسترليني','الدولار','الفرنك'],1],
+['ثقافة عامة','مين رسم «الموناليزا»؟',['فان جوخ','ليوناردو دا فينشي','بيكاسو','مايكل أنجلو'],1],['ثقافة عامة','أكبر صحراء حارة في العالم؟',['الربع الخالي','الصحراء الكبرى','جوبي','كالاهاري'],1],
+['ثقافة عامة','سنة ثورة ٢٣ يوليو؟',['١٩٤٨','١٩٥٢','١٩٥٦','١٩٦٧'],1],['ثقافة عامة','نهر بيعدي في العراق؟',['النيل','دجلة','الأردن','العاصي'],1]);
+BANK[2].qs.push(
+['رياضيات','نهاية (س²−١)/(س−١) عند س→١؟',['١','٢','صفر','غير موجودة'],1],['رياضيات','تكامل ٢س بالنسبة لـ س؟',['٢','س²+ث','س+ث','٢س²+ث'],1],
+['رياضيات','لو أ=٣، ب=٤، جذر(أ²+ب²)؟',['٦','٥','٧','١٢'],1],['رياضيات','مجموع زوايا المثلث؟',['٩٠°','١٨٠°','٢٧٠°','٣٦٠°'],1],
+['رياضيات','قيمة ٥! (مضروب ٥)؟',['٢٥','١٢٠','٦٠','٢٠'],1],['رياضيات','ميل المستقيم ص=٣س+٢؟',['٢','٣','٥','صفر'],1],
+['عربي','«كان الجوُّ صافيًا» — خبر كان؟',['الجو','صافيًا','كان','محذوف'],1],['عربي','صاحب رواية «الحرافيش»؟',['طه حسين','نجيب محفوظ','يوسف إدريس','إحسان عبد القدوس'],1],
+['عربي','أسلوب «ما أجملَ السماءَ!» نوعه؟',['استفهام','تعجب','نهي','نداء'],1],['عربي','جمع كلمة «عين» بمعنى الباصرة؟',['أعيان','عيون','عينان','عيّنات'],1],
+['عربي','«لم يذهبْ» — يذهب فعل مضارع؟',['مرفوع','مجزوم','منصوب','مبني'],1],['عربي','بحر قصيدة «أراك عصيّ الدمع» لأبي فراس؟',['الكامل','الطويل','الوافر','الرمل'],1],
+['علوم','وحدة قياس الشغل؟',['النيوتن','الجول','الواط','الباسكال'],1],['علوم','عدد كروموسومات الإنسان؟',['٢٣','٤٦','٤٤','٩٢'],1],
+['علوم','أخف غاز في الكون؟',['الأكسجين','الهيدروجين','الهيليوم','النيتروجين'],1],['علوم','العضو المسؤول عن تنقية الدم؟',['الكبد','الكليتان','الطحال','الرئة'],1],
+['علوم','قانون أوم: الجهد = ؟',['التيار ÷ المقاومة','التيار × المقاومة','المقاومة ÷ التيار','التيار + المقاومة'],1],['علوم','أقوى عظمة في جسم الإنسان؟',['الجمجمة','عظمة الفخذ','العضد','الترقوة'],1],
+['ثقافة عامة','أول إنسان مشي على القمر؟',['يوري جاجارين','نيل أرمسترونج','باز ألدرين','جون جلين'],1],['ثقافة عامة','عاصمة أستراليا؟',['سيدني','كانبرا','ملبورن','بيرث'],1],
+['ثقافة عامة','سنة حرب أكتوبر؟',['١٩٦٧','١٩٧٣','١٩٥٦','١٩٨٢'],1],['ثقافة عامة','أعمق محيطات العالم؟',['الأطلسي','الهادي','الهندي','المتجمد الشمالي'],1],
+['ثقافة عامة','مؤسس الدولة الأيوبية؟',['عمرو بن العاص','صلاح الدين الأيوبي','قطز','الظاهر بيبرس'],1],['ثقافة عامة','أكبر دولة في العالم مساحة؟',['كندا','روسيا','الصين','أمريكا'],1]);
+
 /* ---------- الصوت ---------- */
 let AC=null;
 function beep(f,d=.15,type='sine',g=.12,slide=0){ if(!save.sound)return; try{ AC=AC||new(window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),gn=AC.createGain(); o.type=type;o.frequency.value=f; if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d); gn.gain.setValueAtTime(g,AC.currentTime); gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d); o.connect(gn).connect(AC.destination); o.start();o.stop(AC.currentTime+d);}catch(e){} }
@@ -180,10 +221,10 @@ caught:()=>{beep(1500,.5,'square',.06,900)},bell:()=>{beep(1180,.7,'sine',.14);s
 /* ---------- المشهد 3D ---------- */
 const canvas=$('c'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe3f2);scene.fog=new THREE.Fog(0xbfe3f2,25,60);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf6e3bb);scene.fog=new THREE.Fog(0xf6e3bb,28,60);
 const camera=new THREE.PerspectiveCamera(58,1,.1,100);
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,1.05));
-const sun=new THREE.DirectionalLight(0xfff2d8,2.2);sun.position.set(8,10,4);sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xfff6e0,0xb08954,1.55));scene.add(new THREE.AmbientLight(0xffe9c4,.55));
+const sun=new THREE.DirectionalLight(0xfff0cf,2.7);sun.position.set(8,10,4);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=10;sun.shadow.camera.bottom=-10;scene.add(sun);
 
 function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);
@@ -228,6 +269,23 @@ const posterTex=canvasTex(384,512,(g,w,h)=>{g.fillStyle='#fff7e0';g.fillRect(0,0
  g.fillText('والغش…',w/2,330);g.fillText('آخرته محضر 😄',w/2,400);});
 const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.55),new THREE.MeshStandardMaterial({map:posterTex}));
 poster.position.set(-5.2,2.4,-5.38);scene.add(poster);
+// v2: سجادة ملونة ونباتات ورف كتب وزينة — فصل حي دافئ
+const rug=new THREE.Mesh(new THREE.PlaneGeometry(11,7.6),new THREE.MeshStandardMaterial({color:0x2f7f6f,roughness:.95}));
+rug.rotation.x=-Math.PI/2;rug.position.y=.012;rug.receiveShadow=true;scene.add(rug);
+const rugIn=new THREE.Mesh(new THREE.PlaneGeometry(10.2,6.8),new THREE.MeshStandardMaterial({color:0xe9d9ae,roughness:.95}));
+rugIn.rotation.x=-Math.PI/2;rugIn.position.y=.02;rugIn.receiveShadow=true;scene.add(rugIn);
+function plant(x,z){const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.45,12),new THREE.MeshStandardMaterial({color:0xb4552d}));pot.position.y=.22;g.add(pot);
+ for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.95,7),new THREE.MeshStandardMaterial({color:i%2?0x2e8b57:0x43aa5b}));
+ leaf.position.set(Math.cos(i)*.16,.85,Math.sin(i)*.16);leaf.rotation.z=Math.cos(i)*.45;leaf.rotation.x=Math.sin(i)*.45;g.add(leaf);}
+ g.position.set(x,0,z);scene.add(g);}
+plant(-6.2,-4.6);plant(6.2,-4.6);plant(-6.2,4.4);
+const shelf=new THREE.Group();const shelfMat=new THREE.MeshStandardMaterial({color:0x8a5a2b});
+for(let r=0;r<3;r++){const sh=new THREE.Mesh(new THREE.BoxGeometry(.35,.06,3.2),shelfMat);sh.position.y=.5+r*.75;shelf.add(sh);
+ for(let i=0;i<9;i++){const bk=new THREE.Mesh(new THREE.BoxGeometry(.24,.52,.2),new THREE.MeshStandardMaterial({color:[0xc0392b,0x2471a3,0x229954,0xf39c12,0x7d3c98][(i+r)%5]}));
+ bk.position.set(0,.8+r*.75,-1.35+i*.33);shelf.add(bk);}}
+shelf.position.set(-6.65,0,.4);scene.add(shelf);
+for(let i=0;i<11;i++){const flag=new THREE.Mesh(new THREE.ConeGeometry(.17,.42,3),new THREE.MeshStandardMaterial({color:[0xe74c3c,0xf1c40f,0x2ecc71,0x3498db][i%4],side:THREE.DoubleSide}));
+flag.rotation.x=Math.PI;flag.position.set(-5+i,3.82,-5.25);scene.add(flag);}
 
 // الديسكات
 const woodMat=new THREE.MeshStandardMaterial({color:0xb07a3f,roughness:.75});
@@ -247,7 +305,7 @@ function desk(x,z){const g=new THREE.Group();
  g.position.set(x,0,z);scene.add(g);return g;}
 const COLS=[-4.2,-1.45,1.45,4.2],ROWS=[-2.9,-.7,1.5];
 const seats=[];ROWS.forEach(z=>COLS.forEach(x=>{desk(x,z);seats.push({x,z});}));
-const PLAYER={x:-1.45,z:1.5};
+const PLAYER={x:1.45,z:-.7};
 // مكتب المراقب
 const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
 
@@ -257,10 +315,10 @@ function loadPerson(key,file,x,z,ry,seated,animName){
  return new Promise(res=>{loader.load('people/'+file,g=>{
   const inner=g.scene;inner.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(inner);const h=box.max.y-box.min.y;
-  const target=seated?1.68:1.76;const sc=target/h;inner.scale.setScalar(sc);
+  const target=seated?1.72:1.74;const sc=target/h;inner.scale.setScalar(sc);
   const ctr=new THREE.Vector3();box.getCenter(ctr);inner.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
   const m=new THREE.Group();m.add(inner);
-  m.position.set(x,seated?-.08:0,z);m.rotation.y=ry;
+  m.position.set(x,seated?.14:0,z);m.rotation.y=ry;
   inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});
   scene.add(m);
   const mx=new THREE.AnimationMixer(inner);mixers.push(mx);
@@ -276,13 +334,17 @@ function loadPerson(key,file,x,z,ry,seated,animName){
 function playAnim(p,name){if(!p||!p.actions[name]||p.cur===name)return;
  const old=p.actions[p.cur];p.actions[name].reset().fadeIn(.25).play();if(old)old.fadeOut(.25);p.cur=name;}
 const ready=Promise.all([
- loadPerson('player','farmer.glb',PLAYER.x,PLAYER.z+.62,Math.PI,true,'idle'),
- loadPerson('mate','woman.glb',1.45,-.08,Math.PI,true,'idle'),
- loadPerson('mate2','grandma.glb',-4.2,-2.28,Math.PI,true,'idle'),
- loadPerson('mate3','farmer.glb',4.2,-.08,Math.PI,true,'idle'),
- loadPerson('mate4','woman.glb',-4.2,-.08,Math.PI,true,'idle'),
- loadPerson('proctor','keeper.glb',.6,-3.8,Math.PI,false,'idle')
+ loadPerson('player','farmer.glb',PLAYER.x,PLAYER.z+.55,Math.PI,true,'idle'),
+ loadPerson('mate','woman.glb',-1.45,-.15,Math.PI,true,'idle'),
+ loadPerson('mate2','woman.glb',-4.2,-.15,Math.PI,true,'idle'),
+ loadPerson('mate3','farmer.glb',4.2,-.15,Math.PI,true,'idle'),
+ loadPerson('mate4','woman.glb',-1.45,2.05,Math.PI,true,'idle'),
+ loadPerson('mate5','farmer.glb',-4.2,2.05,Math.PI,true,'idle'),
+ loadPerson('proctor','grandma.glb',.6,-3.8,Math.PI,false,'idle')
 ]);
+// حلقة ذهبية تحت ديسك اللاعب عشان يعرف مكانه
+const ring=new THREE.Mesh(new THREE.RingGeometry(.72,.88,40),new THREE.MeshBasicMaterial({color:0xf59e0b,side:THREE.DoubleSide}));
+ring.rotation.x=-Math.PI/2;ring.position.set(PLAYER.x,.035,PLAYER.z+.3);scene.add(ring);
 
 /* المراقب: دورية ونظر */
 const WAYPOINTS=[[.6,-3.8],[3.4,-3.6],[-2.85,-3.6],[-2.85,2.6],[0,2.6],[0,-3.6],[2.85,-3.6],[2.85,2.6],[-5.6,2.6],[-5.6,-3.6],[5.6,-3.6],[5.6,1.2]];
@@ -425,7 +487,7 @@ $('btnInstall').onclick=async()=>{sfx.click();
 function applyQuality(){const dpr=save.quality==='low'?1:Math.min(devicePixelRatio||1,2);
  renderer.setPixelRatio(dpr);renderer.shadowMap.enabled=save.quality!=='low';resize();}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
- camera.fov=w<h?74:52;camera.updateProjectionMatrix();}
+ camera.fov=w<h?60:50;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);applyQuality();renderLevels();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
@@ -439,10 +501,10 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),
  cheatUiT+=dt;if(G&&G.playing&&cheatUiT>.35){cheatUiT=0;updateCheats();
    const bar=$('eyeBar');bar.style.width=Math.round(attention*100)+'%';
    bar.style.background=attention>.65?'#ef4444':attention>.35?'#facc15':'#4ade80';}
- const sway=save.cam?Math.sin(t*.6)*.14:0;
- const inGame=G&&G.playing;
- const portrait=innerWidth<innerHeight;camera.position.set(PLAYER.x+(portrait?.55:.95)+sway,inGame?(portrait?3.15:2.45):2.9,PLAYER.z+(inGame?3.5:3.7));
- camera.lookAt(PLAYER.x-.15,1.05,-4.8);
+ const sway=save.cam?Math.sin(t*.6)*.12:0;
+ const portrait=innerWidth<innerHeight;
+ if(portrait){camera.position.set(1.85+sway,2.9,5.35);camera.lookAt(-.45,.25,-3.0);}
+ else{camera.position.set(5.4+sway,2.75,5.6);camera.lookAt(-.9,.95,-2.2);}
  renderer.render(scene,camera);}
 loop();
 window.__exam={get G(){return G},get attention(){return attention},people,startGame,cheat,answer,ready};
