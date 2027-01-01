@@ -45,7 +45,7 @@ canvas{display:block;width:100%;border-radius:20px;background:radial-gradient(90
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:6px 4px;border-bottom:1px solid rgba(255,248,231,.14);text-align:right}
 th{color:#ffd76a}
-.flagthumb{width:30px;height:20px;object-fit:cover;border-radius:4px;vertical-align:-5px;margin-inline-end:6px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.flagthumb{width:36px;height:24px;object-fit:contain;border-radius:3px;background:rgba(255,255,255,.08);vertical-align:-5px;margin-inline-end:6px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
 .hint{font-size:12.5px;color:#9fd0c2;line-height:1.6}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#0a3d34;border:1px solid #f2c14e;color:#fff8e7;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:92vw;text-align:center}
@@ -139,7 +139,7 @@ th{color:#ffd76a}
     <div id="statsTable"></div>
     <div class="row" style="margin-top:9px"><button class="chip" id="btnResetStats">🗑️ صفّر الإحصائيات</button></div>
    </section>
-   <p class="hint">كل كرة مربوطة بخيوط حياة لنقاط على محيط الحلبة. لو كرة منافسة عدّت على خيطك بيُقطع، واللي خيوطه تخلص بيخرج. آخر كرة باقية هي البطلة. لعبة أصلية بهوية مصرية، الأعلام الحقيقية مضمنة محليًا وتعمل أوفلاين (مصدر صور الأعلام: flagcdn.com).</p>
+   <p class="hint">كل كرة مربوطة بخيوط حياة لنقاط على محيط الحلبة. لو كرة منافسة عدّت على خيطك بيُقطع، واللي خيوطه تخلص بيخرج. آخر كرة باقية هي البطلة. لعبة أصلية بهوية مصرية، الأعلام تظهر كاملة مستطيلة بنسبة صحيحة من غير قص ولا تشويه، مضمنة محليًا وتعمل أوفلاين (مصدر صور الأعلام: flagcdn.com).</p>
   </div>
  </div>
 </div>
@@ -387,59 +387,38 @@ function step(dt){
  if(aliveBalls().length===0&&state==='running'&&balls.length)finish(balls[balls.length-1]);
 }
 
-/* ===== رسم العلم داخل الكرة ===== */
+/* ===== الكرة بلون الدولة + العلم كاملًا مستطيلًا فوقها =====
+   العلم لا يُقص ولا يُدوّر ولا ينحني داخل كرة أبدًا — خصوصًا الشهادة والشعارات */
 function drawFlag(c,x,y,r,spin){
- ctx.save();
- ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.clip();
- const f=c.flag,x0=x-r,y0=y-r,w=r*2,h=r*2;
- const fim=flagImgs[c.id];
- if(fim&&fim.complete&&fim.naturalWidth){
-  const fw=r*2.72,fh=fw*fim.naturalHeight/fim.naturalWidth;
-  ctx.fillStyle='#ffffff';ctx.fillRect(x0,y0,w,h);
-  ctx.drawImage(fim,x-fw/2,y-fh/2,fw,fh);
- }else{
- if(f.h){const n=f.h.length;f.h.forEach((col,i)=>{ctx.fillStyle=col;ctx.fillRect(x0,y0+h*i/n,w,h/n+1)})}
- if(f.v){const n=f.v.length;f.v.forEach((col,i)=>{ctx.fillStyle=col;ctx.fillRect(x0+w*i/n,y0,w/n+1,h)})}
- if(f.side){ctx.fillStyle=f.side;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+w*.42,y0+h/2);ctx.lineTo(x0,y0+h);ctx.closePath();ctx.fill()}
- if(f.serrated){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(x0,y0);
-  for(let i=0;i<=8;i++)ctx.lineTo(x0+w*.34+(i%2?w*.07:0),y0+h*i/8);
-  ctx.lineTo(x0,y0+h);ctx.closePath();ctx.fill()}
- ctx.translate(x,y);ctx.rotate(Math.sin(spin)*.12);
- const star=(sx,sy,sr,col)=>{ctx.fillStyle=col;ctx.beginPath();
-  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?sr*.45:sr;
-   ctx[i?'lineTo':'moveTo'](sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}ctx.closePath();ctx.fill()};
- const crescent=(sx,sy,sr,col,bg)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(sx,sy,sr,0,6.29);ctx.fill();
-  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(sx+sr*.42,sy,sr*.82,0,6.29);ctx.fill()};
- switch(f.emblem){
-  case 'eagle':ctx.fillStyle='#c09300';ctx.beginPath();ctx.ellipse(0,0,r*.34,r*.24,0,0,6.29);ctx.fill();
-   ctx.beginPath();ctx.moveTo(-r*.55,-r*.1);ctx.lineTo(0,-r*.42);ctx.lineTo(r*.55,-r*.1);ctx.lineTo(0,r*.18);ctx.closePath();ctx.fill();break;
-  case 'shahada':ctx.strokeStyle='#ffffff';ctx.lineWidth=r*.09;ctx.lineCap='round';
-   ctx.beginPath();ctx.moveTo(-r*.5,-r*.22);ctx.quadraticCurveTo(0,-r*.5,r*.5,-r*.22);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(-r*.55,r*.28);ctx.lineTo(r*.55,r*.28);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(r*.1,r*.28);ctx.lineTo(r*.42,r*.02);ctx.stroke();break;
-  case 'star-green':star(0,0,r*.42,'#006233');break;
-  case 'crescent-red':crescent(0,0,r*.46,'#d21034','#ffffff');star(r*.12,0,r*.24,'#d21034');break;
-  case 'disc-crescent':ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,r*.52,0,6.29);ctx.fill();
-   crescent(0,0,r*.4,'#e70013','#ffffff');star(r*.14,0,r*.2,'#e70013');break;
-  case 'star-white-side':star(-r*.62,0,r*.17,'#ffffff');break;
-  case 'diamond':ctx.fillStyle='#ffdf00';ctx.beginPath();ctx.moveTo(0,-r*.62);ctx.lineTo(r*.8,0);ctx.lineTo(0,r*.62);ctx.lineTo(-r*.8,0);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#002776';ctx.beginPath();ctx.arc(0,0,r*.34,0,6.29);ctx.fill();break;
-  case 'sun':ctx.fillStyle='#f6b40e';ctx.beginPath();ctx.arc(0,0,r*.3,0,6.29);ctx.fill();
-   ctx.strokeStyle='#f6b40e';ctx.lineWidth=r*.07;
-   for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.36,Math.sin(a)*r*.36);ctx.lineTo(Math.cos(a)*r*.52,Math.sin(a)*r*.52);ctx.stroke()}break;
-  case 'disc-red':ctx.fillStyle='#bc002d';ctx.beginPath();ctx.arc(0,0,r*.44,0,6.29);ctx.fill();break;
-  case 'taegeuk':ctx.fillStyle='#cd2e3a';ctx.beginPath();ctx.arc(0,0,r*.46,Math.PI,0);ctx.fill();
-   ctx.fillStyle='#0047a0';ctx.beginPath();ctx.arc(0,0,r*.46,0,Math.PI);ctx.fill();
-   ctx.fillStyle='#cd2e3a';ctx.beginPath();ctx.arc(-r*.23,0,r*.23,0,6.29);ctx.fill();
-   ctx.fillStyle='#0047a0';ctx.beginPath();ctx.arc(r*.23,0,r*.23,0,6.29);ctx.fill();break;
- }
- }
- ctx.restore();
- /* لمعة الكرة وحدها */
+ /* الكرة: لون الدولة سادة بلمعة */
  const g=ctx.createRadialGradient(x-r*.4,y-r*.45,r*.1,x,y,r*1.15);
- g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.28)');
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();
- ctx.strokeStyle='rgba(255,248,231,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r-1,0,6.29);ctx.stroke();
+ g.addColorStop(0,'#ffffff');g.addColorStop(.18,c.color);g.addColorStop(1,'rgba(0,0,0,.35)');
+ ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();
+ ctx.fillStyle=g;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();ctx.globalAlpha=1;
+ ctx.strokeStyle='rgba(255,248,231,.9)';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(x,y,r-1.5,0,6.29);ctx.stroke();
+ ctx.strokeStyle='rgba(255,248,231,.35)';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.arc(x,y,r*.62,0,6.29);ctx.stroke();
+ /* شارة العلم: مستطيل كامل بنسبة الصورة الأصلية فوق الكرة */
+ const fim=flagImgs[c.id];
+ const fw=Math.min(156,Math.max(88,r*2.9));
+ const fh=(fim&&fim.naturalWidth)?fw*fim.naturalHeight/fim.naturalWidth:fw*2/3;
+ const fx=x-fw/2,fy=y-r-fh-16;
+ /* ساق صغيرة تربط الشارة بالكرة */
+ ctx.strokeStyle='rgba(255,248,231,.75)';ctx.lineWidth=3;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(x,fy+fh+3);ctx.lineTo(x,y-r+2);ctx.stroke();
+ /* إطار ذهبي حول العلم الكامل */
+ ctx.save();
+ ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=8;ctx.shadowOffsetY=3;
+ ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.roundRect(fx-3,fy-3,fw+6,fh+6,5);ctx.fill();
+ ctx.restore();
+ if(fim&&fim.complete&&fim.naturalWidth){
+  ctx.drawImage(fim,fx,fy,fw,fh); /* كامل، بلا قص ولا تشويه ولا تدوير */
+ }else{
+  ctx.fillStyle=c.color;ctx.fillRect(fx,fy,fw,fh);
+ }
+ ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1;ctx.strokeRect(fx+.5,fy+.5,fw-1,fh-1);
+ return fh+22; /* ارتفاع الشارة عشان شريط الحياة يبقى فوقها */
 }
 function draw(now){
  ctx.clearRect(0,0,W,H);
@@ -479,12 +458,12 @@ function draw(now){
   }
   if(b.cutFlash>0){ctx.strokeStyle='rgba(255,90,70,.9)';ctx.lineWidth=4;
    ctx.beginPath();ctx.arc(x,y,r+5,0,6.29);ctx.stroke()}
-  drawFlag(b.c,x,y,r,b.spin);
-  /* شريط حياة فوق الكرة */
-  const left=b.links.filter(l=>l.alive).length,bw=r*1.7;
-  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-bw/2,y-r-15,bw,7);
+  const badgeH=drawFlag(b.c,x,y,r,b.spin);
+  /* شريط حياة فوق شارة العلم */
+  const left=b.links.filter(l=>l.alive).length,bw=Math.max(r*1.9,84);
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-bw/2,y-r-badgeH-9,bw,7);
   ctx.fillStyle=left>6?'#2fd08c':left>3?'#ffd76a':'#ff5a46';
-  ctx.fillRect(x-bw/2+1,y-r-14,(bw-2)*left/LINKS,5);
+  ctx.fillRect(x-bw/2+1,y-r-badgeH-8,(bw-2)*left/LINKS,5);
   ctx.font='bold 15px system-ui';ctx.textAlign='center';
   ctx.fillStyle='rgba(0,0,0,.55)';const tw=ctx.measureText(b.c.name).width+14;
   ctx.beginPath();ctx.roundRect(x-tw/2,y+r+4,tw,21,10);ctx.fill();
@@ -560,7 +539,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 /* خطاف محاكاة */
 window.__flag={get state(){return state},get balls(){return balls},get winner(){return winner},
  get save(){return save},start:startBattle,select(ids){selected=new Set(ids);$('selCount').value=String(ids.length);renderChips();resetArena(false)},
- setPick(id){pick=id;renderChips()},setSpeed(v){speedMul=v}};
+ setPick(id){pick=id;renderChips()},setSpeed(v){speedMul=v},countries:COUNTRIES,drawBall:drawFlag,ctx};
 </script>
 </body>
 </html>
