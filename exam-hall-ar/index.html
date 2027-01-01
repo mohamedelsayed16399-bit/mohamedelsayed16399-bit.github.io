@@ -233,16 +233,16 @@ const canvas=$('c'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf6e3bb);scene.fog=new THREE.Fog(0xf6e3bb,28,60);
 const camera=new THREE.PerspectiveCamera(58,1,.1,100);
-scene.add(new THREE.HemisphereLight(0xfff6e0,0xb08954,1.55));scene.add(new THREE.AmbientLight(0xffe9c4,.55));
-const sun=new THREE.DirectionalLight(0xfff0cf,2.7);sun.position.set(8,10,4);sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a7a5c,1.15));scene.add(new THREE.AmbientLight(0xffe9c4,.32));
+const sun=new THREE.DirectionalLight(0xfff0cf,3.1);sun.position.set(-7,9,3);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=10;sun.shadow.camera.bottom=-10;scene.add(sun);
 
 function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);
  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
-const floorTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#d9c9a3';g.fillRect(0,0,w,h);
- for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)%2?'#e6d8b4':'#cdbb90';g.fillRect(x*128,y*128,128,128);
- g.strokeStyle='#a89368';g.lineWidth=3;g.strokeRect(x*128,y*128,128,128);}});
-floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(4,3);
+const floorTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#c8d2cc';g.fillRect(0,0,w,h);
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)%2?'#e9e4d2':'#b9c6c0';g.fillRect(x*128,y*128,128,128);
+ g.strokeStyle='#8fa39a';g.lineWidth=3;g.strokeRect(x*128,y*128,128,128);}});
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(7,5);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,11),new THREE.MeshStandardMaterial({map:floorTex,roughness:.9}));
 floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 
@@ -260,8 +260,8 @@ const boardTex=canvasTex(1024,384,(g,w,h)=>{g.fillStyle='#175c38';g.fillRect(0,0
  g.fillStyle='#fff';g.textAlign='center';g.font='bold 74px Tahoma';g.fillText('لجنة الامتحان',w/2,110);
  g.font='44px Tahoma';g.fillStyle='#ffe9a8';g.fillText('ممنوع الكلام — ممنوع الغش — بالتوفيق يا أبطال',w/2,200);
  g.font='38px Tahoma';g.fillStyle='#cfe8d4';g.fillText('الزمن: ثلاث ساعات   •   الأسئلة في ورقة واحدة',w/2,285);});
-const board=new THREE.Mesh(new THREE.BoxGeometry(5.0,2.15,.12),[trimMat,trimMat,trimMat,trimMat,new THREE.MeshStandardMaterial({map:boardTex,roughness:.6}),trimMat]);
-board.position.set(-1.15,2.35,-5.35);scene.add(board);
+const board=new THREE.Mesh(new THREE.BoxGeometry(3.9,1.85,.12),[trimMat,trimMat,trimMat,trimMat,new THREE.MeshStandardMaterial({map:boardTex,roughness:.6}),trimMat]);
+board.position.set(-2.7,2.42,-5.35);scene.add(board);
 // شبابيك
 const winMat=new THREE.MeshStandardMaterial({color:0xbfe6ff,emissive:0x9fd4ff,emissiveIntensity:.55,roughness:.2});
 for(let i=0;i<3;i++){const win=new THREE.Mesh(new THREE.BoxGeometry(.1,2,2),winMat);win.position.set(6.9,2.5,-3.4+i*3.4);scene.add(win);
@@ -278,12 +278,17 @@ const posterTex=canvasTex(384,512,(g,w,h)=>{g.fillStyle='#fff7e0';g.fillRect(0,0
  g.fillStyle='#14532d';g.font='bold 44px Tahoma';g.fillText('العلم نور',w/2,230);g.font='36px Tahoma';g.fillStyle='#555';
  g.fillText('والغش…',w/2,330);g.fillText('آخرته محضر 😄',w/2,400);});
 const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.55),new THREE.MeshStandardMaterial({map:posterTex}));
-poster.position.set(-5.55,2.35,-5.38);scene.add(poster);
+poster.position.set(.55,2.3,-5.38);scene.add(poster);
 // v2: سجادة ملونة ونباتات ورف كتب وزينة — فصل حي دافئ
 const rug=new THREE.Mesh(new THREE.PlaneGeometry(11,7.6),new THREE.MeshStandardMaterial({color:0x2f7f6f,roughness:.95}));
 rug.rotation.x=-Math.PI/2;rug.position.y=.012;rug.receiveShadow=true;scene.add(rug);
-const rugIn=new THREE.Mesh(new THREE.PlaneGeometry(10.2,6.8),new THREE.MeshStandardMaterial({color:0xe9d9ae,roughness:.95}));
+const rugIn=new THREE.Mesh(new THREE.PlaneGeometry(10.2,6.8),new THREE.MeshStandardMaterial({color:0x9fc6bb,roughness:.95}));
 rugIn.rotation.x=-Math.PI/2;rugIn.position.y=.02;rugIn.receiveShadow=true;scene.add(rugIn);
+// v8: ممرات ملونة بين الصفوف وسجادة أمام السبورة — لا أرض فاضية
+[-2.6,0,2.6].forEach(x=>{const run=new THREE.Mesh(new THREE.PlaneGeometry(.8,7.4),new THREE.MeshStandardMaterial({color:0xa8574a,roughness:.95}));
+ run.rotation.x=-Math.PI/2;run.position.set(x,.028,-.6);run.receiveShadow=true;scene.add(run);});
+const frontRug=new THREE.Mesh(new THREE.PlaneGeometry(9.5,1.7),new THREE.MeshStandardMaterial({color:0x2f7f6f,roughness:.95}));
+frontRug.rotation.x=-Math.PI/2;frontRug.position.set(-.6,.03,-4.55);frontRug.receiveShadow=true;scene.add(frontRug);
 function plant(x,z){const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.45,12),new THREE.MeshStandardMaterial({color:0xb4552d}));pot.position.y=.22;g.add(pot);
  for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.95,7),new THREE.MeshStandardMaterial({color:i%2?0x2e8b57:0x43aa5b}));
  leaf.position.set(Math.cos(i)*.16,.85,Math.sin(i)*.16);leaf.rotation.z=Math.cos(i)*.45;leaf.rotation.x=Math.sin(i)*.45;g.add(leaf);}
@@ -337,27 +342,27 @@ function bag(x,z,color){const g=new THREE.Group();
  const body=new THREE.Mesh(new THREE.BoxGeometry(.42,.55,.24),new THREE.MeshStandardMaterial({color,roughness:.85}));body.position.y=.28;body.castShadow=true;g.add(body);
  const flap=new THREE.Mesh(new THREE.BoxGeometry(.44,.2,.26),new THREE.MeshStandardMaterial({color:0x333a44}));flap.position.y=.5;g.add(flap);
  g.position.set(x,0,z);g.rotation.y=Math.random()*.8-.4;scene.add(g);}
-bag(2.35,-.05,0xc0392b);bag(-2.4,-.1,0x2471a3);bag(-3.3,2.75,0x229954);bag(3.35,2.7,0xf39c12);bag(-.55,2.8,0x7d3c98);
+bag(-2.6,-2.2,0xc0392b);bag(-2.65,-.2,0x2471a3);bag(-2.6,1.8,0x229954);bag(.05,1.85,0xf39c12);bag(-5.2,-1.2,0x7d3c98);
 
 // الديسكات
-const woodMat=new THREE.MeshStandardMaterial({color:0xb07a3f,roughness:.75});
-const woodDark=new THREE.MeshStandardMaterial({color:0x7c5226,roughness:.8});
+const woodMat=new THREE.MeshStandardMaterial({color:0xc99a5e,roughness:.75});
+const woodDark=new THREE.MeshStandardMaterial({color:0xa87c48,roughness:.8});
 const metalMat=new THREE.MeshStandardMaterial({color:0x5b6570,roughness:.45,metalness:.6});
 const paperMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
 function desk(x,z){const g=new THREE.Group();
- const top=new THREE.Mesh(new THREE.BoxGeometry(1.15,.07,.62),woodMat);top.position.y=.74;top.castShadow=top.receiveShadow=true;g.add(top);
- const front=new THREE.Mesh(new THREE.BoxGeometry(1.15,.5,.05),woodDark);front.position.set(0,.45,-.28);g.add(front);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(1.04,.06,.56),woodMat);top.position.y=.74;top.castShadow=top.receiveShadow=true;g.add(top);
+ const front=new THREE.Mesh(new THREE.BoxGeometry(1.04,.3,.04),woodDark);front.position.set(0,.55,-.25);g.add(front);
  [[-.52,-.26],[.52,-.26],[-.52,.26],[.52,.26]].forEach(p=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.06,.74,.06),metalMat);l.position.set(p[0],.37,p[1]);g.add(l);});
- const seat=new THREE.Mesh(new THREE.BoxGeometry(1.0,.06,.42),woodMat);seat.position.set(0,.46,.62);seat.castShadow=true;g.add(seat);
- const back=new THREE.Mesh(new THREE.BoxGeometry(1.0,.36,.05),woodDark);back.position.set(0,.72,.84);g.add(back);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.92,.05,.38),woodMat);seat.position.set(0,.46,.62);seat.castShadow=true;g.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(.92,.24,.04),woodDark);back.position.set(0,.66,.8);g.add(back);
  [[-.45,.48],[.45,.48]].forEach(p=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.06,.46,.06),metalMat);l.position.set(p[0],.23,p[1]);g.add(l);});
  const paper=new THREE.Mesh(new THREE.BoxGeometry(.42,.012,.56),paperMat);paper.position.set(-.12,.785,0);paper.rotation.y=.06;g.add(paper);
  const pen=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.2,8),new THREE.MeshStandardMaterial({color:0x1d4ed8}));
  pen.rotation.z=Math.PI/2;pen.rotation.y=.5;pen.position.set(.28,.79,.05);g.add(pen);
  g.position.set(x,0,z);scene.add(g);return g;}
-const COLS=[-4.2,-1.45,1.45,4.2],ROWS=[-2.9,-.7,1.5];
+const COLS=[-3.95,-1.32,1.32,3.95],ROWS=[-3.0,-1.0,1.0];
 const seats=[];ROWS.forEach(z=>COLS.forEach(x=>{desk(x,z);seats.push({x,z});}));
-const PLAYER={x:1.45,z:-.7};
+const PLAYER={x:1.32,z:-1.0};
 // مكتب المراقب
 const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
 
@@ -588,9 +593,9 @@ $('btnInstall').onclick=async()=>{sfx.click();
 function applyQuality(){const dpr=save.quality==='low'?1:Math.min(devicePixelRatio||1,2);
  renderer.setPixelRatio(dpr);renderer.shadowMap.enabled=save.quality!=='low';resize();}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
- camera.fov=w<h?70:54;
+ camera.fov=w<h?66:52;
  // إزاحة المشهد لأعلى: اللوحة تحت، فالشخصيات والسبورة في الجزء الظاهر فوقها
- if(w<h)camera.setViewOffset(w,h,0,Math.round(h*.16),w,h);else camera.clearViewOffset();
+ if(w<h)camera.setViewOffset(w,h,0,Math.round(h*.10),w,h);else camera.clearViewOffset();
  camera.updateProjectionMatrix();}
 addEventListener('resize',resize);applyQuality();renderLevels();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -608,8 +613,8 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),
    bar.style.background=attention>.65?'#ef4444':attention>.35?'#facc15':'#4ade80';}
  const sway=save.cam?Math.sin(t*.6)*.12:0;
  const portrait=innerWidth<innerHeight;
- if(portrait){camera.position.set(3.45+sway,2.25,5.15);camera.lookAt(-1.05,1.02,-2.7);}
- else{camera.position.set(5.4+sway,2.35,5.4);camera.lookAt(-1.0,.95,-2.5);}
+ if(portrait){camera.position.set(4.55+sway,2.05,3.55);camera.lookAt(-1.75,1.0,-2.1);}
+ else{camera.position.set(5.9+sway,1.95,2.0);camera.lookAt(-1.7,1.0,-1.6);}
  renderer.render(scene,camera);}
 loop();
 window.__exam={get G(){return G},get attention(){return attention},get proctorState(){return proctorState+'/'+stateT.toFixed(2)+'/wp'+wpIdx+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready};
