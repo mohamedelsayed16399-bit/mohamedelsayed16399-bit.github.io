@@ -327,7 +327,8 @@ function loadPerson(key,file,x,z,ry,seated,animName){
   const actions={};
   ['idle','walk','wave'].forEach(n=>{const k=pick(n);if(k)actions[n]=mx.clipAction(clips[k]);});
   if(actions[animName])actions[animName].play();else if(actions.idle)actions.idle.play();
-  people[key]={model:m,actions,cur:animName,baseY:m.position.y,baseRy:ry};
+  const bones={};inner.traverse(o=>{if(o.isBone)bones[o.name]=o;});
+  people[key]={model:m,actions,cur:animName,baseY:m.position.y,baseRy:ry,bones,seated,phase:Math.random()*6.28};
   res(people[key]);
  },undefined,()=>res(null));});
 }
@@ -348,14 +349,15 @@ ring.rotation.x=-Math.PI/2;ring.position.set(PLAYER.x,.035,PLAYER.z+.3);scene.ad
 
 /* المراقب: دورية ونظر */
 const WAYPOINTS=[[-2.85,-3.55],[0,-3.6],[3.4,-3.6],[-2.85,-3.6],[-2.85,2.6],[0,2.6],[0,-3.6],[2.85,-3.6],[2.85,2.6],[-5.6,2.6],[-5.6,-3.6],[5.6,-3.6],[5.6,1.2]];
-let wpIdx=0,proctorState='pause',stateT=2,attention=0;
+let wpIdx=0,proctorState='pause',stateT=.5,attention=0,waveT=0;
 function updateProctor(dt,t){
  const p=people.proctor;if(!p)return;const m=p.model;
- if(proctorState==='pause'){stateT-=dt;playAnim(p,'idle');
+ if(waveT>0){waveT-=dt;playAnim(p,'wave');}
+ else if(proctorState==='pause'){stateT-=dt;playAnim(p,'idle');
    m.rotation.y=p.baseRy+Math.sin(t*.55)*.85;               // يبص يمين وشمال
    if(stateT<=0){proctorState='walk';wpIdx=(wpIdx+1)%WAYPOINTS.length;}
  }else{const[tx,tz]=WAYPOINTS[wpIdx],dx=tx-m.position.x,dz=tz-m.position.z,d=Math.hypot(dx,dz);
-   if(d<.15){proctorState='pause';stateT=1.1+Math.random()*1.6;p.baseRy=m.rotation.y;}
+   if(d<.15){proctorState='pause';stateT=.8+Math.random()*1.1;p.baseRy=m.rotation.y;}
    else{playAnim(p,'walk');const sp=1.4*dt;m.position.x+=dx/d*sp;m.position.z+=dz/d*sp;
      const targetRy=Math.atan2(dx,dz);let diff=targetRy-m.rotation.y;
      while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;m.rotation.y+=diff*Math.min(1,dt*6);}}
@@ -365,6 +367,27 @@ function updateProctor(dt,t){
  while(fd>Math.PI)fd=Math.PI*2-fd;
  const look=Math.max(0,1-fd/1.15),near=Math.max(0,1-dist/8.5);
  attention=Math.min(1,look*(0.25+near*1.15));
+}
+
+
+/* طبقة حياة: كتابة وتنفس والتفات فوق حركات Idle الخفيفة */
+const _e=new THREE.Euler(),_q=new THREE.Quaternion();
+function addRot(bone,x,y,z){if(!bone)return;_q.setFromEuler(_e.set(x,y,z));bone.quaternion.multiply(_q);}
+function updateLife(t){
+ for(const k in people){const p=people[k],b=p.bones;if(!b)continue;const ph=p.phase;
+  if(p.seated){
+   const write=Math.sin(t*7+ph)*.5+Math.sin(t*11.3+ph*2)*.5;      // إيد بتكتب
+   addRot(b.RForeArm,write*.16,0,write*.10);
+   addRot(b.RArm,write*.05,0,0);
+   addRot(b.Chest,.10+Math.sin(t*1.6+ph)*.035,Math.sin(t*.9+ph)*.03,0); // انحناء وتنفس
+   const glance=Math.sin(t*.45+ph*3);                              // التفات دوري
+   addRot(b.Head,.22+Math.sin(t*1.6+ph)*.04,glance>.86?.55:glance<-.86?-.55:Math.sin(t*.8+ph)*.08,0);
+   p.model.position.y=p.baseY+Math.sin(t*1.6+ph)*.008;            // تنفس
+  }else if(k==='proctor'&&proctorState==='pause'){
+   addRot(b.Head,Math.sin(t*.7)*.06,Math.sin(t*.55)*.35,0);        // نظر يمين وشمال
+   addRot(b.Chest,0,Math.sin(t*.55)*.10,0);
+  }
+ }
 }
 
 /* ---------- حالة اللعبة ---------- */
@@ -425,7 +448,7 @@ function cheat(kind){
    if(kind==='whisper')G.usedWhisper=true;if(kind==='desk')G.usedDesk=true;
    const msgs=['👁 المراقب شافك! «عينك في ورقتك يا ابني!»','👁 اتكشفت تاني! «آخر تحذير… هتنقل لجنة تانية!»','🚨 محضر غش! خلص الامتحان يا بطل.'];
    toast(msgs[Math.min(2,G.strikes-1)],true);
-   if(people.proctor)playAnim(people.proctor,'wave');
+   waveT=1.6;
    updateHud();updateCheats();
    if(G.strikes>=3)setTimeout(()=>endGame(false,'caught'),900);
    return;}
@@ -498,7 +521,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 const clockT=new THREE.Clock();let cheatUiT=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),.25),t=clockT.elapsedTime;
  mixers.forEach(m=>m.update(dt));
- updateProctor(dt,t);
+ updateProctor(dt,t);updateLife(t);
  if(G&&G.playing&&!G.paused){G.time-=dt;if(G.time<=0){G.time=0;updateHud();endGame(G.correct>=6,'time');}
    else if(Math.floor(G.time)!==loop._s){loop._s=Math.floor(G.time);updateHud();}}
  cheatUiT+=dt;if(G&&G.playing&&cheatUiT>.35){cheatUiT=0;updateCheats();
@@ -510,7 +533,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),
  else{camera.position.set(5.2+sway,2.3,5.2);camera.lookAt(-.9,.9,-2.4);}
  renderer.render(scene,camera);}
 loop();
-window.__exam={get G(){return G},get attention(){return attention},people,startGame,cheat,answer,ready};
+window.__exam={get G(){return G},get attention(){return attention},get proctorState(){return proctorState+'/'+stateT.toFixed(2)+'/wp'+wpIdx+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready};
 </script>
 </body>
 </html>
