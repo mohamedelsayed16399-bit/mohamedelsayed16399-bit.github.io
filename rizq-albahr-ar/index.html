@@ -123,7 +123,7 @@ body.drive #btns{grid-template-columns:repeat(3,54px)}
 <button class="ghost" id="heroStartBtn">👤 اختار شكلك: شخصية وهدوم وبشرة وشعر</button>
 <button class="ghost" id="howBtn">إزاي ألعب؟</button>
 <button class="ghost" id="creditsBtn">🎨 الأصول والتراخيص</button>
-<p id="credits" class="hidden" style="font-size:13px">خامات PBR وسماء HDRI حقيقية من <b>Poly Haven</b> (polyhaven.com) — Asphalt 01، Brick Pavement، Beige Wall 001، Coast Sand 01، Painted Metal Shutter، وسماء Kloofendal 48d Partly Cloudy — كلها بترخيص <b>CC0</b>. مجسمات العربيات والنخيل والأعمدة والأقماع من <b>Kenney</b> (kenney.nl) — Car Kit وNature Kit وCity Kit (Roads) — بترخيص <b>CC0</b>. الشخصيات (البطل والناس) مجسمات <b>Meshy</b> (meshy.ai) مرسومة مرجعًا ثم محولة 3D وتستخدم كما هي — بترخيص <b>CC BY 4.0</b> مع الإسناد. التفاصيل الكاملة في ملف CREDITS.md.</p>
+<p id="credits" class="hidden" style="font-size:13px">خامات PBR وسماء HDRI حقيقية من <b>Poly Haven</b> (polyhaven.com) — Asphalt 01، Brick Pavement، Beige Wall 001، Coast Sand 01، Painted Metal Shutter، وسماء Kloofendal 48d Partly Cloudy — كلها بترخيص <b>CC0</b>. مجسمات العربيات والنخيل والأعمدة والأقماع من <b>Kenney</b> (kenney.nl) — Car Kit وNature Kit وCity Kit (Roads) — بترخيص <b>CC0</b>. البطل مجسم <b>Meshy</b> (meshy.ai) مرسوم مرجعًا ثم محول 3D ويستخدم كما هو — بترخيص <b>CC BY 4.0</b> مع الإسناد. مشاة وركاب إسكندرية شخصيات جاهزة متنوعة من حزمة «Low Poly Characters: 55 Rigged &amp; Animated 3D People» لـ kkyqr بترخيص <b>CC0 1.0</b>. التفاصيل الكاملة في ملف CREDITS.md.</p>
 <p id="how" class="hidden">امشِ بالعصاية الشمال، وقرّب من مركبة واضغط «اركب». البنزين والفرامل واليمين والشمال للقيادة. روح مكتب العمل الأصفر واختار وظيفة، واتبع السهم الأصفر والخريطة. خلي بالك من السرعة والخبطات: الشرطة بتغرّم. الفكة الصح بتكسبك بقشيش وسمعة.</p>
 </div></div>
 
@@ -193,6 +193,7 @@ body.drive #btns{grid-template-columns:repeat(3,54px)}
 </div>
 <script src="three.min.js"></script>
 <script src="meshy-people.js"></script>
+<script src="crowd-people.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -502,12 +503,14 @@ function npcLook(seq,shirt,skin){
    used as-is. Old Quaternius bodies + pasted face/hair layers deleted
    at the root; customisation recolours the model's own texture. */
 const MESHY_MODELS=["farmer","woman","keeper","grandma"];
+/* Alexandria crowd: ready-made diverse people (crowd pack CC0 —
+   women/men/old/headscarf, walk/run/wave/sit/cheer). The hero keeps
+   the Meshy models above; NPCs no longer repeat the same 4 bodies. */
+const CROWD_MODELS=["headscarf","pink","purple","greenpolo","blazer",
+ "blue","gray","navy","redshorts","whitepolo","beard","straw"];
 function person(shirt,skin,opts={}){
  const seq=personSeq++;
  let look=opts.look?Object.assign({},HERO_DEFAULT,opts.look):npcLook(seq,shirt,skin);
- if(!opts.hero){/* 8 shared texture variants only — A16 memory */
-  const v=seq%8;look={clothes:SHIRTS[v%SHIRTS.length],skin:SKINS[v%SKINS.length],
-   hair:HAIR_COLORS[v%HAIR_COLORS.length],model:MESHY_MODELS[seq%4]}}
  const g=new THREE.Group();
  g.userData.look=look;g.userData.isHero=!!opts.hero;g.userData.ph=rnd(0,6);
  const d=()=>new THREE.Group();
@@ -516,18 +519,23 @@ function person(shirt,skin,opts={}){
  function mount(model){
   if(inner)g.remove(inner);
   innerModel=model;
-  inner=window.MeshyPeople.makePerson(model,g.userData.look,
-   g.userData.wantAnim||opts.anim||"Idle",opts.sit,!!opts.hero);
+  if(opts.hero){
+   inner=window.MeshyPeople.makePerson(model,g.userData.look,
+    g.userData.wantAnim||opts.anim||"Idle",opts.sit,true);
+  }else{
+   inner=window.CrowdPeople.make(model,
+    {anim:opts.sit?"Sit":(g.userData.wantAnim||opts.anim||"Idle"),
+     height:1.74});
+  }
   g.add(inner);
   g.userData.setAnim=inner.userData.setAnim;
   g.userData.updatePerson=inner.userData.updatePerson}
  g.userData.wantAnim=opts.anim||"Idle";
- const baseSetAnimHolder={};
- mount(opts.hero?(look.model||"farmer"):MESHY_MODELS[seq%4]);
- const origSetAnim=()=>g.userData.setAnim;
+ mount(opts.hero?(look.model||"farmer"):CROWD_MODELS[seq%CROWD_MODELS.length]);
  g.userData.setLook=function(next){
   g.userData.look=Object.assign({},HERO_DEFAULT,next);
-  const want=opts.hero?(g.userData.look.model||"farmer"):innerModel;
+  if(!opts.hero)return; /* crowd NPCs keep their own whole model */
+  const want=g.userData.look.model||"farmer";
   if(want!==innerModel)mount(want); /* whole-model swap, no layering */
   else if(inner)inner.userData.setLook(g.userData.look)};
  peopleReg.push(g);return g}
@@ -539,9 +547,9 @@ for(let bx=-216;bx<=216;bx+=36){
  box(.18,.5,.9,0x5d4037,bx-1.3,.25,10.7);box(.18,.5,.9,0x5d4037,bx+1.3,.25,10.7);
  colliders.push({x:bx,z:10.7,hw:1.8,hd:.75});
  if((bx/36)%2===0){const sitter=person(pick(SHIRTS),0,{sit:true,sitDrop:.2,anim:"Idle"});
-  sitter.position.set(bx-.7,0,10.55);scene.add(sitter);
+  sitter.position.set(bx-.7,.12,10.55);scene.add(sitter);
   const sitter2=person(pick(SHIRTS),0,{sit:true,sitDrop:.2,anim:"Yes"});
-  sitter2.position.set(bx+.75,0,10.55);scene.add(sitter2)}}
+  sitter2.position.set(bx+.75,.12,10.55);scene.add(sitter2)}}
 /* corniche kiosks with Arabic signs (colliders: nobody walks through) */
 const kioskNames=["قهوة البحر","عصير قصب","ذرة مشوية","جرائد ومجلات","آيس كريم","فول وطعمية","شاي بالنعناع","ترمس وحمص"];
 kioskNames.forEach((nm,i)=>{const kx=-196+i*56;
