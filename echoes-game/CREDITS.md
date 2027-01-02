@@ -24,3 +24,7 @@ Mixamo Vanguard «Soldier» (Adobe Mixamo) — استخدام royalty-free دا�
 
 ## المحرك
 Three.js (MIT).
+
+
+## نموذج الزومبي (2027-01-02)
+"Zombie" by **bachosoftdesign** — https://poly.pizza/m/xqEzosAVYX — مرخص **CC BY 3.0** (https://creativecommons.org/licenses/by/3.0/). الزومبي لم يعد يشارك مجسم البطل Vanguard؛ البطل يبقى Mixamo Vanguard.
