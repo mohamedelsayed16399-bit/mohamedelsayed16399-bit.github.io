@@ -1,4 +1,4 @@
-const CACHE='time-city-ar-v37-people34';
+const CACHE='time-city-ar-v38-universe34';
 const ASSETS=['./','index.html','three.min.js','../shared3d/pack.js','chars/Hero.glb','chars/Boy.glb','chars/Girl.glb','chars/Teacher.glb','chars/Woman.glb','chars/Grandma.glb','chars/crowd/crowd_marshal_man_orange_vest.glb','chars/crowd/crowd_mechanic_man_navy_overalls.glb','chars/crowd/crowd_mechanic_woman_orange_overalls.glb','chars/crowd/radio_host_lu.glb','chars/crowd/team_director_marta.glb','chars/crowd/team_boss_rosa.glb','chars/crowd/privateer_team_founder_tiao.glb','chars/crowd/driver_academy_head_rafa.glb','chars/crowd/crowd_spectator_old_woman_navy_blazer.glb','chars/crowd/crowd_spectator_man_green_jacket_jeans.glb','chars/crowd/head_mechanic_dito.glb','chars/CREDITS.txt','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
