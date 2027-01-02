@@ -74,7 +74,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
 #topBtns button,#topBtns a{background:linear-gradient(160deg,rgba(14,80,110,.82),rgba(10,26,51,.78));backdrop-filter:blur(5px)}
 a.portal{background:rgba(10,26,51,.55);backdrop-filter:blur(5px)}
 </style>
-<script src="../crowd-people.js"></script></head>
+<script src="../crowd-people.js"></script><script src="../sfx-samples.js"></script></head>
 <body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -96,7 +96,7 @@ a.portal{background:rgba(10,26,51,.55);backdrop-filter:blur(5px)}
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
-  <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة أو Shift للنيترو) • أفضل نتيجة بتتحفظ على جهازك • صوت مولّد بالكود</div>
+  <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة أو Shift للنيترو) • أفضل نتيجة بتتحفظ على جهازك • أصوات حقيقية CC0</div>
 </div>
 <div id="over">
   <h2 id="overTitle">خلصت!</h2>
@@ -307,18 +307,25 @@ function noiseS(d,vol,fc){if(muted||!audio())return;const t=AC.currentTime,len=M
  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fc||900;
  const g=AC.createGain();g.gain.value=vol||.2;s.connect(f).connect(g).connect(AC.destination);s.start(t)}
-const SFX={coin(){tone(1180,.09,'square',.08);setTimeout(()=>tone(1560,.12,'square',.08),55)},
- shot(){noiseS(.09,.22,2600);tone(190,.07,'sawtooth',.1,-120)},
- eshot(){noiseS(.08,.12,1800)},hit(){noiseS(.07,.18,700);tone(120,.08,'square',.1,-50)},
- punch(h){noiseS(h?.16:.09,h?.3:.2,h?500:800);tone(h?80:110,.1,'square',.12,-40)},
- jump(){tone(300,.16,'sine',.1,320)},hurt(){tone(220,.18,'sawtooth',.13,-130)},
- boom(){noiseS(.5,.4,320);tone(60,.45,'sine',.3,-25)},siren(){tone(760,.16,'triangle',.05,240)},
- pickup(){tone(660,.1,'triangle',.12);setTimeout(()=>tone(990,.14,'triangle',.12),70)},
- level(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.13),i*95))},
- ko(){tone(392,.2,'triangle',.14);setTimeout(()=>tone(262,.35,'triangle',.14),150)},
- shotgun(){noiseS(.22,.38,1500);tone(90,.18,'sawtooth',.16,-45)},
- parry(){tone(1320,.12,'triangle',.16);setTimeout(()=>tone(1760,.16,'triangle',.14),60)},
- checkpoint(){[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.14,'triangle',.14),i*70))},
+function sfxSample(n,v,r){return window.playSample?window.playSample(n,v,r):false}
+/* مؤثرات صوتية حقيقية CC0 (sfx-samples.js) بدل المذبذب — السرينة والكلاكس نغمتان مقصودتان */
+const SFX={coin(){if(!sfxSample('coin',.7))tone(1180,.09,'square',.08)},
+ shot(){if(!sfxSample('shot',.55,1.35))noiseS(.09,.22,2600)},
+ eshot(){sfxSample('shot',.35,1.8)},
+ hit(){if(!sfxSample('hit',.85))noiseS(.07,.18,700)},
+ punch(h){if(!sfxSample(h?'punchheavy':'punch',.95))noiseS(.1,.25,700)},
+ jump(){if(!sfxSample('jump',.55))tone(300,.16,'sine',.1,320)},
+ hurt(){if(!sfxSample('hit',.85,.68))tone(220,.18,'sawtooth',.13,-130)},
+ boom(){if(!sfxSample('boom',1))noiseS(.5,.4,320)},
+ siren(){tone(760,.16,'triangle',.05,240)},
+ pickup(){if(!sfxSample('powerup',.8))tone(660,.1,'triangle',.12)},
+ level(){if(!sfxSample('level',.85))[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.13),i*95))},
+ ko(){if(!sfxSample('gong',.9))tone(392,.2,'triangle',.14)},
+ shotgun(){if(!sfxSample('boom',.95,1.55))noiseS(.22,.38,1500)},
+ parry(){if(!sfxSample('metal',.8,1.2))tone(1320,.12,'triangle',.16)},
+ checkpoint(){if(!sfxSample('confirm',.85))tone(784,.14,'triangle',.14)},
+ splash(){sfxSample('splash',.85)},
+ whistle(){sfxSample('whistle',.85)},
  horn(){tone(392,.16,'square',.09);setTimeout(()=>tone(392,.22,'square',.09),130)}};
 let engineOsc=null,engineGain=null;
 function engineSound(on,speed){if(muted||!audio())on=false;
@@ -902,35 +909,17 @@ function syncBoat3D(g,t,ph,speed,tilt,yaw,alpha){
  u.bowFoam.material.opacity=.18+speed*.45;
  if(alpha!==undefined)for(const m of u.mats)m.opacity=alpha;
 }
-function makePalm3D(side){
+function makePalm3D(side){ /* نخلة جاهزة Quaternius CC0 بدل الجذع والسعف الإجرائي */
  const g=new THREE.Group();
- const trunkM=n3mat(0x7a4a21,.95);
- const trunk=n3cyl(g,.13,3.4,trunkM,0,1.7,0);trunk.rotation.z=side*-.1;
- for(let i=0;i<5;i++){const ring=new THREE.Mesh(N3.geoRing,trunkM);
-  ring.rotation.x=Math.PI/2;ring.scale.setScalar(.15);ring.position.set(side*i*.07,.5+i*.65,0);g.add(ring)}
- const top=new THREE.Group();top.position.set(side*.34,3.45,0);g.add(top);
- const frondM=new THREE.MeshStandardMaterial({color:0x2e8b3a,roughness:.9,side:THREE.DoubleSide});
- const frondM2=new THREE.MeshStandardMaterial({color:0x3aa84a,roughness:.9,side:THREE.DoubleSide});
- for(let i=0;i<8;i++){const holder=new THREE.Group();holder.rotation.y=i/8*TAU;top.add(holder);
-  const f=new THREE.Mesh(N3.geoPlane,i%2?frondM:frondM2);
-  f.scale.set(2.1,.34,1);f.position.x=1.0;f.rotation.z=-.48;holder.add(f);
-  const f2=new THREE.Mesh(N3.geoPlane,i%2?frondM2:frondM);
-  f2.scale.set(1.5,.26,1);f2.position.set(.72,.16,0);f2.rotation.z=-.12;holder.add(f2)}
- const dateM=n3mat(0xd97b29,.8);
- for(let i=0;i<5;i++)n3sph(top,.11,dateM,Math.cos(i*1.26)*.22,-.22,Math.sin(i*1.26)*.22);
- g.userData={top};return g}
-function makeHouse3D(){
+ if(window.CrowdPeople){const palm=CrowdPeople.make('palm',{height:3.9,faceY:side*.7});
+  palm.position.y=-.15;g.add(palm)}
+ g.userData={top:new THREE.Group()};return g}
+function makeHouse3D(){ /* عمارة طوب أحمر جاهزة Polyfork CC BY بدل الصندوق الإجرائي */
  const g=new THREE.Group();
  const facade=new THREE.MeshStandardMaterial({roughness:.92});
- const side=n3mat(0x9a6a45,.95),roofM=n3mat(0x8a4b32,.98);
- const body=new THREE.Mesh(N3.geoBox,[side,side,roofM,side,facade,side]);
- body.scale.set(3.4,5.4,3);body.position.y=2.7;body.castShadow=true;body.receiveShadow=true;g.add(body);
- n3box(g,3.7,.28,3.3,roofM,0,5.52,0);
- const tank=n3cyl(g,.42,.9,n3mat(0x565c66,.6,.4),.9,4.3,-.7);
- const cone=new THREE.Mesh(N3.geoCone,n3mat(0x39415a,.6,.4));cone.scale.set(.55,.45,.55);
- cone.position.set(.9,4.95,-.7);cone.castShadow=true;g.add(cone);
- n3box(g,.8,.55,.35,n3mat(0xd8dde3,.6,.3),-1,3.05,1.55); // تكييف
- g.userData={facade,body};return g}
+ if(window.CrowdPeople){const b=CrowdPeople.make('red-brick',{height:5.6});
+  g.add(b)}
+ g.userData={facade,body:g};return g}
 function makeBridge3D(){
  const g=new THREE.Group();
  const steel=n3mat(0x6c7a89,.55,.45),dark=n3mat(0x46536a,.6,.4);

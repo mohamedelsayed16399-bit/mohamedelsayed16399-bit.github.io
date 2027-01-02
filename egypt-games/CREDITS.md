@@ -33,3 +33,15 @@ kkyqr (Kayque Rotondo) — https://kkyqr.itch.io/low-poly-characters-rigged-anim
 ## شبح المقبرة (CC0 1.0)
 «Ghost» من Quaternius Ultimate Monsters — https://quaternius.com
 بترخيص **CC0 1.0**، بديل المومياء البدائية في كنز الفرعون.
+
+## معالم وبيئة جاهزة (دفعة 5 — 2027-01-02)
+- **Polyfork — Contemporary Cairo، ترخيص CC BY 4.0** (النسب ظاهر في بوابة الألعاب):
+  برج القاهرة والمسجد الحيّي في «مطاردة القاهرة»، عربية الفول والقهوة في «خناقة الحارة»،
+  العمارة الطوب الأحمر على ضفاف «سباق النيل». النماذج في `props/` كما هي.
+- **Kenney CC0 1.0**: صناديق وبراميل وطبق دش (Pirate/Survival/Space Kits).
+- **Quaternius CC0 1.0**: النخيل في المطاردة والكورة والنيل.
+- **kkyqr CC0 1.0**: كشافات الاستاد في «كورة الحارة» (Retro Town Buildings).
+- **Mint CC0 1.0**: أبو الهول والمسلة في «كنز الفرعون» (خامات مصغّرة فقط).
+- **أصوات CC0 1.0**: Kenney (Impact/Interface/Digital/RPG/Casino/Music Jingles)،
+  rubberduck عبر OpenGameArt (100 CC0 SFX / 80 CC0 RPG SFX)،
+  Juhani Junkala (512 Sound Effects — صفارة الحكم). في `sfx-samples.js` مضمّنة للعمل أوفلاين.

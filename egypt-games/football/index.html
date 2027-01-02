@@ -71,7 +71,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
 .ctl button.big{background:linear-gradient(160deg,rgba(230,57,70,.9),rgba(150,20,40,.88))}
 #topBtns button,#topBtns a{background:linear-gradient(160deg,rgba(52,34,104,.82),rgba(16,10,44,.78));backdrop-filter:blur(5px)}
 </style>
-<script src="../crowd-people.js"></script></head>
+<script src="../crowd-people.js"></script><script src="../sfx-samples.js"></script></head>
 <body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -93,7 +93,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
-  <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة) • أفضل نتيجة بتتحفظ على جهازك • صوت مولّد بالكود</div>
+  <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة) • أفضل نتيجة بتتحفظ على جهازك • أصوات حقيقية CC0</div>
 </div>
 <div id="over">
   <h2 id="overTitle">خلصت!</h2>
@@ -317,18 +317,25 @@ function noiseS(d,vol,fc){if(muted||!audio())return;const t=AC.currentTime,len=M
  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fc||900;
  const g=AC.createGain();g.gain.value=vol||.2;s.connect(f).connect(g).connect(AC.destination);s.start(t)}
-const SFX={coin(){tone(1180,.09,'square',.08);setTimeout(()=>tone(1560,.12,'square',.08),55)},
- shot(){noiseS(.09,.22,2600);tone(190,.07,'sawtooth',.1,-120)},
- eshot(){noiseS(.08,.12,1800)},hit(){noiseS(.07,.18,700);tone(120,.08,'square',.1,-50)},
- punch(h){noiseS(h?.16:.09,h?.3:.2,h?500:800);tone(h?80:110,.1,'square',.12,-40)},
- jump(){tone(300,.16,'sine',.1,320)},hurt(){tone(220,.18,'sawtooth',.13,-130)},
- boom(){noiseS(.5,.4,320);tone(60,.45,'sine',.3,-25)},siren(){tone(760,.16,'triangle',.05,240)},
- pickup(){tone(660,.1,'triangle',.12);setTimeout(()=>tone(990,.14,'triangle',.12),70)},
- level(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.13),i*95))},
- ko(){tone(392,.2,'triangle',.14);setTimeout(()=>tone(262,.35,'triangle',.14),150)},
- shotgun(){noiseS(.22,.38,1500);tone(90,.18,'sawtooth',.16,-45)},
- parry(){tone(1320,.12,'triangle',.16);setTimeout(()=>tone(1760,.16,'triangle',.14),60)},
- checkpoint(){[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.14,'triangle',.14),i*70))},
+function sfxSample(n,v,r){return window.playSample?window.playSample(n,v,r):false}
+/* مؤثرات صوتية حقيقية CC0 (sfx-samples.js) بدل المذبذب — السرينة والكلاكس نغمتان مقصودتان */
+const SFX={coin(){if(!sfxSample('coin',.7))tone(1180,.09,'square',.08)},
+ shot(){if(!sfxSample('shot',.55,1.35))noiseS(.09,.22,2600)},
+ eshot(){sfxSample('shot',.35,1.8)},
+ hit(){if(!sfxSample('hit',.85))noiseS(.07,.18,700)},
+ punch(h){if(!sfxSample(h?'punchheavy':'punch',.95))noiseS(.1,.25,700)},
+ jump(){if(!sfxSample('jump',.55))tone(300,.16,'sine',.1,320)},
+ hurt(){if(!sfxSample('hit',.85,.68))tone(220,.18,'sawtooth',.13,-130)},
+ boom(){if(!sfxSample('boom',1))noiseS(.5,.4,320)},
+ siren(){tone(760,.16,'triangle',.05,240)},
+ pickup(){if(!sfxSample('powerup',.8))tone(660,.1,'triangle',.12)},
+ level(){if(!sfxSample('level',.85))[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.13),i*95))},
+ ko(){if(!sfxSample('gong',.9))tone(392,.2,'triangle',.14)},
+ shotgun(){if(!sfxSample('boom',.95,1.55))noiseS(.22,.38,1500)},
+ parry(){if(!sfxSample('metal',.8,1.2))tone(1320,.12,'triangle',.16)},
+ checkpoint(){if(!sfxSample('confirm',.85))tone(784,.14,'triangle',.14)},
+ splash(){sfxSample('splash',.85)},
+ whistle(){sfxSample('whistle',.85)},
  horn(){tone(392,.16,'square',.09);setTimeout(()=>tone(392,.22,'square',.09),130)}};
 let engineOsc=null,engineGain=null;
 function engineSound(on,speed){if(muted||!audio())on=false;
@@ -994,9 +1001,9 @@ function b3Init(){
   const dome=b3sph(scene,3.4,sil,-21,4.6,-27,.72);b3box(scene,7.6,4.6,6,sil,-21,2.3,-27);
   // كشافات
   B3.floods=[];
-  for(const fx of[-13.5,13.5]){b3cyl(scene,.16,13,b3mat(0x39415a,.6,.5),fx,6.5,-3.5);
-   const panel=b3box(scene,2.6,1.5,.3,b3mat(0x232a3d,.6,.4),fx,13.2,-3.5);
-   panel.rotation.y=fx<0?.5:-.5;panel.rotation.x=.35;
+  for(const fx of[-13.5,13.5]){
+   if(window.CrowdPeople){const fl=CrowdPeople.make('floodlight',{height:13.4,faceY:fx<0?.5:-.5});
+    fl.position.set(fx,0,-3.5);scene.add(fl)}
    for(let li=0;li<6;li++){const lamp=b3sph(scene,.3,new THREE.MeshBasicMaterial({color:0xfff2c4}),
      fx+(li%3-1)*.78,13.2+(li<3?.36:-.36),-3.28);B3.floods.push(lamp)}
    const glow=new THREE.Mesh(B3.geoSph,new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -1008,15 +1015,10 @@ function b3Init(){
     const fl=new THREE.Mesh(B3.geoCone,new THREE.MeshStandardMaterial({color:crowdCols[(i+sI)%6],side:THREE.DoubleSide,roughness:.85}));
     fl.scale.set(.34,.62,.05);fl.rotation.x=Math.PI;fl.position.set(fx,fy,z0);scene.add(fl);
     B3.flags.push({m:fl,ph:i*.7+sI*2})}}
-  // نخيل على الجنبين
-  for(const px of[-11.5,11.5,-12.5,12.5])for(const pz of[3,13]){
-   const palm=new THREE.Group();palm.position.set(px,0,pz);scene.add(palm);
-   const trunk=b3cyl(palm,.17,5.6,b3mat(0x7a5a38,.95),0,2.8,0);trunk.rotation.z=px<0?.09:-.09;
-   for(let fI=0;fI<7;fI++){const fr=new THREE.Mesh(B3.geoCone,b3mat(0x2e8b3a,.9));
-    fr.scale.set(.32,2.6,.1);const a=fI/7*Math.PI*2;
-    fr.position.set(Math.cos(a)*1.05,5.9,Math.sin(a)*1.05);
-    fr.rotation.set(Math.sin(a)*1.15,0,-Math.cos(a)*1.15);fr.castShadow=true;palm.add(fr)}
-   b3sph(palm,.3,b3mat(0xd98a2b,.85),.25,5.45,.15);b3sph(palm,.26,b3mat(0xd98a2b,.85),-.28,5.4,-.1)}
+  // نخيل جاهز على الجنبين (Quaternius CC0) بدل الجذع والسعف المخروطي
+  if(window.CrowdPeople)for(const px of[-11.5,11.5,-12.5,12.5])for(const pz of[3,13]){
+   const palm=CrowdPeople.make('palm',{height:5.2,faceY:px+pz});
+   palm.position.set(px,0,pz);scene.add(palm)}
   // الكرة وأثرها
   const ball=new THREE.Mesh(B3.geoSph,new THREE.MeshStandardMaterial({map:b3BallTex(),roughness:.55}));
   ball.scale.setScalar(.34);ball.castShadow=true;scene.add(ball);B3.ball=ball;

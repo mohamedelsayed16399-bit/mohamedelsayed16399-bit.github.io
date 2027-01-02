@@ -4,7 +4,7 @@
    لا تغيّر منطق اللعب ولا الحفظ ولا زر APK. */
 (function(){
 "use strict";
-var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:5,assets:false,quality:'auto',pixelRatio:1.2,shadows:true};
+var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:6,assets:false,quality:'auto',pixelRatio:1.2,shadows:true};
 function qualityMode(){try{var q=window.__srQuality||localStorage.getItem('srQuality');return ['auto','high','light'].indexOf(q)>=0?q:'auto';}catch(e){return 'auto';}}
 function qualityPR(q){return q==='light'?.75:q==='high'?1.25:1.1;}
 function tintOf(h,amt){return new THREE.Color(happyColor(h)).lerp(new THREE.Color(0xffffff),amt==null?.42:amt).getHex();}
@@ -47,7 +47,7 @@ function init(){
     '<button type="button" id="sr3dFull" aria-label="ملء الشاشة" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-width:44px;min-height:44px;font:inherit;cursor:pointer">⛶</button>'+
     '<button type="button" id="sr3dToggle" aria-pressed="true" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 12px;min-height:44px;font:inherit;cursor:pointer">إخفاء 3D</button></span></div>'+
     '<div id="sr3dHost" style="position:relative;height:min(54dvh,500px);min-height:400px;touch-action:pan-y"></div>'+
-    '<div id="sr3dInfo" style="padding:8px 12px;color:#cfe8dc;font-size:13px">اسحب للتدوير · المس محافظة أو وزيرًا · ارتفاع المحافظة = التنمية ولونها = رضا السكان · حلقة الوزير = ولاؤه · خامات Poly Haven CC0 · شخصيات الوزراء Quaternius CC0</div>';
+    '<div id="sr3dInfo" style="padding:8px 12px;color:#cfe8dc;font-size:13px">اسحب للتدوير · المس محافظة أو وزيرًا · ارتفاع المحافظة = التنمية ولونها = رضا السكان · حلقة الوزير = ولاؤه · خامات Poly Haven CC0 · وزراء Quaternius CC0 · معالم Mint/Kenney/Quaternius CC0</div>';
   view.parentNode.insertBefore(wrap,view);
   var host=document.getElementById("sr3dHost"),info=document.getElementById("sr3dInfo");
   var renderer;
@@ -80,6 +80,30 @@ function init(){
   sea.rotation.x=-Math.PI/2;sea.position.y=-.18;sea.receiveShadow=true;world.add(sea);
   var seaBase=seaGeo.attributes.position.array.slice();
   var meshes={},labels={},pulses=[],routes=[];
+  /* معالم جاهزة لكل محافظة (دفعة 5): Mint/Kenney/Quaternius CC0 — انظر README */
+  api.landmarksReady=0;
+  function loadLandmark(file,height,x,z,ry,yBase){
+    if(!window.GLTFLoader)return;
+    new GLTFLoader().load('landmarks/'+file,function(gltf){
+      try{var model=gltf.scene;model.updateMatrixWorld(true);
+        var bb=new THREE.Box3().setFromObject(model,true);
+        var h=Math.max(.01,bb.max.y-bb.min.y),sc=height/h;
+        model.scale.setScalar(sc);
+        model.position.set(x-(bb.min.x+bb.max.x)/2*sc,(yBase==null?.42:yBase)-bb.min.y*sc,z-(bb.min.z+bb.max.z)/2*sc);
+        model.rotation.y=ry||0;
+        model.traverse(function(o){if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+        world.add(model);api.landmarksReady++;}catch(e){}
+    },undefined,function(){});
+  }
+  var LANDMARKS={capital:[['palace.glb',1.18,0,0,.5]],
+    port:[['crane.glb',1.05,-.45,-.3,.8],['boat.glb',.85,.55,.42,-.6]],
+    north:[['pine.glb',.95,-.5,-.25,0],['pine.glb',.75,.45,.3,2]],
+    east:[['rocks.glb',.55,-.45,-.2,1],['pine.glb',.8,.55,.35,0]],
+    desert:[['palm.glb',1.05,-.4,-.2,0],['palm.glb',.85,.5,.35,2.4]],
+    south:[['barn.glb',.72,0,-.1,.6],['palm.glb',.8,.62,.4,1]],
+    west:[['factory.glb',.82,-.3,-.15,.4],['crane.glb',.9,.55,.35,2.2]],
+    island:[['palm.glb',1.0,-.35,-.15,0],['boat.glb',.8,.5,.4,.9]]};
+
   var P=provs();api.provinces=P.length;
   P.forEach(function(p){
     var pts=p.pts.trim().split(/\s+/).map(function(q){var a=q.split(",");return [ (+a[0]-250)/48, -(+a[1]-210)/48 ];});
@@ -97,22 +121,12 @@ function init(){
         (window.Shared3D?Shared3D.mat(['plaster','brick','roof'][i%3],i%3?0xfff0d0:0xd8f2e4,1,1,{env:.45}):new THREE.MeshStandardMaterial({color:i%3?0xf2e3bb:0x9fd8c9,roughness:.6})));
       b.position.set(cx+Math.sin(i*2.4)*.55,.35+h/2,cz+Math.cos(i*1.9)*.45);b.castShadow=true;world.add(b);
     }
-    if(p.id==="capital"){
-      var tower=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,1.7,10),
-        (window.Shared3D?Shared3D.mat('metal',0xf6d488,1,2,{metalness:.85,roughness:.38,env:1.5}):new THREE.MeshStandardMaterial({color:0xf6d488,roughness:.3,metalness:.45})));
-      tower.position.set(cx,1.25,cz);world.add(tower);
-      var orb=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),
-        new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xcc8a1e,emissiveIntensity:.9}));
-      orb.position.set(cx,2.3,cz);orb.name="capitalOrb";world.add(orb);
-    }
-    for(var ti=0;ti<4;ti++){ /* أشجار إجرائية */
-      var tx=cx+Math.sin(ti*2.9+p.name.length)*.85,tz=cz+Math.cos(ti*2.3+1)*.7;
-      var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.22,6),
-        new THREE.MeshStandardMaterial({color:0x7a4a26,roughness:.9}));
-      trunk.position.set(tx,.45,tz);world.add(trunk);
-      var crown=new THREE.Mesh(new THREE.ConeGeometry(.17,.48,8),
-        new THREE.MeshStandardMaterial({color:p.id==="desert"?0x9aa04e:0x1e7d4f,roughness:.8,flatShading:true}));
-      crown.position.set(tx,.78,tz);crown.castShadow=true;world.add(crown);
+    (LANDMARKS[p.id]||[]).forEach(function(L){
+      loadLandmark(L[0],L[1],cx+L[2],cz+L[3],L[4]);});
+    for(var ti=0;ti<2;ti++){ /* أشجار جاهزة بدل المخاريط الإجرائية */
+      var treeFile=(p.id==="desert"||p.id==="island"||p.id==="port"||p.id==="south")?'palm.glb':'pine.glb';
+      loadLandmark(treeFile,.62+ti*.16,cx+Math.sin(ti*2.9+p.name.length)*.88,
+        cz+Math.cos(ti*2.3+1)*.72,ti*2.1);
     }
     if(p.id==="east"||p.id==="north"){for(var mi2=0;mi2<3;mi2++){ /* قمم جبلية */
       var peak=new THREE.Mesh(new THREE.ConeGeometry(.42,.95+mi2*.22,6),
@@ -263,7 +277,6 @@ function init(){
       if(m3.wave&&cyc<2.2&&!m3.waving){m3.waving=true;m3.wave.reset();m3.wave.setLoop(THREE.LoopOnce,1);m3.wave.fadeIn(.25);m3.wave.play();if(m3.idle)m3.idle.fadeOut(.25)}
       if(m3.waving&&cyc>=2.2){m3.waving=false;if(m3.idle){m3.idle.reset();m3.idle.fadeIn(.3);m3.idle.play()}if(m3.wave)m3.wave.fadeOut(.3)}
     });
-    var orb=world.getObjectByName("capitalOrb");if(orb&&!reduced)orb.position.y=2.3+Math.sin(t*2)*.09;
     renderer.render(scene,camera);api.ready=true;
   })(t0);
 }

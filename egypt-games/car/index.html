@@ -67,7 +67,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
 #menu>*:first-child{margin-top:auto}#menu>*:last-child{margin-bottom:auto}
 @media (max-height:460px){#menu .card{max-width:760px;flex-basis:760px}.card p{column-count:2;column-gap:18px}}
 </style>
-<script src="../crowd-people.js"></script></head>
+<script src="../crowd-people.js"></script><script src="../sfx-samples.js"></script></head>
 <body>
 <div id="wrap">
 <canvas id="gl"></canvas>
@@ -90,7 +90,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
-  <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة نيترو + X انجراف + V زيت) • أفضل نتيجة بتتحفظ على جهازك • صوت مولّد بالكود</div>
+  <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة نيترو + X انجراف + V زيت) • أفضل نتيجة بتتحفظ على جهازك • أصوات حقيقية CC0</div>
 </div>
 <div id="over">
   <h2 id="overTitle">خلصت!</h2>
@@ -352,18 +352,25 @@ function noiseS(d,vol,fc){if(muted||!audio())return;const t=AC.currentTime,len=M
  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fc||900;
  const g=AC.createGain();g.gain.value=vol||.2;s.connect(f).connect(g).connect(AC.destination);s.start(t)}
-const SFX={coin(){tone(1180,.09,'square',.08);setTimeout(()=>tone(1560,.12,'square',.08),55)},
- shot(){noiseS(.09,.22,2600);tone(190,.07,'sawtooth',.1,-120)},
- eshot(){noiseS(.08,.12,1800)},hit(){noiseS(.07,.18,700);tone(120,.08,'square',.1,-50)},
- punch(h){noiseS(h?.16:.09,h?.3:.2,h?500:800);tone(h?80:110,.1,'square',.12,-40)},
- jump(){tone(300,.16,'sine',.1,320)},hurt(){tone(220,.18,'sawtooth',.13,-130)},
- boom(){noiseS(.5,.4,320);tone(60,.45,'sine',.3,-25)},siren(){tone(760,.16,'triangle',.05,240)},
- pickup(){tone(660,.1,'triangle',.12);setTimeout(()=>tone(990,.14,'triangle',.12),70)},
- level(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.13),i*95))},
- ko(){tone(392,.2,'triangle',.14);setTimeout(()=>tone(262,.35,'triangle',.14),150)},
- shotgun(){noiseS(.22,.38,1500);tone(90,.18,'sawtooth',.16,-45)},
- parry(){tone(1320,.12,'triangle',.16);setTimeout(()=>tone(1760,.16,'triangle',.14),60)},
- checkpoint(){[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.14,'triangle',.14),i*70))},
+function sfxSample(n,v,r){return window.playSample?window.playSample(n,v,r):false}
+/* مؤثرات صوتية حقيقية CC0 (sfx-samples.js) بدل المذبذب — السرينة والكلاكس نغمتان مقصودتان */
+const SFX={coin(){if(!sfxSample('coin',.7))tone(1180,.09,'square',.08)},
+ shot(){if(!sfxSample('shot',.55,1.35))noiseS(.09,.22,2600)},
+ eshot(){sfxSample('shot',.35,1.8)},
+ hit(){if(!sfxSample('hit',.85))noiseS(.07,.18,700)},
+ punch(h){if(!sfxSample(h?'punchheavy':'punch',.95))noiseS(.1,.25,700)},
+ jump(){if(!sfxSample('jump',.55))tone(300,.16,'sine',.1,320)},
+ hurt(){if(!sfxSample('hit',.85,.68))tone(220,.18,'sawtooth',.13,-130)},
+ boom(){if(!sfxSample('boom',1))noiseS(.5,.4,320)},
+ siren(){tone(760,.16,'triangle',.05,240)},
+ pickup(){if(!sfxSample('powerup',.8))tone(660,.1,'triangle',.12)},
+ level(){if(!sfxSample('level',.85))[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.13),i*95))},
+ ko(){if(!sfxSample('gong',.9))tone(392,.2,'triangle',.14)},
+ shotgun(){if(!sfxSample('boom',.95,1.55))noiseS(.22,.38,1500)},
+ parry(){if(!sfxSample('metal',.8,1.2))tone(1320,.12,'triangle',.16)},
+ checkpoint(){if(!sfxSample('confirm',.85))tone(784,.14,'triangle',.14)},
+ splash(){sfxSample('splash',.85)},
+ whistle(){sfxSample('whistle',.85)},
  horn(){tone(392,.16,'square',.09);setTimeout(()=>tone(392,.22,'square',.09),130)}};
 let engineOsc=null,engineGain=null;
 function engineSound(on,speed){if(muted||!audio())on=false;
@@ -1660,17 +1667,10 @@ function r3BuildWorld(){ // عالم ثابت من حالة اللعبة: أرض
   roofI.setColorAt(i,new T.Color(b.roof))});
  bodyI.castShadow=true;bodyI.receiveShadow=true;roofI.castShadow=true;
  R3.world.add(bodyI);R3.world.add(roofI);
- // نخيل: جذع + تاج سعف مخروطي
+ // نخيل جاهز (Quaternius CC0) بمصفوفة واحدة بدل الجذع والتاج المخروطي
  const ps=CAR.palms;
- const trunkI=new T.InstancedMesh(new T.CylinderGeometry(2.6,4,52,7),
-  new T.MeshLambertMaterial({color:0x8a5a2b}),ps.length);
- const crownI=new T.InstancedMesh(new T.ConeGeometry(34,20,9),
-  new T.MeshLambertMaterial({color:0x2e8b3a}),ps.length);
- ps.forEach((t,i)=>{v.set(t.x,26*t.s,t.y);sv.set(t.s,t.s,t.s);
-  m4.compose(v,q,sv);trunkI.setMatrixAt(i,m4);
-  v.set(t.x,(52+8)*t.s,t.y);m4.compose(v,q,sv);crownI.setMatrixAt(i,m4)});
- trunkI.castShadow=true;crownI.castShadow=true;
- R3.world.add(trunkI);R3.world.add(crownI);
+ if(window.CrowdPeople)R3.world.add(CrowdPeople.makeInstanced('palm',
+  ps.map(t=>({x:t.x,y:0,z:t.y,s:t.s,ry:t.ph})),55));
  // لمبات شوارع
  const ls=CAR.lamps;
  const poleI=new T.InstancedMesh(new T.CylinderGeometry(1.8,1.8,44,6),
@@ -1689,29 +1689,13 @@ function r3BuildWorld(){ // عالم ثابت من حالة اللعبة: أرض
  R3.rampMeshes=CAR.ramps.map(rp=>{const m=new T.Mesh(wedge,rampM);
   m.position.set(rp.x,0,rp.y);m.rotation.y=-rp.a;m.castShadow=true;
   R3.world.add(m);return m});
- // برج القاهرة على الضفة الغربية + مآذن
- const tower=new T.Group();
- const lattice=new T.Mesh(new T.CylinderGeometry(17,30,330,10,6,true),
-  new T.MeshStandardMaterial({color:0xd8c9a8,roughness:.7,wireframe:true}));
- lattice.position.y=165;tower.add(lattice);
- const core=new T.Mesh(new T.CylinderGeometry(11,17,330,10),
-  new T.MeshLambertMaterial({color:0xbfae8c}));
- core.position.y=165;core.castShadow=true;tower.add(core);
- const bulb=new T.Mesh(new T.SphereGeometry(34,14,10),
-  new T.MeshStandardMaterial({color:0xe8dcc0,roughness:.5,emissive:0x664411,emissiveIntensity:.35}));
- bulb.position.y=352;bulb.scale.y=.72;tower.add(bulb);
- tower.position.set(1130,0,900);R3.world.add(tower);
- const minM=new T.MeshLambertMaterial({color:0xe0d3b0});
- for(const[mx,my]of[[520,520],[2280,760],[640,2240],[2360,2320]]){
-  const mn=new T.Group();
-  const shaft=new T.Mesh(new T.CylinderGeometry(7,10,150,8),minM);
-  shaft.position.y=75;shaft.castShadow=true;mn.add(shaft);
-  const balc=new T.Mesh(new T.CylinderGeometry(13,13,8,8),minM);
-  balc.position.y=118;mn.add(balc);
-  const tip=new T.Mesh(new T.ConeGeometry(9,42,8),
-   new T.MeshLambertMaterial({color:0x2e7d6b}));
-  tip.position.y=172;mn.add(tip);
-  mn.position.set(mx,0,my);R3.world.add(mn)}
+ // برج القاهرة ومساجد الحارة: معالم جاهزة (Polyfork CC BY 4.0) بدل المجسمات الإجرائية
+ if(window.CrowdPeople){
+  const tower=CrowdPeople.make('cairo-tower',{height:380});
+  tower.position.set(1130,0,900);R3.world.add(tower);
+  [[520,520,.4],[2280,760,2.2],[640,2240,1.1],[2360,2320,2.9]].forEach(([mx,my,ry])=>{
+   const ms=CrowdPeople.make('mosque',{height:175,faceY:ry});
+   ms.position.set(mx,0,my);R3.world.add(ms)});}
  R3.builtFor=CAR.buildings;
 }
 function r3Pool(name,make,n){let pool=R3.pools[name];

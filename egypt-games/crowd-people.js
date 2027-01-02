@@ -215,8 +215,30 @@ function make(name,opts){
  }).catch(function(e){console.warn("[crowd-people] failed",name,e&&e.message)});
  registry.push(g);window.__crowdMade=(window.__crowdMade||0)+1;
  return g}
+
+/* جاهزات بيئة (props) بنفس المحمّل: نسخ مكررة كتير بمصفوفة واحدة */
+function makeInstanced(name,list,height){
+ var def=MODELS[name],g=new THREE.Group();g.name="inst-"+name;
+ if(!def){console.warn("[crowd-people] unknown model",name);return g}
+ loadRaw(def.file).then(function(raw){
+  var inner=build(raw);inner.updateMatrixWorld(true);
+  var sc=(height||def.height||1)/ (def.nativeH||1);
+  var meshes=[];inner.traverse(function(o){if(o.isMesh)meshes.push(o)});
+  meshes.forEach(function(m){
+   var im=new THREE.InstancedMesh(m.geometry,m.material,list.length);
+   var M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),
+       V=new THREE.Vector3(),S=new THREE.Vector3(),local=m.matrixWorld.clone();
+   list.forEach(function(t,i){
+    E.set(0,t.ry||0,0);Q.setFromEuler(E);
+    V.set(t.x,t.y||0,t.z);var k=sc*(t.s||1);S.set(k,k,k);
+    M.compose(V,Q,S);M.multiply(local);im.setMatrixAt(i,M)});
+   im.castShadow=true;im.receiveShadow=false;im.instanceMatrix.needsUpdate=true;
+   g.add(im)});
+  window.__crowdBuilt=(window.__crowdBuilt||0)+1;
+ }).catch(function(e){console.warn("[crowd-people] instanced failed",name,e&&e.message)});
+ return g}
 window.CrowdPeople={
- register:register,make:make,models:MODELS,registry:registry,
+ register:register,make:make,makeInstanced:makeInstanced,models:MODELS,registry:registry,
  preload:function(names){
   (names||Object.keys(MODELS)).forEach(function(n){
    if(MODELS[n])loadRaw(MODELS[n].file).catch(function(){})})},
@@ -226,3 +248,19 @@ window.CrowdPeople={
 })();
 
 CrowdPeople.register({"headscarf": {"file": "../crowd-people/headscarf.glb", "nativeH": 1.561}, "pink": {"file": "../crowd-people/pink.glb", "nativeH": 1.626}, "purple": {"file": "../crowd-people/purple.glb", "nativeH": 1.678}, "blue": {"file": "../crowd-people/blue.glb", "nativeH": 1.768}, "gray": {"file": "../crowd-people/gray.glb", "nativeH": 1.862}, "greenjeans": {"file": "../crowd-people/greenjeans.glb", "nativeH": 1.68}, "navy": {"file": "../crowd-people/navy.glb", "nativeH": 1.761}, "redshorts": {"file": "../crowd-people/redshorts.glb", "nativeH": 1.696}, "whitepolo": {"file": "../crowd-people/whitepolo.glb", "nativeH": 1.888}, "beard": {"file": "../crowd-people/beard.glb", "nativeH": 1.92}, "straw": {"file": "../crowd-people/straw.glb", "nativeH": 1.754}, "worker": {"file": "../crowd-people/worker.glb", "nativeH": 1.697}, "mechman": {"file": "../crowd-people/mechman.glb", "nativeH": 1.818}, "marshal": {"file": "../crowd-people/marshal.glb", "nativeH": 1.818}, "marshalred": {"file": "../crowd-people/marshalred.glb", "nativeH": 1.889}, "farmer": {"file": "../crowd-people/farmer.glb", "nativeH": 1.775}, "ghost": {"file": "../crowd-people/ghost.glb", "nativeH": 3.1}});
+
+/* أصول بيئة جاهزة (دفعة 5) — انظر CREDITS.md: Polyfork CC BY 4.0 (برج القاهرة/المسجد/
+   عربية الفول/القهوة/العمارة الحمراء)، Kenney وQuaternius وMint CC0 (الباقي). */
+CrowdPeople.register({
+ "cairo-tower":{file:"../props/cairo-tower.glb",nativeH:90},
+ "mosque":{file:"../props/mosque.glb",nativeH:25.94},
+ "ful-cart":{file:"../props/ful-cart.glb",nativeH:2.43},
+ "ahwa":{file:"../props/ahwa.glb",nativeH:.88},
+ "palm":{file:"../props/palm.glb",nativeH:2.69},
+ "floodlight":{file:"../props/floodlight.glb",nativeH:3.42},
+ "red-brick":{file:"../props/red-brick.glb",nativeH:23.69},
+ "sphinx":{file:"../props/sphinx.glb",nativeH:1.19},
+ "obelisk":{file:"../props/obelisk.glb",nativeH:1.91},
+ "dish":{file:"../props/dish.glb",nativeH:.62},
+ "crate":{file:"../props/crate.glb",nativeH:.77},
+ "barrel":{file:"../props/barrel.glb",nativeH:.34}});

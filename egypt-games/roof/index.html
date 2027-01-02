@@ -63,7 +63,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
 #menu>*:first-child{margin-top:auto}#menu>*:last-child{margin-bottom:auto}
 @media (max-height:460px){#menu .card{max-width:760px;flex-basis:760px}.card p{column-count:2;column-gap:18px}}
 </style>
-<script src="../crowd-people.js"></script></head>
+<script src="../crowd-people.js"></script><script src="../sfx-samples.js"></script></head>
 <body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -85,7 +85,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
       <div class="best" id="best"></div><div class="play">▶ العب</div></button>
   </div>
   <a class="portal" href="../">🏠 بوابة الألعاب — كل الألعاب</a>
-  <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة) • أفضل نتيجة بتتحفظ على جهازك • صوت مولّد بالكود</div>
+  <div class="foot">لمس أو كيبورد (أسهم / WASD + مسافة) • أفضل نتيجة بتتحفظ على جهازك • أصوات حقيقية CC0</div>
 </div>
 <div id="over">
   <h2 id="overTitle">خلصت!</h2>
@@ -328,18 +328,25 @@ function noiseS(d,vol,fc){if(muted||!audio())return;const t=AC.currentTime,len=M
  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fc||900;
  const g=AC.createGain();g.gain.value=vol||.2;s.connect(f).connect(g).connect(AC.destination);s.start(t)}
-const SFX={coin(){tone(1180,.09,'square',.08);setTimeout(()=>tone(1560,.12,'square',.08),55)},
- shot(){noiseS(.09,.22,2600);tone(190,.07,'sawtooth',.1,-120)},
- eshot(){noiseS(.08,.12,1800)},hit(){noiseS(.07,.18,700);tone(120,.08,'square',.1,-50)},
- punch(h){noiseS(h?.16:.09,h?.3:.2,h?500:800);tone(h?80:110,.1,'square',.12,-40)},
- jump(){tone(300,.16,'sine',.1,320)},hurt(){tone(220,.18,'sawtooth',.13,-130)},
- boom(){noiseS(.5,.4,320);tone(60,.45,'sine',.3,-25)},siren(){tone(760,.16,'triangle',.05,240)},
- pickup(){tone(660,.1,'triangle',.12);setTimeout(()=>tone(990,.14,'triangle',.12),70)},
- level(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.13),i*95))},
- ko(){tone(392,.2,'triangle',.14);setTimeout(()=>tone(262,.35,'triangle',.14),150)},
- shotgun(){noiseS(.22,.38,1500);tone(90,.18,'sawtooth',.16,-45)},
- parry(){tone(1320,.12,'triangle',.16);setTimeout(()=>tone(1760,.16,'triangle',.14),60)},
- checkpoint(){[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.14,'triangle',.14),i*70))},
+function sfxSample(n,v,r){return window.playSample?window.playSample(n,v,r):false}
+/* مؤثرات صوتية حقيقية CC0 (sfx-samples.js) بدل المذبذب — السرينة والكلاكس نغمتان مقصودتان */
+const SFX={coin(){if(!sfxSample('coin',.7))tone(1180,.09,'square',.08)},
+ shot(){if(!sfxSample('shot',.55,1.35))noiseS(.09,.22,2600)},
+ eshot(){sfxSample('shot',.35,1.8)},
+ hit(){if(!sfxSample('hit',.85))noiseS(.07,.18,700)},
+ punch(h){if(!sfxSample(h?'punchheavy':'punch',.95))noiseS(.1,.25,700)},
+ jump(){if(!sfxSample('jump',.55))tone(300,.16,'sine',.1,320)},
+ hurt(){if(!sfxSample('hit',.85,.68))tone(220,.18,'sawtooth',.13,-130)},
+ boom(){if(!sfxSample('boom',1))noiseS(.5,.4,320)},
+ siren(){tone(760,.16,'triangle',.05,240)},
+ pickup(){if(!sfxSample('powerup',.8))tone(660,.1,'triangle',.12)},
+ level(){if(!sfxSample('level',.85))[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.13),i*95))},
+ ko(){if(!sfxSample('gong',.9))tone(392,.2,'triangle',.14)},
+ shotgun(){if(!sfxSample('boom',.95,1.55))noiseS(.22,.38,1500)},
+ parry(){if(!sfxSample('metal',.8,1.2))tone(1320,.12,'triangle',.16)},
+ checkpoint(){if(!sfxSample('confirm',.85))tone(784,.14,'triangle',.14)},
+ splash(){sfxSample('splash',.85)},
+ whistle(){sfxSample('whistle',.85)},
  horn(){tone(392,.16,'square',.09);setTimeout(()=>tone(392,.22,'square',.09),130)}};
 let engineOsc=null,engineGain=null;
 function engineSound(on,speed){if(muted||!audio())on=false;
@@ -1432,11 +1439,14 @@ function makeBuilding3D(b){
   for(let bl=0;bl<3;bl++){const holder=new THREE.Group();holder.rotation.z=bl*Math.PI*2/3;blades.add(holder);
    r3box(holder,.07,.44,.03,r3mat(0xb9c2d0,.5,.4),0,.13,0)}
   (g.userData.fans=g.userData.fans||[]).push(blades)}
- {const dx=-w*.26,dish=new THREE.Group();dish.position.set(dx,topY,-2.5);g.add(dish);
-  r3cyl(dish,.06,.8,r3mat(0x39415a,.6,.4),0,.4,0);
-  const bowl=new THREE.Mesh(new THREE.SphereGeometry(.62,20,10,0,Math.PI*2,0,Math.PI/2.6),
-   new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:.5,metalness:.35,side:THREE.DoubleSide}));
-  bowl.rotation.x=Math.PI*.72;bowl.position.y=1.0;bowl.castShadow=true;dish.add(bowl)}
+ {const dx=-w*.26; /* طبق دش جاهز Kenney CC0 بدل الطبق الإجرائي */
+  if(window.CrowdPeople){const dish=CrowdPeople.make('dish',{height:1.25,faceY:.6});
+   dish.position.set(dx-5,topY,-2.65);g.add(dish)}}
+ if(window.CrowdPeople&&(b.seed|0)%2===1){ /* صناديق وبرميل جاهزة على السطح */
+  const cr=CrowdPeople.make('crate',{height:.72,faceY:b.seed});
+  cr.position.set(w*.34,topY,-2.2);g.add(cr);
+  const br=CrowdPeople.make('barrel',{height:.92});
+  br.position.set(w*.34+.85,topY,-2.35);g.add(br)}
  if(b.laundry){const cols=[0xff5964,0xffd166,0x4cc9f0,0xf1fa8c,0xff9f1c,0xffffff];
   const y=topY+1.05;const lineGeo=new THREE.BufferGeometry().setFromPoints(
    [new THREE.Vector3(-w/2+.4,y,-.4),new THREE.Vector3(0,y-.3,-.4),new THREE.Vector3(w/2-.4,y,-.4)]);
