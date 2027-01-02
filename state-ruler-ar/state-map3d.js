@@ -4,7 +4,7 @@
    لا تغيّر منطق اللعب ولا الحفظ ولا زر APK. */
 (function(){
 "use strict";
-var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:4,assets:false,quality:'auto',pixelRatio:1.2,shadows:true};
+var api={ready:false,frames:0,error:"",provinces:0,ministers:0,version:5,assets:false,quality:'auto',pixelRatio:1.2,shadows:true};
 function qualityMode(){try{var q=window.__srQuality||localStorage.getItem('srQuality');return ['auto','high','light'].indexOf(q)>=0?q:'auto';}catch(e){return 'auto';}}
 function qualityPR(q){return q==='light'?.75:q==='high'?1.25:1.1;}
 function tintOf(h,amt){return new THREE.Color(happyColor(h)).lerp(new THREE.Color(0xffffff),amt==null?.42:amt).getHex();}
@@ -47,7 +47,7 @@ function init(){
     '<button type="button" id="sr3dFull" aria-label="ملء الشاشة" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-width:44px;min-height:44px;font:inherit;cursor:pointer">⛶</button>'+
     '<button type="button" id="sr3dToggle" aria-pressed="true" style="border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 12px;min-height:44px;font:inherit;cursor:pointer">إخفاء 3D</button></span></div>'+
     '<div id="sr3dHost" style="position:relative;height:min(54dvh,500px);min-height:400px;touch-action:pan-y"></div>'+
-    '<div id="sr3dInfo" style="padding:8px 12px;color:#cfe8dc;font-size:13px">اسحب للتدوير · المس محافظة أو وزيرًا · ارتفاع المحافظة = التنمية ولونها = رضا السكان · حلقة الوزير = ولاؤه · خامات Poly Haven CC0 وانعكاس HDRI</div>';
+    '<div id="sr3dInfo" style="padding:8px 12px;color:#cfe8dc;font-size:13px">اسحب للتدوير · المس محافظة أو وزيرًا · ارتفاع المحافظة = التنمية ولونها = رضا السكان · حلقة الوزير = ولاؤه · خامات Poly Haven CC0 · شخصيات الوزراء Quaternius CC0</div>';
   view.parentNode.insertBefore(wrap,view);
   var host=document.getElementById("sr3dHost"),info=document.getElementById("sr3dInfo");
   var renderer;
@@ -140,7 +140,6 @@ function init(){
   var MIN_DEF=[["وزير المالية","سامر الحكيم",72,0x2f6fb2],["وزيرة الصحة","د. ليلى نور",66,0xc94f7c],
    ["وزير التعليم","أ. كريم فؤاد",60,0x3fae8a],["وزير الداخلية","اللواء رامي صقر",78,0x44546e],
    ["وزيرة البيئة","د. سارة خضر",58,0x4d9e4d],["وزير الصناعة","م. عمر الحديدي",64,0xd9822b]];
-  var SKIN=[0xe8b48c,0xf0c8a0,0xc98a5e,0xa66a42,0xf2cfae,0xd9a066];
   function ministersData(){
     try{var st=window.__SR&&window.__SR.state;
       if(st&&st.ministers&&st.ministers.length>=6)
@@ -157,52 +156,41 @@ function init(){
     new THREE.MeshStandardMaterial({color:0xf6d488,roughness:.35,metalness:.5}));
   daisTop.position.set(0,.23,4.62);world.add(daisTop);
   var ministers3d=[],ministerHits=[];
+  /* الوزراء الستة: شخصيات 3D حقيقية متحركة (Quaternius CC0) بدل المجسمات البدائية */
+  var MIN_MODELS=['min-finance','min-health','min-education','min-interior','min-environment','min-industry'];
+  api.ministersReady=0;
   ministersData().forEach(function(md,i){
-    var g=new THREE.Group();g.position.set(-3.38+i*1.35,.27,4.62);g.scale.setScalar(.94);
-    var suit=new THREE.MeshStandardMaterial({color:md[3],roughness:.6});
-    [-.11,.11].forEach(function(lx){
-      var leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.52,8),
-        new THREE.MeshStandardMaterial({color:0x2b2f3a,roughness:.8}));
-      leg.position.set(lx,.26,0);leg.castShadow=true;g.add(leg);
-      var shoe=new THREE.Mesh(new THREE.BoxGeometry(.15,.07,.26),
-        new THREE.MeshStandardMaterial({color:0x1c1c22,roughness:.5}));
-      shoe.position.set(lx,.035,.05);g.add(shoe);
-    });
-    var body=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.42,6,14),suit);
-    body.position.y=.86;body.castShadow=true;g.add(body);
-    var tie=new THREE.Mesh(new THREE.BoxGeometry(.09,.34,.03),
-      new THREE.MeshStandardMaterial({color:0xf6d488,roughness:.4,metalness:.4}));
-    tie.position.set(0,.92,.235);g.add(tie);
-    var head=new THREE.Mesh(new THREE.SphereGeometry(.21,20,16),
-      new THREE.MeshStandardMaterial({color:SKIN[i],roughness:.65}));
-    head.position.y=1.42;head.castShadow=true;g.add(head);
-    var hair=new THREE.Mesh(new THREE.SphereGeometry(.215,20,12,0,Math.PI*2,0,Math.PI*.52),
-      new THREE.MeshStandardMaterial({color:i%2?0x3a2417:0x17130f,roughness:.9}));
-    hair.position.y=1.455;g.add(hair);
-    [-.075,.075].forEach(function(ex){
-      var eye=new THREE.Mesh(new THREE.SphereGeometry(.022,8,8),
-        new THREE.MeshBasicMaterial({color:0x14100c}));
-      eye.position.set(ex,1.45,.195);g.add(eye);
-    });
-    function arm(side){
-      var pivot=new THREE.Group();pivot.position.set(side*.27,1.12,0);
-      var a=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.34,4,10),suit);
-      a.position.y=-.24;a.castShadow=true;pivot.add(a);
-      var hand=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),
-        new THREE.MeshStandardMaterial({color:SKIN[i],roughness:.65}));
-      hand.position.y=-.5;pivot.add(hand);
-      pivot.rotation.z=side*.28;g.add(pivot);return pivot;
-    }
-    var armL=arm(-1),armR=arm(1);
+    var g=new THREE.Group();g.position.set(-3.38+i*1.35,.27,4.62);
     var ring=new THREE.Mesh(new THREE.TorusGeometry(.4,.035,10,36),
       new THREE.MeshStandardMaterial({color:0x2ec4a6,emissive:0x116655,emissiveIntensity:.8,roughness:.4}));
     ring.rotation.x=Math.PI/2;ring.position.y=.05;g.add(ring);
-    var lb2=labelSprite(md[1],"#ffe9a8");lb2.scale.set(1.9,.48,1);lb2.position.y=1.95;g.add(lb2);
+    var lb2=labelSprite(md[1],"#ffe9a8");lb2.scale.set(1.28,.32,1);lb2.position.y=1.84;g.add(lb2);
     var hit=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.9,8),
       new THREE.MeshBasicMaterial({visible:false}));
     hit.position.y=.95;hit.userData={minister:i};g.add(hit);ministerHits.push(hit);
     world.add(g);
-    ministers3d.push({group:g,armL:armL,armR:armR,ring:ring,baseY:.27});
+    var entry={group:g,ring:ring,baseY:.27,mixer:null,wave:null,idle:null,phase:i*1.7};
+    ministers3d.push(entry);
+    if(window.GLTFLoader){
+      new GLTFLoader().load('chars/'+MIN_MODELS[i]+'.glb',function(gltf){
+        try{
+          var model=gltf.scene;model.updateMatrixWorld(true);
+          var bb=new THREE.Box3().setFromObject(model,true);
+          var h=Math.max(.01,bb.max.y-bb.min.y),sc=1.58/h;
+          model.scale.setScalar(sc);
+          model.position.set(-(bb.min.x+bb.max.x)/2*sc,-bb.min.y*sc,-(bb.min.z+bb.max.z)/2*sc);
+          model.traverse(function(o){if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+          g.add(model);entry.model=model;
+          entry.mixer=new THREE.AnimationMixer(model);
+          (gltf.animations||[]).forEach(function(c){
+            if(/Idle_Neutral$/.test(c.name))entry.idle=entry.mixer.clipAction(c);
+            if(/Wave$/.test(c.name))entry.wave=entry.mixer.clipAction(c);
+          });
+          if(entry.idle)entry.idle.play();
+          api.ministersReady++;
+        }catch(e){}
+      },undefined,function(){});
+    }
   });
   api.ministers=ministers3d.length;
   if(window.Shared3D){[['pine',-1.5,-3.1],['pine',-.6,-3.3],['palm',4.1,3.1],['palm',-2.7,-1.9],['house-a',.35,-1.15],['bush',-3.6,1.6]].forEach(function(d,i){
@@ -268,12 +256,12 @@ function init(){
     pos.needsUpdate=true;
     pulses.forEach(function(p,i){var u=reduced?.5:((t*.14+p.off)%1);p.mesh.position.copy(p.curve.getPoint(u));});
     ministers3d.forEach(function(m3,i){
-      if(reduced)return;
-      m3.group.position.y=m3.baseY+Math.sin(t*2.1+i*1.05)*.035;
-      m3.armR.rotation.z=.28+Math.sin(t*3.2+i)*.55;
-      m3.armR.rotation.x=-2.45+Math.sin(t*3.2+i)*.18;
-      m3.armL.rotation.x=Math.sin(t*1.7+i*2)*.22;
       m3.ring.rotation.z=t*.8+i;
+      if(reduced||!m3.mixer)return;
+      m3.mixer.update(.016);
+      var cyc=(t+m3.phase*3)%14;
+      if(m3.wave&&cyc<2.2&&!m3.waving){m3.waving=true;m3.wave.reset();m3.wave.setLoop(THREE.LoopOnce,1);m3.wave.fadeIn(.25);m3.wave.play();if(m3.idle)m3.idle.fadeOut(.25)}
+      if(m3.waving&&cyc>=2.2){m3.waving=false;if(m3.idle){m3.idle.reset();m3.idle.fadeIn(.3);m3.idle.play()}if(m3.wave)m3.wave.fadeOut(.3)}
     });
     var orb=world.getObjectByName("capitalOrb");if(orb&&!reduced)orb.position.y=2.3+Math.sin(t*2)*.09;
     renderer.render(scene,camera);api.ready=true;

@@ -102,7 +102,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,.prov:focus-visible{out
 .minicard{color:var(--ink);font-family:inherit;flex:0 0 96px;text-align:center;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:8px 4px}
 .minicard b{display:block;font-size:11.5px;line-height:1.35;margin-top:3px}
 .minicard span{font-size:10.5px;color:var(--mut)}
-.portrait{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);background:#0a3a37}
+.portrait{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);background:#0a3a37;object-fit:cover;object-position:top center;flex:none}
 .portrait.sm{width:52px;height:52px}
 .minrow{display:flex;gap:11px;align-items:flex-start}
 .minrow .grow{flex:1;min-width:0}
@@ -1136,43 +1136,11 @@ const CHAIN_EVENTS={
 const EVENT_MINISTER={flood:4,epidemic:1,pandemic2:1,scandal:0,oil:0,drought:4,tech:5,border:3,quake:3,harvest:4,tourism:5,youth:2,heatwave:4,cyber:0,refugees:3,festivalwin:2,mine:5,teacherstrike:2,electionfraud:3,supply:5,aijobs:5,wildfire:4,sanctions:0,university:2,housingcrisis:0,strike:5};
 function hashStr(t){ let h=0; for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0; return h; }
 function portraitSVG(m,small){
-  const h=hashStr(m.name+m.role);
-  const skins=["#f2c79b","#e0ac7e","#c68863","#a06a44","#7c4f32"];
-  const hairs=["#2b2118","#4a3220","#6e4f2a","#8a8d90","#1c1c22"];
-  const suits=["#175e57","#274b73","#5b3a6e","#7a4a21","#33523a","#6e2f3a"];
-  const skin=skins[h%skins.length],hair=hairs[(h>>3)%hairs.length],suit=suits[(h>>5)%suits.length];
-  const female=/(^|\s)(ليلى|سارة|نادية|هبة|ريم)(\s|$)/.test(m.name);
-  const glasses=(h>>7)%3===0, beard=!female&&(h>>9)%3===0;
-  const mood=m.loyal>=68?1:m.loyal<=38?-1:0;
-  const mouth=mood>0?"M41 65 Q50 75 59 65 Q50 69 41 65Z":mood<0?"M42 72 Q50 64 58 72":"M43 68 Q50 70 57 68";
-  const brow=mood<0?"M35 46 L45 50 M65 46 L55 50":mood>0?"M35 45 Q40 42 45 45 M55 45 Q60 42 65 45":"M36 46 Q40 44 45 46 M55 46 Q60 44 64 46";
-  const tie=["#8a3324","#1d4e5f","#6e5a1e","#4a2d5e"][(h>>11)%4];
-  const pin=(h>>13)%2===0, earring=female&&(h>>15)%2===0, bun=female&&(h>>17)%2===0;
-  const pupilDx=mood<0?-1.1:mood>0?0.6:0;
-  const hairShape=female
-    ?`<path d="M24 58 Q20 18 50 15 Q80 18 76 58 L82 92 L18 92 Z" fill="${suit}"/><ellipse cx="50" cy="52" rx="19" ry="23" fill="${skin}"/><path d="M31 48 Q33 28 50 27 Q67 28 69 48 Q60 36 50 36 Q40 36 31 48Z" fill="${suit}"/>`
-    :`<ellipse cx="50" cy="52" rx="20" ry="24" fill="${skin}"/><path d="M30 46 Q30 24 50 23 Q70 24 70 46 Q62 33 50 33 Q38 33 30 46Z" fill="${hair}"/>${beard?`<path d="M34 62 Q36 82 50 83 Q64 82 66 62 Q58 74 50 74 Q42 74 34 62Z" fill="${hair}" opacity=".85"/>`:""}`;
-  return `<svg class="portrait${small?" sm":""}" viewBox="0 0 100 100" role="img" aria-label="صورة ${esc(m.role)} ${esc(m.name)}">
-    <rect width="100" height="100" fill="#0e4542"/>
-    <path d="M18 100 L18 34 Q18 12 50 12 Q82 12 82 34 L82 100Z" fill="rgba(232,182,76,.13)"/>
-    <path d="M18 100 L18 34 Q18 12 50 12 Q82 12 82 34 L82 100" fill="none" stroke="rgba(232,182,76,.5)" stroke-width="1.6"/>
-    ${bun?`<circle cx="50" cy="14" r="8" fill="${suit}"/>`:""}
-    <path d="M14 100 Q18 78 50 76 Q82 78 86 100Z" fill="${suit}"/>
-    <path d="M42 77 L50 90 L58 77 L54 76 L50 82 L46 76Z" fill="#f4ecd8"/>
-    ${female?"":`<path d="M48 79 L52 79 L51 96 L50 99 L49 96Z" fill="${tie}"/>`}
-    ${pin?`<circle cx="66" cy="88" r="3.4" fill="#e8b64c"/><path d="M64.5 88 l1.2 1.2 2-2.2" stroke="#5b4300" stroke-width="1.1" fill="none"/>`:""}
-    ${hairShape}
-    <path d="${brow}" stroke="#3a2a1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <ellipse cx="41" cy="54" rx="3.6" ry="2.9" fill="#fff"/><ellipse cx="59" cy="54" rx="3.6" ry="2.9" fill="#fff"/>
-    <circle cx="${41+pupilDx}" cy="54" r="1.9" fill="#26201c"/><circle cx="${59+pupilDx}" cy="54" r="1.9" fill="#26201c"/>
-    <circle cx="${41.7+pupilDx}" cy="53.2" r=".6" fill="#fff"/><circle cx="${59.7+pupilDx}" cy="53.2" r=".6" fill="#fff"/>
-    ${mood<0?`<path d="M37 60 Q41 61.5 45 60 M55 60 Q59 61.5 63 60" stroke="rgba(0,0,0,.28)" stroke-width="1.3" fill="none"/>`:""}
-    ${earring?`<circle cx="30" cy="60" r="2" fill="#e8b64c"/><circle cx="70" cy="60" r="2" fill="#e8b64c"/>`:""}
-    ${glasses?`<circle cx="41" cy="54" r="7.5" fill="none" stroke="#e8b64c" stroke-width="1.8"/><circle cx="59" cy="54" r="7.5" fill="none" stroke="#e8b64c" stroke-width="1.8"/><path d="M48.5 54 L51.5 54" stroke="#e8b64c" stroke-width="1.8"/>`:""}
-    <path d="M50 56 Q48 62 51 63" stroke="rgba(0,0,0,.35)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="${mouth}" stroke="#7c3f36" stroke-width="2.4" fill="${mood>0?"#fff":"none"}" stroke-linecap="round"/>
-    <circle cx="34" cy="63" r="3.4" fill="rgba(239,111,108,.35)"/><circle cx="66" cy="63" r="3.4" fill="rgba(239,111,108,.35)"/>
-  </svg>`;
+  /* بورتريه مرسوم من نموذج الوزير ثلاثي الأبعاد نفسه (Quaternius CC0) */
+  const byRole={"وزير المالية":"finance","وزيرة الصحة":"health","وزير التعليم":"education",
+    "وزير الداخلية":"interior","وزيرة البيئة":"environment","وزير الصناعة":"industry"};
+  const key=byRole[m.role]||(/نادر|المعارضة/.test((m.name||"")+(m.role||""))?"rival":"finance");
+  return `<img class="portrait${small?" sm":""}" src="chars/portrait-${key}.png" alt="صورة ${esc(m.role)} ${esc(m.name)}"">`;
 }
 const MINISTER_VOICES=[
  {bad:["الخزينة لا تُدار بالأمنيات؛ كل مليار يُنفق بلا عائد يقترضه أبناؤنا من غدهم.","حين يضيق الرصيد تتسع الوعود، وهذه أول علامات الخطر يا سيادة الرئيس."],
@@ -6678,7 +6646,7 @@ window.__SR={get state(){return S;},newState,startGame,advanceMonth,render,switc
 </script>
 <script>window.__sr3dDeferred=true;(function(){var started=false;
 function load3d(){if(started)return;started=true;window.__srDeferredAt=performance.now();
- var srcs=["three.min.js?v=160","../shared3d/pack.js?v=1","state-map3d.js?v=4quality"],i=0;
+ var srcs=["three.min.js?v=160","../shared3d/pack.js?v=1","state-map3d.js?v=5chars"],i=0;
  (function next(){if(i>=srcs.length)return;var sc=document.createElement("script");sc.src=srcs[i++];
   sc.onload=next;sc.onerror=next;document.body.appendChild(sc);})();}
 if(window.requestIdleCallback)requestIdleCallback(load3d,{timeout:2500});

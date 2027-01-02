@@ -1,5 +1,5 @@
-const CACHE="state-ruler-ar-v33";
-const ASSETS=["state-map3d.js","three.min.js","./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png"];
+const CACHE="state-ruler-ar-v34-charlib";
+const ASSETS=["state-map3d.js","three.min.js","./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","chars/min-education.glb","chars/min-environment.glb","chars/min-finance.glb","chars/min-health.glb","chars/min-industry.glb","chars/min-interior.glb","chars/portrait-education.png","chars/portrait-environment.png","chars/portrait-finance.png","chars/portrait-health.png","chars/portrait-industry.png","chars/portrait-interior.png","chars/portrait-rival.png","chars/rival.glb"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a))).then(()=>c.add("../shared3d/pack.js").catch(()=>{}))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{ if(e.request.method!=="GET")return;
