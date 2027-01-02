@@ -232,7 +232,7 @@ body.bigtouch input[type=range].volRange{height:60px}
 <div id="startScreen">
  <div class="startWrap">
   <div class="schoolArt">🏫</div>
-  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v35</div>
+  <div id="versionBadge" aria-label="إصدار اللعبة">الإصدار v36</div>
   <h1>أيام المدرسة</h1>
   <p class="tagline">ترم كامل مضغوط في مدرسة ثانوية: ٤ أسابيع وحصص وبطولات ورحلات وصداقات تتذكرك!</p>
   <div id="firstGoal">🎯 <b>هدفك الأول:</b> ابدأ يومك الأول، اختر قرارك في حدث الصباح، ثم ادخل حصتك الأولى وتعرّف على زملائك.</div>
@@ -5848,7 +5848,7 @@ function panelAchieve(){
  showPanel("achieve",h);applySearch("achieve");
 }
 function panelHelp(){
- showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v35</b></p>"+
+ showPanel("help","<h2>❓ كيف ألعب؟</h2><p class='sub'><b>أيام المدرسة — الإصدار v36</b></p>"+
  searchHTML("help","ابحث داخل المساعدة (مثال: حفظ، صوت، أوفلاين، نبض)")+
  "<p>🎯 <b>الهدف:</b> عِش ترمًا مضغوطًا من ٤ أسابيع (الأحد–الخميس كل أسبوع) بجدول متغير وطقس ورحلات وبطولات، واجتز اختبارات الأسابيع واختبار الترم، واحصل على واحدة من ٧ نهايات.</p>"+
  "<p>🕹️ <b>التحكم:</b> جويستيك اللمس أو الأسهم/WASD للحركة، وزر «تفاعل» أو حرف E للحديث واستخدام الأماكن. زر «التالي» يبدأ الحصة/الحدث أو ينتقل للفترة التالية.</p>"+
@@ -6294,7 +6294,7 @@ function openTales(){
  showPanel("tales",h);
 }
 function runOfflineCheck(){
- const ASSETS=["index.html","three.min.js","chars/student-boy.glb","chars/student-girl.glb","chars/CREDITS.txt","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","../shared3d/pack.js"];
+ const ASSETS=["index.html","three.min.js","chars/student-boy.glb","chars/student-girl.glb","chars/crowd/co_driver_fiona.glb","chars/crowd/co_driver_ines.glb","chars/crowd/co_driver_lucia.glb","chars/crowd/co_driver_caetano.glb","chars/crowd/co_driver_cody.glb","chars/crowd/crowd_spectator_man_red_tshirt_shorts.glb","chars/crowd/crowd_spectator_man_red_shirt_cap.glb","chars/crowd/crowd_spectator_woman_pink_tshirt.glb","chars/crowd/crowd_spectator_man_blue_tshirt.glb","chars/crowd/crowd_spectator_woman_purple_jacket.glb","chars/crowd/crowd_spectator_man_green_jacket_jeans.glb","chars/CREDITS.txt","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","../shared3d/pack.js"];
  if(!("caches" in window)){offlineStatus="⚠️ متصفحك لا يدعم كاش الأوفلاين هنا — اللعبة تعمل متصلة، والحفظ على جهازك كما هو.";panelHelp();return Promise.resolve(null)}
  return caches.keys().then(ks=>{
   const mine=ks.filter(k=>k.includes("high-school-life-ar"));
@@ -8579,7 +8579,12 @@ function makeActor(name,opts,fallback){
   __loadChar(name,function(gltf){
     try{
       var model=__cloneSkinned(gltf.scene);
-      var bb=new THREE.Box3().setFromObject(model);
+      var bb;
+      if(name.indexOf('crowd/')===0){ /* Box3 على SkinnedMesh يكذب مع هذه النماذج — الارتفاع من الهندسة نفسها */
+        var mn=1e9,mxx=-1e9;model.traverse(function(o){if(o.isMesh){o.geometry.computeBoundingBox();
+          mn=Math.min(mn,o.geometry.boundingBox.min.y);mxx=Math.max(mxx,o.geometry.boundingBox.max.y);}});
+        bb={min:{y:mn,x:0,z:0},max:{y:mxx,x:0,z:0}};
+      }else bb=new THREE.Box3().setFromObject(model);
       var h=Math.max(0.01,bb.max.y-bb.min.y);
       var target=opts.height||1.95;
       /* هيكل Tripo أطول من صندوق الجسم ~1.85 مرة (مقاس: يد على 3.28م لهدف 1.78) */
@@ -8617,7 +8622,7 @@ function charCredits(){
  b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
   d=document.createElement('div');d.id='charCreditsBox';
   d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,24,34,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
-  d.innerHTML='<b>شخصيات ثلاثية الأبعاد مرخصة CC0 (ملك عام)</b><br>الشخصيات: طالب وطالبة ثلاثية الأبعاد (Tripo) بهوية استوديو الأنيميشن، وأصول CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  d.innerHTML='<b>شخصيات ثلاثية الأبعاد</b><br>البطل: طالب/طالبة (Tripo) بهوية استوديو الأنيميشن.<br>الزملاء: نماذج جاهزة CC0 (ملك عام).<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
   document.body.appendChild(d)});
  document.body.appendChild(b);
 }
@@ -8668,9 +8673,9 @@ function character(opt){
   if(opt.book){ box(0.44,0.58,0.1,0x2f7fd0,0.55,1.15,0.3,g); }
   var sc=opt.scale||1; g.scale.setScalar(sc*0.6);
   scene.remove(g);
-  var actor=makeActor(opt.female?'student-girl':'student-boy',{height:1.68*sc,
+  var actor=makeActor(opt.model||(opt.female?'student-girl':'student-boy'),{height:1.68*sc,
     tint:opt.player?{'*':lookTint(opt.look)}:{},
-    anims:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},g);
+    anims:opt.model?{idle:'parado',walk:'andar',run:'correr',attack:'acenar',cheer:'comemorar'}:{idle:'Idle',walk:'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},g);
   scene.add(actor.g);
   return {g:actor.g,actor:actor,legL:legL,legR:legR,armL:armL,armR:armR,head:head,phase:rnd(0,6.28),speed:0};
 }
@@ -8712,7 +8717,7 @@ var npcNames=CFG.npcNames||[];
 var npcs=[];
 for(var ni=0;ni<(CFG.npcCount||11);ni++){
   var female=Math.random()<0.5;
-  var ch=character({female:female,dress:female&&Math.random()<0.6,longHair:female,hijab:female&&Math.random()<0.35?pick([0xf6c9d4,0xcfe3f5,0xffffff,0xd8ecd2]):null,
+  var ch=character({female:female,model:'crowd/'+['co_driver_fiona','co_driver_ines','co_driver_lucia','co_driver_caetano','co_driver_cody','crowd_spectator_man_red_tshirt_shorts','crowd_spectator_man_red_shirt_cap','crowd_spectator_woman_pink_tshirt','crowd_spectator_man_blue_tshirt','crowd_spectator_woman_purple_jacket','crowd_spectator_man_green_jacket_jeans'][ni%11],
     backpack:CFG.backpack?pick(shirts):null,book:CFG.books&&Math.random()<0.4,scale:rnd(0.92,1.03)});
   var na=rnd(0,Math.PI*2), nr=rnd(10,27);
   ch.g.position.set(Math.cos(na)*nr,0,Math.sin(na)*nr);

@@ -1,5 +1,5 @@
-const CACHE="high-school-life-ar-v35-zenith";
-const ASSETS=["./","index.html","three.min.js","chars/student-boy.glb","chars/student-girl.glb","chars/CREDITS.txt","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","../shared3d/pack.js"];
+const CACHE="high-school-life-ar-v36-people";
+const ASSETS=["./","index.html","three.min.js","chars/student-boy.glb","chars/student-girl.glb","chars/crowd/co_driver_fiona.glb","chars/crowd/co_driver_ines.glb","chars/crowd/co_driver_lucia.glb","chars/crowd/co_driver_caetano.glb","chars/crowd/co_driver_cody.glb","chars/crowd/crowd_spectator_man_red_tshirt_shorts.glb","chars/crowd/crowd_spectator_man_red_shirt_cap.glb","chars/crowd/crowd_spectator_woman_pink_tshirt.glb","chars/crowd/crowd_spectator_man_blue_tshirt.glb","chars/crowd/crowd_spectator_woman_purple_jacket.glb","chars/crowd/crowd_spectator_man_green_jacket_jeans.glb","chars/CREDITS.txt","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","../shared3d/pack.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
