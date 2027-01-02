@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" type="image/png" href="../icon-512.png">
 <meta name="theme-color" content="#12082b">
 <title>كورة الحارة — ألعاب الحارة</title>
 <style>
@@ -960,11 +961,14 @@ function b3Init(){
   for(let rI=0;rI<5;rI++)b3box(scene,30,.85,1.5,standMat,0,.45+rI*.85,-6.4-rI*1.45);
   b3box(scene,31,.5,.4,b3mat(0xffd166,.8),0,.25,-5.5);
   const crowdCols=[0xe63946,0xffd166,0x19c2ff,0x2ee66b,0xf4f1de,0xff7a18];
-  const crowdMats=crowdCols.map(c=>b3mat(c,.9)),skinMat=b3mat(0xd9a066,.8);
-  for(let rI=0;rI<5;rI++)for(let i=0;i<34;i++){
-   const cg=new THREE.Group(),cx=-14.4+i*.87+((rI%2)*.4),cy=.9+rI*.85,cz=-6.4-rI*1.45;
-   const body=new THREE.Mesh(B3.geoCap,crowdMats[(i+rI*2)%6]);body.scale.set(.3,.5,.24);body.position.y=.42;cg.add(body);
-   const hd=new THREE.Mesh(B3.geoSph,skinMat);hd.scale.setScalar(.19);hd.position.y=.86;cg.add(hd);
+  /* ready-made crowd-pack spectators (kkyqr CC0); the 170 primitive
+     capsule pegs were deleted at the root — one whole model each */
+  const audModels=['headscarf','pink','purple','blue','whitepolo','beard','straw','gray','navy','greenjeans','worker'];
+  for(let rI=0;rI<3;rI++)for(let i=0;i<11;i++){
+   const cx=-13.5+i*2.7+((rI%2)*1.2),cy=1.5+rI*1.8,cz=-6.6-rI*2.2;
+   const cg=window.CrowdPeople?CrowdPeople.make(audModels[(i+rI*4)%audModels.length],
+    {anim:(i+rI)%3===0?'Wave':(i+rI)%3===1?'Cheer':'Idle',height:1.62+((i*7+rI*3)%5)*.05,speed:.85+((i+rI)%4)*.12})
+    :new THREE.Group();
    cg.position.set(cx,cy,cz);scene.add(cg);
    B3.crowd.push({g:cg,y:cy,ph:(i*1.7+rI*2.3)%6.28})}
   const banner=new THREE.Mesh(B3.geoPlane,new THREE.MeshStandardMaterial({map:b3BannerTex('⚽ كورة الحارة ⚽','#176b33'),roughness:.85}));
@@ -1073,7 +1077,7 @@ function b3Project(v){
  const pr=v.clone().project(B3.camera);
  return{x:(pr.x*.5+.5)*W,y:(-pr.y*.5+.5)*H,behind:pr.z>1}}
 function poseKeeper3D(dt,menu){
- const p=BALL,k=p.keeper,u=B3.keeper.userData,t=G.time;
+ const p=BALL,k=p.keeper||{x:0,y:0},u=B3.keeper.userData,t=G.time; // keeper unset in menu — was killing all 3D
  const kx=menu?Math.sin(B3.menuT*1.6)*1.6:k.x*3.36;
  const ky=menu?0:Math.max(0,b3ny(k.y*.84)-1.45);
  B3.keeper.position.set(kx,ky,0);
