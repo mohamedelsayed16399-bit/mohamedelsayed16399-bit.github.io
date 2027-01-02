@@ -6854,7 +6854,12 @@ function makeActor(name,opts,fallback){
   __loadChar(name,function(gltf){
     try{
       var model=__cloneSkinned(gltf.scene);
-      var bb=new THREE.Box3().setFromObject(model);
+      var bb;
+      if(name.indexOf('crowd/')===0){ /* Box3 على SkinnedMesh يكذب مع هذه النماذج — الارتفاع من الهندسة نفسها */
+        var mn=1e9,mxx=-1e9;model.traverse(function(o){if(o.isMesh){o.geometry.computeBoundingBox();
+          mn=Math.min(mn,o.geometry.boundingBox.min.y);mxx=Math.max(mxx,o.geometry.boundingBox.max.y);}});
+        bb={min:{y:mn,x:0,z:0},max:{y:mxx,x:0,z:0}};
+      }else bb=new THREE.Box3().setFromObject(model);
       var h=Math.max(0.01,bb.max.y-bb.min.y);
       var target=opts.height||1.95;
       model.scale.setScalar(target/h);
@@ -6890,7 +6895,7 @@ function charCredits(){
  b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
   d=document.createElement('div');d.id='charCreditsBox';
   d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,24,34,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
-  d.innerHTML='<b>شخصيات ثلاثية الأبعاد</b><br>الشخصيات: Meshy (حل كلود) CC BY 4.0 مع الإسناد.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  d.innerHTML='<b>شخصيات ثلاثية الأبعاد</b><br>الأبطال: Meshy (حل كلود) CC BY 4.0 مع الإسناد.<br>سكان المدينة: نماذج جاهزة CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
   document.body.appendChild(d)});
  document.body.appendChild(b);
 }
@@ -6991,7 +6996,7 @@ function character(opt){
   scene.remove(g);
   var modelName=opt.model||'Hero';
   var actor=makeActor(modelName,{height:1.78*(opt.scale||1),
-    tint:opt.tint,anims:{idle:'Idle',walk:modelName==='Grandma'?'Casual_Walk':'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},g);
+    tint:opt.tint,anims:modelName.indexOf('crowd/')===0?{idle:'parado',walk:'andar',run:'correr',attack:'acenar',cheer:'comemorar'}:{idle:'Idle',walk:modelName==='Grandma'?'Casual_Walk':'Walk',run:'Walk',attack:'Wave',cheer:'Wave'}},g);
   scene.add(actor.g);
   return {g:actor.g,actor:actor,legL:legL,legR:legR,armL:armL,armR:armR,head:head,phase:rnd(0,6.28),speed:0};
 }
@@ -7025,7 +7030,7 @@ var npcs=[];
 for(var ni=0;ni<(CFG.npcCount||11);ni++){
   var female=Math.random()<0.5;
   var ch=character({dress:female&&Math.random()<0.6,longHair:female,hijab:female&&Math.random()<0.35?pick([0xf6c9d4,0xcfe3f5,0xffffff,0xd8ecd2]):null,
-    backpack:CFG.backpack?pick(shirts):null,book:CFG.books&&Math.random()<0.4,scale:rnd(0.92,1.03),model:['Teacher','Boy','Girl','Woman','Hero','Grandma'][ni%6]});
+    backpack:CFG.backpack?pick(shirts):null,book:CFG.books&&Math.random()<0.4,scale:rnd(0.92,1.03),model:'crowd/'+['crowd_marshal_man_orange_vest','crowd_mechanic_man_navy_overalls','crowd_mechanic_woman_orange_overalls','radio_host_lu','team_director_marta','team_boss_rosa','privateer_team_founder_tiao','driver_academy_head_rafa','crowd_spectator_old_woman_navy_blazer','crowd_spectator_man_green_jacket_jeans','head_mechanic_dito'][ni%11]});
   var na=rnd(0,Math.PI*2), nr=rnd(5,26);
   ch.g.position.set(Math.cos(na)*nr,0,Math.sin(na)*nr);
   ch.tx=ch.g.position.x; ch.tz=ch.g.position.z; ch.wait=rnd(0,3); ch.heading=rnd(0,6.28);
