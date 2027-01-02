@@ -28,3 +28,7 @@ Three.js (MIT).
 
 ## نموذج الزومبي (2027-01-02)
 "Zombie" by **bachosoftdesign** — https://poly.pizza/m/xqEzosAVYX — مرخص **CC BY 3.0** (https://creativecommons.org/licenses/by/3.0/). الزومبي لم يعد يشارك مجسم البطل Vanguard؛ البطل يبقى Mixamo Vanguard.
+
+## بيئة وأثاث (2027-01-02 v6)
+مكاتب وصناديق وبراميل ومكتبات وكراسي ثلاثية الأبعاد من **Kenney** (kenney.nl) —
+مرخصة **CC0 1.0**، حلّت محل الصناديق والأسطوانات الإجرائية بنفس المواضع والتصادم.
