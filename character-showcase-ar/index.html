@@ -1,0 +1,110 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="previews/00.jpg"><title>الشخصيات المتحركة — معاينة حية</title>
+<style>
+*{box-sizing:border-box}html,body{max-width:100vw;overflow-x:hidden}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#0d1f1a;color:#fff}
+header{padding:14px 16px 6px}h1{margin:0;font-size:24px;color:#ffd54d}p{margin:6px 0;color:#cfe8dc;font-size:14px;line-height:1.6}
+#stageWrap{position:sticky;top:0;z-index:5;background:#0d1f1a;padding:8px 12px}
+#stage{width:100%;height:46vh;min-height:320px;border-radius:18px;background:linear-gradient(#bfe8ff,#e8f7ee 65%,#9fd3a8);overflow:hidden;position:relative}
+#stage canvas{width:100%;height:100%;display:block;touch-action:none}
+#now{position:absolute;top:10px;right:10px;background:#000a;padding:8px 12px;border-radius:12px;font-weight:700}
+#loading{position:absolute;inset:auto 10px 10px auto;background:#000a;padding:6px 10px;border-radius:10px;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 2px 2px}
+button{border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;background:#1d4d3a;color:#fff;cursor:pointer}
+button.on{background:#ffd54d;color:#222}button:active{transform:scale(.97)}
+#anims{display:flex;gap:6px;flex-wrap:wrap;padding:6px 2px}
+#anims button{padding:7px 10px;font-size:13px;background:#274b3e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px}
+.card{background:#16382c;border:2px solid transparent;border-radius:16px;padding:10px;cursor:pointer;text-align:center}
+.card.sel{border-color:#ffd54d}.card img{width:100%;height:130px;object-fit:contain;background:#e8f7ee;border-radius:12px}
+.card b{display:block;margin:8px 0 2px}.card small{color:#b9d8c8;line-height:1.5;display:block}
+footer{padding:16px;color:#b9d8c8;font-size:13px;line-height:1.8}
+</style></head><body>
+<header><h1>🎬 الشخصيات المتحركة</h1><p>24 شخصية جاهزة بتتحرك بأنيميشنها الحقيقي. دوس على أي بطاقة تطلع على المسرح، وبدّل حركتها من الأزرار. اسحب على المسرح عشان تلف حواليها.</p></header>
+<div id="stageWrap"><div id="stage"><div id="now">…</div><div id="loading">بيحمّل…</div></div>
+<div class="bar"><button id="prev">◀ اللي قبلها</button><button id="next">اللي بعدها ▶</button><button id="auto" class="on">▶ عرض تلقائي</button><button id="spin" class="on">🔄 لف</button></div>
+<div id="anims"></div></div>
+<div class="grid" id="grid"></div>
+<footer>كل الشخصيات بترخيص CC0 أو CC BY كما هو مكتوب على كل بطاقة، من مكتبة الشخصيات الجاهزة (440 شخصية، 297 متحركة). دي معاينة حية للحركة، مش صور ثابتة.</footer>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const chars=await (await fetch('characters.json')).json();
+const grid=document.getElementById('grid');
+chars.forEach((c,i)=>{const d=document.createElement('div');d.className='card';d.id='card'+i;
+ d.innerHTML=`<img loading="lazy" src="${c.preview}" alt=""><b>${c.name}</b><small>${c.en}<br>${c.source}<br>الترخيص: ${c.license}</small>`;
+ d.onclick=()=>{stopAuto();show(i)};grid.appendChild(d)});
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(38,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x4a7a5a,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(3,6,4);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(2.2,40),new THREE.MeshStandardMaterial({color:0x7fbf8a}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let mixer=null,model=null,actions=[],cur=0,angle=.5,spin=true,auto=true,autoTimer=null,loading=false;
+const loader=new GLTFLoader(),cache={};
+const animNames={idle:'وقوف',parado:'وقوف',walk:'مشي',andar:'مشي',run:'جري',correr:'جري',wave:'تلويح',acenar:'تلويح',jump:'نط',pular:'نط',dance:'رقص',sit:'قعود',sentar:'قعود',talk:'كلام',attack:'هجوم',death:'موت',crouch:'انحناء',kick:'شلوت',punch:'لكمة',shoot:'ضرب نار',apontar:'إشارة',comemorar:'احتفال',empurrar:'دفع',torcer:'تشجيع',interact:'تفاعل',roll:'دحرجة',sword:'ضربة سيف',hit:'اتضرب'};
+function arAnim(n){const k=n.toLowerCase();for(const key in animNames)if(k.includes(key))return animNames[key];return n}
+async function show(i){
+ cur=(i+chars.length)%chars.length;const c=chars[cur];
+ document.querySelectorAll('.card').forEach((e,j)=>e.classList.toggle('sel',j===cur));
+ document.getElementById('now').textContent=(cur+1)+' / '+chars.length+' — '+c.name;
+ const ld=document.getElementById('loading');ld.style.display='block';ld.textContent='بيحمّل '+c.name+'…';
+ if(loading)return;loading=true;
+ try{
+  if(!cache[cur])cache[cur]=await loader.loadAsync(c.file);
+  const gltf=cache[cur];
+  if(model){scene.remove(model)}
+  model=THREE.SkeletonUtils?gltf.scene:gltf.scene;
+  // clone for replay safety
+  const {clone}=await import('three/addons/utils/SkeletonUtils.js');
+  const inner=clone(gltf.scene);model=new THREE.Group();model.add(inner);scene.add(model);
+  mixer=new THREE.AnimationMixer(inner);
+  // normalize by bone world positions (skinned bbox lies)
+  inner.updateMatrixWorld(true);
+  const pts=[];inner.traverse(o=>{if(o.isBone){const v=new THREE.Vector3();o.getWorldPosition(v);pts.push(v)}});
+  let box;
+  if(pts.length>3){box=new THREE.Box3();pts.forEach(v=>box.expandByPoint(v));box.min.y-=0.15;box.max.y+=0.25}
+  else box=new THREE.Box3().setFromObject(inner);
+  const size=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
+  const sc=1.75/Math.max(size.y,.001);model.scale.setScalar(sc);
+  model.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
+  actions=gltf.animations.map(a=>mixer.clipAction(a));
+  const bar=document.getElementById('anims');bar.innerHTML='';
+  if(!actions.length)bar.innerHTML='<button>مفيش أنيميشن في الملف</button>';
+  const seen=new Set();actions.forEach((a,j)=>{const lbl=arAnim((gltf.animations[j].name||'').replace(/^CharacterArmature\|/,''));if(seen.has(lbl)||lbl==='CharacterArmature')return;seen.add(lbl);const b=document.createElement('button');b.textContent=lbl;b.dataset.j=j;b.onclick=()=>play(j);bar.appendChild(b)});
+  // prefer walk/idle/wave
+  let pref=actions.findIndex((a,j)=>/walk/i.test(gltf.animations[j].name));
+  if(pref<0)pref=actions.findIndex((a,j)=>/idle/i.test(gltf.animations[j].name));
+  play(pref<0?0:pref);
+  ld.style.display='none';
+ }catch(e){ld.textContent='فشل تحميل '+c.name;console.error(e)}
+ loading=false;
+ if(auto)schedule();
+}
+function play(j){actions.forEach((a,k)=>{if(k===j){a.reset().fadeIn(.25).play()}else a.fadeOut(.25)});
+ [...document.getElementById('anims').children].forEach(b=>b.classList.toggle('on',+b.dataset.j===j));
+ window.__anim=j}
+function schedule(){clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(auto)show(cur+1)},7000)}
+function stopAuto(){auto=false;clearTimeout(autoTimer);document.getElementById('auto').classList.remove('on');document.getElementById('auto').textContent='⏸ العرض التلقائي واقف'}
+document.getElementById('next').onclick=()=>{stopAuto();show(cur+1)};
+document.getElementById('prev').onclick=()=>{stopAuto();show(cur-1)};
+document.getElementById('auto').onclick=e=>{auto=!auto;e.target.classList.toggle('on',auto);e.target.textContent=auto?'▶ عرض تلقائي':'⏸ العرض التلقائي واقف';if(auto)schedule();else clearTimeout(autoTimer)};
+document.getElementById('spin').onclick=e=>{spin=!spin;e.target.classList.toggle('on',spin)};
+let drag=null;
+stage.addEventListener('pointerdown',e=>drag=e.clientX);
+addEventListener('pointermove',e=>{if(drag!==null){angle+=(e.clientX-drag)*.01;drag=e.clientX}});
+addEventListener('pointerup',()=>drag=null);
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+ if(mixer)mixer.update(dt);if(spin&&drag===null)angle+=dt*.5;
+ cam.position.set(Math.sin(angle)*3.6,1.35,Math.cos(angle)*3.6);cam.lookAt(0,.9,0);
+ renderer.render(scene,cam)})();
+window.__show=show;window.__chars=chars;
+await show(0);
+window.__ready=true;
+</script></body></html>
