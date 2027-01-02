@@ -1,4 +1,4 @@
-/* عدّاد القلوب v38 — كاميرا قريبة منخفضة وشخصيات متنوعة Meshy+Tripo وقلوب ناعمة، مدينة 160×160 بأحياء وشوارع ومحلات وحدائق وسكان متجولين بعدّادات قلوب،
+/* عدّاد القلوب v41 أصول بيئة جاهزة CC0 (مبانٍ زخرفية وسيارات وأكشاك ومقاعد Kenney في env/) فوق v38 — كاميرا قريبة منخفضة وشخصيات متنوعة Meshy+Tripo وقلوب ناعمة، مدينة 160×160 بأحياء وشوارع ومحلات وحدائق وسكان متجولين بعدّادات قلوب،
    وشخصيات 3D حقيقية بمحرك Three.js (MIT).
    خامات PBR وHDRI من Poly Haven ومجسمات Kenney — كلها CC0 عبر ../shared3d/ (زر © أصول CC0).
    العمق يحسمه WebGL depth buffer، والمباني تصبح شفافة إذا وقفت الشخصية خلفها. */
@@ -45,6 +45,59 @@ function pmat(name,color,rx,ry){ if(!window.Shared3D) return mat(color==null?0xf
 function tint(c,f){ return new THREE.Color(c).lerp(new THREE.Color(0xffffff),f); }
 function decorM(name,x,y,z,scale,ry,parent){ if(!window.Shared3D) return;
   Shared3D.model(name,function(g){g.position.set(x,y||0,z);g.scale.set(scale,scale,scale);g.rotation.y=ry||0;(parent||scene).add(g);}); }
+/* v41 أصول بيئة جاهزة CC0 (Kenney City/Car/Coaster Kits) في env/ — إسنادها في env/CREDITS.txt
+   وزر «© أصول CC0». تُركّب بدل الصناديق الإجرائية بعد حذفها من الجذر، بلا طبقة فوق طبقة. */
+var ENV_CACHE={},ENV_Q={},envPlaced=0;
+function envModel(name,cb){
+  if(ENV_CACHE[name]){cb(ENV_CACHE[name].clone(true));return;}
+  if(ENV_Q[name]){ENV_Q[name].push(cb);return;}
+  ENV_Q[name]=[cb];
+  if(!window.GLTFLoader){delete ENV_Q[name];return;}
+  new GLTFLoader().load('env/'+name+'.glb',function(g){
+    g.scene.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+      if(o.material)o.material.envMapIntensity=.55;}});
+    ENV_CACHE[name]=g.scene;
+    var q=ENV_Q[name]||[];delete ENV_Q[name];
+    q.forEach(function(f){f(g.scene.clone(true));});
+  },undefined,function(){delete ENV_Q[name];});
+}
+/* envFit: مجموعة ترجع فورًا وتُملأ عند التحميل؛ تُقاس الأبعاد الحقيقية وتُضبط على
+   بصمة/ارتفاع مستهدفين مع سقف لتشويه المحاور، وقاعدة المجسم على الأرض تمامًا. */
+function envFit(name,x,z,ry,tw,td,th,opts){
+  opts=opts||{};
+  var grp=new THREE.Group();grp.position.set(x,0,z);grp.rotation.y=ry||0;
+  (opts.parent||scene).add(grp);
+  envModel(name,function(g){
+    var bb=new THREE.Box3().setFromObject(g);
+    var size=new THREE.Vector3();bb.getSize(size);
+    var ctr=new THREE.Vector3();bb.getCenter(ctr);
+    var sx=tw/size.x,sz=(td||tw)/size.z;
+    var sy=th?th/size.y:(sx+sz)/2;
+    var base=(sx+sz)/2;
+    sy=Math.max(base*0.72,Math.min(base*1.5,sy)); /* لا مطّ قبيح ولا قزم */
+    g.scale.set(sx,sy,sz);
+    g.position.set(-ctr.x*sx,-bb.min.y*sy,-ctr.z*sz);
+    var mats=[];
+    if(opts.noShadow)g.traverse(function(o){if(o.isMesh)o.castShadow=false;});
+    if(opts.cloneMats)g.traverse(function(o){if(o.isMesh){o.material=o.material.clone();
+      o.material.transparent=true;mats.push(o.material);}});
+    grp.add(g);envPlaced++;
+    if(opts.onReady)opts.onReady(size.y*sy,mats,grp);
+  });
+  return grp;
+}
+var signTexCache={};
+function signSprite(sign,roof){
+  if(!signTexCache[sign])signTexCache[sign]=canvasTex(512,112,function(g,W,H){
+    g.fillStyle=roof||'#b3402a';
+    g.beginPath();if(g.roundRect)g.roundRect(6,10,W-12,H-20,26);else g.rect(6,10,W-12,H-20);g.fill();
+    g.strokeStyle='#ffd166';g.lineWidth=7;g.stroke();
+    g.fillStyle='#ffffff';g.font='900 52px "Noto Sans Arabic",Tahoma';
+    g.textAlign='center';g.textBaseline='middle';g.fillText(sign,W/2,H/2+2);
+  });
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexCache[sign],transparent:true,depthWrite:false}));
+  sp.scale.set(4.4,0.96,1);return sp;
+}
 function box(w,h,d,c,x,y,z,parent){
   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));
   m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;
@@ -232,23 +285,40 @@ function facadeMat(b){
   if(!facadeCache[k])facadeCache[k]=new THREE.MeshStandardMaterial({map:facadeTex(b),roughness:0.9,transparent:true});
   return facadeCache[k].clone();
 }
+var ENV_SHOPS=['city/building-a','city/building-b','city/building-c','city/building-d','city/building-e','city/building-h'];
+var ENV_TALL=['city/building-f','city/building-g','city/building-skyscraper-a'];
+var ENV_HOMES=['suburb/building-type-a','suburb/building-type-b','suburb/building-type-c'];
 function makeBuilding(b,decorative){
-  var grp=new THREE.Group();
   var h=b.h*1.75,w=b.w,d=b.d;
+  if(decorative){
+    /* v41: مبنى Kenney جاهز بواجهة محل/بيت حقيقية بدل الصندوق الباستيل،
+       بلافتة عربية فوقه وتلاشي كاميرا كالمباني الأساسية. */
+    var seed=Math.abs(Math.round(b.x*7+b.y*13));
+    var isHome=/^(عمارة|بيت)/.test(b.sign||'');
+    var variant=isHome?ENV_HOMES[seed%ENV_HOMES.length]
+      :(h>7.6?ENV_TALL[seed%ENV_TALL.length]:ENV_SHOPS[seed%ENV_SHOPS.length]);
+    var rec={grp:null,b:b,hgt:h,mats:[],decorative:true,_op:1};
+    rec.grp=envFit(variant,X(b.x+b.w/2),Z(b.y+b.d/2),0,w,d,h,{cloneMats:true,noShadow:true,
+      onReady:function(actualH,mats,grp){
+        rec.hgt=actualH;rec.mats=mats;
+        var sp=signSprite(b.sign,b.roof);sp.position.y=actualH+0.62;grp.add(sp);rec.sign=sp;
+      }});
+    buildingMeshes.push(rec);return rec;
+  }
+  var grp=new THREE.Group();
   var sideMat=facadeMat(b);
   var plainMat=pmat('plaster',tint(b.wall,0.08),2,2).clone();plainMat.transparent=true;
   var roofMat=pmat('roof',tint(b.roof,0.12),3,3).clone();roofMat.transparent=true;
   var body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
-    decorative?[sideMat,sideMat,roofMat,plainMat,sideMat,sideMat]
-              :[sideMat,plainMat,roofMat,plainMat,sideMat,plainMat]);
-  body.position.y=h/2;body.castShadow=!decorative;body.receiveShadow=true;grp.add(body);
+    [sideMat,plainMat,roofMat,plainMat,sideMat,plainMat]);
+  body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;grp.add(body);
   /* سطح مائل */
   var roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.64,h*0.27,4),roofMat);
   roof.position.y=h+h*0.135;roof.rotation.y=Math.PI/4;
   roof.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));
-  roof.castShadow=!decorative;grp.add(roof);
+  roof.castShadow=true;grp.add(roof);
   var aw=null;
-  if(!decorative){
+  if(true){
     aw=box(w*0.42,0.09,0.85,mat(b.roof,0.7),0,Math.max(2.4,h*0.44),d/2+0.42,grp);
     aw.rotation.x=0.38;aw.material.transparent=true;
     box(w*0.34,0.12,0.7,mat('#e8dcc4'),0,0.06,d/2+0.35,grp);
@@ -256,7 +326,7 @@ function makeBuilding(b,decorative){
   }
   grp.position.set(X(b.x+b.w/2),0,Z(b.y+b.d/2));
   scene.add(grp);
-  var rec={grp:grp,b:b,hgt:h,mats:aw?[sideMat,plainMat,roofMat,aw.material]:[sideMat,plainMat,roofMat],decorative:!!decorative,_op:1};
+  var rec={grp:grp,b:b,hgt:h,mats:[sideMat,plainMat,roofMat,aw.material],decorative:false,_op:1};
   buildingMeshes.push(rec);return rec;
 }
 BUILDINGS.forEach(function(b){makeBuilding(b,false);});
@@ -345,7 +415,7 @@ function instanced(geo,material,list,shadow){
   im.castShadow=!!shadow;im.receiveShadow=true;scene.add(im);return im;
 }
 (function(){
-  var trunks=[],canopies=[],canopies2=[],poles=[],heads=[],hedges=[],flowers=[],seats=[],backs=[];
+  var trunks=[],canopies=[],canopies2=[],poles=[],heads=[],hedges=[],flowers=[],benchSpots=[];
   var leafCols=['#3f9e4d','#4cb25c','#358544','#57b368','#2e8b57'];
   function tree(x,y,s){
     trunks.push({x:X(x),y:0.55*s,z:Z(y),s:s});
@@ -353,10 +423,7 @@ function instanced(geo,material,list,shadow){
     canopies2.push({x:X(x)+0.55*s,y:1.4*s,z:Z(y)+0.25*s,s:s*0.82,c:leafCols[(Math.abs(x*3+y*11)|0)%leafCols.length]});
   }
   function lamp(x,y){poles.push({x:X(x),y:1.15,z:Z(y)});heads.push({x:X(x),y:2.42,z:Z(y)});}
-  function bench(x,y,ry){
-    seats.push({x:X(x),y:0.45,z:Z(y),ry:ry});
-    backs.push({x:X(x)-Math.sin(ry)*0.2,y:0.78,z:Z(y)-Math.cos(ry)*0.2,ry:ry});
-  }
+  function bench(x,y,ry){benchSpots.push([X(x),Z(y),ry]);}
   /* على جوانب الشوارع الرئيسية */
   AVENUES.forEach(function(a){
     for(var d=-56;d<=96;d+=11){
@@ -405,9 +472,8 @@ function instanced(geo,material,list,shadow){
   lampHeads.push(headMat);
   instanced(new THREE.BoxGeometry(1,1,1),mat('#2e7d32',0.95),hedges,false);
   instanced(new THREE.SphereGeometry(0.13,6,5),mat('#ffffff',0.6),flowers,false);
-  instanced(new THREE.BoxGeometry(1.5,0.1,0.45),pmat('wood',0xe0b98c,1,1),seats,false);
-  instanced(new THREE.BoxGeometry(1.5,0.42,0.09),pmat('wood',0xe0b98c,1,1),backs,false);
-  window.__heartCityProps={trees:trunks.length,lamps:poles.length,flowers:flowers.length,benches:seats.length};
+  benchSpots.forEach(function(bs){envFit('coaster/bench',bs[0],bs[1],bs[2],1.9,1.15,0.95);});
+  window.__heartCityProps={trees:trunks.length,lamps:poles.length,flowers:flowers.length,benches:benchSpots.length};
 })();
 /* أكشاك سوق في الأحياء */
 (function(){
@@ -419,11 +485,8 @@ function instanced(geo,material,list,shadow){
   }});
   spots.slice(0,44).forEach(function(sp,i){
     if(sp[0]>0&&sp[0]<40&&sp[1]>0&&sp[1]<40)return;
-    var g=new THREE.Group();
-    box(1.9,0.95,0.95,pmat('wood',0xe0b98c,1,1),0,0.48,0,g);
-    for(var k=0;k<5;k++){var seg=box(0.42,0.06,1.3,mat(k%2?'#ffffff':cols[i%cols.length],0.8),-0.84+k*0.42,2.05,0.08,g);seg.rotation.x=0.3;}
-    for(var q=0;q<5;q++)sph(0.15,mat(cols[(i+q)%cols.length],0.55),-0.6+q*0.3,1.15,0.18,g);
-    g.position.set(X(sp[0]),0,Z(sp[1]));g.rotation.y=(i%4)*Math.PI/2;scene.add(g);
+    /* v41: كشك سوق Kenney جاهز (طعام/مشروبات) بدل صندوق بمظلة مرسومة */
+    envFit(i%2?'coaster/stall-drinks':'coaster/stall-food',X(sp[0]),Z(sp[1]),(i%4)*Math.PI/2,2.1,2.4,2.4);
   });
 })();
 /* لافتات أسماء الأحياء عند التقاطعات */
@@ -458,25 +521,11 @@ LAMPS.forEach(function(l){
   nearCamProps.push({g:g,x:X(l.x),z:Z(l.y),r:2.6});
 });
 BENCHES.forEach(function(bn){
-  var g=new THREE.Group();
-  box(1.5,0.1,0.45,pmat('wood',0xe0b98c,1,1),0,0.45,0,g);
-  box(1.5,0.42,0.09,pmat('wood',0xe0b98c,1,1),0,0.78,-0.2,g);
-  box(0.1,0.45,0.4,mat('#5d3d22'),-0.62,0.22,0,g);
-  box(0.1,0.45,0.4,mat('#5d3d22'),0.62,0.22,0,g);
-  g.position.set(X(bn.x),0,Z(bn.y));g.rotation.y=(bn.x+bn.y)%3;scene.add(g);
+  var g=envFit('coaster/bench',X(bn.x),Z(bn.y),(bn.x+bn.y)%3,1.9,1.15,0.95);
   nearCamProps.push({g:g,x:X(bn.x),z:Z(bn.y),r:3.0});
 });
-STALLS.forEach(function(st){
-  var g=new THREE.Group();
-  box(1.9,0.95,0.95,pmat('wood',0xe0b98c,1,1),0,0.48,0,g);
-  box(2.05,0.1,1.1,mat('#c98d5e',0.9),0,1.0,0,g);
-  [-0.95,0.95].forEach(function(dx){cyl(0.045,0.045,1.5,mat('#6d4c2f'),dx,1.55,0.4,g,8);});
-  for(var i=0;i<6;i++){
-    var seg=box(0.36,0.06,1.25,mat(i%2?'#ffffff':st.c,0.8),-0.9+i*0.36,2.32,0.1,g);
-    seg.rotation.x=0.3;
-  }
-  for(var k=0;k<6;k++)sph(0.15,mat(['#d96a8b','#ffd166','#7bd88a'][k%3],0.55),-0.7+k*0.28,1.18,0.15,g);
-  g.position.set(X(st.x),0,Z(st.y));scene.add(g);
+STALLS.forEach(function(st,i){
+  var g=envFit(i%2?'coaster/stall-drinks':'coaster/stall-food',X(st.x),Z(st.y),0,2.1,2.4,2.4);
   nearCamProps.push({g:g,x:X(st.x),z:Z(st.y),r:3.6});
 });
 var balloons=[];
@@ -750,7 +799,7 @@ Object.keys(NPCS).forEach(function(id){
 });
 /* سكان المدينة: 140 مواطنًا متجولًا بعدّادات قلوب (instanced) */
 var citizens=[];
-var citizenParts=null,carParts=null,cars=[];
+var citizenParts=null,cars=[];
 function cityCollides(x,y){
   if(x<CITY_MIN3+0.8||y<CITY_MIN3+0.8||x>CITY_MAX3-0.8||y>CITY_MAX3-0.8)return true;
   for(var i=0;i<buildingMeshes.length;i++){var b=buildingMeshes[i].b;
@@ -796,27 +845,18 @@ function cityCollides(x,y){
       var holder={meshy:c.meshy};setMeshyAnim(holder,'idle');
     }).catch(function(){});
   });
-  /* سيارات متحركة على الشوارع الرئيسية */
-  var carCols=['#e63946','#457b9d','#ffb703','#2a9d8f','#f4f1de','#9d4edd','#d99a55','#4cc9f0'];
+  /* سيارات متحركة على الشوارع الرئيسية — v41 مجسمات Kenney Car Kit جاهزة
+     (سيدان/تاكسي/SUV/فان/توصيل/هاتشباك) بدل صناديق instanced محذوفة من الجذر */
+  var carKinds=['car/sedan','car/taxi','car/suv','car/van','car/delivery','car/hatchback-sports','car/sedan','car/suv'];
   for(var k=0;k<22;k++){
     var vert=k%2===0,avenue=AVENUES[k%AVENUES.length];
     var lane=(k%4<2)?-0.85:0.85;
+    var kind=carKinds[k%carKinds.length];
+    var big=(kind==='car/van'||kind==='car/delivery');
     cars.push({vert:vert,avenue:avenue,lane:lane,pos:-54+((k*37)%148),
-      dir:lane<0?1:-1,speed:6.5+(k%5)*1.3,color:carCols[k%carCols.length]});
+      dir:lane<0?1:-1,speed:6.5+(k%5)*1.3,kind:kind,
+      grp:envFit(kind,0,0,0,big?2.0:1.85,big?4.6:3.9,big?2.1:1.5)});
   }
-  function carPart(geo,material,colored){
-    var im=new THREE.InstancedMesh(geo,material,cars.length);
-    im.castShadow=true;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    if(colored)cars.forEach(function(c,i){im.setColorAt(i,new THREE.Color(c.color));});
-    if(im.instanceColor)im.instanceColor.needsUpdate=true;
-    scene.add(im);return im;
-  }
-  carParts={
-    body:carPart(new THREE.BoxGeometry(1.7,0.55,3.4),mat('#ffffff',0.35,0.25),true),
-    cabin:carPart(new THREE.BoxGeometry(1.45,0.55,1.7),
-      new THREE.MeshStandardMaterial({color:0x22344d,roughness:0.2,metalness:0.3}),false),
-    wheels:carPart(new THREE.BoxGeometry(1.85,0.42,3.0),mat('#1c2430',0.9),false)
-  };
 })();
 var _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_sc=new THREE.Vector3();
 function setPart(im,i,x,y,z,rx,ry,rz,sx,sy,sz){
@@ -875,12 +915,10 @@ function updateCitizens(t){
     var y=car.vert?car.pos:car.avenue+car.lane;
     var ry=car.vert?(car.dir>0?0:Math.PI):(car.dir>0?Math.PI/2:-Math.PI/2);
     /* عربية لازقة في الكاميرا تحجب نص الشاشة — تختفي حتى تبتعد */
-    var cs=(pickerMode||Math.hypot(X(x)-camera.position.x,Z(y)-camera.position.z)<4.4)?0.001:1;
-    setPart(carParts.body,i,X(x),0.55,Z(y),0,ry,0,cs,cs,cs);
-    setPart(carParts.cabin,i,X(x),1.05,Z(y),0,ry,0,cs,cs,cs);
-    setPart(carParts.wheels,i,X(x),0.24,Z(y),0,ry,0,cs,cs,cs);
+    car.grp.visible=!(pickerMode||Math.hypot(X(x)-camera.position.x,Z(y)-camera.position.z)<4.4);
+    car.grp.position.set(X(x),0,Z(y));
+    car.grp.rotation.y=ry;
   });
-  Object.keys(carParts).forEach(function(k){carParts[k].instanceMatrix.needsUpdate=true;});
 }
 
 /* تصحيح وقفة: كليب Idle في الهيكل المحلي رافع الدراعات لبره وكفوف لفوق
@@ -1056,6 +1094,13 @@ function render3d(t){
   var headX=X(player.x),headY=1.55,headZ=Z(player.y);
   buildingMeshes.forEach(function(rec){
     var b=rec.b;
+    /* إخفاء بعيد للأداء: مبنى زخرفي بعد 95م ولافتته بعد 58م (الضباب يغطي الظهور) */
+    if(rec.decorative&&rec.grp){
+      var bd=Math.hypot(b.x+b.w/2-player.x,b.y+b.d/2-player.y);
+      rec.grp.visible=bd<95;
+      if(rec.sign)rec.sign.visible=bd<58;
+      if(!rec.grp.visible)return;
+    }
     var target=1;
     if(rec.mats.length&&Math.hypot(b.x+b.w/2-player.x,b.y+b.d/2-player.y)<30){
       var hgt=rec.hgt||6;
@@ -1137,6 +1182,7 @@ render=function(t){
   try{render3d(t);}
   catch(e){cv2d.style.opacity='1';render=render2d;render2d(t);}
 };
+window.__envPlaced=function(){return envPlaced;};
 window.__citizenModels=function(){return citizens.map(function(c){return c.meshy?1:0})};
 window.__heart3d={renderer:renderer,scene:scene,camera:camera,hero:hero3d,npcs:npc3d,poseCharacter:poseCharacter,npcModels:NPC_MESHY,ambientHearts:ambientHearts,setHeroLook:setHeroLook,getHeroLook:function(){return heroLook;},
   buildings:buildingMeshes,citizens:citizens,cars:cars,districts:DISTRICTS,

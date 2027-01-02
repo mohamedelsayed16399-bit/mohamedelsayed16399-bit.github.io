@@ -1,6 +1,6 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v41-amber-city';
+const CACHE = 'heart-counter-v42-env41';
 const ASSETS = [
   './',
   'index.html',
@@ -33,7 +33,33 @@ const ASSETS = [
   'people/crowd_worker_man_light_blue_shirt.glb',
   'people/farmer_bento.glb',
   'people/mentor_zelia.glb',
-  'people/CREDITS.txt'
+  'people/CREDITS.txt',
+  'env/CREDITS.txt',
+  'env/car/Textures/colormap.png',
+  'env/car/delivery.glb',
+  'env/car/hatchback-sports.glb',
+  'env/car/sedan.glb',
+  'env/car/suv.glb',
+  'env/car/taxi.glb',
+  'env/car/van.glb',
+  'env/city/Textures/colormap.png',
+  'env/city/building-a.glb',
+  'env/city/building-b.glb',
+  'env/city/building-c.glb',
+  'env/city/building-d.glb',
+  'env/city/building-e.glb',
+  'env/city/building-f.glb',
+  'env/city/building-g.glb',
+  'env/city/building-h.glb',
+  'env/city/building-skyscraper-a.glb',
+  'env/coaster/Textures/colormap.png',
+  'env/coaster/bench.glb',
+  'env/coaster/stall-drinks.glb',
+  'env/coaster/stall-food.glb',
+  'env/suburb/Textures/colormap.png',
+  'env/suburb/building-type-a.glb',
+  'env/suburb/building-type-b.glb',
+  'env/suburb/building-type-c.glb'
 ];
 
 self.addEventListener('install', event => {
