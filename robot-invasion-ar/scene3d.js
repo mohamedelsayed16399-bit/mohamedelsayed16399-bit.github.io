@@ -29,6 +29,36 @@ function pbrMats(){if(M.ground||!window.Shared3D)return;
  M.wood=Shared3D.mat('wood',0xffffff,1,1);}
 function decor(name,x,z,scale,ry,parent){if(!window.Shared3D)return;
  Shared3D.model(name,function(g){g.position.set(x,0,z);g.scale.set(scale,scale,scale);g.rotation.y=ry||0;(parent||cityGroup||scene).add(g)});}
+/* v36: أصول جاهزة حقيقية (props/) بدل الإجرائي — قهوة/مقاعد/لافتات/فيكس/مسجد قاهري CC BY 4.0 (Polyfork)
+   وحواجز/أقماع/صناديق/براميل Kenney+Quaternius CC0. تطبيع بالمقياس الحقيقي (ارتفاع بالمتر) وتثبيت على الأرض. */
+var __propCache={},__propQueue={},propsReady=0,propsPlaced=0;
+function prop(name,x,y,z,targetH,ry,parent){
+ propsPlaced++;
+ var place=function(gltf){
+   if(parent&&parent!==cityGroup)return;
+   try{
+     var m=gltf.scene.clone(true);m.updateMatrixWorld(true);
+     var bb=new THREE.Box3().setFromObject(m);
+     var h=Math.max(.01,bb.max.y-bb.min.y),s=(targetH||1)/h;
+     m.scale.setScalar(s);
+     m.position.set(x-(bb.min.x+bb.max.x)/2*s,(y||0)-bb.min.y*s,z-(bb.min.z+bb.max.z)/2*s);
+     m.rotation.y=ry||0;
+     m.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.envMapIntensity=.55}});
+     (parent||cityGroup||scene).add(m);propsReady++;
+   }catch(e){}
+ };
+ if(__propCache[name]){place(__propCache[name]);return}
+ if(__propQueue[name]){__propQueue[name].push(place);return}
+ __propQueue[name]=[place];
+ var tries=0;
+ (function attempt(){
+   if(!window.GLTFLoader){if(++tries<60)setTimeout(attempt,250);return}
+   new GLTFLoader().load('props/'+name+'.glb',function(g){
+     __propCache[name]=g;var q=__propQueue[name]||[];delete __propQueue[name];
+     q.forEach(function(f){f(g)});
+   },undefined,function(){delete __propQueue[name]});
+ })();
+}
 function box(w,h,d,c,x,y,z,parent){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;(parent||scene).add(o);return o}
 function cyl(rt,rb,h,c,x,y,z,parent,seg){var o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12),typeof c==='object'?c:mat(c,.6,.3));o.position.set(x||0,y||0,z||0);o.castShadow=true;(parent||scene).add(o);return o}
 /* ===== شخصيات 3D حقيقية مجسمة متحركة — أصول CC0 مرخصة =====
@@ -121,7 +151,7 @@ function charCredits(){
  b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
   d=document.createElement('div');d.id='charCreditsBox';
   d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,12,24,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
-  d.innerHTML='<b>شخصيات ثلاثية الأبعاد</b><br>البطل باختياراته: مجسمات Meshy/Tripo من رسم مرجعي — CC BY 4.0 مع الإسناد.<br>المقاومة والسكان: مجسمات مختلفة من «Low Poly Characters: 55 Rigged &amp; Animated 3D People» بقلم Kayque Rotondo (kkyqr) — CC0 1.0.<br>روبوتات: RobotExpressive — Tomás Laulhé (Quaternius) CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  d.innerHTML='<b>شخصيات ثلاثية الأبعاد</b><br>البطل باختياراته: مجسمات Meshy/Tripo من رسم مرجعي — CC BY 4.0 مع الإسناد.<br>المقاومة والسكان: مجسمات مختلفة من «Low Poly Characters: 55 Rigged &amp; Animated 3D People» بقلم Kayque Rotondo (kkyqr) — CC0 1.0.<br>روبوتات: RobotExpressive — Tomás Laulhé (Quaternius) CC0.<br>بيئة القاهرة (قهوة بلدي/مقاعد الكورنيش/لافتات الشوارع/شجر الفيكس/مسجد الحي/سور الكورنيش): <b>Polyfork — Contemporary Cairo، CC BY 4.0</b> مع الإسناد.<br>حواجز وأقماع وصناديق وحاويات: Kenney (kenney.nl) CC0، وبراميل: Quaternius CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
   document.body.appendChild(d)});
  document.body.appendChild(b);
 }
@@ -199,7 +229,7 @@ function updateFx(dt){
 
 function buildCity(){
  if(cityGroup){scene.remove(cityGroup)}
- cityGroup=new THREE.Group();scene.add(cityGroup);cityGroup.userData.occluders=[];blinkers=[];
+ cityGroup=new THREE.Group();scene.add(cityGroup);cityGroup.userData.occluders=[];blinkers=[];propsReady=0;propsPlaced=0;
  pbrMats();
  // v24: خامة رصيف دافئة مرسومة بدل الأرض الزرقاء المسطحة
  if(!M.groundTex){var gcv=document.createElement('canvas');gcv.width=gcv.height=256;var gc=gcv.getContext('2d');
@@ -279,20 +309,26 @@ function buildCity(){
    cyl(.05,.05,2.2,0x39435a,a*12+1,1.1,b2*12+1,cityGroup);
    var lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:0xffe2a0}));
    lamp.position.set(a*12+1,2.3,b2*12+1);cityGroup.add(lamp)}
- // v24: أكشاك سوق بمظلات ملونة وصناديق، وحواجز وأقماع حول الميدان، ومقاعد
- var stallCols=[0xc0392b,0x2471a3,0x229954,0xb7950b,0x7d3c98,0xca6f1e];
- for(var st2=0;st2<12;st2++){var sx=-42+st2*7.6,sz=(st2%2?13.8:-13.8);
-   box(2.2,.95,1.1,mat(0x8a6238,.85,0),sx,.48,sz,cityGroup);
-   var awn=box(2.6,.08,1.7,mat(stallCols[st2%6],.8,0),sx,2.05,sz,cityGroup);awn.rotation.x=sz>0?.22:-.22;
-   cyl(.04,.04,2.0,0x5a4632,sx-1.15,1.0,sz,cityGroup,6);cyl(.04,.04,2.0,0x5a4632,sx+1.15,1.0,sz,cityGroup,6);
-   box(.55,.4,.55,mat(0xb07a3f,.9,0),sx-.6,1.16,sz,cityGroup);
-   box(.5,.35,.5,mat(0x7fb069,.9,0),sx+.45,1.13,sz,cityGroup);}
- for(var cn=0;cn<14;cn++){var ca=cn/14*Math.PI*2;
-   var cone=cyl(.02,.24,.62,mat(0xe67e22,.7,0),Math.cos(ca)*9.4,.31,Math.sin(ca)*9.4,cityGroup,10);
-   cyl(.15,.17,.12,mat(0xf5f5f5,.7,0),Math.cos(ca)*9.4,.34,Math.sin(ca)*9.4,cityGroup,10);}
- for(var bn=0;bn<8;bn++){var ba=bn/8*Math.PI*2+.4,bx=Math.cos(ba)*6.4,bz=Math.sin(ba)*6.4;
-   var bench=box(1.7,.09,.45,mat(0x7a5230,.85,0),bx,.46,bz,cityGroup);bench.rotation.y=-ba;
-   var back2=box(1.7,.5,.08,mat(0x7a5230,.85,0),bx+Math.cos(ba)*.24,.78,bz+Math.sin(ba)*.24,cityGroup);back2.rotation.y=-ba;}
+ // v36: قهاوي بلدي حقيقية (Polyfork CC BY) بدل أكشاك الصناديق الإجرائية + مظلات وصناديق وبراميل وحاويات CC0
+ for(var st2=0;st2<6;st2++){var sx=-38+st2*15.2,sz=(st2%2?14.6:-14.6),face=sz>0?Math.PI:0;
+   prop('ahwa',sx,0,sz,2.6,face,cityGroup);
+   prop('parasol',sx+2.6,0,sz+(sz>0?-1.6:1.6),2.3,st2,cityGroup);
+   prop('crate',sx-2.4,0,sz+(sz>0?-.6:.6),.85,st2*.7,cityGroup);
+   prop('barrel',sx-3.3,0,sz+(sz>0?-.4:.4),1.05,0,cityGroup);
+   if(st2%2===0)prop('dumpster',sx+4.2,0,sz,1.25,face,cityGroup);
+   else prop('trashcan',sx+4.0,0,sz+(sz>0?-1:1),.95,0,cityGroup);}
+ // v36: أقماع مرور حقيقية حول الميدان بدل الأقماع الإجرائية
+ for(var cn=0;cn<10;cn++){var ca=cn/10*Math.PI*2;
+   prop('cone',Math.cos(ca)*9.4,0,Math.sin(ca)*9.4,.62,ca,cityGroup);}
+ // v36: مقاعد كورنيش النيل الحقيقية (Polyfork CC BY) بدل المقاعد الإجرائية
+ for(var bn=0;bn<8;bn++){var ba=bn/8*Math.PI*2+.4;
+   prop('bench',Math.cos(ba)*6.6,0,Math.sin(ba)*6.6,.92,-ba+Math.PI/2,cityGroup);}
+ // v36: حواجز إنشاءات عند مداخل الميدان + لافتات شوارع قاهرية وشجر فيكس عند التقاطعات
+ for(var br=0;br<4;br++){var bra=br*Math.PI/2+.78;
+   prop('barrier',Math.cos(bra)*10.8,0,Math.sin(bra)*10.8,1.0,-bra+Math.PI/2,cityGroup);}
+ [[-24,-24],[24,-24],[-24,24],[24,24],[0,-36],[0,36]].forEach(function(sp,spi){
+   prop('sign',sp[0]+1.2,0,sp[1]+1.2,2.7,spi*.9,cityGroup);
+   prop('ficus',sp[0]-1.6,0,sp[1]-1.6,4.4,spi*1.3,cityGroup);});
  // Kenney CC0: مواقف محيطية خارج نطاق اللعب + أفق مبانٍ خلفي يملأ الشاشة (لا تداخل مع مسار الشخصيات)
  var carNames=['sedan','taxi','suv'];
  for(var ci=0;ci<10;ci++){var cx2=-54+ci*12;
@@ -300,9 +336,15 @@ function buildCity(){
    decor(carNames[(ci+1)%3],cx2,-63.5,.95,-Math.PI/2,cityGroup);}
  var skyNames=['building-a','building-b','building-c','skyscraper-a','low-building-a','low-building-b'];
  for(var si=0;si<22;si++){var sa=si/22*Math.PI*2,sr=82+((si*13)%17);
+   if(si>=15&&si<=17)continue; /* مكان مسجد الحي الحقيقي — لا مبنى فوقه */
    decor(skyNames[si%6],Math.cos(sa)*sr,Math.sin(sa)*sr,7+((si*7)%5),-sa+Math.PI/2,cityGroup);}
- for(var pi2=0;pi2<12;pi2++){var pa2=pi2/12*Math.PI*2;
-   decor('planter',Math.cos(pa2)*61.5,Math.sin(pa2)*61.5,2.6,pa2,cityGroup);}
+ // v36: مسجد حي قاهري حقيقي بمئذنة (Polyfork CC BY) في الأفق بدل مبانٍ إجرائية في قطاعه
+ prop('mosque',-66,0,-54,27,Math.PI/4,cityGroup);
+ // v36: سور كورنيش النيل الحجري (Polyfork CC BY) + فيكس بدل أحواض الزرع الإجرائية حول حدود اللعب
+ for(var pi2=0;pi2<7;pi2++){var px2=-54+pi2*18;
+   prop('balustrade',px2,0,60.5,1.05,0,cityGroup);
+   prop('balustrade',px2,0,-60.5,1.05,Math.PI,cityGroup);
+   if(pi2%2===0){prop('ficus',px2+4,0,57.5,4.6,pi2,cityGroup);prop('ficus',px2+4,0,-57.5,4.6,pi2+2,cityGroup);}}
 }
 var HERO_CHARS={'anim-man':'راجل','anim-woman':'ست','anim-boy':'شاب','anim-girl':'بنت','hero-woman':'ست المقاومة','hero-farmer':'الفلاح','hero-keeper':'عامل المزلقان'};
 function heroLook(){try{return JSON.parse(localStorage.getItem('robotHeroLook')||'{}')}catch(e){return{}}}
@@ -580,5 +622,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get pixelRatio(){return renderer?renderer.getPixelRatio():null},get shadows(){return renderer?renderer.shadowMap.enabled:null},get stars(){return stars?stars.visible:null},applyQuality3D:applyQuality3D,setHero:function(){if(scene)buildHero()},heroChoice:heroChoice,get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{heroH:1.70,heroChoice:heroChoice(),heroLook:heroLook(),buildingH:cityGroup?cityGroup.children.filter(function(o){return o.geometry&&o.geometry.parameters&&o.geometry.parameters.height>=12&&o.geometry.parameters.height<=24}).map(function(o){return o.geometry.parameters.height}).slice(0,5):[],hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length,civReady:civPool.filter(function(r){return r.ready}).length,allyModels:allyPool.map(function(r){return r.name}),civModels:civPool.map(function(r){return r.name}),heroFallback:!!(heroActor&&heroActor.fallback),fxActive:fxParts.filter(function(p){return p.m.visible}).length,blinkers:blinkers.length}}};
+window.__scene3d={get frames(){return frames},get on(){return on},get quality(){return qualityLite?'lite':'high'},get degraded(){return degraded},get pixelRatio(){return renderer?renderer.getPixelRatio():null},get shadows(){return renderer?renderer.shadowMap.enabled:null},get stars(){return stars?stars.visible:null},applyQuality3D:applyQuality3D,setHero:function(){if(scene)buildHero()},heroChoice:heroChoice,get frameMsAvg(){return Math.round(frameMsAvg*10)/10},toggle:function(){btn.click()},debug:function(){return{heroH:1.70,heroChoice:heroChoice(),heroLook:heroLook(),buildingH:cityGroup?cityGroup.children.filter(function(o){return o.geometry&&o.geometry.parameters&&o.geometry.parameters.height>=12&&o.geometry.parameters.height<=24}).map(function(o){return o.geometry.parameters.height}).slice(0,5):[],hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),robotsReady:robotPool.filter(function(r){return r.ready}).length,alliesReady:allyPool.filter(function(r){return r.ready}).length,civReady:civPool.filter(function(r){return r.ready}).length,allyModels:allyPool.map(function(r){return r.name}),civModels:civPool.map(function(r){return r.name}),heroFallback:!!(heroActor&&heroActor.fallback),fxActive:fxParts.filter(function(p){return p.m.visible}).length,blinkers:blinkers.length,propsReady:propsReady,propsPlaced:propsPlaced,propModels:Object.keys(__propCache)}}};
 })();
