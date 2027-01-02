@@ -9,7 +9,7 @@ var btn=document.createElement('button');
 btn.id='btn3d';btn.textContent='🧊 3D';
 btn.style.cssText='order:4;flex:none;pointer-events:auto;min-width:56px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(8,30,34,.85);color:#fff;font-weight:900;font-size:15px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45)';
 (document.getElementById('topbar')||document.body).appendChild(btn);
-var renderer,scene,camera,hero,heroActor,enemyPool=[],compPool=[],projPool=[],clouds=[],waterfalls=[],flames=[],crystals=[],t0=performance.now(),frames=0,lastNow=0,heroOrb,heroGlow;
+var renderer,scene,camera,hero,heroActor,enemyPool=[],compPool=[],citizenPool=[],projPool=[],clouds=[],waterfalls=[],flames=[],crystals=[],t0=performance.now(),frames=0,lastNow=0,heroOrb,heroGlow;
 var SC=0.045;
 var qualityMode='auto',qualityLite=false;
 function readQuality(){
@@ -123,11 +123,13 @@ function makeActor(name,opts,fallback){
   __loadChar(name,function(gltf){
     try{
       var model=__cloneSkinned(gltf.scene);
-      var bb=new THREE.Box3().setFromObject(model);
+      model.updateMatrixWorld(true);
+      var bb=new THREE.Box3().setFromObject(model,true);
       var h=Math.max(0.01,bb.max.y-bb.min.y);
       var target=opts.height||1.95;
-      model.scale.setScalar(target/h);
-      model.position.y=-bb.min.y*(target/h);
+      var sc=target/h;
+      model.scale.setScalar(sc);
+      model.position.set(-(bb.min.x+bb.max.x)/2*sc,-bb.min.y*sc,-(bb.min.z+bb.max.z)/2*sc);
       model.traverse(function(o){
         if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false;
           if(o.material){
@@ -159,7 +161,7 @@ function charCredits(){
  b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
   d=document.createElement('div');d.id='charCreditsBox';
   d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,24,34,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
-  d.innerHTML='<b>الشخصيات ثلاثية الأبعاد</b><br>البطل والرفقاء: شخصيات استوديو الأنيميشن الموحد (تصميم مرجعي ثم تحويل Tripo AI، خطة مجانية).<br>الأعداء: KayKit Adventurers — Kay Lousberg CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  d.innerHTML='<b>الشخصيات ثلاثية الأبعاد</b><br>البطل والرفقاء: شخصيات استوديو الأنيميشن الموحد (تصميم مرجعي ثم تحويل Tripo AI، خطة مجانية).<br>الأعداء: KayKit Adventurers + Skeletons — Kay Lousberg CC0.<br>سكان الأمم: Quaternius (Ultimate Modular Men/Women) CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
   document.body.appendChild(d)});
  document.body.appendChild(b);
 }
@@ -280,12 +282,29 @@ function init(){
  heroOrb=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),new THREE.MeshBasicMaterial({color:0xbfe8ff}));
  heroOrb.position.set(.62,1.55,.25);hero.add(heroOrb);
  heroGlow=new THREE.PointLight(0xbfe8ff,7,6);heroGlow.position.copy(heroOrb.position);hero.add(heroGlow);
- var enemyKinds=['Barbarian','Knight','Rogue_Hooded'];
- var enemyTints=[0xb88888,0x8888b8,0xb8a888];
- for(var k=0;k<16;k++){
-   var ea=makeActor(enemyKinds[k%3],{height:1.8,tint:{'*':enemyTints[k%3]}},
-     makeFigure(0x5a2e3a,0xff5566,true));
-   ea.g.visible=false;scene.add(ea.g);enemyPool.push(ea)}
+ /* أعداء حسب النوع: جندي/نار/أرض/ماء/نخبة هيكل/زعيم — لا شكل واحد مكرر */
+ var ENEMY_DEF={soldier:['Knight',6,1.8,0xffffff],fire:['Mage',5,1.78,0xffd9c2],
+   earth:['Barbarian',4,1.84,0xe8dcc8],water:['Rogue',4,1.76,0xcfe4ff],
+   elite:['Skeleton_Warrior',3,1.88,0xe2d4ff],boss:['Rogue_Hooded',1,1.9,0xffc9c9]};
+ Object.keys(ENEMY_DEF).forEach(function(tp){
+   var d=ENEMY_DEF[tp];
+   for(var k=0;k<d[1];k++){
+     var ea=makeActor(d[0],{height:d[2],tint:{'*':d[3]}},makeFigure(0x5a2e3a,0xff5566,true));
+     ea.type=tp;ea.g.visible=false;scene.add(ea.g);enemyPool.push(ea)}
+ });
+ /* سكان الأمم: ناس حقيقيون يمشون في خلفية كل أمة بمقياس منطقي */
+ var CITIZENS=['citizen-farmer','citizen-casual','citizen-hoodie','citizen-worker','citizen-woman','citizen-adventurer'];
+ citizenPool=[];
+ CITIZENS.forEach(function(name,ci){
+   for(var rep2=0;rep2<2;rep2++){
+     var idx=ci*2+rep2;
+     var ca2=makeActor(name,{height:1.62+(idx%5)*.04,
+       anims:{idle:'CharacterArmature|Idle_Neutral',walk:'CharacterArmature|Walk',run:'CharacterArmature|Walk',attack:'CharacterArmature|Wave',hit:'CharacterArmature|Idle_Neutral',cheer:'CharacterArmature|Wave'}});
+     ca2.homeX=14+idx*21+(idx%3)*4;ca2.phase=idx*1.37;ca2.range=2.6+(idx%3)*.9;
+     ca2.g.position.set(ca2.homeX,0,-3.4-(idx%2)*1.1);
+     scene.add(ca2.g);citizenPool.push(ca2)}
+ });
+ window.__citizens=citizenPool;
  var compKinds=['student-girl','student-boy'];
  var compHeights=[1.62,1.68];
  for(var ci=0;ci<2;ci++){
@@ -332,6 +351,13 @@ function tick(now){
    heroOrb.material.color.setHex(ec);heroGlow.color.setHex(ec);
    heroOrb.scale.setScalar(Sref.avatarT>0?2.1:1+Math.sin(t*4)*.2);
    heroOrb.position.y=1.55+Math.sin(t*2.6)*.12;
+   citizenPool.forEach(function(cz){
+     var off=Math.sin(t*.22+cz.phase)*cz.range;
+     cz.g.position.x=cz.homeX+off;
+     cz.g.rotation.y=Math.cos(t*.22+cz.phase)>0?Math.PI/2:-Math.PI/2;
+     var nearHero=Math.abs(cz.g.position.x-px)<4.5;
+     cz.setAnim(nearHero?'cheer':'walk');cz.update(dt);
+   });
    compPool.forEach(function(ca,i){
      ca.g.visible=true;
      ca.g.position.set(px-(p.face||1)*(1.7+i*1.5),0,-1.1-i*.7);
@@ -344,15 +370,18 @@ function tick(now){
    camera.lookAt(px+0.3,1.6,0);
    if(scene.userData.sunL){scene.userData.sunL.position.set(px+18,30,16);scene.userData.sunL.target.position.set(px,0,0);scene.userData.sunL.target.updateMatrixWorld()}
    if(scene.userData.sun)scene.userData.sun.position.x=px+26;
-   enemyPool.forEach(function(ea,i){
-     var e=Sref.enemies&&Sref.enemies[i],g=ea.g;
-     if(!e){g.visible=false;return}
-     g.visible=true;g.position.x=X(e.x);g.position.z=0;
+   enemyPool.forEach(function(ea){ea.used=false;ea.g.visible=false});
+   (Sref.enemies||[]).forEach(function(e,i){
+     var ea=null;
+     for(var j=0;j<enemyPool.length;j++){if(!enemyPool[j].used&&enemyPool[j].type===e.type){ea=enemyPool[j];break}}
+     if(!ea)for(var j2=0;j2<enemyPool.length;j2++){if(!enemyPool[j2].used){ea=enemyPool[j2];break}}
+     if(!ea)return;ea.used=true;
+     var g=ea.g;g.visible=true;g.position.x=X(e.x);g.position.z=0;
      g.position.y=Math.min(2.4,Math.max(0,-(e.y||0)*SC*.55));
-     var s=e.boss?1.3:1;g.scale.set(s,s,s);
+     g.scale.set(1,1,1);
      g.rotation.y=(e.face||-1)>0?Math.PI/2:-Math.PI/2;
      if(ea.fallback)animateFigure(ea.fallback,t+i*.8,.85,e.face||-1);
-     ea.setAnim(e.hurtT>0?'hit':'run');ea.update(dt);
+     ea.setAnim(e.hurtT>0?'hit':(e.castT>0?'attack':'run'));ea.update(dt);
      if(e.hurtT>0)g.rotation.z=Math.sin(t*26)*.05;else g.rotation.z=0;
    });
    projPool.forEach(function(m,i){
@@ -380,9 +409,19 @@ function tick(now){
      if(ca.fallback)animateFigure(ca.fallback,t+i,.7,1);
      ca.setAnim('run');ca.update(dt);
    });
-   enemyPool.forEach(function(ea,i){
-     var g=ea.g;
-     if(i>2){g.visible=false;return}
+   citizenPool.forEach(function(cz){
+     var off=Math.sin(t*.22+cz.phase)*cz.range;
+     cz.g.position.x=cz.homeX+off;
+     cz.g.rotation.y=Math.cos(t*.22+cz.phase)>0?Math.PI/2:-Math.PI/2;
+     cz.setAnim('walk');cz.update(dt);
+   });
+   var menuFoes=enemyPool.filter(function(ea){return ['soldier','fire','elite'].indexOf(ea.type)>=0});
+   var menuPick=[menuFoes.find(function(ea){return ea.type==='soldier'}),
+                 menuFoes.find(function(ea){return ea.type==='fire'}),
+                 menuFoes.find(function(ea){return ea.type==='elite'})];
+   enemyPool.forEach(function(ea){ea.g.visible=false});
+   menuPick.forEach(function(ea,i){
+     if(!ea)return;var g=ea.g;
      g.visible=true;g.scale.set(1,1,1);
      g.position.set(cx+2.6+i*2.4+Math.sin(t*.9+i*2)*.8,0,-.6-i*.5);
      g.rotation.y=-Math.PI/2;
@@ -409,5 +448,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{quality:qualityMode,qualityLite:qualityLite,pixelRatio:renderer?renderer.getPixelRatio():null,shadows:renderer?renderer.shadowMap.enabled:null,crystalsVisible:crystals.length?crystals[0].visible:null,hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),enemiesReady:enemyPool.filter(function(r){return r.ready}).length,compReady:compPool.filter(function(r){return r.ready}).length,heroChar:window.__heroChar,heights:(function(){function hh(a){if(!a||!a.model)return null;var b=new THREE.Box3().setFromObject(a.model);return Math.round((b.max.y-b.min.y)*100)/100}return{hero:hh(heroActor),comp:compPool.map(hh),enemy:enemyPool.slice(0,3).map(hh)}})()}}};
+window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{quality:qualityMode,qualityLite:qualityLite,pixelRatio:renderer?renderer.getPixelRatio():null,shadows:renderer?renderer.shadowMap.enabled:null,crystalsVisible:crystals.length?crystals[0].visible:null,hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),enemiesReady:enemyPool.filter(function(r){return r.ready}).length,enemyTypes:enemyPool.map(function(r){return r.type+':'+(r.ready?1:0)}),citizensReady:(window.__citizens||[]).filter(function(r){return r.ready}).length,compReady:compPool.filter(function(r){return r.ready}).length,heroChar:window.__heroChar,heights:(function(){function hh(a){if(!a||!a.model)return null;var b=new THREE.Box3().setFromObject(a.model);return Math.round((b.max.y-b.min.y)*100)/100}return{hero:hh(heroActor),comp:compPool.map(hh),enemy:enemyPool.slice(0,3).map(hh)}})()}}};
 })();
