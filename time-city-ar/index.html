@@ -6650,6 +6650,45 @@ function gmat(kind,rx,ry){
 }
 function decorM(name,x,y,z,scale,ry,parent){ if(!window.Shared3D) return;
   Shared3D.model(name,function(g){g.position.set(x,y||0,z);g.scale.set(scale,scale,scale);g.rotation.y=ry||0;(parent||scene).add(g);}); }
+/* v35 أصول بيئة جاهزة في env/: مبانٍ ومقاعد وفان Kenney CC0 + حافلة Poly by Google CC BY 3.0
+   (إسناد ظاهر في زر © وفي env/CREDITS.txt). تُركّب بدل الصناديق الإجرائية المحذوفة من الجذر. */
+var ENV_CACHE={},ENV_Q={},envPlaced=0;
+function envModel(name,cb){
+  if(ENV_CACHE[name]){cb(ENV_CACHE[name].clone(true));return;}
+  if(ENV_Q[name]){ENV_Q[name].push(cb);return;}
+  ENV_Q[name]=[cb];
+  if(!window.GLTFLoader){delete ENV_Q[name];return;}
+  new GLTFLoader().load('env/'+name+'.glb',function(g){
+    g.scene.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+      if(o.material)o.material.envMapIntensity=.55;}});
+    ENV_CACHE[name]=g.scene;
+    var q=ENV_Q[name]||[];delete ENV_Q[name];
+    q.forEach(function(f){f(g.scene.clone(true));});
+  },undefined,function(){delete ENV_Q[name];});
+}
+function envFit(name,x,z,ry,tw,td,th,opts){
+  opts=opts||{};
+  var grp=new THREE.Group();grp.position.set(x,0,z);grp.rotation.y=ry||0;
+  (opts.parent||scene).add(grp);
+  envModel(name,function(g){
+    var bb=new THREE.Box3().setFromObject(g);
+    var size=new THREE.Vector3();bb.getSize(size);
+    var ctr=new THREE.Vector3();bb.getCenter(ctr);
+    var sx=tw/size.x,sz=(td||tw)/size.z;
+    var sy=th?th/size.y:(sx+sz)/2;
+    var base=(sx+sz)/2;
+    sy=Math.max(base*0.72,Math.min(base*1.5,sy));
+    g.scale.set(sx,sy,sz);
+    g.position.set(-ctr.x*sx,-bb.min.y*sy,-ctr.z*sz);
+    var meshes=[];
+    if(opts.noShadow)g.traverse(function(o){if(o.isMesh)o.castShadow=false;});
+    g.traverse(function(o){if(o.isMesh){o.material=o.material.clone();
+      o.material.transparent=true;o.userData.fade=1;meshes.push(o);}});
+    grp.add(g);envPlaced++;
+    if(opts.onReady)opts.onReady(size.y*sy,meshes,grp);
+  });
+  return grp;
+}
 var geoCache={};
 function boxGeo(w,h,d){var k='b'+w+','+h+','+d;if(!geoCache[k])geoCache[k]=new THREE.BoxGeometry(w,h,d);return geoCache[k];}
 function box(w,h,d,color,x,y,z,parent,shadow){
@@ -6711,34 +6750,23 @@ road(0,-R-6,R*2+26,Math.PI/2); road(0,R+6,R*2+26,Math.PI/2);
 road(-R-6,0,R*2+26,0); road(R+6,0,R*2+26,0);
 if(CFG.city){ road(0,0,R*2+20,0); road(0,0,R*2+20,Math.PI/2); }
 
-/* مبانٍ بواجهات نوافذ */
-function facadeTexture(base,lit){
-  var c=document.createElement('canvas'); c.width=256; c.height=256; var g=c.getContext('2d');
-  g.fillStyle=base; g.fillRect(0,0,256,256);
-  g.fillStyle='rgba(0,0,0,.10)'; for(var y=0;y<256;y+=64) g.fillRect(0,y,256,3);
-  for(var r=0;r<10;r++) for(var col=0;col<8;col++){
-    var x=10+col*31, yy=9+r*25;
-    g.fillStyle=Math.random()<lit?'#e8c97a':'#274b63';
-    g.fillRect(x,yy,20,17);
-    g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(x,yy,20,4);
-    g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=3; g.strokeRect(x,yy,20,17);
-  }
-  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
-}
-var facadeMats=(CFG.buildings||['#f2d5b8','#cfe3f5','#f6c9d4','#d8ecd2']).map(function(b){
-  return new THREE.MeshStandardMaterial({map:facadeTexture(b,0.18),roughness:0.9});
-});
-var roofColors=CFG.roofs||[0xb5542d,0x8a4b6e,0x3f6d8e,0x746a5a];
+/* v35: مبانٍ جاهزة Kenney في env/ — حذفت واجهات النوافذ المرسومة من الجذر */
 var solids=[{x:0,z:0,r:4.7}]; /* لا شخصية داخل مبنى/معلم */
+var ENV_LOW=['city/building-a','city/building-b','city/building-c','city/building-d','city/building-e','city/building-h'];
+var ENV_MID=['city/building-f','city/building-g'];
+var ENV_HIGH=['city/building-skyscraper-a','city/building-skyscraper-c'];
+var buildingSeed=0;
 function building(x,z,w,d,h,ry,label){
-  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry||0; scene.add(g);
-  var body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),pick(facadeMats).clone());body.userData.fade=1;
-  body.position.y=h/2; body.castShadow=true; body.receiveShadow=true; g.add(body); colliders.push(body); solids.push({x:x,z:z,r:Math.max(w,d)*0.58});
-  var roof=box(w+0.7,0.55,d+0.7,pick(roofColors),0,h+0.28,0,g); roof.material=pmat('roof',0xffffff,3,3);
-  box(w*0.34,0.9,d*0.34,0xe8e2d4,w*0.2,h+0.95,0,g);
-  var door=box(1.15,2.15,0.18,0x5b3a24,0,1.08,d/2+0.06,g,false); door.material=pmat('wood',0xb98a5e,1,1);
-  var awn=box(2.2,0.16,1.0,CFG.accent||0xff5d8f,0,2.45,d/2+0.5,g); awn.rotation.x=0.35;
-  if(label){ var sp=labelSprite(label,'rgba(18,22,38,.9)','#fff',Math.max(0.85,w/8)); sp.position.set(0,h+1.7,0); g.add(sp); }
+  /* v35: مبنى Kenney جاهز بواجهة محل وباب حقيقيين بدل صندوق الواجهة المرسومة،
+     مع بقاء اللافتة العربية وتلاشي الكاميرا والتصادم كما هي. */
+  solids.push({x:x,z:z,r:Math.max(w,d)*0.58});
+  var pool=h>19?ENV_HIGH:(h>13.5?ENV_MID:ENV_LOW);
+  var variant=pool[(buildingSeed++)%pool.length];
+  var g=envFit(variant,x,z,ry,w,d,h,{onReady:function(actualH,meshes,grp){
+    meshes.forEach(function(m){colliders.push(m);});
+    if(label){ var sp=labelSprite(label,'rgba(18,22,38,.9)','#fff',Math.max(0.85,w/8));
+      sp.position.set(0,actualH+1.7,0); grp.add(sp); }
+  }});
   return g;
 }
 var labels=CFG.labels||[]; var colliders=[];
@@ -6763,9 +6791,9 @@ while(placed.length<(CFG.buildingCount||24) && tries<500){
 /* مباني خلفية بعيدة لعمق الأفق */
 for(var i=0;i<26;i++){
   var a2=i/26*Math.PI*2+rnd(-0.06,0.06), r2=rnd(78,104);
-  var bh=rnd(14,34);
-  var bm=new THREE.Mesh(new THREE.BoxGeometry(rnd(9,15),bh,rnd(9,15)),pick(facadeMats));
-  bm.position.set(Math.cos(a2)*r2,bh/2,Math.sin(a2)*r2); bm.rotation.y=rnd(0,3); scene.add(bm);
+  var bh=rnd(14,34), bw2=rnd(9,15);
+  envFit(i%2?'city/building-skyscraper-c':'city/building-skyscraper-a',
+    Math.cos(a2)*r2,Math.sin(a2)*r2,rnd(0,3),bw2,bw2,bh,{noShadow:true});
 }
 
 /* أشجار ومصابيح ومقاعد وزهور */
@@ -6805,11 +6833,7 @@ for(var q=0;q<10;q++){ var qa=q/10*Math.PI*2+0.31;
   decorM(q%2?'bush':'flower',Math.cos(qa+0.18)*15.4,0,Math.sin(qa+0.18)*15.4,q%2?2.6:2.2,qa); }
 decorM('house-a',-24,0,-21,7,0.6); decorM('house-b',25,0,-20,6.4,-0.5); decorM('house-c',-25,0,22,7,2.6);
 solids.push({x:-24,z:-21,r:4.0},{x:25,z:-20,r:3.8},{x:-25,z:22,r:4.0});
-function bench(x,z,ry){
-  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
-  box(2.2,0.14,0.62,0x8a5a33,0,0.55,0,g); box(2.2,0.55,0.12,0x8a5a33,0,0.95,-0.28,g);
-  box(0.14,0.55,0.55,0x333a45,-0.95,0.28,0,g); box(0.14,0.55,0.55,0x333a45,0.95,0.28,0,g);
-}
+function bench(x,z,ry){ envFit('coaster/bench',x,z,ry,2.3,1.35,1.1); }
 for(var bn=0;bn<8;bn++){ var ba=bn/8*Math.PI*2+0.4; bench(Math.cos(ba)*10.6,Math.sin(ba)*10.6,-ba+Math.PI/2); }
 var flowerColors=[0xff5d8f,0xffc53d,0xffffff,0xb388ff,0xff7a59];
 for(var f=0;f<30;f++){
@@ -6907,31 +6931,25 @@ for(var pi=0;pi<26;pi++){
 
 /* سيارات / حافلة */
 var vehicles=[];
+var vehicleSeed=0;
 function vehicle(color,bus){
   var g=new THREE.Group(); scene.add(g);
-  if(!bus&&window.Shared3D){ decorM(pick(['sedan','taxi','suv']),0,0,0,1.42,0,g);
-    var hl2=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),new THREE.MeshStandardMaterial({color:0xfff6cc,emissive:0xffd76a,emissiveIntensity:0.7}));
-    hl2.position.set(-0.6,0.8,2.0); g.add(hl2); var hr2=hl2.clone(); hr2.position.x=0.6; g.add(hr2); return g; }
-  var len=bus?7.2:3.9, wid=bus?2.3:1.85, hgt=bus?2.5:0.85;
-  box(wid,hgt,len,color,0,hgt/2+0.42,0,g);
   if(bus){
-    box(wid+0.06,0.85,len-0.7,0x274b63,0,2.05,0,g,false);
-    box(wid+0.08,0.4,len,0xffffff,0,0.75,0,g,false);
+    /* v35: حافلة جاهزة Poly by Google (CC BY 3.0) بدل صندوق الحافلة الإجرائي */
+    envFit('bus',0,0,0,2.55,8.6,3.15,{parent:g});
     var bs=labelSprite(CFG.busLabel||'حافلة','rgba(21,101,192,.92)','#fff',0.62);
-    bs.position.set(0,3.6,0); g.add(bs);
-  }else{
-    box(wid-0.28,0.72,len*0.52,0x22384e,0,1.28,-0.15,g);
-    box(wid-0.34,0.14,len*0.56,color,0,1.68,-0.15,g);
+    bs.position.set(0,4.1,0); g.add(bs);
+    return g;
   }
-  var wheelGeo=new THREE.CylinderGeometry(bus?0.5:0.38,bus?0.5:0.38,0.3,14);
-  [[-wid/2,len/2-0.85],[wid/2,len/2-0.85],[-wid/2,-len/2+0.85],[wid/2,-len/2+0.85]].forEach(function(wp){
-    var w=new THREE.Mesh(wheelGeo,M(0x1b1e24,0.95));
-    w.rotation.z=Math.PI/2; w.position.set(wp[0],bus?0.5:0.38,wp[1]); w.castShadow=true; g.add(w);
-  });
-  var hl=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),
-    new THREE.MeshStandardMaterial({color:0xfff6cc,emissive:0xffd76a,emissiveIntensity:0.7}));
-  hl.position.set(-wid/3,0.78,len/2+0.03); g.add(hl);
-  var hr=hl.clone(); hr.position.x=wid/3; g.add(hr);
+  var kinds=['sedan','taxi','suv','van','delivery','sedan','suv','taxi'];
+  var kind=kinds[(vehicleSeed++)%kinds.length];
+  if(kind==='van'||kind==='delivery'){
+    envFit('car/'+kind,0,0,0,2.0,4.6,2.1,{parent:g});
+  }else if(window.Shared3D){
+    decorM(kind,0,0,0,1.42,0,g);
+  }
+  var hl2=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),new THREE.MeshStandardMaterial({color:0xfff6cc,emissive:0xffd76a,emissiveIntensity:0.7}));
+  hl2.position.set(-0.6,0.8,2.0); g.add(hl2); var hr2=hl2.clone(); hr2.position.x=0.6; g.add(hr2);
   return g;
 }
 if(CFG.vehicles!==false){
@@ -7033,12 +7051,12 @@ window.__chars={cache:__charCache,load:__loadChar,make:makeActor};
 
 function charCredits(){
  if(document.getElementById('charCredits'))return;
- var b=document.createElement('button');b.id='charCredits';b.textContent='© شخصيات Meshy';
+ var b=document.createElement('button');b.id='charCredits';b.textContent='© شخصيات وبيئة';
  b.style.cssText='position:fixed;z-index:99990;bottom:calc(54px + env(safe-area-inset-bottom));inset-inline-start:10px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(8,24,34,.8);color:#fff;font-weight:800;font-size:12px;padding:4px 10px';
  b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
   d=document.createElement('div');d.id='charCreditsBox';
   d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,24,34,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
-  d.innerHTML='<b>شخصيات ثلاثية الأبعاد</b><br>الأبطال: Meshy (حل كلود) CC BY 4.0 مع الإسناد.<br>سكان المدينة: نماذج جاهزة CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  d.innerHTML='<b>شخصيات وبيئة ثلاثية الأبعاد</b><br>الأبطال: Meshy (حل كلود) CC BY 4.0 مع الإسناد.<br>سكان المدينة: نماذج جاهزة CC0.<br>المباني والمقاعد والفان: Kenney (kenney.nl) CC0.<br>الحافلة: <b>Poly by Google</b> — CC BY 3.0 (poly.pizza).<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span> و<span dir="ltr">env/CREDITS.txt</span>';
   document.body.appendChild(d)});
  document.body.appendChild(b);
 }
@@ -7444,7 +7462,7 @@ function loop(now){
 }
 resize();applyTcQuality();
 requestAnimationFrame(loop);
-window.__W3D={ready:true,frames:function(){return frames;},
+window.__W3D={ready:true,envPlaced:function(){return envPlaced;},frames:function(){return frames;},
   mode:function(){return mode;},menu:function(){return menuMode;},
   player:function(){return {x:playerCh.g.position.x,z:playerCh.g.position.z,moving:playerMoving};},
   setMode:function(m){ if(m==='free'||m==='follow'){mode=m;paintBtn();} },
