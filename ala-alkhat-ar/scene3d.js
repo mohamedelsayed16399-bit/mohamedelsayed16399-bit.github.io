@@ -766,76 +766,28 @@ var pcols=[0xe67e22,0x2980b9,0x27ae60,0xc0392b,0x8e44ad,0xd4ac0d,0x16a085,0x2c3e
 var skinTones=[0xf2c79b,0xe0ac7e,0xc68642,0x9c6642];
 var hijabCols=[0xe91e63,0x5e35b1,0x00897b,0x3949ab,0x6d4c41,0x212121];
 var peopleReg=[];
+var CROWD_MODELS=["headscarf","pink","purple","blue","navy","redcap",
+ "whitepolo","beard","straw","worker"];
 function figure(seed,opts){opts=opts||{};var r=RNG(seed*37+5);
- if(window.People3D){
-  var shirt0=opts.shirt!==undefined?opts.shirt:pcols[(r()*pcols.length)|0];
-  /* v8: real skin-tone variety (light→dark) + shirt hue, no pale wash */
-  var skinHex=[0xffe3c8,0xf5cf9f,0xe8b07e,0xc98a5a,0xa06a42,0x7a4e2e][(r()*6)|0];
-  var tint=new THREE.Color(skinHex).lerp(new THREE.Color(shirt0),.22).getHex();
-  var person=window.People3D.makePerson({char:Math.abs(seed)%3,tint:tint,
-   anim:opts.anim||(opts.seated?"Idle":(seed%4===0?"Wave":"Idle")),
-   sit:!!opts.seated,sitDrop:opts.sitDrop});
-  person.scale.setScalar(1.78);person.rotation.y=Math.PI;
-  var gg=new THREE.Group();gg.add(person);
-  var sc0=opts.scale||(1.0+r()*.12);gg.scale.setScalar(sc0);
-  var dL=new THREE.Group(),dR=new THREE.Group();
-  gg.userData.armL=dL;gg.userData.armR=dR;gg.userData.arm=dR;
-  gg.userData.person=person;
-  gg.userData.setAnim=function(n,sp){person.userData.setAnim(n,sp)};
-  peopleReg.push({g:gg,person:person});
-  return gg;
- }
- var shirt=opts.shirt!==undefined?opts.shirt:pcols[(r()*pcols.length)|0];
- var pants=[0x37474f,0x263238,0x4e342e,0x1a237e,0x616161][(r()*5)|0];
- var skin=skinTones[(r()*skinTones.length)|0];
- var dress=opts.dress!==undefined?opts.dress:r()<.34;
- var hijab=dress&&r()<.75,cap=!hijab&&r()<.3;
- var g=new THREE.Group(),p=new Parts();
- if(opts.seated){
-  p.box(.62,.85,.42,shirt,0,1.12,0);                       /* torso */
-  p.box(.24,.2,.72,pants,-.17,.68,-.3);p.box(.24,.2,.72,pants,.17,.68,-.3);
-  p.cyl(.1,.09,.55,pants,-.17,.32,-.62);p.cyl(.1,.09,.55,pants,.17,.32,-.62);
-  p.box(.2,.12,.34,0x212121,-.17,.06,-.7);p.box(.2,.12,.34,0x212121,.17,.06,-.7);
- }else if(dress){
-  p.cyl(.34,.52,1.32,shirt,0,.72,0,0,0,0,14);              /* abaya/galabeya */
-  p.box(.6,.62,.4,shirt,0,1.52,0);
-  p.box(.2,.12,.36,0x212121,-.16,.06,-.08);p.box(.2,.12,.36,0x212121,.16,.06,-.08);
- }else{
-  p.cyl(.1,.09,.78,pants,-.16,.42,0);p.cyl(.1,.09,.78,pants,.16,.42,0);
-  p.box(.2,.12,.36,0x212121,-.16,.06,-.07);p.box(.2,.12,.36,0x212121,.16,.06,-.07);
-  p.add(new THREE.CapsuleGeometry(.33,.55,4,12),shirt,0,1.22,0);
- }
- var headY=opts.seated?1.82:2.02;
- p.sph(.29,skin,0,headY,-.03);
- /* v8 face: eyes, brows, nose, mouth, ears */
- [-1,1].forEach(function(sd){
-  p.sph(.045,0xffffff,sd*.105,headY+.05,-.29,1,1.15,.55);
-  p.sph(.024,0x1a120b,sd*.105,headY+.05,-.325,1,1,.5);
-  p.box(.11,.028,.03,0x2a1a10,sd*.105,headY+.16,-.295,0,0,sd*-.12);
-  p.sph(.055,skin,sd*.29,headY,-.02,.55,1,.8)});
- p.sph(.05,skin,0,headY-.05,-.315,.8,1.25,.7);
- p.box(.13,.032,.03,0x8a4a3a,0,headY-.17,-.29);
- if(hijab){var hc=hijabCols[(r()*hijabCols.length)|0];
-  p.sph(.34,hc,0,headY+.04,.06,1,1.12,1);
-  p.cyl(.3,.44,.5,hc,0,headY-.42,.05,0,0,0,14)}
- else if(cap){p.sph(.305,shirt,0,headY+.07,.02,1,.72,1);
-  p.box(.42,.06,.34,shirt,0,headY+.1,-.36)}
- else p.sph(.305,[0x212121,0x3e2723,0x616161][(r()*3)|0],0,headY+.06,.07,1,.88,1);
- if(r()<.5&&!opts.seated){var bagC=pcols[(r()*pcols.length)|0];
-  p.box(.16,.52,.42,bagC,.48,1.02,.05);
-  p.tube(.4,1.62,0,.48,1.3,.05,.035,0x263238)}
- if(r()<.3)p.box(.34,.44,.1,0xf5f0e0,-.42,1.05,-.12,0,.3,0); /* newspaper/folder */
- var body=p.build(VC,true);g.add(body);
- function arm(side){var ag=new THREE.Group();
-  ag.position.set(side*.4,opts.seated?1.42:1.62,0);
-  var ap=new Parts();
-  ap.cyl(.1,.085,.8,shirt,0,-.38,0,0,0,side*.07,10);
-  ap.sph(.11,skin,0,-.82,0);
-  ag.add(ap.build(VC,true));g.add(ag);return ag}
- g.userData.armL=arm(-1);g.userData.armR=arm(1);
- g.userData.arm=g.userData.armR;
- var sc=opts.scale||(.93+r()*.13);g.scale.setScalar(sc);
- return g}
+ /* ready-made diverse people (crowd pack CC0, see CREDITS.md):
+    women/men/old/headscarf, real walk/wave/sit clips. The old
+    3-model tinted set and the primitive fallback body are deleted
+    at the root — one whole model per person, nothing layered. */
+ var gg=new THREE.Group();
+ var model=opts.model||CROWD_MODELS[Math.abs(seed)%CROWD_MODELS.length];
+ var anim=opts.seated?"Sit":(opts.anim==="Yes"?"Cheer":(opts.anim||"Idle"));
+ var person=window.CrowdPeople?window.CrowdPeople.make(model,
+  {anim:anim,height:1.78,faceY:Math.PI}):new THREE.Group();
+ gg.add(person);
+ var sc0=opts.scale||(1.0+r()*.12);gg.scale.setScalar(sc0);
+ var dL=new THREE.Group(),dR=new THREE.Group();
+ gg.userData.armL=dL;gg.userData.armR=dR;gg.userData.arm=dR;
+ gg.userData.person=person;
+ gg.userData.setAnim=function(n,sp){
+  if(person.userData.setAnim)person.userData.setAnim(n,sp)};
+ if(!person.userData.updatePerson)person.userData.updatePerson=function(){};
+ peopleReg.push({g:gg,person:person});
+ return gg}
 
 /* ---------- station ---------- */
 var signCanvas=document.createElement("canvas");signCanvas.width=1024;signCanvas.height=256;
@@ -1211,7 +1163,7 @@ var crossGlows=[],crossWait=[],keeperFig=null,keeperFlag=null,keeperLamp=null,ba
   f.position.set(pp[0],0,pp[1]);f.rotation.y=pp[2];crossG.add(f);
   crossWait.push({g:f,ph:i*2,person:true})});
  /* keeper with flag + lantern */
- keeperFig=figure(320,{anim:"Wave",shirt:0x2e5d4f});
+ keeperFig=figure(320,{anim:"Wave",model:"worker"});
  keeperFig.position.set(5.4,0,4.9);keeperFig.rotation.y=-.7;crossG.add(keeperFig);
  keeperFlag=new THREE.Group();keeperFlag.position.set(5.05,1.55,4.75);crossG.add(keeperFlag);
  var pole=cyl(.025,.025,1.5,M.darkSteel,0,.4,0,keeperFlag,8);pole.rotation.z=.5;
@@ -1941,7 +1893,7 @@ function buildVehicle(){
    cbp.box(2.2,.18,1.1,0x5d4037,0,1.35,3.4);      /* rear platform */
    caboose.add(cbp.build(VCmetal,true));
    bogie(caboose,0,-2.1,.5,1.15);bogie(caboose,0,2.1,.5,1.15);
-   var guard=figure(31,{shirt:0x263238,scale:.9,dress:false,anim:"Wave"});
+   var guard=figure(31,{scale:.9,anim:"Wave",model:"navy"});
    guard.position.set(.6,1.45,3.35);guard.rotation.y=Math.PI;caboose.add(guard);
    [-1,1].forEach(function(sx){
     var tl2=cyl(.2,.2,.14,M.red.clone(),sx*1.1,2.2,3.35,caboose,14);
@@ -2305,7 +2257,7 @@ for(var i=0;i<6;i++){var stf=figure(150+i,{anim:i%3===0?"Wave":"Idle",scale:.85}
  stf.userData.phase=i*2.3;interiorG.add(stf);standers.push(stf)}
 
 /* الكمسري يلف على العربيات ويراجع التذاكر */
-var conductor=figure(77,{shirt:0x1a2f4a,dress:false,anim:"Walk",scale:.85});
+var conductor=figure(77,{anim:"Walk",scale:.85,model:"navy"});
 conductor.position.set(0,.68,-6);conductor.rotation.y=Math.PI;
 interiorG.add(conductor);
 var punchBox=box(.34,.12,.24,std({color:0xffb52e,roughness:.4,metalness:.4}),

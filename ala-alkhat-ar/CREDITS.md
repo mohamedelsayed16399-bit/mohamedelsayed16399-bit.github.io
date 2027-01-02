@@ -35,10 +35,10 @@
 ## شخصيات متحركة
 | الأصل | الرابط الرسمي | الاستخدام |
 |---|---|---|
-| Ultimate Animated Character Pack (Matt / Sam / Shaun) — Quaternius | https://quaternius.com | ركاب المحطة والصاعدون ومشاة الأرصفة والسائقون (مشي/جري/تلويح/جلوس) |
+| Low Poly Characters: 55 Rigged & Animated 3D People (crowd_*) — kkyqr (Kayque Rotondo) | https://kkyqr.itch.io/low-poly-characters-rigged-animated | ركاب المحطة والمزلقان والصاعدون ومشاة الأرصفة والسائقون والبائع — ستات ورجالة وكبار ومحجبة (مشي/تلويح/جلوس/تشجيع) |
 
-ترخيص الحزمة **CC0 1.0** (ملكية عامة، استخدام حر حتى تجاريًا دون نسب إلزامي).
-الهندسة مكمّمة محليًا للموبايل وحُذفت الأسلحة المرفقة؛ وضع الجلوس من عندنا.
+ترخيص الحزمة **CC0 1.0** (ملكية عامة، استخدام حر حتى تجاريًا دون نسب إلزامي — والنسب هنا للتوثيق).
+النماذج المستخدمة في `crowd-people/` كما هي دون تعديل على الوش أو الشعر.
 
 ## برمجيات
 - Three.js r160 — ترخيص MIT — https://threejs.org
@@ -58,9 +58,10 @@
   الإسناد: «Farmer, woman and crossing keeper character models generated
   with Meshy AI (meshy.ai), CC BY 4.0». خُففت وهيكلت وحُركت
   (Idle/Walk/Wave) محليًا عندنا. حلت محل نسخ Blender المحذوفة من الجذر.
-- **البائع** (`blender-people/seller.glb`): أصل أصلي من عندنا، نُحت وهيكل
-  وحُرك في Blender بلغة تصميم استوديو الأنيميشن الموحد — مؤقتًا حتى
-  يتوفر رصيد Meshy لتحويله بحل كلود.
+- **البائع والمنتظرون الإضافيون** (`crowd-people/worker|headscarf|pink|beard.glb`):
+  شخصيات جاهزة من حزمة «Low Poly Characters: 55 Rigged & Animated 3D
+  People» لـ kkyqr بترخيص **CC0 1.0** — حلت محل البائع البدائي
+  المحذوف من الجذر.
 - **المباني الثلاثة والكشك والقطار** (`gate-assets/building-*.glb`,
   `kiosk.glb`, `train.glb`): أصول أصلية مولّدة محليًا بمصنع أصولنا
   (هندسة + خامات مرسومة بالكود)، لا نسخ من أي منافس.

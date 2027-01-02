@@ -812,7 +812,9 @@ function placeholderTrain(){
 }
 // clip lookup: exact name first, then case-insensitive contains
 function pickClip(clips,want){
+ const alias={idle:'parado',walk:'andar',wave:'acenar'}[want];
  return clips.find(c=>c.name===want)
+     || (alias&&clips.find(c=>c.name===alias))
      || clips.find(c=>c.name.toLowerCase().includes(want))
      || null;
 }
@@ -824,7 +826,7 @@ async function placePerson(def){
  const {name,x,z,ry,height,color}=def;
  const root=new THREE.Group();root.position.set(x,0,z);root.rotation.y=ry;
  scene.add(root);
- const g=await loadGLB(name==='seller'?`blender-people/${name}.glb`:`meshy-people/${name}.glb`); // v16: Meshy grandma/farmer/woman/keeper (CC BY 4.0, local rig), seller Blender temporary
+ const g=await loadGLB(def.file||`meshy-people/${name}.glb`); // Meshy grandma/farmer/woman/keeper stay (CC BY 4.0); seller + extra waiters are ready-made crowd-pack people (CC0), primitive Blender seller deleted at root
  if(!g){
   root.add(placeholderPerson(color,height));
   people[name]={root,mixer:null,actions:{},current:null,clips:[],missing:true,
@@ -909,7 +911,10 @@ const PEOPLE_DEFS=[
  {name:'grandma',x:6.9, z:8.6, ry:0.55,height:1.52,color:0x5b3a8c},
  {name:'farmer', x:5.6, z:9.8, ry:0.35,height:1.72,color:0x5a6b4a},
  {name:'woman',  x:-6.8,z:-8.8,ry:0.15,height:1.62,color:0xc96a7a},
- {name:'seller', x:8.3, z:-7.4,ry:-0.2,height:1.70,color:0xd88a3a},
+ {name:'seller', x:8.3, z:-7.4,ry:-0.2,height:1.70,color:0xd88a3a,file:'crowd-people/worker.glb'},
+ {name:'waiter1',x:6.1, z:-8.4,ry:0.3, height:1.60,color:0xe9b949,file:'crowd-people/headscarf.glb'},
+ {name:'waiter2',x:-5.7,z:8.9, ry:-0.4,height:1.66,color:0xd94f7a,file:'crowd-people/pink.glb'},
+ {name:'waiter3',x:7.7, z:7.1, ry:0.9, height:1.80,color:0x3a6ea5,file:'crowd-people/beard.glb'},
  {name:'keeper', x:8.0, z:-5.6,ry:0.1, height:1.74,color:0x274b73},
 ];
 const STATIC_DEFS=[
@@ -1015,6 +1020,9 @@ function timeline(t){
 function drivePeople(t,ct){
  setAnim('grandma','idle');                       // Meshy grandma: Idle (no wave clip in free rig)
  setAnim('seller','idle');                        // at his kiosk
+ setAnim('waiter1',(ct>7&&ct<20)?'wave':'idle'); // waiting at the barrier
+ setAnim('waiter2','idle');
+ setAnim('waiter3',(ct>7&&ct<20)?'idle':'wave');
  setAnim('keeper',(ct>7&&ct<20)?'wave':'idle');  // signals while barrier is down
  const farmer=people.farmer;
  if(farmer){ // short patrol along the pavement, pauses to watch the train
