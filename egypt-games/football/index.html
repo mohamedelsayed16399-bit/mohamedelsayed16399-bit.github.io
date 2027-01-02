@@ -70,7 +70,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
 .ctl button.big{background:linear-gradient(160deg,rgba(230,57,70,.9),rgba(150,20,40,.88))}
 #topBtns button,#topBtns a{background:linear-gradient(160deg,rgba(52,34,104,.82),rgba(16,10,44,.78));backdrop-filter:blur(5px)}
 </style>
-</head>
+<script src="../crowd-people.js"></script></head>
 <body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -885,34 +885,16 @@ function b3BannerTex(txt,bg){
  g.fillStyle='#fff';g.font='1000 52px system-ui';g.textAlign='center';g.fillText(txt,256,66);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function makePlayer3D(look){
+ /* ready-made crowd-pack player (CC0); primitive body deleted */
  const g=new THREE.Group(),u={mats:[]};
- const skin=b3mat(look.skin,.72);skin.emissive=new THREE.Color(look.skin).multiplyScalar(.38),shirt=b3mat(look.shirt,.78),shorts=b3mat(look.shorts,.85),
-       socks=b3mat(look.socks,.85),hair=b3mat(look.hair,.9),shoe=b3mat(0x1c1c28,.6);
- u.mats.push(skin,shirt,shorts);
- const hips=new THREE.Group();hips.position.y=.98;g.add(hips);u.hips=hips;
- const torso=new THREE.Mesh(B3.geoCap,shirt);torso.scale.set(.38,.62,.29);torso.position.y=.42;torso.castShadow=true;hips.add(torso);
- if(look.stripe){const st=b3box(hips,.8,.16,.6,b3mat(look.stripe,.8),0,.52,0);st.castShadow=false}
- const pelvis=new THREE.Mesh(B3.geoCap,shorts);pelvis.scale.set(.36,.3,.28);pelvis.position.y=.02;pelvis.castShadow=true;hips.add(pelvis);
- const head=new THREE.Group();head.position.y=.98;hips.add(head);u.head=head;
- b3sph(head,.24,skin,0,.1,0,1.08);
- const cap=b3sph(head,.25,hair,0,.17,-.03,.82);cap.scale.z=.25;
- if(look.cap){const brim=b3cyl(head,.26,.05,b3mat(look.cap,.8),0,.2,.1);brim.scale.z=.3}
- b3sph(head,.035,b3mat(0x14100c,.5),-.085,.1,.215);b3sph(head,.035,b3mat(0x14100c,.5),.085,.1,.215); // عيون عند +Z: الوش +Z
- function arm(side){ // side: -1 شمال، +1 يمين
-  const sh=new THREE.Group();sh.position.set(side*.34,.72,0);hips.add(sh);
-  const up=new THREE.Mesh(B3.geoCap,shirt);up.scale.set(.13,.34,.13);up.position.y=-.17;up.castShadow=true;sh.add(up);
-  const el=new THREE.Group();el.position.y=-.36;sh.add(el);
-  const fore=new THREE.Mesh(B3.geoCap,skin);fore.scale.set(.105,.32,.105);fore.position.y=-.16;fore.castShadow=true;el.add(fore);
-  const hand=look.gloves?b3sph(el,.16,b3mat(0xf4f1de,.7),0,-.36,.02,1.15):b3sph(el,.1,skin,0,-.34,0);
-  return{sh,el,hand}}
- function leg(side){
-  const hip=new THREE.Group();hip.position.set(side*.17,-.04,0);hips.add(hip);
-  const thigh=new THREE.Mesh(B3.geoCap,shorts);thigh.scale.set(.15,.4,.15);thigh.position.y=-.2;thigh.castShadow=true;hip.add(thigh);
-  const knee=new THREE.Group();knee.position.y=-.44;hip.add(knee);
-  const shin=new THREE.Mesh(B3.geoCap,socks);shin.scale.set(.115,.4,.115);shin.position.y=-.2;shin.castShadow=true;knee.add(shin);
-  const foot=b3box(knee,.17,.11,.34,shoe,0,-.44,.07); // صابع القدم لقدام +Z
-  return{hip,knee,foot}}
- u.armL=arm(-1);u.armR=arm(1);u.legL=leg(-1);u.legR=leg(1);
+ const crowd=window.CrowdPeople?CrowdPeople.make(
+  look&&look.gloves?'marshal':'redshorts',{anim:'Idle',height:2.2})
+  :new THREE.Group();
+ g.add(crowd);u.crowd=crowd;
+ u.hips=new THREE.Group();u.head=new THREE.Group();
+ const arm=()=>({sh:new THREE.Group(),el:new THREE.Group(),hand:new THREE.Group()});
+ const leg=()=>({hip:new THREE.Group(),knee:new THREE.Group(),foot:new THREE.Group()});
+ u.armL=arm();u.armR=arm();u.legL=leg();u.legR=leg();
  const aura=new THREE.Mesh(B3.geoSph,new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
  aura.scale.set(.85,1.35,.85);aura.position.y=1;g.add(aura);u.aura=aura;
  g.userData=u;return g}
@@ -1117,6 +1099,8 @@ function poseKeeper3D(dt,menu){
  u.legL.hip.rotation.set(diveAmt*.5,0,-legSpread);
  u.legR.knee.rotation.x=.22+diveAmt*.4;u.legL.knee.rotation.x=.22+diveAmt*.4; // الركبة تنثني لورا
  u.head.rotation.y=menu?Math.sin(B3.menuT*.9)*.3:clamp((p.aimX||0)*.4,-.4,.4);
+ if(u.crowd&&u.crowd.userData.setAnim)
+  u.crowd.userData.setAnim(diving?'Jump':(menu||p.phase==='aim')?'Cheer':'Idle',1.4);
  u.aura.material.opacity=p.phase==='aim'&&p.keeperLeanZone?.13:0;
 }
 function poseShooter3D(dt,menu){
@@ -1155,9 +1139,13 @@ function poseShooter3D(dt,menu){
  else{u.armR.sh.rotation.set(kick*.7,0,.55);u.armL.sh.rotation.set(-kick*.7,0,-.55);
   u.armR.el.rotation.x=-.45;u.armL.el.rotation.x=-.45}
  u.head.rotation.x=despair?.5:0;
+ if(u.crowd&&u.crowd.userData.setAnim)
+  u.crowd.userData.setAnim(menu?'Wave':celebrate?'Cheer':despair?'Point':
+   p.phase==='fly'?'Kick':p.phase==='aim'?'Run':'Idle',1.5);
  u.aura.material.opacity=p.golden?.14:0;
 }
 function ballDraw3D(dt,menu){
+ if(window.CrowdPeople)CrowdPeople.updateAll(dt);
  const p=BALL,portrait=W<H;
  const pr=Math.min(window.devicePixelRatio||1,1.6)*QUALITY;
  B3.renderer.setPixelRatio(pr);B3.renderer.setSize(W,H,false);
@@ -1411,6 +1399,5 @@ try{const q=new URLSearchParams(location.search);
 window.__EG={G,GAMES,startGame,toMenu,togglePause,IN,BALL,Pure,get fps(){return fps},get quality(){return QUALITY},
  step(dt){const g=GAMES[G.mode];if(g){g.update(dt);if(GAMES[G.mode]===g)g.draw(dt)}}};
 
-</script>
-</body>
+</script></body>
 </html>

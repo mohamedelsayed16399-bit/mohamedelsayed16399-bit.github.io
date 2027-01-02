@@ -73,7 +73,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
 #topBtns button,#topBtns a{background:linear-gradient(160deg,rgba(14,80,110,.82),rgba(10,26,51,.78));backdrop-filter:blur(5px)}
 a.portal{background:rgba(10,26,51,.55);backdrop-filter:blur(5px)}
 </style>
-</head>
+<script src="../crowd-people.js"></script></head>
 <body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -866,18 +866,12 @@ function makeBoat3D(color,sailColor,personColor){
   [new THREE.Vector3(0,4.05,-.25),new THREE.Vector3(0,.8,-2.3)]),ropeM);g.add(rope);
  const rope2=new THREE.Line(new THREE.BufferGeometry().setFromPoints(
   [new THREE.Vector3(0,4.38,1.18),new THREE.Vector3(0,.85,1.8)]),ropeM);g.add(rope2);
- // البحّار
- const person=new THREE.Group();person.position.set(0,.62,1.05);g.add(person);
- const shirtM=n3mat(n3hex(personColor),.9);shirtM.transparent=true;mats.push(shirtM);
- const torso=new THREE.Mesh(N3.geoCap,shirtM);torso.scale.set(.3,.5,.24);torso.position.y=.42;torso.castShadow=true;person.add(torso);
- const skinM=n3mat(parseInt((function(){try{var v=localStorage.getItem('haraSkin');return /^#[0-9a-f]{6}$/i.test(v||'')?v:'#d9a066'}catch(e){return '#d9a066'}})().slice(1),16),.75);skinM.emissive=new THREE.Color(parseInt((function(){try{var v=localStorage.getItem('haraSkin');return /^#[0-9a-f]{6}$/i.test(v||'')?v:'#d9a066'}catch(e){return '#d9a066'}})().slice(1),16)).multiplyScalar(.38);skinM.transparent=true;mats.push(skinM);
- n3sph(person,.21,skinM,0,.98,0);
- const capM=n3mat(0xe63946,.8);capM.transparent=true;mats.push(capM);
- const cap=n3sph(person,.23,capM,0,1.06,0,.55);
- const brim=n3cyl(person,.24,.05,capM,0,1.04,-.16);brim.scale.z=.3;
- const arm=new THREE.Mesh(N3.geoCap,shirtM);arm.scale.set(.11,.42,.11);
- arm.position.set(.3,.55,.22);arm.rotation.x=.9;arm.rotation.z=-.5;person.add(arm);
- const arm2=arm.clone();arm2.position.x=-.3;arm2.rotation.z=.5;person.add(arm2);
+ // البحّار: شخصية جاهزة جالسة (crowd pack CC0) — البدائي اتحذف
+ const boatModels=['farmer','pink','blue','headscarf'];
+ const person=window.CrowdPeople?CrowdPeople.make(
+  boatModels[Math.abs(String(personColor).split('').reduce((a,c)=>a+c.charCodeAt(0),0))%boatModels.length],
+  {anim:'Sit',height:1.55,faceY:Math.PI}):new THREE.Group();
+ person.position.set(0,.55,1.05);g.add(person);
  // علم يتموّج + لهب + أثر مية
  const flagM=new THREE.MeshStandardMaterial({color:0xe63946,side:THREE.DoubleSide,roughness:.85,transparent:true});mats.push(flagM);
  const flag=new THREE.Mesh(N3.geoPlane,flagM);flag.scale.set(.55,.3,1);flag.position.set(.3,4.12,-.25);g.add(flag);
@@ -1089,6 +1083,7 @@ function n3Hash(ai,side){const v=Math.sin(ai*12.9898+side*78.233)*43758.5453;ret
 function n3Project(x,y,z){const v=new THREE.Vector3(x,y,z).project(N3.camera);
  return{x:(v.x*.5+.5)*W,y:(-v.y*.5+.5)*H,behind:v.z>1}}
 function nileDraw3D(dt,menu){
+ if(window.CrowdPeople)CrowdPeople.updateAll(dt);
  const p0=NILE.p||{x:.5,y:.78,speed:.55,tilt:0,inv:0,dist:0,pos:4};
  const t=G.time,ambient=menu||!NILE.p;
  const scroll=(NILE.scroll||0)+(ambient?N3.menuT*.42:0),scrollZ=scroll*30;
@@ -1343,6 +1338,5 @@ try{const q=new URLSearchParams(location.search);
 window.__EG={G,GAMES,startGame,toMenu,togglePause,clearInput,saveBest,nileGainNitro,IN,NILE,Pure,get fps(){return fps},get quality(){return QUALITY},get parts(){return parts},get texts(){return texts},
  step(dt){const g=GAMES[G.mode];if(g){g.update(dt);if(GAMES[G.mode]===g)g.draw(dt)}}};
 
-</script>
-</body>
+</script></body>
 </html>

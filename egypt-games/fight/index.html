@@ -72,7 +72,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
 .ctl button.gold{background:linear-gradient(160deg,rgba(255,209,102,.95),rgba(255,140,0,.9))}
 #topBtns button,#topBtns a{background:linear-gradient(160deg,rgba(52,34,104,.82),rgba(16,10,44,.78));backdrop-filter:blur(5px)}
 </style>
-</head>
+<script src="../crowd-people.js"></script></head>
 <body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -1039,48 +1039,24 @@ function f3FacadeTex(color,seed,sign,signBg){
  g.fillRect(22,342,212,5);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function makeFighter3D(look){
+ /* ready-made crowd-pack fighter (CC0) — primitive capsule body
+    deleted at the root; dummy limb groups keep poseFighter's
+    interface, real motion comes from the model's own clips */
  const g=new THREE.Group();
- const skin=f3mat(f3hex(look.skin),.62);skin.emissive=new THREE.Color(f3hex(look.skin)).multiplyScalar(.38),shirt=f3mat(f3hex(look.shirt),.72),shirt2=f3mat(f3hex(look.shirt2),.78),
-  pants=f3mat(f3hex(look.pants),.85),hair=f3mat(f3hex(look.hair),.92),glove=f3mat(f3hex(look.glove),.5),
-  shoe=f3mat(0xf2f2f2,.5),dark=f3mat(0x1c1c24,.6);
- const mats=[skin,shirt,shirt2,pants,hair,glove];
- const hips=new THREE.Group();hips.position.y=.94;g.add(hips);
- const torso=new THREE.Mesh(F3.geoCap,shirt);torso.scale.set(.37,.64,.28);torso.position.y=.44;torso.castShadow=true;hips.add(torso);
- f3box(hips,.54,.1,.42,shirt2,0,.1,0); // حزام/وسط التيشيرت
- f3box(hips,.6,.14,.46,shirt2,0,.62,0); // خط صدر
- f3box(hips,.2,.12,.06,glove,0,.1,.24); // إبزيم حزام
- f3box(hips,.56,.16,.4,pants,0,-.02,0); // حوض البنطلون
- const head=f3sph(hips,.28,skin,.05,1.06,0,1.08);
- f3sph(hips,.285,hair,-.03,1.15,0,.8);
- f3sph(hips,.05,dark,.26,1.07,.17);f3sph(hips,.05,dark,.26,1.07,-.17);
- f3box(hips,.16,.07,.2,skin,.3,.94,0); // دقن/فك
- f3box(hips,.1,.12,.09,skin,.34,1.02,0); // مناخير
- f3cyl(hips,.295,.13,glove,.01,1.24,0); // عصابة راس بلون القفاز
- f3box(hips,.3,.07,.12,glove,-.36,1.16,.1).rotation.z=.5; // طرف العصابة بيطير ورا
- if(look.cap){const cap=f3mat(f3hex(look.cap),.7);mats.push(cap);
-  f3cyl(hips,.29,.15,cap,.02,1.3,0);f3box(hips,.36,.05,.32,cap,.32,1.24,0)}
- function limb(x,y,z,mat,len,rad){const p=new THREE.Group();p.position.set(x,y,z);hips.add(p);
-  const m=new THREE.Mesh(F3.geoCap,mat);m.scale.set(rad,len,rad);m.position.y=-len/2;m.castShadow=true;p.add(m);return p}
- // دراع بجزأين: عضد + ساعد مفصلي + قفاز ملاكمة
- function arm(z){const sh=limb(.05,.74,z,shirt,.4,.13);
-  const el=new THREE.Group();el.position.y=-.4;sh.add(el);
-  const fore=new THREE.Mesh(F3.geoCap,skin);fore.scale.set(.105,.36,.105);fore.position.y=-.18;fore.castShadow=true;el.add(fore);
-  const wrap=new THREE.Mesh(F3.geoCyl,glove);wrap.scale.set(.125,.13,.125);wrap.position.y=-.33;el.add(wrap); // رباط معصم
-  const gl=f3sph(el,.17,glove,.03,-.44,0,1.12);gl.scale.x=.2;
-  return{sh,el}}
- // رجل بجزأين: فخذ + ساق مفصلية + حذاء
- function leg(z){const hip=limb(0,.02,z,pants,.46,.155);
-  const knee=new THREE.Group();knee.position.y=-.46;hip.add(knee);
-  const shin=new THREE.Mesh(F3.geoCap,pants);shin.scale.set(.12,.42,.12);shin.position.y=-.21;shin.castShadow=true;knee.add(shin);
-  f3box(knee,.36,.1,.19,shoe,.09,-.46,0);
-  return{hip,knee}}
- const armF=arm(.32),armB=arm(-.32),legF=leg(.17),legB=leg(-.17);
- // درع صد شفاف وهالة طاقة/غضب
+ const MODELS={'حمادة الأسطورة':'redshorts','سيد العضلات':'mechman',
+  'كابتن زيزو':'greenjeans','الوحش صابر':'beard','بطل الحارة':'marshalred'};
+ const crowd=window.CrowdPeople?CrowdPeople.make(
+  MODELS[look&&look.name]||'blue',{anim:'Idle',height:2.25,faceY:Math.PI/2})
+  :new THREE.Group();
+ g.add(crowd);
+ const limb=()=>({sh:new THREE.Group(),el:new THREE.Group()});
+ const leg=()=>({hip:new THREE.Group(),knee:new THREE.Group()});
  const shield=new THREE.Mesh(F3.geoSph,new THREE.MeshStandardMaterial({color:0x4cc9f0,transparent:true,opacity:.2,roughness:.15,emissive:0x0a4a66,depthWrite:false}));
  shield.scale.set(.32,1.05,.95);shield.position.set(.62,1.15,0);shield.visible=false;g.add(shield);
  const aura=new THREE.Mesh(F3.geoSph,new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}));
  aura.scale.set(.95,1.5,.95);aura.position.y=1.25;aura.visible=false;g.add(aura);
- g.userData={hips,armF,armB,legF,legB,head,shield,aura,mats,prevHp:null};
+ g.userData={hips:new THREE.Group(),armF:limb(),armB:limb(),legF:leg(),legB:leg(),
+  head:new THREE.Group(),shield,aura,mats:[],prevHp:null,crowd};
  return g}
 function f3AtkDur(kind,isPlayer){
  return isPlayer?(kind==='light'?.26:kind==='heavy'?.46:kind==='sweep'?.5:kind==='throw'?.42:kind==='super'?.72:kind==='special'?.6:kind==='airkick'?.34:.4)
@@ -1141,6 +1117,15 @@ function poseFighter(g,o,dt){
  if(u.aura.visible){u.aura.material.color.setHex(o.auraColor);
   const p=1+Math.sin(t*15)*.13;u.aura.scale.set(.95*p,1.5*p,.95*p);
   u.aura.material.opacity=o.auraOpacity||.16}
+ const cp=g.userData.crowd;
+ if(cp&&cp.userData.setAnim){
+  let an='Idle';
+  if(dead)an='Death';
+  else if(o.atk>0&&o.atkKind)an=(o.atkKind==='airkick'||o.atkKind==='antiair'||o.atkKind==='sweep')?'Kick':'Punch';
+  else if(o.diving||o.air)an='Jump';
+  else if(run>.25)an='Run';
+  else if(o.block)an='Point';
+  cp.userData.setAnim(an,run>.25?1.25:1.7)}
  const fl=o.flash>0?.85:0;
  for(const m of u.mats){if(m.emissive){m.emissive.setRGB(fl,fl,fl)}}
 }
@@ -1216,13 +1201,12 @@ function f3Init(){
   const mcone=new THREE.Mesh(F3.geoCone,sil);mcone.scale.set(.8,2.6,.8);mcone.position.y=14.2;min.add(mcone);
   const dome=new THREE.Group();dome.position.set(-16,0,-24);scene.add(dome);
   f3box(dome,7,3.4,4,sil2,0,1.7,0);f3sph(dome,2.7,sil,0,3.6,0,.85);f3cyl(dome,.09,2.2,sil,0,6.4,0);
-  // جمهور الحارة صفين بيتنطط
-  const crowdCols=[0x2b1055,0x3d1458,0x241040,0x46206b,0x33165a];
-  for(let row=0;row<2;row++)for(let i=0;i<30;i++){
-   const p=new THREE.Group();const cm=f3mat(crowdCols[(i+row*2)%5],.95);
-   const b=new THREE.Mesh(F3.geoCap,cm);b.scale.set(.3,.55,.24);b.position.y=.55;p.add(b);
-   f3sph(p,.23,f3mat(0x8a5a3b,.8),0,1.28,0,1.05);
-   p.position.set(-15.7+i*1.08+(row?.5:0),row*.55,-3.1-row*1.15);
+  // جمهور الحارة: شخصيات جاهزة متنوعة بتشجع (crowd pack CC0)
+  const audModels=['headscarf','pink','purple','blue','whitepolo','beard','straw','gray'];
+  for(let row=0;row<2;row++)for(let i=0;i<14;i++){
+   const p=window.CrowdPeople?CrowdPeople.make(audModels[(i+row*3)%audModels.length],
+    {anim:i%3?'Cheer':'Wave',height:1.9}):new THREE.Group();
+   p.position.set(-14.5+i*2.2+(row?1.1:0),row*.55,-3.1-row*1.15);
    scene.add(p);F3.crowd.push({g:p,ph:i*1.3+row*2.1,y:row*.55})}
   // فوانيس وزينة فوق الحارة
   const cols=[0xff5964,0xffd166,0x4cc9f0,0x2ee66b,0xff9f1c];
@@ -1320,6 +1304,7 @@ function f3SyncFighter(g,o,isPlayer,dt){
   dodge:(o.dodgeT||0)>0,scale:W<H?1.32:1.14,isPlayer,flash:o.inv>0?.09:0,auraColor,auraOpacity},dt);
 }
 function fightDraw3D(dt,menu){
+ if(window.CrowdPeople)CrowdPeople.updateAll(dt);
  const gy=fightGroundY();
  const pr=Math.min(window.devicePixelRatio||1,1.6)*QUALITY;
  F3.renderer.setPixelRatio(pr);F3.renderer.setSize(W,H,false);
@@ -1537,6 +1522,5 @@ try{const q=new URLSearchParams(location.search);
 window.__EG={G,GAMES,startGame,toMenu,togglePause,clearInput,freezeInput,syncHeld,saveBest,gainEnergy,IN,FIGHT,Pure,fightHit,get fps(){return fps},get quality(){return QUALITY},
  step(dt){const g=GAMES[G.mode];if(g){g.update(dt);if(GAMES[G.mode]===g)g.draw(dt)}}};
 
-</script>
-</body>
+</script></body>
 </html>

@@ -20,3 +20,16 @@
 
 ## المحرك
 Three.js (MIT). المجسمات والشخصيات أصلية من كود اللعبة.
+# حقوق أصول «ألعاب الحارة»
+
+## شخصيات جاهزة (crowd pack — CC0 1.0)
+شخصيات الألعاب الست المحلية (مطاردة القاهرة، خناقة الحارة، كورة الحارة،
+سباق النيل، أسطح الحارة، كنز الفرعون) والجمهور والسائقون والبحارة من
+حزمة «Low Poly Characters: 55 Rigged & Animated 3D People» لـ
+kkyqr (Kayque Rotondo) — https://kkyqr.itch.io/low-poly-characters-rigged-animated
+بترخيص **CC0 1.0**. النماذج في `crowd-people/` كما هي دون تعديل.
+الشخصيات البدائية القديمة اتحذفت من الجذر.
+
+## شبح المقبرة (CC0 1.0)
+«Ghost» من Quaternius Ultimate Monsters — https://quaternius.com
+بترخيص **CC0 1.0**، بديل المومياء البدائية في كنز الفرعون.

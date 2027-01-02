@@ -62,7 +62,7 @@ a.portal{display:inline-block;margin-top:4px;background:rgba(255,255,255,.14);co
 #menu>*:first-child{margin-top:auto}#menu>*:last-child{margin-bottom:auto}
 @media (max-height:460px){#menu .card{max-width:760px;flex-basis:760px}.card p{column-count:2;column-gap:18px}}
 </style>
-</head>
+<script src="../crowd-people.js"></script></head>
 <body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -1345,30 +1345,22 @@ function skyTex(){
  g.fillStyle=gr;g.fillRect(0,0,64,512);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function makePerson3D(look){
+ /* ready-made crowd-pack person (CC0); primitive body deleted */
  const g=new THREE.Group();
- const skin=r3mat(parseInt((function(){try{var v=localStorage.getItem('haraSkin');return /^#[0-9a-f]{6}$/i.test(v||'')?v:'#d9a066'}catch(e){return '#d9a066'}})().slice(1),16),.65);skin.emissive=new THREE.Color(parseInt((function(){try{var v=localStorage.getItem('haraSkin');return /^#[0-9a-f]{6}$/i.test(v||'')?v:'#d9a066'}catch(e){return '#d9a066'}})().slice(1),16)).multiplyScalar(.38),shirt=r3mat(look.shirt,.75),pants=r3mat(look.pants,.85),dark=r3mat(0x1c1c24,.6),shoe=r3mat(0xf2f2f2,.5);
- const hips=new THREE.Group();hips.position.y=.92;g.add(hips);
- const torso=new THREE.Mesh(R3.geoCap,shirt);torso.scale.set(.34,.62,.26);torso.position.y=.42;torso.castShadow=true;hips.add(torso);
- r3box(hips,.5,.09,.4,r3mat(0xffffff,.6),0,.12,0);
- const head=r3sph(hips,.27,skin,.04,1.02,0,1.08);
- r3sph(hips,.275,r3mat(look.hair||0x1c1410,.9),-.02,1.1,0,.82);
- if(look.cap){const cap=r3mat(look.cap,.7);r3cyl(hips,.28,.14,cap,.02,1.24,0);r3box(hips,.34,.05,.3,cap,.3,1.18,0)}
- r3sph(hips,.045,dark,.24,1.03,.2);r3sph(hips,.045,dark,.24,1.03,-.2);
- function limb(x,y,z,mat,len,rad){const p=new THREE.Group();p.position.set(x,y,z);hips.add(p);
-  const m=new THREE.Mesh(R3.geoCap,mat);m.scale.set(rad,len,rad);m.position.y=-len/2;m.castShadow=true;p.add(m);return p}
- const armF=limb(.06,.72,.3,shirt,.62,.11),armB=limb(-.04,.72,-.3,shirt,.62,.11);
- r3sph(armF,.11,skin,0,-.64,0);r3sph(armB,.11,skin,0,-.64,0);
- const legF=limb(.05,.02,.16,pants,.86,.14),legB=limb(-.05,.02,-.16,pants,.86,.14);
- r3box(legF,.34,.1,.18,shoe,.08,-.9,0);r3box(legB,.34,.1,.18,shoe,.08,-.9,0);
- r3box(hips,.52,.34,.42,r3mat(look.vest||0x22223b,.8),0,.38,0); // صديري
- if(look.pack)r3box(hips,.3,.62,.44,r3mat(look.pack,.85),-.34,.42,0); // شنطة ضهر ورا (-X)
- if(look.band)r3cyl(hips,.29,.13,r3mat(look.band,.75),.02,1.16,0); // عصابة راس
- if(look.pads){r3sph(hips,.2,r3mat(0x23263c,.6,.3),.02,.78,.34,.8);r3sph(hips,.2,r3mat(0x23263c,.6,.3),.02,.78,-.34,.8)}
- const gun=new THREE.Group();gun.position.set(.1,-.62,0);armF.add(gun);
- r3box(gun,.62,.11,.09,dark,.3,0,0);r3box(gun,.12,.3,.08,dark,.08,-.16,0);
- if(look.crown){const gold=r3mat(0xffd166,.3,.85);r3cyl(hips,.24,.16,gold,.02,1.42,0);
-  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;r3box(hips,.09,.2,.09,gold,.02+Math.cos(a)*.2,1.58,Math.sin(a)*.2)}}
- g.userData={hips,armF,armB,legF,legB,gun,head};
+ const MODELS={0x06d6a0:'greenjeans',0x5a189a:'marshalred',0xff9f1c:'redshorts',
+  0x2d6a4f:'gray',0x3d405b:'mechman',0x7a141c:'navy'};
+ const crowd=window.CrowdPeople?CrowdPeople.make(
+  MODELS[look&&look.shirt]||'worker',{anim:'Idle',height:2.2,faceY:Math.PI/2})
+  :new THREE.Group();
+ g.add(crowd);
+ const gun=new THREE.Group();
+ const gunM=new THREE.MeshStandardMaterial({color:0x22222e,roughness:.45,metalness:.5});
+ const gb=new THREE.Mesh(new THREE.BoxGeometry(.62,.13,.13),gunM);
+ gb.position.set(.62,1.52,0);gun.add(gb);
+ const gm=new THREE.Mesh(new THREE.BoxGeometry(.1,.3,.1),gunM);
+ gm.position.set(.42,1.36,0);gun.add(gm);gun.visible=false;g.add(gun);
+ g.userData={hips:new THREE.Group(),armF:new THREE.Group(),armB:new THREE.Group(),
+  legF:new THREE.Group(),legB:new THREE.Group(),gun,head:new THREE.Group(),crowd};
  return g}
 function makeDrone3D(){
  const g=new THREE.Group();const body=r3mat(0x2b3350,.45,.5);
@@ -1562,8 +1554,17 @@ function posePerson(g,face,anim,run,air,crouch,aim,dead,scale,punch){
  if(aim){u.armF.rotation.z=1.45;u.armB.rotation.z=1.25;u.gun.rotation.z=-1.45;u.gun.visible=true}
  else if(punch>0){u.armF.rotation.z=1.5-Math.sin(Math.min(1,punch)*Math.PI)*.25;u.armB.rotation.z=sw*.7;u.gun.visible=false}
  else{u.armF.rotation.z=sw2*.8;u.armB.rotation.z=sw*.8;u.gun.visible=false}
+ const cp=u.crowd;
+ if(cp&&cp.userData.setAnim){
+  let an='Idle';
+  if(dead)an='Death';else if(air)an='Jump';
+  else if(punch>0)an='Punch';
+  else if(run>.35)an='Run';
+  else if(aim)an='Point';
+  cp.userData.setAnim(an,run>.35?1.3:1.5)}
 }
 function roofDraw3D(dt,menu){
+ if(window.CrowdPeople)CrowdPeople.updateAll(dt);
  const cam=ROOF.camX,gy=roofGroundY();
  const pr=Math.min(window.devicePixelRatio||1,1.6)*QUALITY;
  R3.renderer.setPixelRatio(pr);R3.renderer.setSize(W,H,false);
@@ -1802,6 +1803,5 @@ try{const q=new URLSearchParams(location.search);
 window.__EG={G,GAMES,startGame,toMenu,togglePause,clearInput,saveBest,IN,ROOF,Pure,roofExplodeBarrel,roofTopY,roofPlayerBuilding,roofLeapTarget,get fps(){return fps},get quality(){return QUALITY},
  step(dt){const g=GAMES[G.mode];if(g){g.update(dt);if(GAMES[G.mode]===g)g.draw(dt)}}};
 
-</script>
-</body>
+</script></body>
 </html>
