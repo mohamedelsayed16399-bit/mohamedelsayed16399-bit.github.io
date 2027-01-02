@@ -620,7 +620,7 @@ function parseGLB(buf){
 }
 function loadMeshy(name){
   if(!MESHY_MODELS[name]){
-    MESHY_MODELS[name]=fetch('meshy-people/'+name+'.glb')
+    MESHY_MODELS[name]=fetch((name.indexOf('people/')===0?name:'meshy-people/'+name)+'.glb')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
       .then(parseGLB);
   }
@@ -669,9 +669,9 @@ function cloneMeshy(def,tint,scale,custom){
   var actions={};
   def.clips.forEach(function(c){
     var key=c.name.toLowerCase();
-    if(key.indexOf('idle')>=0)actions.idle=mixer.clipAction(c);
-    else if(key.indexOf('wave')>=0)actions.wave=mixer.clipAction(c);
-    else if(key.indexOf('walk')>=0&&!actions.walk)actions.walk=mixer.clipAction(c);
+    if(key.indexOf('idle')>=0||key==='parado')actions.idle=mixer.clipAction(c);
+    else if(key.indexOf('wave')>=0||key==='acenar')actions.wave=mixer.clipAction(c);
+    else if((key.indexOf('walk')>=0||key==='andar')&&!actions.walk)actions.walk=mixer.clipAction(c);
   });
   var boneMap={};bones.forEach(function(b){if(b.name)boneMap[b.name]=b;});
   var _hb=boneMap['Head']||boneMap['mixamorig:Head'];if(_hb)_hb.scale.multiplyScalar(0.9);
@@ -785,12 +785,12 @@ function cityCollides(x,y){
     sp.position.set(X(c.x),2.26,Z(c.y));scene.add(sp);c.sprite=sp;
     citizens.push(c);
   }
-  var citizenModels=['student-boy','woman','farmer','student-girl','teacher-man','grandma','teacher-woman','keeper'];
-  var citizenTints=[0xffffff,0xffd9e8,0xdfe8ff,0xfff0c2,0xd8ecd2,0xffe3c2];
+  /* v40: سكان جاهزون متنوعون (CC0) بدل تكرار نماذج الأبطال الثمانية — حذف من الجذر، بلا صبغة فوق البشرة */
+  var citizenModels=['people/crowd_spectator_man_blue_tshirt','people/crowd_spectator_woman_pink_tshirt','people/crowd_spectator_woman_green_polo','people/crowd_spectator_woman_purple_jacket','people/crowd_spectator_man_gray_jacket','people/crowd_spectator_man_navy_suit_tie','people/crowd_spectator_man_red_shirt_cap','people/crowd_spectator_man_white_polo','people/crowd_spectator_man_white_tshirt_beard','people/crowd_spectator_old_woman_headscarf','people/crowd_spectator_old_man_straw_hat','people/crowd_worker_man_light_blue_shirt','people/farmer_bento','people/mentor_zelia'];
   citizens.forEach(function(c,i){
     c.meshy=null;c.prevX=c.x;c.prevY=c.y;
     loadMeshy(citizenModels[i%citizenModels.length]).then(function(def){
-      c.meshy=cloneMeshy(def,citizenTints[i%citizenTints.length],c.scale);
+      c.meshy=cloneMeshy(def,0xffffff,c.scale);
       c.meshy.group.position.set(X(c.x),0,Z(c.y));
       scene.add(c.meshy.group);
       var holder={meshy:c.meshy};setMeshyAnim(holder,'idle');
@@ -1137,6 +1137,7 @@ render=function(t){
   try{render3d(t);}
   catch(e){cv2d.style.opacity='1';render=render2d;render2d(t);}
 };
+window.__citizenModels=function(){return citizens.map(function(c){return c.meshy?1:0})};
 window.__heart3d={renderer:renderer,scene:scene,camera:camera,hero:hero3d,npcs:npc3d,poseCharacter:poseCharacter,npcModels:NPC_MESHY,ambientHearts:ambientHearts,setHeroLook:setHeroLook,getHeroLook:function(){return heroLook;},
   buildings:buildingMeshes,citizens:citizens,cars:cars,districts:DISTRICTS,
   city:{min:CITY_MIN3,max:CITY_MAX3,avenues:AVENUES,parks:Object.keys(PARK_BLOCKS).length},

@@ -1,6 +1,6 @@
 'use strict';
 /* عدّاد القلوب — Service Worker للعمل دون إنترنت */
-const CACHE = 'heart-counter-v39-emerald-city';
+const CACHE = 'heart-counter-v40-people';
 const ASSETS = [
   './',
   'index.html',
@@ -18,7 +18,22 @@ const ASSETS = [
   'meshy-people/student-boy.glb',
   'meshy-people/student-girl.glb',
   'meshy-people/teacher-man.glb',
-  'meshy-people/teacher-woman.glb'
+  'meshy-people/teacher-woman.glb',
+  'people/crowd_spectator_man_blue_tshirt.glb',
+  'people/crowd_spectator_woman_pink_tshirt.glb',
+  'people/crowd_spectator_woman_green_polo.glb',
+  'people/crowd_spectator_woman_purple_jacket.glb',
+  'people/crowd_spectator_man_gray_jacket.glb',
+  'people/crowd_spectator_man_navy_suit_tie.glb',
+  'people/crowd_spectator_man_red_shirt_cap.glb',
+  'people/crowd_spectator_man_white_polo.glb',
+  'people/crowd_spectator_man_white_tshirt_beard.glb',
+  'people/crowd_spectator_old_woman_headscarf.glb',
+  'people/crowd_spectator_old_man_straw_hat.glb',
+  'people/crowd_worker_man_light_blue_shirt.glb',
+  'people/farmer_bento.glb',
+  'people/mentor_zelia.glb',
+  'people/CREDITS.txt'
 ];
 
 self.addEventListener('install', event => {
