@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>لجنة الامتحان v15 — لعبة 3D</title>
+<title>لجنة الامتحان v16 — لعبة 3D</title>
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -442,6 +442,20 @@ scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a7a5c,1.15));scene.add(new THREE
 const sun=new THREE.DirectionalLight(0xfff0cf,3.1);sun.position.set(-7,9,3);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=10;sun.shadow.camera.bottom=-10;scene.add(sun);
 
+/* v16: أصول بيئة جاهزة CC0 من مكتبة المالك (Kenney/Quaternius) بدل الإجرائي — الإسناد في CREDITS.md */
+const assetLoader=new GLTFLoader(),assetCache={},assetsPlaced=[];
+function placeAsset(file,x,y,z,fit,ry){
+ const load=assetCache[file]||(assetCache[file]=new Promise(r=>assetLoader.load('assets/'+file,r,undefined,()=>r(null))));
+ return load.then(g=>{if(!g)return null;
+  const m=g.scene.clone(true);const bb=new THREE.Box3().setFromObject(m);const sz=new THREE.Vector3();bb.getSize(sz);
+  const sx=fit.w?fit.w/Math.max(sz.x,.001):(fit.h?fit.h/Math.max(sz.y,.001):1);
+  const sy=fit.h?fit.h/Math.max(sz.y,.001):sx;
+  const szz=fit.d?fit.d/Math.max(sz.z,.001):sx;
+  m.scale.set(sx,sy,szz);const ctr=new THREE.Vector3();bb.getCenter(ctr);
+  m.position.set(-ctr.x*sx,-bb.min.y*sy,-ctr.z*szz);
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  const grp=new THREE.Group();grp.add(m);grp.position.set(x,y||0,z);grp.rotation.y=ry||0;scene.add(grp);
+  assetsPlaced.push(file);return grp;});}
 function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);
  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
 const floorTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#c8d2cc';g.fillRect(0,0,w,h);
@@ -494,16 +508,12 @@ rugIn.rotation.x=-Math.PI/2;rugIn.position.y=.02;rugIn.receiveShadow=true;scene.
  run.rotation.x=-Math.PI/2;run.position.set(x,.028,-.6);run.receiveShadow=true;scene.add(run);});
 const frontRug=new THREE.Mesh(new THREE.PlaneGeometry(9.5,1.7),new THREE.MeshStandardMaterial({color:0x2f7f6f,roughness:.95}));
 frontRug.rotation.x=-Math.PI/2;frontRug.position.set(-.6,.03,-4.55);frontRug.receiveShadow=true;scene.add(frontRug);
-function plant(x,z){const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.45,12),new THREE.MeshStandardMaterial({color:0xb4552d}));pot.position.y=.22;g.add(pot);
- for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.95,7),new THREE.MeshStandardMaterial({color:i%2?0x2e8b57:0x43aa5b}));
- leaf.position.set(Math.cos(i)*.16,.85,Math.sin(i)*.16);leaf.rotation.z=Math.cos(i)*.45;leaf.rotation.x=Math.sin(i)*.45;g.add(leaf);}
- g.position.set(x,0,z);scene.add(g);}
+function plant(x,z){placeAsset('potted-plant.glb',x,0,z,{h:1.18},Math.random()*6.28);}
 plant(-6.2,-4.6);plant(6.2,-4.6);plant(-6.2,4.4);
-const shelf=new THREE.Group();const shelfMat=new THREE.MeshStandardMaterial({color:0x8a5a2b});
-for(let r=0;r<3;r++){const sh=new THREE.Mesh(new THREE.BoxGeometry(.35,.06,3.2),shelfMat);sh.position.y=.5+r*.75;shelf.add(sh);
- for(let i=0;i<9;i++){const bk=new THREE.Mesh(new THREE.BoxGeometry(.24,.52,.2),new THREE.MeshStandardMaterial({color:[0xc0392b,0x2471a3,0x229954,0xf39c12,0x7d3c98][(i+r)%5]}));
- bk.position.set(0,.8+r*.75,-1.35+i*.33);shelf.add(bk);}}
-shelf.position.set(-6.65,0,.4);scene.add(shelf);
+placeAsset('bookcase-open.glb',-6.72,0,-0.35,{w:1.5,h:2.3,d:.42},Math.PI/2);
+placeAsset('bookcase-open.glb',-6.72,0,1.15,{w:1.5,h:2.3,d:.42},Math.PI/2);
+[[-0.75,.28],[-0.1,.98],[-0.6,1.68],[0.8,.28],[1.45,.98],[0.95,1.68]].forEach(bk=>
+ placeAsset('books.glb',-6.66,bk[1],bk[0],{h:.36},Math.PI/2));
 for(let i=0;i<11;i++){const flag=new THREE.Mesh(new THREE.ConeGeometry(.17,.42,3),new THREE.MeshStandardMaterial({color:[0xe74c3c,0xf1c40f,0x2ecc71,0x3498db][i%4],side:THREE.DoubleSide}));
 flag.rotation.x=Math.PI;flag.position.set(-5+i,3.82,-5.25);scene.add(flag);}
 
@@ -600,7 +610,10 @@ seats.forEach((st,i)=>{const isPlayer=(st.x===PLAYER.x&&st.z===PLAYER.z);
  card.position.set(st.x,.80,st.z-.31);card.rotation.x=-.12;card.rotation.y=.38;scene.add(card);
  seatCards.push({x:st.x,z:st.z,card,isPlayer});});
 // مكتب المراقب
-const tDesk=desk(3.6,-4.5);tDesk.scale.set(1.5,1.1,1.4);
+placeAsset('teacher-desk.glb',3.6,0,-4.5,{w:1.75,h:.82,d:.82},Math.PI);
+placeAsset('desk-lamp.glb',2.95,.82,-4.68,{h:.48},.6);
+placeAsset('books.glb',4.28,.82,-4.55,{h:.3},.3);
+placeAsset('trashcan.glb',4.85,0,-4.85,{h:.62},0);
 
 /* الشخصيات: مدرسة وطلاب من شخصيات الأنيميشن (Tripo) */
 const loader=new GLTFLoader(),mixers=[],people={},gltfCache={};
@@ -1072,7 +1085,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clockT.getDelta(),
  else{camera.position.set(6.55+sway,2.75,5.25);camera.lookAt(-.9,.95,-2.2);}
  renderer.render(scene,camera);}
 loop();
-window.__exam={get G(){return G},get save(){return save},get PLAYER(){return PLAYER},applySeat,renderLook,showStory,EVENTS,INTRO,get attention(){return attention},get proctorState(){return agents.map(a=>a.key+':'+(a.active?a.state:'off')+'/wp'+a.wp).join(' ')+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready,agents,setProctors,BANK,camera,scene,board};
+window.__exam={get G(){return G},get save(){return save},get PLAYER(){return PLAYER},applySeat,renderLook,showStory,EVENTS,INTRO,get attention(){return attention},get proctorState(){return agents.map(a=>a.key+':'+(a.active?a.state:'off')+'/wp'+a.wp).join(' ')+'/wave'+waveT.toFixed(2)},people,startGame,cheat,answer,ready,agents,setProctors,BANK,camera,scene,board,assetsPlaced};
 </script>
 </body>
 </html>
