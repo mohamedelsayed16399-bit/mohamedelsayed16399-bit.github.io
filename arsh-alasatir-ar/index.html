@@ -69,7 +69,7 @@ button.danger{background:linear-gradient(180deg,#ff8a7a,#d64533);color:#fff;box-
  🖱 اسحب لتدوير الخريطة، عجلة/قرص للتكبير، واضغط أي إقليم. جنّد بالجوهر ✨، وهاجم الجيران فقط.
  كل جولة: نهار ثم ليل بقمر يكتمل تدريجيًا — خطط هجومك على طور القمر. التحالف يمنع الهجوم المتبادل ويمنح جوهرًا.
  القدرات المضادة: نار تذيب ثلج، ماء يطفئ نار، نور يحرق ظلام، تحجير يجمّد، تلبّس يقلب جيش العدو، بعث يعيد الكائن أقوى.</p>
- <p class="small">أصول: خامة رمل وسماء CC0 من Poly Haven، Three.js MIT، وباقي المجسمات أصلية للمشروع. التفاصيل في CREDITS.md</p>
+ <p class="small">أصول: كائنات Quaternius وKayKit بترخيص CC0، خامة رمل وسماء CC0 من Poly Haven، Three.js MIT. التفاصيل في CREDITS.md</p>
 </div></div>
 
 <div class="overlay hidden" id="eventOv"><div class="card panel" id="eventCard">
@@ -82,7 +82,7 @@ button.danger{background:linear-gradient(180deg,#ff8a7a,#d64533);color:#fff;box-
  <button id="againBtn" style="font-size:17px;padding:12px 28px">🔁 حرب جديدة</button>
 </div></div>
 
-<script src="three.min.js"></script>
+<script src="three.min.js"></script><script src="../shared3d/pack.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -209,56 +209,86 @@ function box(w,h,d,c){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c)
 function sph(r,c){const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat(c,.55,.2));o.castShadow=true;return o}
 function cone(r,h,c){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(c));o.castShadow=true;return o}
 function cyl(rt,rb,h,c){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat(c));o.castShadow=true;return o}
-/* مجسم كائن مفصّل حسب النوع/القدرة */
+/* ===== كائنات حقيقية مجسمة متحركة من مكتبة الشخصيات (CC0) =====
+   Quaternius Ultimate Monsters + Animated Animals، وKayKit Skeletons (Kay Lousberg).
+   كل دولة بنموذج يناسب كائنها التراثي؛ التكرار للتنانين/الثعالب بتلوين مختلف. */
+const CREATURE_MODEL=[
+ ['Skeleton_Mage',0xffe9c4],['Green_Spiky_Blob',0xbfffc9],['Bull',0xffffff],['Demon',0xffffff],
+ ['Wolf',0xffffff],['Dragon',0xffb3a3],['Ghost',0xd8f4ff],['Squidle',0xbfe0ff],
+ ['Goleling_Evolved',0xcfe0f2],['Wizard',0xffffff],['Ghost_Skull',0xbfe9ff],['Alien',0xffd9f2],
+ ['Orc_Enemy',0xffffff],['Blue_Demon',0xffd9a3],['Stag',0xffe9c4],['Birb',0xfff2b3],
+ ['Orc',0xd9c9b3],['Hywirl',0xc9e8ff],['Yeti',0xffffff],['Dragon',0xf2e2b3],
+ ['Dragon_Evolved',0xffd76a],['Fox',0xffffff],['Fox',0xf2f2ff],['Pigeon',0xd9c9ff],
+ ['Glub_Evolved',0xb3e8d9],['Glub',0xa3d9ff],['Demon',0xffc98a],['Fish',0xa3e8ff],
+ ['Cat',0xffd76a],['Cat',0x8a7a6a],['Tribal',0xffffff],['Monkroose',0xffffff],
+ ['Mushroom_King',0xffffff],['Alpaking_Evolved',0xffffff],['Fish',0xa3ffb3],['Skeleton_Warrior',0xf2ead9],
+ ['Frog',0xb3e8c9],['Dragon_Evolved',0xa3e8a3]];
+const ANIMAL_MODELS={Bull:1,Wolf:1,Fox:1,Stag:1};
+const __modelCache={},__modelQueue={};let __creaturesReady=0;
+function __cloneSkinned(src){
+ const clone=src.clone(true),srcBones={},cloneBones={},srcSkinned=[],cloneSkinned=[];
+ src.traverse(o=>{if(o.isBone)srcBones[o.name]=o;if(o.isSkinnedMesh)srcSkinned.push(o)});
+ clone.traverse(o=>{if(o.isBone)cloneBones[o.name]=o;if(o.isSkinnedMesh)cloneSkinned.push(o)});
+ for(let i=0;i<srcSkinned.length;i++){
+  const sm=srcSkinned[i],cm=cloneSkinned[i];if(!cm)continue;
+  const bones=sm.skeleton.bones.map(b=>cloneBones[b.name]||b);
+  cm.bind(new THREE.Skeleton(bones,sm.skeleton.boneInverses),cm.matrixWorld);
+ }
+ return clone;
+}
+function __loadModel(name,cb){
+ if(__modelCache[name]){cb(__modelCache[name]);return}
+ if(__modelQueue[name]){__modelQueue[name].push(cb);return}
+ __modelQueue[name]=[cb];
+ if(!window.GLTFLoader){delete __modelQueue[name];return}
+ new GLTFLoader().load('chars/'+name+'.glb',g=>{
+  __modelCache[name]=g;const q=__modelQueue[name]||[];delete __modelQueue[name];
+  q.forEach(f=>f(g));
+ },undefined,()=>{delete __modelQueue[name]});
+}
 function makeCreature(t,scale=1){
  const g=new THREE.Group();const c=COL[t.i%COL.length];
- const dark=new THREE.Color(c).multiplyScalar(.55).getHex(),lite=new THREE.Color(c).lerp(new THREE.Color(0xffffff),.45).getHex();
- const body=sph(1.05,c);body.scale.set(1,.92,1.25);body.position.y=1.25;g.add(body);
- const head=sph(.72,lite);head.position.set(0,2.15,1.05);g.add(head);
- [-.28,.28].forEach(x=>{const e=sph(.13,0x111111);e.position.set(x,2.3,1.68);g.add(e);
-   const gl=sph(.05,0xffe27a);gl.position.set(x,2.34,1.79);g.add(gl)});
- const jaw=box(.8,.22,.7,dark);jaw.position.set(0,1.82,1.35);g.add(jaw);
- for(let i=-2;i<=2;i++){const f=cone(.07,.3,0xffffff);f.rotation.x=Math.PI;f.position.set(i*.17,1.62,1.62);g.add(f)}
- // أرجل/مخالب
- [[-.62,.62],[.62,.62],[-.62,-.72],[.62,-.72]].forEach(p=>{const l=cyl(.2,.3,1.15,dark);l.position.set(p[0],.58,p[1]);g.add(l);
-   const cl=cone(.16,.5,lite);cl.rotation.x=Math.PI/2.3;cl.position.set(p[0],.12,p[1]+.35);g.add(cl)});
- const tail=cyl(.09,.3,1.9,dark);tail.rotation.x=1.15;tail.position.set(0,1.25,-1.55);g.add(tail);
- const tailTip=cone(.32,.8,c);tailTip.rotation.x=-1.9;tailTip.position.set(0,1.95,-2.35);g.add(tailTip);
- // أجنحة للطائرين/التنانين
- if(['fly','aoe'].includes(t.abil)||['fire','light'].includes(t.type)){
-  [-1,1].forEach(s=>{const w=new THREE.Group();
-   for(let i=0;i<3;i++){const f=box(1.7-i*.35,.07,.75-i*.14,i?dark:c);
-     f.position.set(s*(.95+i*.55),i*.16,-.25-i*.3);f.rotation.z=s*(.35+i*.22);w.add(f)}
-   w.position.set(s*.55,1.95,-.2);w.name='wing'+s;g.add(w)})}
- // قرون/أذن/تاج حسب القدرة
- if(['charge','crush'].includes(t.abil)){[-1,1].forEach(s=>{const h=cone(.18,1.15,0xf3e5c3);
-   h.rotation.z=s*1.25;h.position.set(s*.85,2.45,1.0);g.add(h)})}
- else if(t.abil==='petrify'){for(let i=0;i<7;i++){const a=i/7*6.28,sn=cyl(.06,.1,.85,0x3f9e4d);
-   sn.position.set(Math.cos(a)*.45,2.85,1.05+Math.sin(a)*.4);sn.rotation.z=Math.cos(a)*.6;sn.rotation.x=-Math.sin(a)*.6;g.add(sn);
-   const hd=sph(.15,0x57c96b);hd.position.set(Math.cos(a)*.72,3.28,1.05+Math.sin(a)*.62);g.add(hd)}}
- else if(t.type==='dead'){const crown=cyl(.55,.62,.4,0xffc93c);crown.position.set(0,2.92,1.05);g.add(crown);
-   for(let i=0;i<5;i++){const a=i/5*6.28,sp=cone(.11,.45,0xffc93c);sp.position.set(Math.cos(a)*.5,3.3,1.05+Math.sin(a)*.5);g.add(sp)}
-   [-1,1].forEach(s=>{const band=box(.34,1.5,.12,0xf5ecd7);band.rotation.z=s*.5;band.position.set(s*.95,1.2,.4);g.add(band)})}
- else if(t.type==='ice'||t.abil==='blizzard'){for(let i=0;i<5;i++){const ic=cone(.2,1.0-i*.12,0xbfe9ff);
-   ic.position.set(0,2.25,-.9+i*.55);ic.rotation.x=-.35;g.add(ic)}}
- else if(t.type==='water'){[-1,1].forEach(s=>{const fin=cone(.42,1.25,0x37b6ff);
-   fin.scale.z=.28;fin.rotation.z=s*1.1;fin.position.set(s*1.05,1.7,-.1);g.add(fin)});
-   for(let i=0;i<4;i++){const tn=cyl(.08,.16,1.3,c);tn.position.set(-.6+i*.4,.55,-1.35);tn.rotation.x=.7;g.add(tn)}}
- else if(t.type==='dark'){[-1,1].forEach(s=>{const ear=cone(.2,.85,dark);ear.position.set(s*.42,2.95,1.0);ear.rotation.z=s*-.25;g.add(ear)});
-   const cape=box(1.7,2.0,.1,0x1a1033);cape.position.set(0,1.45,-1.05);cape.rotation.x=.25;g.add(cape)}
- else if(t.type==='spirit'){body.material.transparent=true;body.material.opacity=.78;head.material.transparent=true;head.material.opacity=.85;
-   const orb=sph(.3,0xaef3ff);orb.position.set(1.25,2.3,.8);orb.name='orb';g.add(orb)}
- else if(t.type==='nature'){for(let i=0;i<6;i++){const lf=cone(.24,.8,0x2e7d32);
-   lf.position.set(rnd(-.7,.7),2.15,rnd(-.9,.7));lf.rotation.set(rnd(-.5,.5),0,rnd(-.5,.5));g.add(lf)}}
- else if(t.type==='stone'){for(let i=0;i<5;i++){const rk=box(rnd(.35,.6),rnd(.35,.7),rnd(.35,.6),0x8d8d99);
-   rk.position.set(rnd(-.8,.8),rnd(1.7,2.3),rnd(-1,.6));rk.rotation.set(rnd(0,3),rnd(0,3),0);g.add(rk)}}
- else if(t.type==='light'){const halo=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,10,28),
-   new THREE.MeshBasicMaterial({color:0xffe27a}));halo.rotation.x=Math.PI/2.4;halo.position.set(0,3.15,1.05);g.add(halo)}
- // هالة نوع
- const aura=new THREE.Mesh(new THREE.TorusGeometry(1.35,.045,8,40),
+ const def=CREATURE_MODEL[t.i%CREATURE_MODEL.length];
+ /* هالة نوع + كرة نور مؤقتة حتى يصل النموذج (لا مجسم بدائي) */
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(1.5,.05,8,40),
+  new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.8}));
+ aura.rotation.x=Math.PI/2;aura.position.y=.15;g.add(aura);g.userData.aura=aura;
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),
   new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75}));
- aura.rotation.x=Math.PI/2;aura.position.y=.18;g.add(aura);g.userData.aura=aura;
- g.scale.setScalar(scale);body.castShadow=head.castShadow=true;
+ orb.position.y=1.5;g.add(orb);
+ g.userData.modelName=def[0];g.name=def[0];
+ __loadModel(def[0],gltf=>{
+  try{
+   const model=__cloneSkinned(gltf.scene);
+   model.updateMatrixWorld(true);
+   const bb=new THREE.Box3().setFromObject(model,true);
+   const size=new THREE.Vector3();bb.getSize(size);
+   const targetH=2.55,targetW=3.15;
+   const sc=Math.min(targetH/Math.max(size.y,.01),targetW/Math.max(size.x,size.z,.01));
+   model.scale.setScalar(sc);
+   model.position.set(-(bb.min.x+bb.max.x)/2*sc,-bb.min.y*sc,-(bb.min.z+bb.max.z)/2*sc);
+   if(ANIMAL_MODELS[def[0]])model.rotation.y=-Math.PI/2;
+   model.traverse(o=>{
+    if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
+     if(o.material&&def[1]!==0xffffff){o.material=o.material.clone();
+      if(o.material.color)o.material.color.multiply(new THREE.Color(def[1]))}}
+   });
+   g.remove(orb);g.add(model);g.userData.model=model;
+   const mixer=new THREE.AnimationMixer(model);
+   const clips=gltf.animations||[];
+   const pick=re=>clips.find(a=>re.test(a.name));
+   const idle=pick(/Flying_Idle$/)||pick(/(^|\|)Idle$/)||clips[0];
+   const atk=pick(/Punch$/)||pick(/Headbutt$/)||pick(/Bite_Front$/)||pick(/^Attack/)||pick(/Spellcast_Shoot$/);
+   if(idle)mixer.clipAction(idle).play();
+   g.userData.mixer=mixer;
+   g.userData.attack=()=>{if(!atk)return;const a=mixer.clipAction(atk);
+    a.reset();a.setLoop(THREE.LoopOnce,1);a.fadeIn(.15);a.play();
+    if(idle)mixer.clipAction(idle).fadeOut(.15);
+    setTimeout(()=>{if(idle){const ia=mixer.clipAction(idle);ia.reset();ia.fadeIn(.25);ia.play()}a.fadeOut(.25)},900)};
+   __creaturesReady++;
+  }catch(e){}
+ });
+ g.scale.setScalar(scale);
  return g;
 }
 const labels=[];let labelsOn=true;
@@ -410,7 +440,8 @@ function battle(att,def,onDone){
  const A=makeCreature(att,1.9),D=makeCreature(def,1.9);
  const mx=(att.x+def.x)/2,mz=-(att.z+def.z)/2;
  A.position.set(mx-7,2.2,mz);A.rotation.y=Math.PI/2;D.position.set(mx+7,2.2,mz);D.rotation.y=-Math.PI/2;
- scene.add(A,D);
+ scene.add(A,D);window.__battleMixers=[null,null];
+ const __bm=setInterval(()=>{window.__battleMixers=[A.userData.mixer,D.userData.mixer];if(A.userData.mixer&&D.userData.mixer)clearInterval(__bm)},300);
  $('battleBar').style.display='block';
  $('bTitle').textContent='⚔️ '+att.name+' يغزو '+def.name;
  $('bAName').textContent=att.creature+' ('+TYPE[att.type]+')';$('bDName').textContent=def.creature+' ('+TYPE[def.type]+')';
@@ -430,13 +461,13 @@ function battle(att,def,onDone){
      $('bNote').textContent='👻 تلبّس! جزء من جيش العدو انقلب عليه'}
    if(def.abil==='shield')d*=.62;
    if(def.abil==='blizzard'&&S.phase==='night')d*=.7;
-   hpD-=d;burst(mx+7,5,mz,0xff8a5c,16,6);sfx.hit();
+   hpD-=d;burst(mx+7,5,mz,0xff8a5c,16,6);sfx.hit();if(A.userData.attack)A.userData.attack();
    A.position.x=mx-7+Math.sin(round*2.2)*1.6}
   // المدافع يرد
   if(hpD>0&&!def._stun){let d=hit(def,pmD,def.abil);
    if(def.abil==='petrify'&&Math.random()<.35){petrified=1;$('bNote').textContent='🗿 تحجّرت قواتك!'}
    if(att.abil==='shield')d*=.62;
-   hpA-=d;burst(mx-7,5,mz,0x7ac7ff,14,6);D.position.x=mx+7-Math.sin(round*2.2)*1.6}
+   hpA-=d;burst(mx-7,5,mz,0x7ac7ff,14,6);if(D.userData.attack)D.userData.attack();D.position.x=mx+7-Math.sin(round*2.2)*1.6}
   def._stun=0;
   if(att.abil==='regen'||att.abil==='heal')hpA=Math.min(maxA,hpA+maxA*.05);
   if(def.abil==='regen'||def.abil==='heal')hpD=Math.min(maxD,hpD+maxD*.05);
@@ -450,7 +481,7 @@ function battle(att,def,onDone){
     $('bNote').textContent='🔥 بعث '+att.creature+' من رماده أقوى!';}
   $('bA').style.width=clamp(hpA/maxA*100,0,100)+'%';$('bD').style.width=clamp(hpD/maxD*100,0,100)+'%';
   if(hpA<=0||hpD<=0||round>14){
-   clearInterval(iv);scene.remove(A,D);$('battleBar').style.display='none';busy=false;
+   clearInterval(iv);clearInterval(__bm);window.__battleMixers=null;scene.remove(A,D);$('battleBar').style.display='none';busy=false;
    const win=hpD<=0||(round>14&&hpA/maxA>hpD/maxD);
    att.army=Math.max(4,Math.round(att.army*clamp(hpA/maxA,.12,1)));
    if(win){const loot=ri(18,40);def.owner=att.owner;def.army=Math.max(6,Math.round(att.army*.45));
@@ -610,11 +641,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    pos.array[i*3+2]=Math.sin(bx*.16+t*1.6)*.14+Math.cos(by*.2+t*1.15)*.11}
   pos.needsUpdate=true}
  creatures.forEach((c,i)=>{c.visible=cam.dist<165&&Math.hypot(c.position.x-cam.tx,c.position.z-cam.tz)<95;c.position.y=c.userData.baseY+Math.sin(t*2+c.userData.phase)*.22;
-   c.rotation.y+=dt*.25;
-   const w1=c.getObjectByName('wing-1'),w2=c.getObjectByName('wing1');
-   if(w1)w1.rotation.z=Math.sin(t*7+c.userData.phase)*.45;
-   if(w2)w2.rotation.z=-Math.sin(t*7+c.userData.phase)*.45;
+   c.rotation.y+=dt*.12;
+   if(c.visible&&c.userData.mixer)c.userData.mixer.update(dt);
    if(c.userData.aura)c.userData.aura.rotation.z=t*1.4});
+ if(window.__battleMixers)window.__battleMixers.forEach(m=>m&&m.update(dt));
  rings.forEach((r,i)=>{if(S&&S.terr[i].owner===S.player)r.material.opacity=.78+Math.sin(t*3.2)*.22});
  labels.forEach((lb,i)=>{const mine=S&&S.terr[i].owner===S.player;
   lb.visible=labelsOn&&(cam.dist<142||mine||i===sel);
@@ -627,6 +657,6 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__arsh={get S(){return S},select,battle,endRound,startGame,newState,powerMul,
- territories:()=>S.terr.length,owned:()=>owned().length,cam:()=>cam,labels:()=>labels.length,markers:()=>markers.length};
+ territories:()=>S.terr.length,creaturesReady:()=>__creaturesReady,creatureModels:()=>creatures.map(c=>c.name+':'+(c.userData.model?1:0)),owned:()=>owned().length,cam:()=>cam,labels:()=>labels.length,markers:()=>markers.length};
 </script>
 </body></html>
