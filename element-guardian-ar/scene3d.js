@@ -48,6 +48,38 @@ function pbrMats(){if(M.grass||!window.Shared3D)return;
  if(M.lane&&M.lane.emissive){M.lane.emissive.set(0x4a3d24);M.lane.emissiveIntensity=.5}}
 function decor(name,x,y,z,scale,ry){if(!window.Shared3D)return;
  Shared3D.model(name,function(g){g.position.set(x,y||0,z);g.scale.set(scale,scale,scale);g.rotation.y=ry||0;scene.add(g)});}
+/* v34: أصول جاهزة حقيقية (props/) بدل الإجرائي — طبيعة Kenney CC0 وعصي/مشاعل Quaternius CC0
+   وصناديق/جرعات Kenney CC0 وأعمدة معابد. تطبيع بالمقياس الحقيقي وتثبيت على الأرض، خلف مسار اللعب. */
+var __propCache={},__propQueue={},propsReady=0,propsPlaced=0;
+function prop(name,x,y,z,targetH,ry,tintHex){
+ propsPlaced++;
+ var place=function(gltf){
+   try{
+     var m=gltf.scene.clone(true);m.updateMatrixWorld(true);
+     var bb=new THREE.Box3().setFromObject(m);
+     var h=Math.max(.01,bb.max.y-bb.min.y),s=(targetH||1)/h;
+     m.scale.setScalar(s);
+     m.position.set(x-(bb.min.x+bb.max.x)/2*s,(y||0)-bb.min.y*s,z-(bb.min.z+bb.max.z)/2*s);
+     m.rotation.y=ry||0;
+     m.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+       if(o.material){o.material=o.material.clone();o.material.envMapIntensity=.55;
+         if(tintHex&&o.material.name==='Gem')o.material.color.set(tintHex);
+         if(tintHex&&o.material.name==='Fire'){o.material.color.set(tintHex);o.material.emissive=new THREE.Color(tintHex);o.material.emissiveIntensity=.7}}}});
+     scene.add(m);propsReady++;
+   }catch(e){}
+ };
+ if(__propCache[name]){place(__propCache[name]);return}
+ if(__propQueue[name]){__propQueue[name].push(place);return}
+ __propQueue[name]=[place];
+ var tries=0;
+ (function attempt(){
+   if(!window.GLTFLoader){if(++tries<60)setTimeout(attempt,250);return}
+   new GLTFLoader().load('props/'+name+'.glb',function(g){
+     __propCache[name]=g;var q=__propQueue[name]||[];delete __propQueue[name];
+     q.forEach(function(f){f(g)});
+   },undefined,function(){delete __propQueue[name]});
+ })();
+}
 function box(w,h,d,c,x,y,z,parent){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;(parent||scene).add(o);return o}
 function cone(r,h,c,x,y,z,parent,seg){var o=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||8),typeof c==='object'?c:mat(c,.9,0));o.position.set(x,y,z);o.castShadow=true;(parent||scene).add(o);return o}
 function sph(r,c,x,y,z,parent){var o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),typeof c==='object'?c:mat(c,.85,0));o.position.set(x,y,z);o.castShadow=true;(parent||scene).add(o);return o}
@@ -161,16 +193,9 @@ function charCredits(){
  b.addEventListener('click',function(){var d=document.getElementById('charCreditsBox');if(d){d.remove();return}
   d=document.createElement('div');d.id='charCreditsBox';
   d.style.cssText='position:fixed;z-index:99999;inset:auto 12px calc(100px + env(safe-area-inset-bottom)) 12px;max-width:520px;margin:auto;background:rgba(8,24,34,.95);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;font:14px/1.8 system-ui;direction:rtl;text-align:right';
-  d.innerHTML='<b>الشخصيات ثلاثية الأبعاد</b><br>البطل والرفقاء: شخصيات استوديو الأنيميشن الموحد (تصميم مرجعي ثم تحويل Tripo AI، خطة مجانية).<br>الأعداء: KayKit Adventurers + Skeletons — Kay Lousberg CC0.<br>سكان الأمم: Quaternius (Ultimate Modular Men/Women) CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
+  d.innerHTML='<b>الشخصيات ثلاثية الأبعاد</b><br>البطل والرفقاء: شخصيات استوديو الأنيميشن الموحد (تصميم مرجعي ثم تحويل Tripo AI، خطة مجانية).<br>الأعداء: KayKit Adventurers + Skeletons — Kay Lousberg CC0.<br>سكان الأمم: Quaternius (Ultimate Modular Men/Women) CC0.<br>طبيعة وأعمدة وصناديق وجرعات: Kenney (kenney.nl) CC0. عصيّ سحر ومشاعل: Quaternius CC0.<br>التفاصيل في <span dir="ltr">chars/CREDITS.txt</span>';
   document.body.appendChild(d)});
  document.body.appendChild(b);
-}
-function tree(x,z,s,c){
- var g=new THREE.Group();g.position.set(x,0,z);g.scale.set(s,s,s);scene.add(g);
- var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,1.4,8),mat(0x5a3d22,.95,0));
- trunk.position.y=.7;trunk.castShadow=true;g.add(trunk);
- sph(.85,c||0x2e8b57,0,1.9,0,g);sph(.6,c||0x2e8b57,.5,1.5,.2,g);sph(.55,c||0x37a05f,-.5,1.55,-.15,g);
- return g;
 }
 function buildWorld(){
  // ground strip with depth: playable lane + foreground/background
@@ -198,13 +223,24 @@ function buildWorld(){
      if(j%4===1)decor('cliff',tx+1,0,-3.8,1.1+(j%3)*.35,j*2.1);
      if(j%3===1)decor('bush',tx-1.2,0,3.6,1.1,j); /* نبات منخفض بالمقدمة فقط */
      if(zi===2&&j%3===0)decor('flower',tx+.8,0,3.0,1.2,j);
-     if(zi===1&&j%4===2)decor('mushroom',tx-.8,0,-4.2,1.7,j);}
+     if(zi===1&&j%4===2)decor('mushroom',tx-.8,0,-4.2,1.7,j);
+     /* v34: طبيعة حقيقية إضافية بمقياس منطقي، خلف المسار أو منخفضة بالمقدمة */
+     if(j%3===2)prop('rock',tx+2.2,0,-5.2,1.1+(j%3)*.35,j*1.9);
+     if(j%4===3)prop('grass',tx-.6,0,3.1,.55,j);
+     if(zi!==3&&j%5===4)prop('flower',tx+1.1,0,2.9,.6,j*2.2);
+     if(zi===1&&j%5===1)prop('mushroom',tx+1.8,0,-4.6,.8,j);
+     if(zi===2&&j%5===3)prop('bush',tx-1.9,0,-4.8,1.15,j);
+     if(zi===3&&j%3===1)prop(j%2?'cactus-tall':'cactus-short',tx+1.4,0,-5.0,j%2?2.3:1.5,j*1.4);}
    // nation shrine: pillars + floating crystal
    var sx=cx;
-   [-2.2,2.2].forEach(function(dx){var p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,5.4,10),M.plaster||mat(0xe8dcc0,.8,0));
-     p.position.set(sx+dx,2.7,-7.5);p.castShadow=true;scene.add(p);
+   [-2.2,2.2].forEach(function(dx){
+     prop('column',sx+dx,0,-7.5,5.4,0);
      box(1.2,.5,1.2,zn.c,sx+dx,5.65,-7.5)});
    box(6.4,.55,1.4,M.wood||0xe8dcc0,sx,6.15,-7.5);decor('fence',sx-4.4,0,-5.6,3.4,0);decor('fence',sx+4.4,0,-5.6,3.4,0);
+   /* v34: عصا الأمة بلون عنصرها + صندوق وجرعة حقيقيان عند المعبد */
+   prop(zi===1?'icestaff':'staff',sx+3.1,0,-6.2,2.5,.4,zn.c);
+   prop('chest',sx-3.2,0,-6.0,.85,.5);
+   prop('potion',sx-2.3,0,-5.7,.55,0);
    var cry=new THREE.Mesh(new THREE.OctahedronGeometry(1.05),new THREE.MeshBasicMaterial({color:zn.c}));
    cry.position.set(sx,4.1,-7.5);scene.add(cry);crystals.push(cry);
    var cl=new THREE.PointLight(zn.c,26,20);cl.position.set(sx,4.4,-6);scene.add(cl);
@@ -219,8 +255,7 @@ function buildWorld(){
  decor('campfire',214,0,-4.4,3.2,0);decor('campfire',226,0,-4.0,2.6,1);decor('bridge',94,.1,-4.6,3.4,Math.PI/2);
  var lava=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.4,.7,12),new THREE.MeshBasicMaterial({color:0xff5a1e}));
  lava.position.set(232,11.9,-16);scene.add(lava);flames.push(lava);
- for(var f=0;f<7;f++){var fl=cone(.5,1.7,0xff8a2e,205+f*7,.85,-5.5,scene,7);
-   fl.material=new THREE.MeshBasicMaterial({color:f%2?0xffa02e:0xff6a1e});flames.push(fl)}
+ for(var f=0;f<7;f++)prop('torch',205+f*7,0,-5.5,2.6,f*.8,0xff7a2e); /* v34: مشاعل حقيقية بدل مخاريط اللهب الإجرائية */
  // air nation floating isles
  for(var a=0;a<5;a++){var isle=cone(2.6-a*.25,2.2,M.rock||0x6b8b5a,8+a*12,8.6+(a%2)*1.6,-11,scene,7);
    isle.rotation.x=Math.PI;decor('pine',8+a*12,9.6+(a%2)*1.6,-11,1.15,a)}
@@ -448,5 +483,5 @@ function apply(){
 btn.addEventListener('click',function(){on=!on;if(on&&!renderer){try{init()}catch(e){on=false}}apply()});
 try{if(on)init()}catch(e){on=false;if(cv2)cv2.style.opacity='1'}
 apply();
-window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{quality:qualityMode,qualityLite:qualityLite,pixelRatio:renderer?renderer.getPixelRatio():null,shadows:renderer?renderer.shadowMap.enabled:null,crystalsVisible:crystals.length?crystals[0].visible:null,hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),enemiesReady:enemyPool.filter(function(r){return r.ready}).length,enemyTypes:enemyPool.map(function(r){return r.type+':'+(r.ready?1:0)}),citizensReady:(window.__citizens||[]).filter(function(r){return r.ready}).length,compReady:compPool.filter(function(r){return r.ready}).length,heroChar:window.__heroChar,heights:(function(){function hh(a){if(!a||!a.model)return null;var b=new THREE.Box3().setFromObject(a.model);return Math.round((b.max.y-b.min.y)*100)/100}return{hero:hh(heroActor),comp:compPool.map(hh),enemy:enemyPool.slice(0,3).map(hh)}})()}}};
+window.__scene3d={get frames(){return frames},get on(){return on},toggle:function(){btn.click()},debug:function(){return{quality:qualityMode,qualityLite:qualityLite,pixelRatio:renderer?renderer.getPixelRatio():null,shadows:renderer?renderer.shadowMap.enabled:null,crystalsVisible:crystals.length?crystals[0].visible:null,hero:hero?hero.position.toArray():null,cam:camera?camera.position.toArray():null,heroReady:!!(heroActor&&heroActor.ready),enemiesReady:enemyPool.filter(function(r){return r.ready}).length,enemyTypes:enemyPool.map(function(r){return r.type+':'+(r.ready?1:0)}),citizensReady:(window.__citizens||[]).filter(function(r){return r.ready}).length,compReady:compPool.filter(function(r){return r.ready}).length,heroChar:window.__heroChar,propsReady:propsReady,propsPlaced:propsPlaced,propModels:Object.keys(__propCache),heights:(function(){function hh(a){if(!a||!a.model)return null;var b=new THREE.Box3().setFromObject(a.model);return Math.round((b.max.y-b.min.y)*100)/100}return{hero:hh(heroActor),comp:compPool.map(hh),enemy:enemyPool.slice(0,3).map(hh)}})()}}};
 })();
